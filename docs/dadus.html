@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="tet">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LMSM – Sentru Dadus</title>
+<link rel="stylesheet" href="css/dadus.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="config.js"></script>
+<script src="js/bridge.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>LMSM</b> · Sentru Dadus</div>
+  <nav id="nav" hidden>
+    <button data-v="dash" class="on">📊 Dashboard</button>
+    <button data-v="dadus">🗂️ Dadus</button>
+    <button data-v="rel">📄 Relatóriu</button>
+    <button data-v="info">🖼️ Infografiku</button>
+    <button data-v="lixu" data-admin>🗑️ Lixu</button>
+    <button data-v="seg" data-admin>🔒 Seguransa Drive</button>
+  </nav>
+  <div class="who"><span id="who"></span> <a href="index.html">↩ Aplikasaun</a> <button id="sai" hidden>Sai</button></div>
+</header>
+
+<main>
+  <!-- LOGIN -->
+  <section id="v-login" class="card narrow">
+    <h2>Tama Sentru Dadus</h2>
+    <p class="muted">Admin no Komisaun Organizadora (OC) de'it. Uza email no Kódigu Asesu hanesan iha aplikasaun.</p>
+    <label>Email <input id="lEmail" type="email" autocomplete="username"></label>
+    <label>Kódigu Asesu <input id="lCode" type="password" inputmode="numeric" autocomplete="current-password"></label>
+    <button id="lBtn" class="pri">Tama</button>
+    <p id="lMsg" class="err"></p>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="v-dash" hidden>
+    <div class="bar"><h2>Dashboard LMSM</h2><label>Tinan <select id="dTinan"></select></label><button id="dReload">↻ Atualiza</button></div>
+    <div id="dKpi" class="kpis"></div>
+    <div class="grid2">
+      <div class="card"><h3>Istória LMSM – projetu no partisipante kada tinan</h3><canvas id="cIst" height="220"></canvas></div>
+      <div class="card"><h3>Projetu tuir rezultadu</h3><canvas id="cRez" height="220"></canvas></div>
+      <div class="card"><h3>Projetu tuir dixiplina</h3><canvas id="cDix" height="220"></canvas></div>
+      <div class="card"><h3>Partisipante tuir kategoria</h3><canvas id="cKat" height="220"></canvas></div>
+      <div class="card"><h3>Kanorin tuir seksu</h3><canvas id="cSex" height="220"></canvas></div>
+      <div class="card"><h3>Projetu tuir munisípiu</h3><canvas id="cMun" height="220"></canvas></div>
+    </div>
+    <div class="card"><h3>Edisaun LMSM hotu</h3><div id="dIst" class="tblwrap"></div></div>
+  </section>
+
+  <!-- DADUS -->
+  <section id="v-dadus" hidden>
+    <div class="bar"><h2>Dadus</h2>
+      <label>Kolesaun <select id="kCol"></select></label>
+      <label>Tinan <select id="kTinan"><option value="">Hotu</option></select></label>
+      <input id="kBusk" placeholder="🔎 Buka…">
+      <span class="sp"></span>
+      <button id="kFoun" class="pri" data-admin>＋ Aumenta</button>
+      <button id="kImp" data-admin>⬆ Importa CSV</button>
+      <button id="kExp">⬇ CSV</button>
+      <button id="kDrive" data-admin>☁ Rai iha Drive</button>
+      <button id="kDel" class="danger" data-admin>🗑 Hamoos hili</button>
+    </div>
+    <p class="muted" id="kInfo"></p>
+    <div class="card"><div id="kTbl" class="tblwrap"></div></div>
+  </section>
+
+  <!-- RELATÓRIU -->
+  <section id="v-rel" hidden>
+    <div class="bar"><h2>Relatóriu</h2><label>Tinan <select id="rTinan"></select></label>
+      <button id="rGera" class="pri">Gera</button><button id="rPrint">🖨 Imprime / PDF</button><button id="rDrive" data-admin>☁ Rai PDF iha Drive</button></div>
+    <article id="rDoc" class="doc"></article>
+  </section>
+
+  <!-- INFOGRAFIKU -->
+  <section id="v-info" hidden>
+    <div class="bar"><h2>Infografiku</h2><label>Tinan <select id="iTinan"></select></label>
+      <label>Formatu <select id="iFmt"><option value="v">Vertikál (A4)</option><option value="h">Orizontál (16:9)</option><option value="s">Kuadradu (sosiál)</option></select></label>
+      <button id="iGera" class="pri">Gera</button><button id="iPng">⬇ PNG</button></div>
+    <div class="infowrap"><div id="iCanvas" class="info v"></div></div>
+  </section>
+
+  <!-- LIXU -->
+  <section id="v-lixu" hidden>
+    <div class="bar"><h2>Lixu</h2><span class="muted" id="xInfo"></span><span class="sp"></span>
+      <button id="xRest" class="pri">↩ Restaura hili</button><button id="xDel" class="danger">✖ Hamoos permanente</button></div>
+    <div class="card"><div id="xTbl" class="tblwrap"></div></div>
+  </section>
+
+  <!-- SEGURANSA DRIVE -->
+  <section id="v-seg" hidden>
+    <div class="bar"><h2>Seguransa Google Drive</h2><button id="sCek" class="pri">🔎 Buka file loke ba públiku</button><button id="sTaka" class="danger">🔒 Taka hili (privadu)</button></div>
+    <p class="muted">Buka iha folder LMSM file no folder ne'ebé "ema hotu ho link" bele loke. Sertifikadu, rezultadu avaliasaun no dokumentu internu tenke PRIVADU. Hili de'it buat ne'ebé tenke taka.</p>
+    <div class="card"><div id="sTbl" class="tblwrap"></div></div>
+  </section>
+</main>
+
+<!-- FORMULÁRIU AUMENTA / HADIA + PREVIEW -->
+<dialog id="dlgForm"><form method="dialog" id="fForm">
+  <h3 id="fTitle"></h3>
+  <div id="fFields" class="fgrid"></div>
+  <div class="prev"><b>Preview</b><div id="fPrev"></div></div>
+  <menu><button value="cancel" formnovalidate>Kansela</button><button id="fSave" class="pri" value="ok">💾 Rai</button></menu>
+</form></dialog>
+
+<!-- IMPORTA CSV -->
+<dialog id="dlgImp"><form method="dialog">
+  <h3>Importa CSV</h3>
+  <p class="muted">Liña dahuluk = naran kolom (hanesan "⬇ CSV"). <a href="#" id="impTpl">Download template</a></p>
+  <input type="file" id="impFile" accept=".csv,text/csv">
+  <label>Modu
+    <select id="impModu">
+      <option value="aumenta">Aumenta / atualiza – rekord hanesan troka ida tuan (tuan ba Lixu)</option>
+      <option value="troka">Troka hotu – dadus tuan tinan ne'e ba Lixu, rai foun de'it</option>
+    </select></label>
+  <label>Tinan (ba modu "Troka hotu") <input id="impTinan" type="number" placeholder="ex. 2026"></label>
+  <div id="impPrev" class="tblwrap small"></div>
+  <menu><button value="cancel">Kansela</button><button id="impGo" class="pri" value="ok">⬆ Importa</button></menu>
+</form></dialog>
+
+<div id="toast"></div>
+<script src="js/dadus.js"></script>
+</body>
+</html>
