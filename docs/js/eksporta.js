@@ -26,7 +26,7 @@
           else { x.fillStyle = '#1d2b28'; x.font = '700 18px Segoe UI, Arial'; x.textAlign = 'center'; x.fillText(fmt(v), el.x, el.y - 14); } })); x.restore(); } };
     const sets = o.series ? o.series.map((s, i) => ({ label: s.name, data: s.values, backgroundColor: s.color || PAL[i] })) : [{ data: vals, backgroundColor: labels.map((_, i) => PAL[i % PAL.length]), borderColor: '#fff', borderWidth: kind === 'pie' ? 3 : 0 }];
     const legendPie = { display: true, position: 'right', labels: { font: { size: 20 }, color: '#1d2b28', padding: 16, boxWidth: 22,
-      generateLabels: c => labels.map((l, i) => ({ text: l + '  ' + fmt(vals[i]) + ' (' + (100 * vals[i] / tot).toFixed(0) + '%)', fillStyle: PAL[i % PAL.length], strokeStyle: '#fff', index: i })) } };
+      generateLabels: c => labels.map((l, i) => ({ text: l, fillStyle: PAL[i % PAL.length], strokeStyle: '#fff', index: i })) } };
     const ch = new Chart(cv, { type: kind === 'pie' ? 'doughnut' : 'bar', plugins: [lbl], data: { labels, datasets: sets },
       options: { responsive: false, animation: false, devicePixelRatio: 1, indexAxis: kind === 'hbar' ? 'y' : 'x', cutout: kind === 'pie' ? '48%' : undefined,
         layout: { padding: kind === 'hbar' ? { right: 70, left: 10, top: 10, bottom: 10 } : kind === 'pie' ? 20 : { top: 36, left: 10, right: 10 } },
@@ -87,7 +87,7 @@
     if (m.foot) kids.push(new Paragraph({ spacing: { before: 300 }, children: [new TextRun({ text: m.foot, size: 16, color: '56645F', italics: true })] }));
     const doc = new Document({ creator: 'Sentru Dadus LMSM – KNTLU', title: m.title, styles: { default: { document: { run: { font: 'Calibri', size: 22 } } } },
       sections: [{ properties: { page: { margin: { top: 1000, bottom: 1000, left: 1100, right: 1100 } } },
-        footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'KNTLU – Divizaun Siénsia (SESIM) · LMSM · pájina ', size: 16, color: '56645F' }), new TextRun({ children: [PageNumber.CURRENT], size: 16, color: '56645F' })] })] }) },
+        footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: m.lang === 'en' ? 'TLNCU – Science Division (SESIM) · LMSM · page ' : 'KNTLU – Divizaun Siénsia (SESIM) · LMSM · pájina ', size: 16, color: '56645F' }), new TextRun({ children: [PageNumber.CURRENT], size: 16, color: '56645F' })] })] }) },
         children: kids }] });
     const blob = await Packer.toBlob(doc); save(blob, fname + '.docx');
   }
@@ -102,16 +102,20 @@
       const doc = new J({ unit: 'mm', format: 'a4' }), PW = 210, PH = 297, M = 12, CW = PW - 2 * M, scale = CW / host.offsetWidth;
       // blokus la koko fahe: kada elementu (h2, tabela, figura) tama iha pájina ida se bele
       const parts = Array.from(host.querySelector('.xdoc').children); let y = M, page = 1;
-      const foot = () => { doc.setFontSize(8); doc.setTextColor(90); doc.text('KNTLU – Divizaun Siénsia (SESIM) · LMSM · pájina ' + page, PW / 2, PH - 6, { align: 'center' }); };
+      const foot = () => { doc.setFontSize(8); doc.setTextColor(90); doc.text((m.lang === 'en' ? 'TLNCU – Science Division (SESIM) · LMSM · page ' : 'KNTLU – Divizaun Siénsia (SESIM) · LMSM · pájina ') + page, PW / 2, PH - 6, { align: 'center' }); };
       for (const el of parts) {
         if (el.classList.contains('xpb')) { foot(); doc.addPage(); page++; y = M; continue; }
         const c = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff' }); const hmm = c.height / 2 * scale;
         const nx = /^H[23]$/.test(el.tagName) && el.nextElementSibling ? Math.min(60, el.nextElementSibling.offsetHeight * scale) : 0;   // títulu la mesak iha pájina nia rohan
-        if (y + hmm + nx > PH - M - 6 && y > M) { foot(); doc.addPage(); page++; y = M; }
-        if (hmm > PH - 2 * M - 6) {   // boot liu pájina ida → fahe
-          let off = 0; const pxPer = (PH - 2 * M - 6) / scale * 2;
-          while (off < c.height) { const sl = document.createElement('canvas'); sl.width = c.width; sl.height = Math.min(pxPer, c.height - off); sl.getContext('2d').drawImage(c, 0, -off);
-            doc.addImage(sl.toDataURL('image/jpeg', 0.92), 'JPEG', M, y, CW, sl.height / 2 * scale); off += pxPer; if (off < c.height) { foot(); doc.addPage(); page++; y = M; } else y += sl.height / 2 * scale + 2; }
+        const LIM = PH - M - 6, big = hmm > LIM - M;
+        if (!big && y + hmm + nx > LIM && y > M) { foot(); doc.addPage(); page++; y = M; }
+        if (big && LIM - y < 40) { foot(); doc.addPage(); page++; y = M; }
+        if (big) {   // boot liu pájina ida → fahe, hahú iha fatin mamuk ne'ebé iha
+          let off = 0; const cuts = el.tagName === 'TABLE' ? Array.from(el.querySelectorAll('tr')).map(tr => (tr.offsetTop + tr.offsetHeight) * 2) : [];
+          while (off < c.height) { const avail = (LIM - y) / scale * 2; let hpx = Math.min(avail, c.height - off);
+            if (off + hpx < c.height && cuts.length) { const ok = cuts.filter(b => b > off + 10 && b <= off + avail); if (ok.length) hpx = ok[ok.length - 1] - off; } const sl = document.createElement('canvas'); sl.width = c.width; sl.height = hpx;
+            sl.getContext('2d').drawImage(c, 0, -off); doc.addImage(sl.toDataURL('image/jpeg', 0.92), 'JPEG', M, y, CW, hpx / 2 * scale); off += hpx;
+            if (off < c.height) { foot(); doc.addPage(); page++; y = M; } else y += hpx / 2 * scale + 2; }
         } else { doc.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', M, y, CW, hmm); y += hmm + 2; }
       }
       foot(); doc.save(fname + '.pdf');

@@ -8,15 +8,15 @@
 <link rel="icon" href="img/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="theme-color" content="#0b5d55">
-<link rel="stylesheet" href="css/dadus.css?v=20261209e">
+<link rel="stylesheet" href="css/dadus.css?v=20261210a">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts-gl@2.0.9/dist/echarts-gl.min.js"></script>
-<script src="config.js?v=20261209e"></script>
-<script src="js/bridge.js?v=20261209e"></script>
+<script src="config.js?v=20261210a"></script>
+<script src="js/bridge.js?v=20261210a"></script>
 </head>
 <body>
 <header class="top">
@@ -27,6 +27,7 @@
     <button data-v="rel">📄 Relatóriu</button>
     <button data-v="info">📈 Infografiku</button>
     <button data-v="gal">🖼️ Galeria</button>
+    <button data-v="rej" data-admin>📝 Rejistu</button>
     <button data-v="jera">⚡ Jera Automátiku</button>
     <button data-v="lixu" data-admin>🗑️ Lixu</button>
     <button data-v="seg" data-admin>🔒 Seguransa Drive</button>
@@ -43,7 +44,6 @@
       <span style="--x:58%;--y:80%;--d:-2s">⚛</span><span style="--x:75%;--y:22%;--d:-5s">e=mc²</span><span style="--x:88%;--y:60%;--d:-8s">∞</span>
       <span style="--x:12%;--y:45%;--d:-9s">🧪</span><span style="--x:66%;--y:48%;--d:-4s">🔭</span><span style="--x:32%;--y:88%;--d:-7s">📐</span><span style="--x:92%;--y:88%;--d:-1s">🌱</span>
     </div>
-    <img class="lg-lmsm" src="img/lmsm.png" height="96" alt="LMSM">
     <div class="lg-wrap">
       <div class="lg-hero">
         <div class="lg-logos"><img src="img/moe.png" height="64" alt="Ministériu Edukasaun"><img src="img/tlncu.png" height="58" alt="KNTLU"></div>
@@ -66,17 +66,22 @@
 
   <!-- DASHBOARD -->
   <section id="v-dash" hidden>
-    <div class="bar"><h2>Dashboard LMSM</h2><label>Tinan <select id="dTinan"></select></label><button id="dReload">↻ Atualiza</button><span class="sp"></span><button id="d3d" class="tog" title="Troka 3D / 2D">🧊 3D</button></div>
+    <div class="bar"><h2>Dashboard LMSM</h2><label>Tinan <select id="dTinan"></select></label><label>Lian <select id="dLang"><option value="tet">Tetun</option><option value="en">English</option></select></label><button id="dReload">↻ Atualiza</button><span class="sp"></span><button id="dShow" class="pri" title="Aprezentasaun ekran tomak">▶ Aprezenta</button><button id="d3d" class="tog" title="Troka 3D / 2D">🧊 3D</button></div>
     <div id="dKpi" class="kpis"></div>
     <div id="dChips" class="chips"></div>
     <div class="grid2">
-      <div class="card ch"><h3>Istória LMSM – projetu no partisipante kada tinan</h3><small class="hint">Klik atu filtra · dada atu roda</small><canvas id="cIst" height="220"></canvas></div>
-      <div class="card ch"><h3>Projetu tuir rezultadu</h3><small class="hint">Klik atu filtra · dada atu roda</small><canvas id="cRez" height="220"></canvas></div>
-      <div class="card ch"><h3>Projetu tuir dixiplina</h3><small class="hint">Klik atu filtra · dada atu roda</small><canvas id="cDix" height="220"></canvas></div>
-      <div class="card ch"><h3>Partisipante tuir kategoria</h3><small class="hint">Klik atu filtra · dada atu roda</small><canvas id="cKat" height="220"></canvas></div>
-      <div class="card ch"><h3>Kanorin tuir seksu</h3><small class="hint">Klik atu filtra · dada atu roda</small><canvas id="cSex" height="220"></canvas></div>
-      <div class="card ch"><h3>Projetu tuir munisípiu</h3><small class="hint">Klik atu filtra · dada atu roda</small><canvas id="cMun" height="220"></canvas></div>
+      <div class="card ch"><h3>Istória LMSM – projetu no partisipante kada tinan</h3><small class="hint">Klik atu filtra · dada atu roda</small><canvas id="cIst" height="220"></canvas><p class="interp" data-k="ist"></p></div>
+      <div class="card ch"><h3>Projetu tuir rezultadu</h3><small class="hint">Klik atu filtra · dada atu roda</small><canvas id="cRez" height="220"></canvas><p class="interp" data-k="rez"></p></div>
+      <div class="card ch"><h3>Projetu tuir dixiplina</h3><small class="hint">Klik atu filtra · dada atu roda</small><canvas id="cDix" height="220"></canvas><p class="interp" data-k="dix"></p></div>
+      <div class="card ch"><h3>Partisipante tuir kategoria</h3><small class="hint">Klik atu filtra · dada atu roda</small><canvas id="cKat" height="220"></canvas><p class="interp" data-k="kat"></p></div>
+      <div class="card ch"><h3>Kanorin tuir seksu</h3><small class="hint">Klik atu filtra · dada atu roda</small><canvas id="cSex" height="220"></canvas><p class="interp" data-k="sex"></p></div>
+      <div class="card ch"><h3>Projetu tuir munisípiu</h3><small class="hint">Klik atu filtra · dada atu roda</small><canvas id="cMun" height="220"></canvas><p class="interp" data-k="mun"></p></div>
     </div>
+    <div class="grid2 two">
+      <div class="card ana"><h3>📝 Análize dadus automátiku</h3><small class="hint" id="dAnaSub"></small><div id="dAna"></div></div>
+      <div class="card ana"><h3>💡 Rekomendasaun</h3><small class="hint">Kalkula husi dadus filtru agora</small><div id="dRec"></div></div>
+    </div>
+    <div class="card"><div class="bar"><h3>🔎 Lista projetu (tuir filtru)</h3><input id="dLBusk" placeholder="🔎 Buka títulu, eskola…"><span class="muted" id="dLInfo"></span><span class="sp"></span><button id="dLXls" class="pri">⬇ Excel</button></div><div id="dList" class="tblwrap"></div></div>
     <div class="card"><div class="bar"><h3>Edisaun LMSM hotu</h3><input id="dBusk" placeholder="🔎 Filtra (tinan, fatin, tema…)"><label class="verbox"><input type="checkbox" id="dVazio"> Hatudu tinan laiha dadus</label><span class="muted">Klik títulu kolúna atu hatama tuir orden · klik liña atu filtra tinan</span></div><div id="dIst" class="tblwrap"></div></div>
   </section>
 
@@ -100,7 +105,7 @@
 
   <!-- RELATÓRIU -->
   <section id="v-rel" hidden>
-    <div class="bar"><h2>Relatóriu</h2><label>Tinan <select id="rTinan"></select></label>
+    <div class="bar"><h2>Relatóriu</h2><label>Tinan <select id="rTinan"></select></label><label>Lian <select id="rLang"><option value="tet">Tetun</option><option value="en">English</option></select></label>
       <button id="rGera" class="pri">Gera</button><button id="rWord" class="pri">⬇ Word (.docx)</button><button id="rPdf" class="pri">⬇ PDF</button><button id="rPrint">🖨 Imprime</button><button id="rDrive" data-admin>☁ Rai PDF iha Drive</button></div>
     <article id="rDoc" class="doc"></article>
   </section>
@@ -111,6 +116,22 @@
       <label>Formatu <select id="iFmt"><option value="v">Vertikál (A4)</option><option value="h">Orizontál (16:9)</option><option value="s">Kuadradu (sosiál)</option></select></label>
       <button id="iGera" class="pri">Gera</button><button id="iPng">⬇ PNG</button></div>
     <div class="infowrap"><div id="iCanvas" class="info v"></div></div>
+  </section>
+
+  <!-- REJISTU (formuláriu públiku) -->
+  <section id="v-rej" hidden>
+    <div class="bar"><h2>📝 Formuláriu Rejistrasaun</h2><span id="rjEstadu"></span><span class="sp"></span><button id="rjRef">↻ Atualiza</button><button id="rjXls">⬇ Excel</button></div>
+    <div class="card"><h3>Konfigurasaun</h3><div class="rjcfg">
+      <label>Tinan LMSM <input id="rjTinan" type="number" min="2024" max="2100"></label>
+      <label class="verbox"><input type="checkbox" id="rjLoke"> Loke ba públiku</label>
+      <label>Data taka <input id="rjTaka" type="date"></label>
+      <label class="wide">Tema (UNESCO) <input id="rjTema" maxlength="150" placeholder="Tema Loron Mundiál Siénsia tinan ne'e"></label>
+      <button id="rjKonfig" class="pri">💾 Rai konfigurasaun</button></div>
+      <p class="muted">Link públiku formuláriu: <a id="rjLink" target="_blank" rel="noopener"></a> <button id="rjCopy">📋 Kopia</button> – fahe ba eskola liuhusi WhatsApp / Facebook.</p></div>
+    <div class="card"><div class="bar"><select id="rjFiltru"><option value="">Status hotu</option><option>Foun</option><option>Haree</option><option>Aprova</option><option>Rejeita</option></select>
+      <label class="verbox"><input type="checkbox" id="rjSoTinan" checked> Tinan ne'e de'it</label><input id="rjBusk" placeholder="🔎 Buka kódigu, eskola, títulu…"><span class="muted" id="rjSum"></span><span class="sp"></span>
+      <button id="rjHaree">👁 Marka "Haree"</button><button id="rjRejeita" class="danger">✖ Rejeita</button><button id="rjAprova" class="pri">✔ Aprova → Sentru Dadus</button></div>
+      <div id="rjTbl" class="tblwrap"></div></div>
   </section>
 
   <!-- GALERIA -->
@@ -134,16 +155,16 @@
 
   <!-- JERA AUTOMÁTIKU -->
   <section id="v-jera" hidden>
-    <div class="bar"><h2>⚡ Jera Automátiku</h2><label>Tinan <select id="jTinan"></select></label><span class="muted" id="jStatus"></span></div>
+    <div class="bar"><h2>⚡ Jera Automátiku</h2><label>Tinan <select id="jTinan"></select></label><label>Lian <select id="jLang"><option value="tet">Tetun</option><option value="en">English</option></select></label><span class="muted" id="jStatus"></span></div>
     <p class="muted">Hili tinan, depois klik. Sistema uza dadus iha Sentru Dadus no foto iha Galeria, ho logo Ministériu Edukasaun, KNTLU, LMSM no parseiru sira.</p>
     <div class="jcards">
       <div class="jc"><i>📄</i><b>Relatóriu</b><p>Relatóriu kompletu ho gráfiku no tabela. Word (.docx) atu hadia / aumenta informasaun, ka PDF.</p><div><button data-j="rel">Haree</button><button data-j="relword" class="pri">⬇ Word</button><button data-j="relpdf2" class="pri">⬇ PDF</button></div></div>
       <div class="jc"><i>📊</i><b>Dashboard</b><p>Gráfiku hotu ba tinan ne'e; rai hanesan imajen.</p><div><button data-j="dash">Haree</button><button data-j="dashpng" class="pri">⬇ PNG</button></div></div>
       <div class="jc"><i>📈</i><b>Infografiku</b><p>Infografiku vertikál / orizontál / sosiál.</p><div><button data-j="info" class="pri">⬇ PNG</button></div></div>
-      <div class="jc"><i>📽️</i><b>Aprezentasaun</b><p>PowerPoint ho logo, rezumu, gráfiku (bele hadia), projetu pasa no foto.</p><div><button data-j="pptx" class="pri">⬇ PowerPoint</button></div></div>
+      <div class="jc"><i>📽️</i><b>Aprezentasaun</b><p>PowerPoint ho logo, rezumu, gráfiku (bele hadia), projetu pasa no foto.</p><div><button data-j="show" class="pri">▶ Aprezenta (ekran tomak)</button><button data-j="pptx">⬇ PowerPoint</button></div></div>
       <div class="jc"><i>🎬</i><b>Vídeo</b><p>Vídeo kurtu husi foto Galeria ka foto / vídeo husi komputadór, ho dadus no logo.</p><div><button data-j="vid" class="pri">Prepara vídeo</button></div></div>
       <div class="jc"><i>📚</i><b>Lista Tópiku</b><p>Lista projetu tuir rezultadu (booklet) – imprime ka rai PDF.</p><div><button data-j="lista">🖨 Imprime</button><button data-j="listaword" class="pri">⬇ Word</button><button data-j="listapdf" class="pri">⬇ PDF</button></div></div>
-      <div class="jc"><i>🗂️</i><b>Dadus CSV</b><p>Esporta dadus hotu tinan ne'e (Excel bele loke).</p><div><button data-j="csv" class="pri">⬇ CSV</button></div></div>
+      <div class="jc"><i>🗂️</i><b>Dadus Excel</b><p>Dadus hotu tinan ne'e iha Excel (sheet ida kada kolesaun, ho análize) ka CSV.</p><div><button data-j="xlsx" class="pri">⬇ Excel</button><button data-j="csv">⬇ CSV</button></div></div>
     </div>
     <div id="jVid" class="card" hidden>
       <h3>🎬 Kria vídeo</h3>
@@ -222,10 +243,14 @@
 <div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
-<script src="js/eksporta.js?v=20261209e"></script>
-<script src="js/grafiku3d.js?v=20261209e"></script>
-<script src="js/dadus.js?v=20261209e"></script>
-<script src="js/dadus-media.js?v=20261209e"></script>
-<script src="js/versaun.js?v=20261209e"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script src="js/analiza.js?v=20261210a"></script>
+<script src="js/eksporta.js?v=20261210a"></script>
+<script src="js/grafiku3d.js?v=20261210a"></script>
+<script src="js/dadus.js?v=20261210a"></script>
+<script src="js/dadus-media.js?v=20261210a"></script>
+<script src="js/aprezenta.js?v=20261210a"></script>
+<script src="js/rejistu-admin.js?v=20261210a"></script>
+<script src="js/versaun.js?v=20261210a"></script>
 </body>
 </html>

@@ -154,7 +154,7 @@
     const cp = cnt(hist.P, r => String(r.tinan)), ca = cnt(hist.A, r => String(r.tinan)), dim = (c, y) => !yr || y === yr ? c : c + '55';
     if (use3d()) {
       const T = window.LMSM_3D;
-      T.bars(box3('cIst'), ys, [{ name: 'Projetu', values: ys.map(y => cp[y] || 0), color: PALETTE[0] }, { name: 'Partisipante', values: ys.map(y => ca[y] || 0), color: PALETTE[2] }], { sel: yr, onClick: v => pick('tinan', v) });
+      T.cols(box3('cIst'), ys, [{ name: 'Projetu', values: ys.map(y => cp[y] || 0), color: PALETTE[0] }, { name: 'Partisipante', values: ys.map(y => ca[y] || 0), color: PALETTE[2] }], { sel: yr, onClick: v => pick('tinan', v) });
       const p3 = (id, o, k) => T.pie(box3(id), sorted(o), PALETTE, { sel: f[k], onClick: v => pick(k, v) });
       const b3 = (id, o, k) => { const e = sorted(o).slice(0, 15); if (e.length > 6) T.hbars(box3(id), e.map(x => x[0]), e.map(x => x[1]), PALETTE, { sel: f[k], onClick: v => pick(k, v) }); else T.bars(box3(id), e.map(x => x[0]), [{ name: 'Totál', values: e.map(x => x[1]), colors: PALETTE }], { sel: f[k], onClick: v => pick(k, v) }); };
       p3('cRez', cnt(P, r => r.rezultadu || '–'), 'rezultadu'); b3('cDix', cnt(P, r => dixN(r.dixiplina)), 'dixiplina');
@@ -166,12 +166,36 @@
       pie('cRez', cnt(P, r => r.rezultadu || '–'), 'rezultadu'); bars('cDix', cnt(P, r => dixN(r.dixiplina)), 'dixiplina');
       pie('cKat', cnt(A, r => r.kategoria || '–'), 'kategoria'); pie('cSex', cnt(kan, r => r.seksu || '–'), 'seksu'); bars('cMun', cnt(P, r => r.munisipiu || '–'), 'munisipiu');
     }
-    countUp();
+    countUp(); renderAna(P, A, yr);
     // tabela edisaun
     const sv = $('#dVazio').checked, q = nk($('#dBusk').value);
     let rows = d.istoria.filter(r => sv || r.projetu || r.partisipante).filter(r => !q || nk([r.tinan, r.fatin, r.munisipiu, r.tema].join(' ')).indexOf(q) > -1)
       .map(r => [r.tinan, r.fatin, r.munisipiu, r.tema, r.projetu || 0, r.pasa || 0, r.partisipante || 0, r.eskola || 0, r.suksesu || 0]);
     tableS('#dIst', ['Tinan', 'Fatin', 'Munisípiu', 'Tema', 'Projetu', 'PASA', 'Partisipante', 'Eskola', 'Suksesu int.'], rows, { k: 0, dir: -1 }, r => pick('tinan', r[0]));
+  }
+  // Interpretasaun, análize no lista projetu (tuir filtru agora)
+  function renderAna(P, A, yr) {
+    const AN = window.LMSM_A; if (!AN) return;
+    const lang = $('#dLang').value || 'tet', r = AN.analyze({ P, A, E: S.dashAll.istoria, t: yr || '', lang });
+    const map = { ist: r.notes.ist, rez: r.notes.rez, dix: [r.notes.dix, r.notes.niv].filter(Boolean).join(' '), kat: r.notes.kat, sex: r.notes.sex, mun: r.notes.mun };
+    $$('.interp').forEach(el => { el.textContent = map[el.dataset.k] ? '📝 ' + map[el.dataset.k] : ''; });
+    const act = Object.keys(S.f).filter(k => S.f[k]).map(k => (FLBL[k] || k) + ': ' + S.f[k]);
+    $('#dAnaSub').textContent = (lang === 'en' ? 'Based on: ' : 'Baze: ') + (act.length ? act.join(' · ') : (lang === 'en' ? 'all data' : 'dadus hotu'));
+    $('#dAna').innerHTML = r.findings.length ? '<ul>' + r.findings.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' + (r.conclusion ? '<div class="concl">' + esc(r.conclusion) + '</div>' : '') : '<p class="muted">–</p>';
+    $('#dRec').innerHTML = r.recs.length ? '<ul>' + r.recs.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '<p class="muted">' + (lang === 'en' ? 'No specific recommendation for this selection.' : 'Laiha rekomendasaun espesífiku ba filtru ne\'e.') + '</p>';
+    S.listP = P; renderList();
+  }
+  function renderList() {
+    const q = nk($('#dLBusk').value), P = (S.listP || []).filter(p => !q || nk([p.titulu, p.eskola, p.munisipiu, p.dixiplina].join(' ')).indexOf(q) > -1);
+    $('#dLInfo').textContent = P.length + ' projetu';
+    S.listRows = P.map(p => [p.tinan, p.titulu || '', p.eskola || '', p.munisipiu || '', p.nivel || '', dixN(p.dixiplina), p.rezultadu || '']);
+    tableS('#dList', ['Tinan', 'Títulu', 'Eskola', 'Munisípiu', 'Nivel', 'Dixiplina', 'Rezultadu'], S.listRows, { k: 6, dir: 1 });
+  }
+  function listXls() {
+    if (typeof XLSX === 'undefined') throw new Error('Biblioteka Excel seidauk karrega. Refresh pájina.');
+    const ws = XLSX.utils.aoa_to_sheet([['Tinan', 'Títulu', 'Eskola', 'Munisípiu', 'Nivel', 'Dixiplina', 'Rezultadu']].concat(S.listRows || []));
+    ws['!cols'] = [{ wch: 7 }, { wch: 55 }, { wch: 40 }, { wch: 14 }, { wch: 18 }, { wch: 14 }, { wch: 12 }];
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Projetu'); XLSX.writeFile(wb, 'Lista_Projetu_LMSM' + (S.f.tinan ? '_' + S.f.tinan : '') + '.xlsx');
   }
   // 3D / 2D
   function use3d() { if (S.m3 === undefined) { try { S.m3 = localStorage.getItem('lmsm3d') !== '0'; } catch (e) { S.m3 = true; } } $('#d3d').textContent = S.m3 ? '🧊 3D' : '📊 2D'; $('#d3d').classList.toggle('on', S.m3); return S.m3 && window.LMSM_3D && window.LMSM_3D.ok(); }
@@ -379,47 +403,57 @@
 
   // ───────── relatóriu ─────────
   // Relatóriu: modelu ida ba pájina, Word (.docx) no PDF – ho gráfiku klaru
-  async function relModel(t) {
-    const d = await loadDash(t), ist = d.istoria.find(r => String(r.tinan) === String(d.tinan)) || {}, dt = d.detallu, X = window.LMSM_X;
-    let P = []; try { P = (await api('dadusLista', 'Projetu', { tinan: d.tinan })).rows || []; } catch (e) { }
-    const list = o => sorted(o).map(e => [e[0], e[1]]), nMun = Object.keys(dt.munisipiu || {}).filter(k => k && k !== '–').length;
+  async function relModel(t, lang) {
+    lang = lang === 'en' ? 'en' : 'tet'; const L = (tet, en) => lang === 'en' ? en : tet, AN = window.LMSM_A, W = v => AN.tr(v, lang);
+    const d = await loadDash(t), ist = d.istoria.find(r => String(r.tinan) === String(d.tinan)) || {}, X = window.LMSM_X;
+    let P = [], A = []; try { [P, A] = (await Promise.all([api('dadusLista', 'Projetu', { tinan: d.tinan }), api('dadusLista', 'Partisipante', { tinan: d.tinan })])).map(r => r.rows || []); } catch (e) { }
+    const r = AN.analyze({ P, A, E: d.istoria, t: String(d.tinan), lang }), K = r.kpi;
+    const cntW = (rows, fn) => rows.reduce((m, x) => { const k = W(fn(x)); if (k) m[k] = (m[k] || 0) + 1; return m; }, {});
+    const rez = cntW(P, p => p.rezultadu || '–'), dix = cntW(P, p => dixN(p.dixiplina)), niv = cntW(P, p => p.nivel || '–'), kat = cntW(A, a => a.kategoria || '–'),
+      sex = cntW(A.filter(a => a.kategoria === 'Kanorin'), a => a.seksu || '–'), mun = cntW(P, p => p.munisipiu || '–');
+    const list = o => sorted(o).map(e => [e[0], e[1]]), TOT = L('Totál', 'Total');
     const pie = (o, cap) => ({ img: Object.assign(X.chartPng('pie', sorted(o)), { wcm: 13, caption: cap }) });
     const hbar = (o, cap) => ({ img: Object.assign(X.chartPng('hbar', sorted(o).slice(0, 15)), { wcm: 14, caption: cap }) });
-    const ord = { 'MANÁN-NA\'IN': 0, 'TOP 10': 1, 'PASA': 2 };
-    const W = P.filter(p => p.rezultadu in ord).sort((a, b) => ord[a.rezultadu] - ord[b.rezultadu] || (Number(b.pontu) || 0) - (Number(a.pontu) || 0));
-    const H = d.istoria.filter(r => r.projetu || r.partisipante);
+    const ord = { "MANÁN-NA'IN": 0, 'TOP 10': 1, 'PASA': 2 };
+    const Wn = P.filter(p => p.rezultadu in ord).sort((a, b) => ord[a.rezultadu] - ord[b.rezultadu] || String(a.titulu).localeCompare(String(b.titulu)));
+    const H = d.istoria.filter(x => x.projetu || x.partisipante), suk = (d.suksesu || []).filter(x => String(x.tinan) === String(d.tinan));
     const B = [
-      { h2: '1. Rezumu' },
-      { table: { head: ['Projetu', 'Projetu PASA', 'Partisipante', 'Eskola', 'Munisípiu', 'Suksesu int.'], rows: [[ist.projetu || 0, ist.pasa || 0, ist.partisipante || 0, ist.eskola || 0, nMun, ist.suksesu || 0]] } },
-      { p: 'Fatin: ' + ([ist.fatin, ist.munisipiu].filter(Boolean).join(', ') || '–') + '. Tema (UNESCO – Loron Mundiál Siénsia ba Pás no Dezenvolvimentu): ' + (ist.tema || '–') + '.' },
-      d.avaliasaun && String(d.tinan) === String((S.dashAll || {}).tinan) ? { p: 'Avaliasaun júri: tópiku ' + d.avaliasaun.avalia + ' husi ' + d.avaliasaun.topiku + ' avalia ona; ' + d.avaliasaun.pasa + ' PASA.' } : null,
-      { h2: '2. Projetu' },
-      pie(dt.rezultadu, 'Gráfiku 1. Projetu tuir rezultadu'), { table: { head: ['Rezultadu', 'Totál'], rows: list(dt.rezultadu), widths: [70, 30] } },
-      hbar(dt.dixiplina, 'Gráfiku 2. Projetu tuir dixiplina'), { table: { head: ['Dixiplina', 'Totál'], rows: list(dt.dixiplina), widths: [70, 30] } },
-      { table: { head: ['Nivel', 'Totál'], rows: list(dt.nivel), widths: [70, 30] } },
-      { h2: '3. Partisipante' },
-      pie(dt.kategoria, 'Gráfiku 3. Partisipante tuir kategoria'), { table: { head: ['Kategoria', 'Totál'], rows: list(dt.kategoria), widths: [70, 30] } },
-      pie(dt.seksu, 'Gráfiku 4. Kanorin tuir seksu'),
-      hbar(dt.munisipiu, 'Gráfiku 5. Projetu tuir munisípiu'), { table: { head: ['Munisípiu', 'Totál'], rows: list(dt.munisipiu), widths: [70, 30] } },
-      { h2: '4. Projetu pasa (Manán-na\'in, TOP 10, PASA)' },
-      { table: { head: ['Nú.', 'Títulu projetu', 'Eskola', 'Dixiplina', 'Rezultadu'], rows: W.map((p, i) => [i + 1, p.titulu || '', p.eskola || '', p.dixiplina || '', p.rezultadu + (p.pontu ? ' (' + p.pontu + ')' : '')]), widths: [6, 44, 26, 12, 12] } },
-      { h2: '5. Suksesu internasionál' },
-      { table: { head: ['Tinan', 'Kompetisaun', 'Fatin', 'Partisipante', 'Prémiu'], rows: (d.suksesu || []).map(x => [String(x.tinan), x.kompetisaun, x.fatin, x.partisipante, x.premiu]) } },
-      { h2: '6. Istória LMSM' },
-      H.length ? { img: Object.assign(X.chartPng('bar', H.map(r => [String(r.tinan), r.projetu]), { series: [{ name: 'Projetu', values: H.map(r => r.projetu), color: PALETTE[0] }, { name: 'Partisipante', values: H.map(r => r.partisipante), color: PALETTE[2] }] }), { wcm: 15, caption: 'Gráfiku 6. Projetu no partisipante kada tinan' }) } : null,
-      { table: { head: ['Tinan', 'Fatin', 'Munisípiu', 'Tema', 'Projetu', 'Partisipante'], rows: d.istoria.filter(r => r.projetu || r.partisipante).map(r => [String(r.tinan), r.fatin, r.munisipiu, r.tema, r.projetu, r.partisipante]), widths: [8, 24, 12, 34, 10, 12] } },
-      { h2: '7. Konkluzaun no rekomendasaun' },
-      { p: '(Hakerek konkluzaun, lisaun aprende no rekomendasaun ba LMSM tinan oin iha ne\'e.)' }
-    ].filter(Boolean);
-    return { title: 'RELATÓRIU LMSM ' + (d.tinan || ''), sub: ['Selebrasaun Loron Mundiál Siénsia no Matemátika', 'Komisaun Nasionál Timor-Leste ba UNESCO – Divizaun Siénsia (SESIM)'],
-      blocks: B, foot: 'Gera automátiku husi Sentru Dadus LMSM · ' + (d.atualiza || '') };
+      { h2: L('1. Introdusaun', '1. Introduction') },
+      { p: L(`Selebrasaun Loron Mundiál Siénsia no Matemátika (LMSM) ${d.tinan} hala'o iha ${[ist.fatin, ist.munisipiu].filter(Boolean).join(', ') || '–'}, ho tema UNESCO ba Loron Mundiál Siénsia ba Pás no Dezenvolvimentu: “${ist.tema || '–'}”. Relatóriu ne'e aprezenta rezultadu prinsipál, análize dadus no rekomendasaun.`,
+        `The ${d.tinan} Celebration of World Science and Mathematics Day (LMSM) was held at ${[ist.fatin, ist.munisipiu].filter(Boolean).join(', ') || '–'}, under the UNESCO World Science Day for Peace and Development theme “${ist.tema || '–'}”. This report presents the main results, data analysis and recommendations.`) },
+      { h2: L('2. Rezumu', '2. Summary') },
+      { table: { head: [L('Projetu rejistu', 'Registered projects'), L('Avalia husi júri', 'Evaluated by jury'), L('Projetu pasa', 'Passed projects'), L('Partisipante', 'Participants'), L('Eskola', 'Schools'), L('Munisípiu', 'Municipalities')],
+        rows: [[K.projetu, K.avalia, K.pasa, K.partisipante, K.eskola, K.munisipiu]] } },
+      { p: r.conclusion },
+      { h2: L('3. Rezultadu projetu', '3. Project results') },
+      pie(rez, L('Gráfiku 1. Projetu tuir rezultadu', 'Figure 1. Projects by result')), { table: { head: [L('Rezultadu', 'Result'), TOT], rows: list(rez), widths: [70, 30] } }, { p: r.notes.rez },
+      { h2: L('4. Dixiplina no nivel', '4. Disciplines and levels') },
+      hbar(dix, L('Gráfiku 2. Projetu tuir dixiplina', 'Figure 2. Projects by discipline')), { table: { head: [L('Dixiplina', 'Discipline'), TOT], rows: list(dix), widths: [70, 30] } }, { p: r.notes.dix },
+      { table: { head: [L('Nivel', 'Level'), TOT], rows: list(niv), widths: [70, 30] } }, { p: r.notes.niv },
+      { h2: L('5. Partisipante', '5. Participants') },
+      pie(kat, L('Gráfiku 3. Partisipante tuir kategoria', 'Figure 3. Participants by category')), { table: { head: [L('Kategoria', 'Category'), TOT], rows: list(kat), widths: [70, 30] } }, { p: r.notes.kat },
+      pie(sex, L('Gráfiku 4. Kanorin tuir seksu', 'Figure 4. Students by sex')), { p: r.notes.sex },
+      { h2: L('6. Kobertura jeográfiku no eskola', '6. Geographic coverage and schools') },
+      hbar(mun, L('Gráfiku 5. Projetu tuir munisípiu', 'Figure 5. Projects by municipality')), { table: { head: [L('Munisípiu', 'Municipality'), TOT], rows: list(mun), widths: [70, 30] } }, { p: r.notes.mun }, { p: r.notes.esk },
+      { h2: L("7. Projetu ne'ebé pasa", '7. Projects that passed') },
+      { table: { head: [L('Nú.', 'No.'), L('Títulu projetu', 'Project title'), L('Eskola', 'School'), L('Dixiplina', 'Discipline'), L('Rezultadu', 'Result')], rows: Wn.map((p, i) => [i + 1, p.titulu || '', p.eskola || '', W(dixN(p.dixiplina)), W(p.rezultadu)]), widths: [6, 46, 28, 10, 10] } },
+      suk.length ? { h2: L('8. Suksesu internasionál', '8. International achievements') } : null,
+      suk.length ? { table: { head: [L('Kompetisaun', 'Competition'), L('Fatin', 'Venue'), L('Partisipante', 'Participants'), L('Prémiu', 'Award')], rows: suk.map(x => [x.kompetisaun, x.fatin, x.partisipante, x.premiu]) } } : null,
+      { h2: L((suk.length ? '9' : '8') + '. Tendénsia LMSM', (suk.length ? '9' : '8') + '. LMSM trends') },
+      H.length > 1 ? { img: Object.assign(X.chartPng('bar', H.map(x => [String(x.tinan), x.projetu]), { series: [{ name: L('Projetu', 'Projects'), values: H.map(x => x.projetu), color: PALETTE[0] }, { name: L('Partisipante', 'Participants'), values: H.map(x => x.partisipante), color: PALETTE[2] }] }), { wcm: 15, caption: L('Gráfiku 6. Projetu no partisipante kada tinan', 'Figure 6. Projects and participants per year') }) } : null,
+      { p: r.notes.ist },
+      { h2: L((suk.length ? '10' : '9') + '. Konkluzaun no rekomendasaun', (suk.length ? '10' : '9') + '. Conclusion and recommendations') },
+      { p: r.conclusion }
+    ].concat(r.recs.map((x, i) => ({ p: (i + 1) + '. ' + x }))).filter(b => b && (!('p' in b) || b.p));
+    return { title: L('RELATÓRIU LMSM ', 'LMSM REPORT ') + (d.tinan || ''), sub: [L('Selebrasaun Loron Mundiál Siénsia no Matemátika', 'Celebration of World Science and Mathematics Day'), L('Komisaun Nasionál Timor-Leste ba UNESCO – Divizaun Siénsia (SESIM)', 'Timor-Leste National Commission for UNESCO – Science Division (SESIM)')],
+      blocks: B, foot: '', lang };
   }
   async function geraRel() {
     const t = $('#rTinan').value; await window.LMSM_X.logos();
-    S.relM = await relModel(t); $('#rDoc').innerHTML = window.LMSM_X.html(S.relM);
+    S.relM = await relModel(t, $('#rLang').value); $('#rDoc').innerHTML = window.LMSM_X.html(S.relM);
   }
-  async function relWord() { if (!S.relM || String(S.relM.title).indexOf($('#rTinan').value) < 0) await geraRel(); await window.LMSM_X.docx(S.relM, 'Relatoriu_LMSM_' + $('#rTinan').value); toast('Word (.docx) download ona – loke iha Microsoft Word atu hadia.'); }
-  async function relPdf() { if (!S.relM || String(S.relM.title).indexOf($('#rTinan').value) < 0) await geraRel(); await window.LMSM_X.pdf(S.relM, 'Relatoriu_LMSM_' + $('#rTinan').value); toast('PDF download ona.'); }
+  async function relWord() { if (!S.relM || String(S.relM.title).indexOf($('#rTinan').value) < 0 || S.relM.lang !== $('#rLang').value) await geraRel(); await window.LMSM_X.docx(S.relM, (S.relM.lang === 'en' ? 'Report_LMSM_' : 'Relatoriu_LMSM_') + $('#rTinan').value); toast('Word (.docx) download ona – loke iha Microsoft Word atu hadia.'); }
+  async function relPdf() { if (!S.relM || String(S.relM.title).indexOf($('#rTinan').value) < 0 || S.relM.lang !== $('#rLang').value) await geraRel(); await window.LMSM_X.pdf(S.relM, (S.relM.lang === 'en' ? 'Report_LMSM_' : 'Relatoriu_LMSM_') + $('#rTinan').value); toast('PDF download ona.'); }
   async function relDrive() {
     if (!$('#rDoc').innerHTML.trim()) await geraRel();
     await busy($('#rDrive'), async () => {
@@ -476,14 +510,14 @@
   $('#sai').onclick = logout;
   $$('#nav button').forEach(b => { b.onclick = () => show(b.dataset.v); });
   $('#dTinan').onchange = () => { S.f.tinan = $('#dTinan').value; renderDash(); }; $('#dReload').onclick = e => busy(e.target, () => loadDashView(true));
-  $('#dVazio').onchange = renderDash; $('#d3d').onclick = () => { S.m3 = !S.m3; try { localStorage.setItem('lmsm3d', S.m3 ? '1' : '0'); } catch (e) { } renderDash(); }; $('#dBusk').oninput = renderDash;
+  $('#dVazio').onchange = renderDash; $('#dLang').onchange = renderDash; $('#dShow').onclick = e => busy(e.target, () => window.LMSM_AP.open(S.f.tinan || (S.dashAll && S.dashAll.tinan) || '', $('#dLang').value)); $('#dLBusk').oninput = renderList; $('#dLXls').onclick = e => busy(e.target, async () => listXls()); $('#d3d').onclick = () => { S.m3 = !S.m3; try { localStorage.setItem('lmsm3d', S.m3 ? '1' : '0'); } catch (e) { } renderDash(); }; $('#dBusk').oninput = renderDash;
   $('#kCol').onchange = () => busy(null, loadDadus); $('#kTinan').onchange = () => busy(null, loadDadus); $('#kBusk').oninput = renderDadus;
   $('#kFoun').onclick = () => openForm(null); $('#fNext').onclick = e => { e.preventDefault(); saveForm(null, true); };
   $('#kVer').onchange = renderDadus; $('#fForm').onsubmit = saveForm; $('#fForm').querySelector('[value=cancel]').onclick = () => $('#dlgForm').close();
   $('#kDel').onclick = delSel; $('#kExp').onclick = expCsv; $('#kDrive').onclick = toDrive;
   $('#kImp').onclick = openImp; $('#impFile').onchange = readImp; $('#impGo').onclick = doImp; $('#impTpl').onclick = tplCsv;
   $('#xRest').onclick = e => lixuAct('rest', e.target); $('#xDel').onclick = e => lixuAct('del', e.target);
-  $('#rGera').onclick = e => busy(e.target, geraRel); $('#rWord').onclick = e => busy(e.target, relWord); $('#rPdf').onclick = e => busy(e.target, relPdf); $('#rPrint').onclick = async () => { if (!$('#rDoc').innerHTML.trim()) await geraRel(); window.print(); }; $('#rDrive').onclick = relDrive;
+  $('#rGera').onclick = e => busy(e.target, geraRel); $('#rLang').onchange = () => { if (S.relM) busy(null, geraRel); }; $('#rWord').onclick = e => busy(e.target, relWord); $('#rPdf').onclick = e => busy(e.target, relPdf); $('#rPrint').onclick = async () => { if (!$('#rDoc').innerHTML.trim()) await geraRel(); window.print(); }; $('#rDrive').onclick = relDrive;
   $('#iGera').onclick = e => busy(e.target, geraInfo); $('#iPng').onclick = infoPng;
   $('#sCek').onclick = segCek; $('#sTaka').onclick = segTaka;
 

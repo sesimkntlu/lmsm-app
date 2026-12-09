@@ -128,7 +128,7 @@
   function galTab(t) { G.tab = t; $$('#gTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); $('#gFotoBox').hidden = t !== 'foto'; $('#gVidBox').hidden = t !== 'vid'; if (t === 'vid') busy(null, () => vidLoad()); }
 
   // ═════════════ ⚡ JERA AUTOMÁTIKU ═════════════
-  const jT = () => $('#jTinan').value;
+  const jT = () => $('#jTinan').value, jL = () => ($('#jLang') && $('#jLang').value) || 'tet', LL = (tet, en) => jL() === 'en' ? en : tet;
   async function dashFor(t) { if (!S.dash || String(S.dash.tinan) !== String(t)) await D.loadDash(t); return S.dash; }
   function istFor(d) { return d.istoria.find(r => String(r.tinan) === String(d.tinan)) || {}; }
   async function projetuFor(t) { try { return (await api('dadusLista', 'Projetu', { tinan: t })).rows || []; } catch (e) { return []; } }
@@ -165,6 +165,10 @@
     const d = await dashFor(t), ist = istFor(d), dt = d.detallu, L = await logos(), P = await projetuFor(t);
     jStatus('Foti foto husi Galeria…'); const F = await fotoFor(t, 6, 1280);
     jStatus('Kria slide…');
+    const AN = window.LMSM_A, TW = v => AN.tr(v, jL()); let AP = []; try { AP = (await api('dadusLista', 'Partisipante', { tinan: t })).rows || []; } catch (e) { }
+    const RA = AN.analyze({ P, A: AP, E: d.istoria, t: String(t), lang: jL() });
+    const tw = o => { const n = {}; Object.keys(o || {}).forEach(k => { const w = TW(k); n[w] = (n[w] || 0) + o[k]; }); return n; };
+    const note = (s, txt, y) => { if (txt) s.addText(txt, { x: 0.5, y: y || 6.45, w: 12.3, h: 0.55, fontSize: 12, italic: true, color: '2B3A36', fill: { color: 'F3FAF8' }, margin: 6 }); };
     const pp = new PptxGenJS(); pp.layout = 'LAYOUT_WIDE'; pp.author = 'KNTLU – Divizaun Siénsia (SESIM)'; pp.title = 'LMSM ' + t;
     const C = { br: '0B5D55', ol: '808000', go: 'C99A2E', ink: '1D2B28', mu: '5A6B67', bg: 'EEF3F1' }, PAL = D.PALETTE.map(x => x.slice(1));
     const W = 13.333;
@@ -177,7 +181,7 @@
       s.addText(title, { x: 2.2, y: 0.12, w: 9.2, h: 0.7, fontSize: 24, bold: true, color: 'FFFFFF', fontFace: 'Calibri' });
       s.addShape(pp.ShapeType.rect, { x: W - 1.0, y: 0.08, w: 0.8, h: 0.8, fill: { color: 'FFFFFF' }, rectRadius: 0.08 });   // LMSM (kantu loos)
       await logoAt(s, L.lmsm, W - 0.86, 0.11, 0.74);
-      s.addText('LMSM ' + t + ' · KNTLU – Divizaun Siénsia (SESIM)', { x: 0.5, y: 7.05, w: 8, h: 0.3, fontSize: 10, color: C.mu });
+      s.addText('LMSM ' + t + LL(' · KNTLU – Divizaun Siénsia (SESIM)', ' · TLNCU – Science Division (SESIM)'), { x: 0.5, y: 7.05, w: 8, h: 0.3, fontSize: 10, color: C.mu });
     }
     const chartData = (o, n) => { const e = D.sorted(o).slice(0, n || 10); return [{ name: 'Totál', labels: e.map(x => x[0]), values: e.map(x => x[1]) }]; };
     const lbl = { showValue: true, dataLabelColor: C.ink, dataLabelFontSize: 11, catAxisLabelFontSize: 11, valAxisLabelFontSize: 10, showLegend: false };
@@ -188,61 +192,65 @@
     await logoAt(s, L.moe, 0.6, 0.45, 1.25); await logoAt(s, L.tlncu, 2.0, 0.5, 1.15);
     if (L.lmsm) { const z = await imgSize(L.lmsm); s.addImage({ data: L.lmsm, x: W - 0.6 - 1.45 * z.w / z.h, y: 0.35, h: 1.45, w: 1.45 * z.w / z.h }); }
     s.addText('LMSM ' + t, { x: 0.6, y: 2.0, w: 12, h: 1.1, fontSize: 54, bold: true, color: C.br });
-    s.addText('Selebrasaun Loron Mundiál Siénsia no Matemátika', { x: 0.6, y: 3.05, w: 12, h: 0.6, fontSize: 24, color: C.ink });
-    if (ist.tema) s.addText('Tema UNESCO: “' + ist.tema + '”', { x: 0.6, y: 3.7, w: 12, h: 0.9, fontSize: 18, italic: true, color: C.ol });
+    s.addText(LL('Selebrasaun Loron Mundiál Siénsia no Matemátika', 'Celebration of World Science and Mathematics Day'), { x: 0.6, y: 3.05, w: 12, h: 0.6, fontSize: 24, color: C.ink });
+    if (ist.tema) s.addText(LL('Tema UNESCO: “', 'UNESCO theme: “') + ist.tema + '”', { x: 0.6, y: 3.7, w: 12, h: 0.9, fontSize: 18, italic: true, color: C.ol });
     s.addText([ist.fatin, ist.munisipiu].filter(Boolean).join(' · ') || ' ', { x: 0.6, y: 4.6, w: 12, h: 0.5, fontSize: 16, color: C.mu });
-    s.addText('Komisaun Nasionál Timor-Leste ba UNESCO (KNTLU) – Divizaun Siénsia (SESIM)\nho Ministériu Edukasaun', { x: 0.6, y: 5.85, w: 9, h: 1.2, fontSize: 15, color: 'FFFFFF' });
+    s.addText(LL('Komisaun Nasionál Timor-Leste ba UNESCO (KNTLU) – Divizaun Siénsia (SESIM)\nho Ministériu Edukasaun', 'Timor-Leste National Commission for UNESCO (TLNCU) – Science Division (SESIM)\nwith the Ministry of Education'), { x: 0.6, y: 5.85, w: 9, h: 1.2, fontSize: 15, color: 'FFFFFF' });
     const dn = [L.santos, L.bayu].filter(Boolean);
-    if (dn.length) { s.addShape(pp.ShapeType.rect, { x: W - 4.1, y: 5.85, w: 3.6, h: 1.25, fill: { color: 'FFFFFF' }, rectRadius: 0.1 }); s.addText('Ho apoiu husi', { x: W - 4.0, y: 5.88, w: 3.4, h: 0.3, fontSize: 10, color: C.mu });
+    if (dn.length) { s.addShape(pp.ShapeType.rect, { x: W - 4.1, y: 5.85, w: 3.6, h: 1.25, fill: { color: 'FFFFFF' }, rectRadius: 0.1 }); s.addText(LL('Ho apoiu husi', 'Supported by'), { x: W - 4.0, y: 5.88, w: 3.4, h: 0.3, fontSize: 10, color: C.mu });
       let x = W - 3.95; for (const src of dn) { const z = await imgSize(src), h = 0.75, w = Math.min(1.6, h * z.w / z.h); s.addImage({ data: src, x, y: 6.2, w, h: w * z.h / z.w > h ? h : w * z.h / z.w }); x += w + 0.15; } }
     else s.addText('Ho apoiu husi SANTOS · Bayu-Undan', { x: W - 4.6, y: 6.3, w: 4.1, h: 0.4, fontSize: 13, color: 'FFFFFF', align: 'right' });
 
     // 2 – rezumu
-    s = pp.addSlide(); await hdr(s, 'Rezumu LMSM ' + t);
-    const K = [['Projetu', ist.projetu], ['Projetu PASA', ist.pasa], ['Partisipante', ist.partisipante], ['Eskola', ist.eskola], ['Munisípiu', Object.keys(dt.munisipiu || {}).filter(k => k && k !== '–').length]];
+    s = pp.addSlide(); await hdr(s, LL('Rezumu LMSM ', 'LMSM summary ') + t);
+    const K = [[LL('Projetu', 'Projects'), RA.kpi.projetu], [LL('Avalia husi júri', 'Evaluated'), RA.kpi.avalia], [LL('Projetu pasa', 'Passed'), RA.kpi.pasa], [LL('Partisipante', 'Participants'), RA.kpi.partisipante], [LL('Eskola', 'Schools'), RA.kpi.eskola]];
     K.forEach((k, i) => { const x = 0.5 + i * 2.5;
       s.addShape(pp.ShapeType.rect, { x, y: 1.5, w: 2.3, h: 1.7, fill: { color: C.bg }, line: { color: C.br, width: 1 }, rectRadius: 0.1 });
       s.addText(fmt(k[1] || 0), { x, y: 1.65, w: 2.3, h: 0.9, fontSize: 40, bold: true, color: C.br, align: 'center' });
       s.addText(k[0], { x, y: 2.55, w: 2.3, h: 0.5, fontSize: 15, color: C.mu, align: 'center' }); });
-    s.addText([{ text: 'Fatin: ', options: { bold: true } }, { text: [ist.fatin, ist.munisipiu].filter(Boolean).join(', ') || '–' }, { text: '\nTema UNESCO: ', options: { bold: true } }, { text: ist.tema || '–' },
-      { text: '\nSuksesu internasionál: ', options: { bold: true } }, { text: String(ist.suksesu || 0) }], { x: 0.5, y: 3.6, w: 12.3, h: 1.6, fontSize: 16, color: C.ink, valign: 'top' });
+    s.addText([{ text: LL('Fatin: ', 'Venue: '), options: { bold: true } }, { text: [ist.fatin, ist.munisipiu].filter(Boolean).join(', ') || '–' }, { text: LL('\nTema UNESCO: ', '\nUNESCO theme: '), options: { bold: true } }, { text: ist.tema || '–' }],
+      { x: 0.5, y: 3.5, w: 12.3, h: 1.0, fontSize: 16, color: C.ink, valign: 'top' });
+    s.addText(RA.conclusion, { x: 0.5, y: 4.7, w: 12.3, h: 1.4, fontSize: 15, color: C.br, bold: true, fill: { color: 'FFF8E3' }, margin: 10 });
 
     // 3 – rezultadu no dixiplina
-    s = pp.addSlide(); await hdr(s, 'Projetu: rezultadu no dixiplina');
-    s.addText('Projetu tuir rezultadu', { x: 0.5, y: 1.15, w: 6, h: 0.4, fontSize: 16, bold: true, color: C.br });
-    s.addChart(pp.ChartType.doughnut, chartData(dt.rezultadu), { x: 0.4, y: 1.6, w: 6, h: 5.2, chartColors: PAL, showPercent: true, showValue: true, showLegend: true, legendPos: 'b', dataLabelColor: 'FFFFFF', dataLabelFontSize: 12, holeSize: 50 });
-    s.addText('Projetu tuir dixiplina', { x: 6.9, y: 1.15, w: 6, h: 0.4, fontSize: 16, bold: true, color: C.br });
-    s.addChart(pp.ChartType.bar, chartData(dt.dixiplina), Object.assign({ x: 6.8, y: 1.6, w: 6.1, h: 5.2, barDir: 'bar', chartColors: [C.br] }, lbl));
+    s = pp.addSlide(); await hdr(s, LL('Projetu: rezultadu no dixiplina', 'Projects: results and disciplines'));
+    s.addText(LL('Projetu tuir rezultadu', 'Projects by result'), { x: 0.5, y: 1.15, w: 6, h: 0.4, fontSize: 16, bold: true, color: C.br });
+    s.addChart(pp.ChartType.doughnut, chartData(tw(dt.rezultadu)), { x: 0.4, y: 1.6, w: 6, h: 4.7, chartColors: PAL, showPercent: true, showValue: true, showLegend: true, legendPos: 'b', dataLabelColor: 'FFFFFF', dataLabelFontSize: 12, holeSize: 50 });
+    s.addText(LL('Projetu tuir dixiplina', 'Projects by discipline'), { x: 6.9, y: 1.15, w: 6, h: 0.4, fontSize: 16, bold: true, color: C.br });
+    s.addChart(pp.ChartType.bar, chartData(tw(dt.dixiplina)), Object.assign({ x: 6.8, y: 1.6, w: 6.1, h: 4.7, barDir: 'bar', chartColors: [C.br] }, lbl));
+    note(s, RA.notes.rez);
 
     // 4 – partisipante
-    s = pp.addSlide(); await hdr(s, 'Partisipante');
-    s.addText('Tuir kategoria', { x: 0.5, y: 1.15, w: 6, h: 0.4, fontSize: 16, bold: true, color: C.br });
-    s.addChart(pp.ChartType.bar, chartData(dt.kategoria), Object.assign({ x: 0.4, y: 1.6, w: 6.2, h: 5.2, barDir: 'col', chartColors: [C.ol] }, lbl));
-    s.addText('Kanorin tuir seksu', { x: 6.9, y: 1.15, w: 6, h: 0.4, fontSize: 16, bold: true, color: C.br });
-    s.addChart(pp.ChartType.pie, chartData(dt.seksu), { x: 6.8, y: 1.6, w: 6, h: 5.2, chartColors: [C.br, C.go, C.ol], showPercent: true, showValue: true, showLegend: true, legendPos: 'b', dataLabelColor: 'FFFFFF', dataLabelFontSize: 12 });
+    s = pp.addSlide(); await hdr(s, LL('Partisipante', 'Participants'));
+    s.addText(LL('Tuir kategoria', 'By category'), { x: 0.5, y: 1.15, w: 6, h: 0.4, fontSize: 16, bold: true, color: C.br });
+    s.addChart(pp.ChartType.bar, chartData(tw(dt.kategoria)), Object.assign({ x: 0.4, y: 1.6, w: 6.2, h: 4.7, barDir: 'col', chartColors: [C.ol] }, lbl));
+    s.addText(LL('Kanorin tuir seksu', 'Students by sex'), { x: 6.9, y: 1.15, w: 6, h: 0.4, fontSize: 16, bold: true, color: C.br });
+    s.addChart(pp.ChartType.pie, chartData(tw(dt.seksu)), { x: 6.8, y: 1.6, w: 6, h: 4.7, chartColors: [C.br, C.go, C.ol], showPercent: true, showValue: true, showLegend: true, legendPos: 'b', dataLabelColor: 'FFFFFF', dataLabelFontSize: 12 });
 
+    note(s, RA.notes.sex);
     // 5 – munisípiu no istória
-    s = pp.addSlide(); await hdr(s, 'Munisípiu no istória LMSM');
-    s.addText('Projetu tuir munisípiu (' + t + ')', { x: 0.5, y: 1.15, w: 6, h: 0.4, fontSize: 16, bold: true, color: C.br });
-    s.addChart(pp.ChartType.bar, chartData(dt.munisipiu, 13), Object.assign({ x: 0.4, y: 1.6, w: 6.2, h: 5.3, barDir: 'bar', chartColors: [C.go] }, lbl));
-    s.addText('LMSM kada tinan', { x: 6.9, y: 1.15, w: 6, h: 0.4, fontSize: 16, bold: true, color: C.br });
+    s = pp.addSlide(); await hdr(s, LL('Munisípiu no istória LMSM', 'Municipalities and LMSM history'));
+    s.addText(LL('Projetu tuir munisípiu (', 'Projects by municipality (') + t + ')', { x: 0.5, y: 1.15, w: 6, h: 0.4, fontSize: 16, bold: true, color: C.br });
+    s.addChart(pp.ChartType.bar, chartData(dt.munisipiu, 13), Object.assign({ x: 0.4, y: 1.6, w: 6.2, h: 4.75, barDir: 'bar', chartColors: [C.go] }, lbl));
+    s.addText(LL('LMSM kada tinan', 'LMSM per year'), { x: 6.9, y: 1.15, w: 6, h: 0.4, fontSize: 16, bold: true, color: C.br });
     const H = d.istoria.filter(r => r.projetu || r.partisipante);
-    if (H.length) s.addChart(pp.ChartType.bar, [{ name: 'Projetu', labels: H.map(r => String(r.tinan)), values: H.map(r => r.projetu) }, { name: 'Partisipante', labels: H.map(r => String(r.tinan)), values: H.map(r => r.partisipante) }],
-      Object.assign({}, lbl, { x: 6.8, y: 1.6, w: 6.1, h: 5.3, barDir: 'col', barGrouping: 'clustered', chartColors: [C.br, C.ol], showLegend: true, legendPos: 'b', dataLabelFontSize: 9 }));
+    if (H.length) s.addChart(pp.ChartType.bar, [{ name: LL('Projetu', 'Projects'), labels: H.map(r => String(r.tinan)), values: H.map(r => r.projetu) }, { name: LL('Partisipante', 'Participants'), labels: H.map(r => String(r.tinan)), values: H.map(r => r.partisipante) }],
+      Object.assign({}, lbl, { x: 6.8, y: 1.6, w: 6.1, h: 4.75, barDir: 'col', barGrouping: 'clustered', chartColors: [C.br, C.ol], showLegend: true, legendPos: 'b', dataLabelFontSize: 9 }));
 
+    note(s, RA.notes.mun);
     // 6 – projetu manán (TOP 10 / MANÁN-NA'IN / PASA)
     const ord = { 'MANÁN-NA\'IN': 0, 'TOP 10': 1, 'PASA': 2 };
     const W1 = P.filter(p => p.rezultadu in ord).sort((a, b) => ord[a.rezultadu] - ord[b.rezultadu] || (Number(b.pontu) || 0) - (Number(a.pontu) || 0));
     for (let i = 0; i < Math.min(W1.length, 48); i += 12) {
-      s = pp.addSlide(); await hdr(s, 'Projetu pasa' + (W1.length > 12 ? ' (' + (i / 12 + 1) + ')' : ''));
-      const rows = [[{ text: 'Nú.', options: { bold: true, color: 'FFFFFF', fill: { color: C.br } } }, { text: 'Títulu projetu', options: { bold: true, color: 'FFFFFF', fill: { color: C.br } } },
-        { text: 'Eskola', options: { bold: true, color: 'FFFFFF', fill: { color: C.br } } }, { text: 'Rezultadu', options: { bold: true, color: 'FFFFFF', fill: { color: C.br } } }]]
-        .concat(W1.slice(i, i + 12).map((p, k) => [String(i + k + 1), p.titulu || '', p.eskola || '', p.rezultadu + (p.pontu ? ' · ' + p.pontu : '')]));
+      s = pp.addSlide(); await hdr(s, LL('Projetu pasa', 'Projects that passed') + (W1.length > 12 ? ' (' + (i / 12 + 1) + ')' : ''));
+      const hc = x => ({ text: x, options: { bold: true, color: 'FFFFFF', fill: { color: C.br } } });
+      const rows = [[hc(LL('Nú.', 'No.')), hc(LL('Títulu projetu', 'Project title')), hc(LL('Eskola', 'School')), hc(LL('Rezultadu', 'Result'))]]
+        .concat(W1.slice(i, i + 12).map((p, k) => [String(i + k + 1), p.titulu || '', p.eskola || '', TW(p.rezultadu)]));
       s.addTable(rows, { x: 0.4, y: 1.2, w: 12.5, colW: [0.6, 6.4, 4.0, 1.5], fontSize: 11, color: C.ink, border: { type: 'solid', color: 'D9E1DE', pt: 0.5 }, valign: 'middle', rowH: 0.4 });
     }
     // 7 – foto
     for (let i = 0; i < F.length; i += 6) {
-      s = pp.addSlide(); await hdr(s, 'Dokumentasaun LMSM ' + t);
+      s = pp.addSlide(); await hdr(s, LL('Dokumentasaun LMSM ', 'LMSM documentation ') + t);
       const part = F.slice(i, i + 6);
       for (let k = 0; k < part.length; k++) {
         const cx = 0.45 + (k % 3) * 4.2, cy = 1.2 + Math.floor(k / 3) * 2.9, z = await imgSize(part[k].src), bw = 4.0, bh = 2.7;
@@ -250,18 +258,25 @@
         void z;
       }
     }
+    // 7b – análize no rekomendasaun
+    s = pp.addSlide(); await hdr(s, LL('Análize no rekomendasaun', 'Analysis and recommendations'));
+    s.addText(RA.findings.slice(0, 5).map(x => ({ text: x, options: { bullet: true, breakLine: true } })), { x: 0.5, y: 1.15, w: 7.4, h: 5.7, fontSize: 12.5, color: C.ink, valign: 'top', paraSpaceAfter: 6 });
+    s.addShape(pp.ShapeType.rect, { x: 8.2, y: 1.15, w: 4.65, h: 5.7, fill: { color: 'FFF8E3' }, rectRadius: 0.1 });
+    s.addText([{ text: LL('Rekomendasaun', 'Recommendations'), options: { bold: true, color: C.br, fontSize: 16, breakLine: true } }].concat(RA.recs.map(x => ({ text: x, options: { bullet: true, breakLine: true } }))),
+      { x: 8.35, y: 1.25, w: 4.4, h: 5.5, fontSize: 12.5, color: C.ink, valign: 'top', paraSpaceAfter: 6 });
     // 8 – agradesimentu
     s = pp.addSlide(); s.background = { color: C.br };
-    s.addText('Obrigadu barak!', { x: 0.5, y: 1.2, w: 12.3, h: 1.2, fontSize: 48, bold: true, color: 'FFFFFF', align: 'center' });
-    s.addText('Ba eskola, manorin, kanorin, júri, Komisaun Organizadora no parseiru sira hotu.', { x: 0.5, y: 2.4, w: 12.3, h: 0.6, fontSize: 18, color: 'FFFFFF', align: 'center' });
+    s.addText(LL('Obrigadu barak!', 'Thank you!'), { x: 0.5, y: 1.2, w: 12.3, h: 1.2, fontSize: 48, bold: true, color: 'FFFFFF', align: 'center' });
+    s.addText(LL('Ba eskola, manorin, kanorin, júri, Komisaun Organizadora no parseiru sira hotu.', 'To all schools, teachers, students, jury, the Organizing Committee and partners.'), { x: 0.5, y: 2.4, w: 12.3, h: 0.6, fontSize: 18, color: 'FFFFFF', align: 'center' });
     s.addShape(pp.ShapeType.rect, { x: 1.5, y: 3.5, w: 10.3, h: 2.6, fill: { color: 'FFFFFF' }, rectRadius: 0.15 });
-    s.addText('Parseiru no apoiu', { x: 1.5, y: 3.55, w: 10.3, h: 0.4, fontSize: 13, color: C.mu, align: 'center' });
+    s.addText(LL('Parseiru no apoiu', 'Partners and support'), { x: 1.5, y: 3.55, w: 10.3, h: 0.4, fontSize: 13, color: C.mu, align: 'center' });
     if (L.lmsm) await logoAt(s, L.lmsm, W - 1.3, 0.25, 1.0);
     const PL = [L.moe, L.tlncu, L.santos, L.bayu].filter(Boolean); let px = 1.9;
-    const tot = (await Promise.all(PL.map(imgSize))).reduce((a, z) => a + 1.5 * z.w / z.h + 0.4, 0); px = 1.5 + Math.max(0.3, (10.3 - tot) / 2);
-    for (const src of PL) { const z = await imgSize(src), w = 1.5 * z.w / z.h; s.addImage({ data: src, x: px, y: 4.15, w, h: 1.5 }); px += w + 0.4; }
+    const ZS = await Promise.all(PL.map(imgSize)), dims = ZS.map(z => { let w = 1.4 * z.w / z.h, h = 1.4; if (w > 2.4) { w = 2.4; h = w * z.h / z.w; } return { w, h }; });
+    const tot = dims.reduce((a, d) => a + d.w + 0.35, -0.35); px = 1.5 + Math.max(0.2, (10.3 - tot) / 2);
+    PL.forEach((src, i) => { const d = dims[i]; s.addImage({ data: src, x: px, y: 4.15 + (1.4 - d.h) / 2, w: d.w, h: d.h }); px += d.w + 0.35; });
     if (!L.santos && !L.bayu) s.addText('SANTOS · Bayu-Undan', { x: 1.5, y: 5.65, w: 10.3, h: 0.4, fontSize: 14, bold: true, color: C.br, align: 'center' });
-    await pp.writeFile({ fileName: 'Aprezentasaun_LMSM_' + t + '.pptx' });
+    await pp.writeFile({ fileName: LL('Aprezentasaun_LMSM_', 'Presentation_LMSM_') + t + '.pptx' });
     jStatus(''); toast('Aprezentasaun PowerPoint download ona.');
   }
 
@@ -410,6 +425,21 @@
     return { title: 'LISTA TÓPIKU LMSM ' + t, sub: ['Selebrasaun Loron Mundiál Siénsia no Matemátika', 'Komisaun Nasionál Timor-Leste ba UNESCO – Divizaun Siénsia (SESIM)'], blocks: B,
       foot: 'Gera automátiku husi Sentru Dadus LMSM · ' + new Date().toLocaleDateString('pt-PT') };
   }
+  // 7b: dadus Excel (sheet ida kada kolesaun + análize)
+  async function jXlsx() {
+    if (typeof XLSX === 'undefined') throw new Error('Biblioteka Excel seidauk karrega. Refresh pájina.');
+    const t = jT(), wb = XLSX.utils.book_new(), got = {};
+    for (const c of ['Edisaun', 'Projetu', 'Partisipante', 'Suksesu', 'Dokumentu']) {
+      const r = await api('dadusLista', c, { tinan: t }); got[c] = r.rows || []; if (!got[c].length) continue;
+      const F = S.skema[c].fields.filter(f => f.t !== 'check'), ws = XLSX.utils.aoa_to_sheet([F.map(f => f.l)].concat(got[c].map(o => F.map(f => o[f.k] == null ? '' : o[f.k]))));
+      ws['!cols'] = F.map(f => ({ wch: f.t === 'textarea' || /titulu|naran|eskola|projetu|tema|fatin/.test(f.k) ? 40 : 14 })); ws['!autofilter'] = { ref: ws['!ref'] };
+      XLSX.utils.book_append_sheet(wb, ws, c);
+    }
+    const d = await dashFor(t), r = window.LMSM_A.analyze({ P: got.Projetu || [], A: got.Partisipante || [], E: d.istoria, t, lang: jL() });
+    const aws = XLSX.utils.aoa_to_sheet([[LL('Análize dadus LMSM ', 'LMSM data analysis ') + t], []].concat(r.findings.map(x => [x])).concat([[], [LL('Konkluzaun', 'Conclusion')], [r.conclusion], [], [LL('Rekomendasaun', 'Recommendations')]]).concat(r.recs.map(x => [x])));
+    aws['!cols'] = [{ wch: 140 }]; XLSX.utils.book_append_sheet(wb, aws, LL('Análize', 'Analysis'));
+    XLSX.writeFile(wb, 'Dadus_LMSM_' + t + '.xlsx'); toast('Excel download ona.');
+  }
   // 7: dadus CSV tinan ne'e
   async function jCsv() {
     const t = jT(), cols = ['Edisaun', 'Projetu', 'Partisipante', 'Suksesu', 'Dokumentu'];
@@ -432,9 +462,9 @@
   $('#gYt').onclick = () => { const u = prompt('Link YouTube:'); if (!u) return; const tt = prompt('Títulu vídeo:', 'LMSM ' + ($('#gTinan').value || new Date().getFullYear())); busy(null, async () => { G.vids = await api('vidLinkAdd', tt, u); vidLoad(); }); };
   $('#gVUp').onclick = () => $('#gVFile').click(); $('#gVFile').onchange = e => { const f = e.target.files[0]; if (!f) return;
     busy($('#gVUp'), async () => { await upBig(f, f.name, 'video', p => { $('#gVidL').firstChild && ($('#gVInfo').textContent = 'Upload ' + Math.round(p * 100) + '%'); }); $('#gVInfo').textContent = ''; toast('Vídeo upload ona.'); await vidLoad(true); }).then(() => { e.target.value = ''; }); };
-  const J = { rel: () => jRel(false), relpdf: () => jRel(true), relword: async () => { $('#rTinan').value = jT(); await D.relWord(); }, relpdf2: async () => { $('#rTinan').value = jT(); await D.relPdf(); },
+  const J = { rel: () => jRel(false), relpdf: () => jRel(true), relword: async () => { $('#rTinan').value = jT(); $('#rLang').value = jL(); await D.relWord(); }, relpdf2: async () => { $('#rTinan').value = jT(); $('#rLang').value = jL(); await D.relPdf(); }, xlsx: jXlsx,
     listaword: async () => { await window.LMSM_X.docx(await listaModel(), 'Lista_Topiku_LMSM_' + jT()); toast('Word download ona.'); }, listapdf: async () => { await window.LMSM_X.pdf(await listaModel(), 'Lista_Topiku_LMSM_' + jT()); toast('PDF download ona.'); }, dash: () => { D.show('dash'); $('#dTinan').value = jT(); return D.loadDash(jT()); }, dashpng: jDashPng,
-    info: jInfo, pptx: jPptx, vid: async () => vidOpen(), lista: jLista, csv: jCsv };
+    info: jInfo, pptx: jPptx, show: () => window.LMSM_AP.open(jT(), jL()), vid: async () => vidOpen(), lista: jLista, csv: jCsv };
   $$('#v-jera [data-j]').forEach(b => b.onclick = e => busy(e.target, J[b.dataset.j]).finally(() => jStatus('')));
   $('#vFiles').onchange = e => { V.files = Array.from(e.target.files || []); $('#vFilesN').textContent = V.files.length ? V.files.length + ' file' : ''; };
   $('#vMusic').onchange = e => { V.music = e.target.files[0] || null; };
