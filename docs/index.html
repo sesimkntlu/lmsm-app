@@ -6193,7 +6193,7 @@ body.lmWide .pt td,body.lmWide .pt th{white-space:normal}
     const card = app.querySelector('.card.top'), cover = card && card.querySelector('.cover'); if (!cover) return;
     const h = document.createElement('div'); h.id = 'lgHero'; h.className = 'lgHero';
     h.innerHTML = `<div class="lgShade"></div><div class="lgDots"></div><div class="lgTxt"><span class="lgK">LMSM · 2014 – 2026</span>
-      <div class="lgT">Selebrasaun Loron Mundiál Siénsia no Matemátika</div><div class="lgS">“SESIM — Kaer rasik, Koko rasik mak foin hatene!”</div><div class="lgC" data-cap></div></div>`;
+      <div class="lgT">Selebrasaun Loron Mundiál Siénsia no Matemátika</div><div class="lgS">“SESIM — Kaer rasik, Koko rasik, Buka rasik mak foin Hatene loos!”</div><div class="lgC" data-cap></div></div>`;
     card.insertBefore(h, card.firstChild);
     fotos().then(it => {
       if (!h.isConnected || !it.length) return;
@@ -6218,7 +6218,7 @@ body.lmWide .pt td,body.lmWide .pt th{white-space:normal}
       app.insertBefore(b, ref); return;
     }
     const d = document.createElement('div'); d.id = 'lmBan'; d.className = 'lmBan';
-    d.innerHTML = `<div class="sh"></div><div class="tx"><b>📸 Momentu LMSM uluk</b><span>Kaer rasik, koko rasik mak foin hatene!</span><small data-cap></small></div><button title="Taka foto" aria-label="Taka">✕</button>`;
+    d.innerHTML = `<div class="sh"></div><div class="tx"><b>📸 Momentu LMSM uluk</b><span>Kaer rasik, Koko rasik, Buka rasik mak foin Hatene loos!</span><small data-cap></small></div><button title="Taka foto" aria-label="Taka">✕</button>`;
     d.querySelector('button').onclick = () => { try { localStorage.setItem('lmsmBan', '0'); } catch (e) { } d.remove(); banner(); };
     app.insertBefore(d, ref);
     fotos().then(it => {
@@ -6596,7 +6596,7 @@ body.lmWide .pt td,body.lmWide .pt th{white-space:normal}
         <div><label>Segundu kada foto</label><select id="mkD">${[2, 3, 4, 5, 6].map(x => `<option ${Number(o.d || 4) === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
         <div><label>Formatu</label><select id="mkF">${[['h', '16:9 – YouTube / ekran (1280×720)'], ['v', '9:16 – Facebook Reels / TikTok (720×1280)'], ['q', '1:1 – Instagram (1080×1080)']].map(x => `<option value="${x[0]}" ${(o.f || 'h') === x[0] ? 'selected' : ''}>${x[1]}</option>`).join('')}</select></div>
         <div><label>Muzika orijinál</label><select id="mkM">${Object.keys(MOODS).map(k => `<option value="${k}" ${(o.m || 'alegre') === k ? 'selected' : ''}>${MOODS[k].l}</option>`).concat([`<option value="" ${o.m === '' ? 'selected' : ''}>🔇 Laiha muzika</option>`]).join('')}</select></div>
-        <div><label>Testu remata</label><input type="text" id="mkE" value="${E(o.e || 'SESIM — Kaer rasik, Koko rasik mak foin hatene!')}"></div>
+        <div><label>Testu remata</label><input type="text" id="mkE" value="${E(o.e || 'SESIM — Kaer rasik, Koko rasik, Buka rasik mak foin Hatene loos!')}"></div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="mkGo">🎬 Kria video</button><button class="btn ghost" id="mkHear">🔊 Rona muzika (5 s)</button></div>
       <div id="mkSt" class="muted" style="margin-top:8px"></div></div><div id="mkOut"></div>`;

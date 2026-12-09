@@ -76,6 +76,7 @@
     if (v === 'lixu') loadLixu();
     if (v === 'dash' && S.skema) busy(null, () => loadDashView(false));
     if ((v === 'rel' || v === 'info') && !S.dash) loadDash();
+    if (v === 'info') fitPreview();
     if (window.LMSM_D && window.LMSM_D.onShow) window.LMSM_D.onShow(v);
   }
 
@@ -526,7 +527,7 @@
       '<div class="row"><div class="panel"><h3>Munisípiu</h3>' + hb(dt.munisipiu, 7) + '</div><div class="panel"><h3>Suksesu internasionál</h3>' +
       (sukG.length ? sukG.slice(0, 6).map(g => '<div class="suk">🏅 <b>' + esc(g.k) + '</b>' + (g.p.length ? ': ' + esc(g.p.join(' · ')) : '') + '</div>').join('') : '<p class="muted">Seidauk iha dadus.</p>') + '</div></div>' +
       '<div class="panel"><h3>Dalan LMSM</h3><div class="tl">' + d.istoria.map(r => '<div><b>' + esc(r.tinan) + '</b>' + esc(r.munisipiu || r.fatin || '') + '</div>').join('') + '</div></div></div>' +
-      '<div class="ft"><span>KNTLU · Divizaun Siénsia (SESIM)</span><span>SESIM — Kaer rasik, Koko rasik mak foin hatene!</span></div>';
+      '<div class="ft"><span>KNTLU · Divizaun Siénsia (SESIM)</span><span>SESIM — Kaer rasik, Koko rasik, Buka rasik mak foin Hatene loos!</span></div>';
     fitInfo();
   }
   // Formatu ho altura fiksu (16:9, kuadradu): se konteúdu boot liu, hamenus tamañu atu la sobu rodapé
@@ -536,10 +537,20 @@
     if (el.classList.contains('v')) return;
     const need = ib.scrollHeight, avail = ib.clientHeight;
     if (need > avail + 1) ib.style.transform = 'scale(' + (avail / need).toFixed(4) + ')';
+    fitPreview();
   }
+  // Iha ekran de'it: se infografiku luan liu kaixa (16:9 = 1280px), hamenus atu haree tomak. PNG la afeta.
+  function fitPreview() {
+    const el = $('#iCanvas'), w = el.parentElement; el.style.transform = ''; w.style.height = '';
+    if (!el.innerHTML.trim() || !w.clientWidth) return;
+    const k = Math.min(1, (w.clientWidth - 16) / el.offsetWidth);
+    if (k < 1) { el.style.transformOrigin = 'top left'; el.style.transform = 'scale(' + k.toFixed(4) + ')'; w.style.height = Math.ceil(el.offsetHeight * k + 16) + 'px'; }
+  }
+  window.addEventListener('resize', () => { if (!$('#v-info').hidden) fitPreview(); });
   async function infoPng() {
     if (!$('#iCanvas').innerHTML.trim()) await geraInfo();
-    await busy($('#iPng'), async () => { const c = await html2canvas($('#iCanvas'), { scale: 2, backgroundColor: null });
+    await busy($('#iPng'), async () => { const el = $('#iCanvas'), tr = el.style.transform; el.style.transform = '';
+      let c; try { c = await html2canvas(el, { scale: 2, backgroundColor: null }); } finally { el.style.transform = tr; }
       const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'Infografiku_LMSM_' + $('#iTinan').value + '.png'; a.click(); });
   }
 
