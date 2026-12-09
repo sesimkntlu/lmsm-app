@@ -226,7 +226,7 @@ main:has(> #v-login:not([hidden])) section.login { margin: 0; min-height: calc(1
 /* LMSM iha kantu loos – separadu husi ME no KNTLU */
 .top .who .lmsm-corner { height: 40px !important; width: auto; background: #fff; border-radius: 10px; padding: 3px 6px; box-shadow: 0 2px 8px rgba(0,0,0,.15); margin-left: 6px; }
 section.login .lg-lmsm { position: absolute; right: 26px; top: 22px; height: 96px !important; width: auto; background: #fff; border-radius: 16px; padding: 8px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.25); z-index: 2; }
-footer.parseiru { position: relative; } footer.parseiru .ft-lmsm { position: absolute; right: 16px; top: 14px; height: 54px !important; }
+footer.parseiru { position: relative; }
 @media (max-width: 860px) { section.login .lg-lmsm { position: static; display: block; margin: 0 auto 14px; height: 64px !important; } section.login { flex-direction: column; } footer.parseiru .ft-lmsm { position: static; display: block; margin: 8px auto 0; } .top .who .lmsm-corner { height: 32px !important; } }
 
 /* Dokumentu (preview, PDF) */
