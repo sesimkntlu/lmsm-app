@@ -65,7 +65,7 @@
         cols.map(c => {
           if (c[0] === 'naran') return '<td><b>' + esc(r.naran) + '</b>' + (r.n > 1 ? ' <span class="lsX">×' + r.n + '</span>' : '') + '</td>';
           if (c[0] === 'kategoria') return '<td><span class="lsK lsK-' + esc(kn(r.kategoria)) + '">' + esc(r.kategoria) + '</span></td>';
-          if (c[0] === 'rezultadu') return '<td>' + (r.rezultadu ? '<span class="lsR ' + (OK.test(r.rezultadu) ? 'ok' : 'no') + '">' + esc(r.rezultadu) + '</span>' : '') + '</td>';
+          if (c[0] === 'rezultadu') return '<td>' + (r.rezultadu ? '<span class="lsR ' + (OK.test(r.rezultadu) ? 'ok' : 'no') + '">' + esc(D.rzL(r.rezultadu)) + '</span>' : '') + '</td>';
           return '<td>' + esc(r[c[0]]) + '</td>';
         }).join('') + '</tr>').join('') : '<tr><td colspan="99" class="muted">Laiha dadus.</td></tr>') + '</tbody></table>';
     $$('#lsTbl th.srt').forEach(th => th.onclick = () => { if (s.k === th.dataset.k) s.dir *= -1; else { s.k = th.dataset.k; s.dir = 1; } render(); });
@@ -95,7 +95,7 @@
     const { t, R } = view();
     return { title: 'LISTA PARTISIPANTE LMSM ' + t, sub: SUB.concat([catLbl() + ' · ' + R.length + ' liña']),
       blocks: [{ table: { head: ['Nú.', 'Munisípiu', 'Eskola', 'Naran kompletu', 'Seksu', 'Pozisaun', 'Klase', 'Títulu / Tópiku', 'Rezultadu'],
-        rows: R.map((r, i) => [i + 1, r.munisipiu, r.eskola, r.naran, r.seksu, r.kategoria, r.klase, r.titulu, r.rezultadu]), widths: [5, 10, 15, 16, 6, 8, 7, 23, 10] } }],
+        rows: R.map((r, i) => [i + 1, r.munisipiu, r.eskola, r.naran, r.seksu, r.kategoria, r.klase, r.titulu, D.rzL(r.rezultadu)]), widths: [5, 10, 15, 16, 6, 8, 7, 21, 12] } }],
       foot: 'Sentru Dadus LMSM · ' + new Date().toLocaleDateString('pt-PT') };
   }
   function xlsx(head, data, name, sheet) {
@@ -132,8 +132,8 @@
   const lsDoc = { word: async () => { await window.LMSM_X.docx(docModel(), fname()); toast('Word (.docx) download ona.'); },
     pdf: async () => { await window.LMSM_X.pdf(docModel(), fname()); toast('PDF download ona.'); },
     ppt: async () => { const { t, R } = view(); await pptx('Lista Partisipante LMSM ' + t, SUB.concat([catLbl() + ' · ' + R.length]), ['Nú.', 'Naran kompletu', 'Seksu', 'Pozisaun', 'Eskola', 'Títulu / Tópiku', 'Rezultadu'],
-      R.map((r, i) => [i + 1, r.naran, r.seksu, r.kategoria, r.eskola, r.titulu, r.rezultadu]), [5, 18, 6, 9, 20, 32, 10], fname()); toast('PowerPoint (.pptx) download ona.'); },
-    xls: async () => { const { R } = view(), cols = COLS(); xlsx(['No'].concat(cols.map(c => c[1])), R.map((r, i) => [i + 1].concat(cols.map(c => r[c[0]]))), fname(), catLbl()); toast('Excel download ona' + (priv() ? ' (ho kontaktu 🔒 – rai iha fatin seguru).' : '.')); } };
+      R.map((r, i) => [i + 1, r.naran, r.seksu, r.kategoria, r.eskola, r.titulu, D.rzL(r.rezultadu)]), [5, 18, 6, 9, 20, 32, 10], fname()); toast('PowerPoint (.pptx) download ona.'); },
+    xls: async () => { const { R } = view(), cols = COLS(); xlsx(['No'].concat(cols.map(c => c[1])), R.map((r, i) => [i + 1].concat(cols.map(c => c[0] === 'rezultadu' ? D.rzL(r[c[0]]) : r[c[0]]))), fname(), catLbl()); toast('Excel download ona' + (priv() ? ' (ho kontaktu 🔒 – rai iha fatin seguru).' : '.')); } };
 
   // tab Dadus: download lista ne'ebé hatudu agora (filtru + buka)
   function dView() {
@@ -234,6 +234,41 @@
       w.document.write('<html><head><meta charset="utf-8"><title>' + esc(dashName()) + '</title><link rel="stylesheet" href="css/dadus.css"><style>body{background:#fff;padding:10mm}.xdoc{max-width:190mm;margin:auto}</style></head><body>' + window.LMSM_X.html(dashModel()) + '</body></html>');
       w.document.close(); setTimeout(() => { w.focus(); w.print(); }, 700); } };
   $$('[data-dd]').forEach(b => b.onclick = e => busy(e.target, dashDo[b.dataset.dd]));
+
+  // ───────── hadia barak (tabela Dadus) ─────────
+  const pendN = () => Object.keys(S.pend || {}).length;
+  D.onEdCount = () => { const n = pendN(); $('#kEN').textContent = n ? n + ' grava muda (seidauk rai)' : 'Laiha mudansa'; $('#kESave').disabled = !n; $('#kESave').textContent = '💾 Rai hotu' + (n ? ' (' + n + ')' : ''); };
+  function edMode(on) {
+    if (!on && pendN() && !confirm('Mudansa ' + pendN() + ' seidauk rai. Kansela hotu?')) return;
+    S.edit = on; if (!on) { S.pend = {}; S.pendErr = {}; }
+    $('#kEBar').hidden = !on; $('#kEdit').classList.toggle('on', on); $('#kEdit').textContent = on ? '✏️ Hadia barak: LOKE' : '✏️ Hadia barak';
+    const F = (S.skema[S.col] || { fields: [] }).fields.filter(f => f.t !== 'check' && f.t !== 'textarea' && f.k !== 'tinan' && (!f.priv || isAdmin()));
+    $('#kEF').innerHTML = F.map(f => '<option value="' + esc(f.k) + '">' + esc(f.l) + '</option>').join(''); kEFchg();
+    D.renderDadus();
+  }
+  function kEFchg() {
+    const f = (S.skema[S.col] || { fields: [] }).fields.find(x => x.k === $('#kEF').value); if (!f) return;
+    $('#kEVw').innerHTML = f.t === 'select' ? '<select id="kEV"><option value=""></option>' + f.o.map(o => '<option value="' + esc(o) + '">' + esc(f.k === 'rezultadu' ? D.rzL(o) : o) + '</option>').join('') + '</select>' : '<input id="kEV" placeholder="Valór foun">';
+  }
+  function edApply() {
+    const ids = $$('.kSel:checked').map(c => c.value); if (!ids.length) return toast('Marka liña (☑) ne\'ebé atu muda uluk.', true);
+    const k = $('#kEF').value, v = $('#kEV').value; ids.forEach(id => D.edSet(id, k, v)); D.renderDadus();
+    toast(ids.length + ' liña: ' + k + ' → ' + (v || '(mamuk)') + '. Klik "💾 Rai hotu" atu rai.');
+  }
+  async function edSave() {
+    const ids = Object.keys(S.pend || {}).filter(id => S.rows.some(r => r.id === id)); if (!ids.length) return;
+    const recs = ids.map(id => Object.assign({}, S.rows.find(r => r.id === id), S.pend[id]));
+    const r = await api('dadusRaiBarak', S.col, recs);
+    S.pendErr = {}; r.recs.forEach(x => { const i = S.rows.findIndex(y => y.id === x.id); if (i > -1) S.rows[i] = Object.assign({}, S.rows[i], x); delete S.pend[x.id]; });
+    r.erru.forEach(e => { if (e.id) S.pendErr[e.id] = e.msg; });
+    S.dash = null; S.raw = null; S.listaStale = true; D.renderDadus();
+    if (r.erru.length) toast('Rai ' + r.rai + '. La rai ' + r.erru.length + ': ' + r.erru.map(e => (e.naran || e.id) + ' – ' + e.msg).slice(0, 3).join(' · '), true);
+    else toast('✔ Rai ona ' + r.rai + ' grava' + (r.liga ? ' · partisipante ' + r.liga + ' atualiza' : '') + '.');
+  }
+  $('#kEdit').onclick = () => edMode(!S.edit); $('#kECan').onclick = () => edMode(false); $('#kEF').onchange = kEFchg;
+  $('#kEApl').onclick = edApply; $('#kESave').onclick = e => busy(e.target, edSave);
+  $('#kCol').addEventListener('change', () => { if (S.edit) { S.pend = {}; S.pendErr = {}; setTimeout(() => edMode(true), 0); } });
+  window.addEventListener('beforeunload', e => { if (pendN()) { e.preventDefault(); e.returnValue = ''; } });
 
   // ───────── rezultadu husi lista PASA ─────────
   function rzTitulus() {

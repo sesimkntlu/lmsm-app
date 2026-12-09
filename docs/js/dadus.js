@@ -83,6 +83,9 @@
   const nk = v => String(v == null ? '' : v).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const dixN = v => /fizik|fisic/.test(nk(v)) ? 'Fízika' : (v || '–');
   const isPasa = r => ['PASA', 'TOP 10', "MANÁN-NA'IN"].indexOf(String(r || '')) > -1;
+  /** PASA = Manán Na'in (valór rai: PASA; hatudu: "PASA (Manán Na'in)"). */
+  const dShort = v => { const d = new Date(v); if (!v || isNaN(d)) return v || ''; const z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); };
+  const rzL = v => (v === 'PASA' || /^MAN/i.test(String(v || ''))) ? "PASA (Manán Na'in)" : v;
   const FLBL = { tinan: 'Tinan', rezultadu: 'Rezultadu', dixiplina: 'Dixiplina', munisipiu: 'Munisípiu', kategoria: 'Kategoria', seksu: 'Seksu', nivel: 'Nivel' };
   S.f = {}; S.raw = null; S.sort = {};
   const anosDadus = d => (d.istoria || []).filter(r => r.projetu || r.partisipante).map(r => r.tinan);
@@ -114,7 +117,7 @@
   function pick_(k, v) { if (v == null || v === '') return; S.f[k] = String(S.f[k]) === String(v) ? '' : String(v); if (k === 'tinan') $('#dTinan').value = S.f.tinan; renderDash(); }
   function dashData() {
     const f = S.f, P0 = S.raw.P, A0 = S.raw.A, has = k => f[k] !== undefined && f[k] !== '';
-    const mP = (p, skipT) => (skipT || !has('tinan') || String(p.tinan) === f.tinan) && (!has('rezultadu') || (p.rezultadu || '–') === f.rezultadu) &&
+    const mP = (p, skipT) => (skipT || !has('tinan') || String(p.tinan) === f.tinan) && (!has('rezultadu') || rzL(p.rezultadu || '–') === f.rezultadu) &&
       (!has('dixiplina') || dixN(p.dixiplina) === f.dixiplina) && (!has('munisipiu') || (p.munisipiu || '–') === f.munisipiu) && (!has('nivel') || (p.nivel || '–') === f.nivel);
     const mA = (a, skipT) => (skipT || !has('tinan') || String(a.tinan) === f.tinan) && (!has('kategoria') || (a.kategoria || '–') === f.kategoria) &&
       (!has('seksu') || (a.seksu || '–') === f.seksu) && (!has('munisipiu') || (a.munisipiu || '–') === f.munisipiu) && (!has('nivel') || (a.nivel || '–') === f.nivel);
@@ -157,18 +160,18 @@
       T.cols(box3('cIst'), ys, [{ name: 'Projetu', values: ys.map(y => cp[y] || 0), color: PALETTE[0] }, { name: 'Partisipante', values: ys.map(y => ca[y] || 0), color: PALETTE[2] }], { sel: yr, onClick: v => pick('tinan', v) });
       const p3 = (id, o, k) => T.pie(box3(id), sorted(o), PALETTE, { sel: f[k], onClick: v => pick(k, v) });
       const b3 = (id, o, k) => { const e = sorted(o).slice(0, 15); if (e.length > 6) T.hbars(box3(id), e.map(x => x[0]), e.map(x => x[1]), PALETTE, { sel: f[k], onClick: v => pick(k, v) }); else T.bars(box3(id), e.map(x => x[0]), [{ name: 'Totál', values: e.map(x => x[1]), colors: PALETTE }], { sel: f[k], onClick: v => pick(k, v) }); };
-      p3('cRez', cnt(P, r => r.rezultadu || '–'), 'rezultadu'); b3('cDix', cnt(P, r => dixN(r.dixiplina)), 'dixiplina');
+      p3('cRez', cnt(P, r => rzL(r.rezultadu || '–')), 'rezultadu'); b3('cDix', cnt(P, r => dixN(r.dixiplina)), 'dixiplina');
       p3('cKat', cnt(A, r => r.kategoria || '–'), 'kategoria'); p3('cSex', cnt(kan, r => r.seksu || '–'), 'seksu'); b3('cMun', cnt(P, r => r.munisipiu || '–'), 'munisipiu');
     } else {
       ['cIst', 'cRez', 'cDix', 'cKat', 'cSex', 'cMun'].forEach(box2);
       chart('cIst', 'bar', ys, [{ label: 'Projetu', data: ys.map(y => cp[y] || 0), backgroundColor: ys.map(y => dim(PALETTE[0], y)) },
         { label: 'Partisipante', data: ys.map(y => ca[y] || 0), backgroundColor: ys.map(y => dim(PALETTE[2], y)) }], { onClick: (e, el, c) => { if (el.length) pick('tinan', c.data.labels[el[0].index]); } });
-      pie('cRez', cnt(P, r => r.rezultadu || '–'), 'rezultadu'); bars('cDix', cnt(P, r => dixN(r.dixiplina)), 'dixiplina');
+      pie('cRez', cnt(P, r => rzL(r.rezultadu || '–')), 'rezultadu'); bars('cDix', cnt(P, r => dixN(r.dixiplina)), 'dixiplina');
       pie('cKat', cnt(A, r => r.kategoria || '–'), 'kategoria'); pie('cSex', cnt(kan, r => r.seksu || '–'), 'seksu'); bars('cMun', cnt(P, r => r.munisipiu || '–'), 'munisipiu');
     }
     S.dashView = { yr, kpi, filtru: act.map(k => [FLBL[k] || k, f[k]]), ch: {
       ist: { kind: 'bar', e: ys.map(y => [y, cp[y] || 0]), series: [{ name: 'Projetu', values: ys.map(y => cp[y] || 0), color: PALETTE[0] }, { name: 'Partisipante', values: ys.map(y => ca[y] || 0), color: PALETTE[2] }] },
-      rez: { kind: 'pie', e: sorted(cnt(P, r => r.rezultadu || '–')) }, dix: { kind: 'hbar', e: sorted(cnt(P, r => dixN(r.dixiplina))).slice(0, 15) },
+      rez: { kind: 'pie', e: sorted(cnt(P, r => rzL(r.rezultadu || '–'))) }, dix: { kind: 'hbar', e: sorted(cnt(P, r => dixN(r.dixiplina))).slice(0, 15) },
       kat: { kind: 'pie', e: sorted(cnt(A, r => r.kategoria || '–')) }, sex: { kind: 'pie', e: sorted(cnt(kan, r => r.seksu || '–')) },
       mun: { kind: 'hbar', e: sorted(cnt(P, r => r.munisipiu || '–')).slice(0, 15) } } };
     countUp(); renderAna(P, A, yr);
@@ -194,7 +197,7 @@
   function renderList() {
     const q = nk($('#dLBusk').value), P = (S.listP || []).filter(p => !q || nk([p.titulu, p.eskola, p.munisipiu, p.dixiplina].join(' ')).indexOf(q) > -1);
     $('#dLInfo').textContent = P.length + ' projetu';
-    S.listRows = P.map(p => [p.tinan, p.titulu || '', p.eskola || '', p.munisipiu || '', p.nivel || '', dixN(p.dixiplina), p.rezultadu || '']);
+    S.listRows = P.map(p => [p.tinan, p.titulu || '', p.eskola || '', p.munisipiu || '', p.nivel || '', dixN(p.dixiplina), rzL(p.rezultadu || '')]);
     tableS('#dList', ['Tinan', 'Títulu', 'Eskola', 'Munisípiu', 'Nivel', 'Dixiplina', 'Rezultadu'], S.listRows, { k: 6, dir: 1 });
   }
   function listXls() {
@@ -289,11 +292,28 @@
     $('#kTbl').innerHTML = '<table><thead><tr>' + (isAdmin() ? '<th><input type="checkbox" id="kAll"></th>' : '') + cols.map(f => '<th class="srt" data-k="' + esc(f.k) + '">' + esc(f.l) + ' <i>' + (ks.k === f.k ? (ks.dir > 0 ? '▲' : '▼') : '↕') + '</i></th>').join('') + '<th>Atualiza</th></tr></thead><tbody>' +
       (rows.length ? rows.map(r => { const v = ver(r), cls = k => { const x = v.find(i => i.k === k); return x ? (x.tipu === 'prienxe' ? ' need' : ' chk') : ''; };
         return '<tr data-id="' + esc(r.id) + '"' + (v.length ? ' class="hasver" title="' + esc(v.map(i => '⚠ ' + i.msg).join('\n')) + '"' : '') + '>' + (isAdmin() ? '<td><input type="checkbox" class="kSel" value="' + esc(r.id) + '"></td>' : '') +
-        cols.map(f => '<td class="' + (f.t === 'num' ? 'num' : '') + cls(f.k) + '">' + (f.t === 'url' && safeUrl(r[f.k]) ? '<a href="' + esc(safeUrl(r[f.k])) + '" target="_blank" rel="noopener">Loke</a>' : esc(r[f.k])) + '</td>').join('') +
-        '<td class="muted">' + esc(r._atualiza) + '</td></tr>'; }).join('') : '<tr><td colspan="99" class="muted">Seidauk iha dadus. Klik "＋ Aumenta" ka "⬆ Importa CSV".</td></tr>') + '</tbody></table>';
+        cols.map(f => (S.edit && isAdmin()) ? edCell(r, f, cls(f.k)) : '<td class="' + (f.t === 'num' ? 'num' : '') + cls(f.k) + '">' + (f.t === 'url' && safeUrl(r[f.k]) ? '<a href="' + esc(safeUrl(r[f.k])) + '" target="_blank" rel="noopener">Loke</a>' : esc(f.k === 'rezultadu' ? rzL(r[f.k]) : r[f.k])) + '</td>').join('') +
+        '<td class="muted nowrap">' + esc(dShort(r._atualiza)) + '</td></tr>'; }).join('') : '<tr><td colspan="99" class="muted">Seidauk iha dadus. Klik "＋ Aumenta" ka "⬆ Importa CSV".</td></tr>') + '</tbody></table>';
     $$('#kTbl th.srt').forEach(th => th.onclick = () => { if (ks.k === th.dataset.k) ks.dir *= -1; else { ks.k = th.dataset.k; ks.dir = 1; } renderDadus(); });
     const all = $('#kAll'); if (all) all.onchange = () => $$('.kSel').forEach(c => { c.checked = all.checked; });
-    $$('#kTbl tbody tr[data-id]').forEach(tr => tr.addEventListener('click', ev => { if (ev.target.closest('input,a')) return; if (isAdmin()) openForm(S.rows.find(r => r.id === tr.dataset.id)); }));
+    $$('#kTbl tbody tr[data-id]').forEach(tr => tr.addEventListener('click', ev => { if (ev.target.closest('input,a,select')) return; if (isAdmin() && !S.edit) openForm(S.rows.find(r => r.id === tr.dataset.id)); }));
+    if (S.edit) $$('#kTbl .eC').forEach(el => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => edSet(el.dataset.id, el.dataset.k, el.value, el)));
+    if (window.LMSM_D && window.LMSM_D.onEdCount) window.LMSM_D.onEdCount();
+  }
+  /** Modu "hadia barak": selula sai kampu; mudansa rai iha S.pend to'o klik "Rai hotu". */
+  function edCell(r, f, extra) {
+    const p = S.pend && S.pend[r.id], has = p && f.k in p, v = has ? p[f.k] : (r[f.k] == null ? '' : r[f.k]);
+    const at = ' class="eC" data-id="' + esc(r.id) + '" data-k="' + esc(f.k) + '"', td = '<td class="ed' + (has ? ' chg' : '') + (S.pendErr && S.pendErr[r.id] ? ' bad' : '') + extra + '">';
+    if (f.t === 'select') return td + '<select' + at + '><option value=""></option>' + f.o.map(o => '<option value="' + esc(o) + '"' + (String(v) === o ? ' selected' : '') + '>' + esc(f.k === 'rezultadu' ? rzL(o) : o) + '</option>').join('') + '</select></td>';
+    return td + '<input' + at + ' value="' + esc(v) + '"' + (f.t === 'num' ? ' type="number" step="any" style="width:80px"' : '') + '></td>';
+  }
+  function edSet(id, k, v, el) {
+    const r = S.rows.find(x => x.id === id); if (!r) return;
+    S.pend = S.pend || {}; const p = S.pend[id] = S.pend[id] || {};
+    if (String(r[k] == null ? '' : r[k]) === String(v)) delete p[k]; else p[k] = v;
+    if (!Object.keys(p).length) delete S.pend[id];
+    if (el) el.parentNode.classList.toggle('chg', k in (S.pend[id] || {}));
+    if (window.LMSM_D && window.LMSM_D.onEdCount) window.LMSM_D.onEdCount();
   }
   function openForm(rec) {
     const sk = S.skema[S.col], r = rec || { tinan: $('#kTinan').value || new Date().getFullYear() };
@@ -306,7 +326,7 @@
     $('#fFields').innerHTML = sk.fields.filter(f => f.t !== 'check' && (!f.priv || isAdmin())).map(f => {
       const v = r[f.k] == null ? '' : r[f.k], lab = '<span class="' + (f.req ? 'req' : '') + '">' + esc(f.l) + (need(f.k) ? ' ⚠' : '') + '</span>';
       const L = need(f.k) ? '<label class="need">' : '<label>';
-      if (f.t === 'select') return L + lab + '<select name="' + esc(f.k) + '"' + (f.req ? ' required' : '') + '><option value=""></option>' + f.o.map(o => '<option' + (String(v) === o ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select></label>';
+      if (f.t === 'select') return L + lab + '<select name="' + esc(f.k) + '"' + (f.req ? ' required' : '') + '><option value=""></option>' + f.o.map(o => '<option value="' + esc(o) + '"' + (String(v) === o || (f.k === 'rezultadu' && o === 'PASA' && /^MAN/i.test(String(v))) ? ' selected' : '') + '>' + esc(f.k === 'rezultadu' ? rzL(o) : o) + '</option>').join('') + '</select></label>';
       if (f.t === 'textarea') return '<label class="wide' + (need(f.k) ? ' need' : '') + '">' + lab + '<textarea name="' + esc(f.k) + '">' + esc(v) + '</textarea></label>';
       return L + lab + '<input name="' + esc(f.k) + '" type="' + (f.t === 'num' ? 'number' : f.t === 'url' ? 'url' : 'text') + '" value="' + esc(v) + '"' + (f.req ? ' required' : '') + (f.t === 'num' ? ' step="any"' : '') + '></label>';
     }).join('');
@@ -426,7 +446,7 @@
     let P = [], A = []; try { [P, A] = (await Promise.all([api('dadusLista', 'Projetu', { tinan: d.tinan }), api('dadusLista', 'Partisipante', { tinan: d.tinan })])).map(r => r.rows || []); } catch (e) { }
     const r = AN.analyze({ P, A, E: d.istoria, t: String(d.tinan), lang }), K = r.kpi;
     const cntW = (rows, fn) => rows.reduce((m, x) => { const k = W(fn(x)); if (k) m[k] = (m[k] || 0) + 1; return m; }, {});
-    const rez = cntW(P, p => p.rezultadu || '–'), dix = cntW(P, p => dixN(p.dixiplina)), niv = cntW(P, p => p.nivel || '–'), kat = cntW(A, a => a.kategoria || '–'),
+    const rez = cntW(P, p => lang === 'en' ? (p.rezultadu || '–') : rzL(p.rezultadu || '–')), dix = cntW(P, p => dixN(p.dixiplina)), niv = cntW(P, p => p.nivel || '–'), kat = cntW(A, a => a.kategoria || '–'),
       sex = cntW(A.filter(a => a.kategoria === 'Kanorin'), a => a.seksu || '–'), mun = cntW(P, p => p.munisipiu || '–');
     const list = o => sorted(o).map(e => [e[0], e[1]]), TOT = L('Totál', 'Total');
     const pie = (o, cap) => ({ img: Object.assign(X.chartPng('pie', sorted(o)), { wcm: 13, caption: cap }) });
@@ -453,7 +473,7 @@
       { h2: L('6. Kobertura jeográfiku no eskola', '6. Geographic coverage and schools') },
       hbar(mun, L('Gráfiku 5. Projetu tuir munisípiu', 'Figure 5. Projects by municipality')), { table: { head: [L('Munisípiu', 'Municipality'), TOT], rows: list(mun), widths: [70, 30] } }, { p: r.notes.mun }, { p: r.notes.esk },
       { h2: L("7. Projetu ne'ebé pasa", '7. Projects that passed') },
-      { table: { head: [L('Nú.', 'No.'), L('Títulu projetu', 'Project title'), L('Eskola', 'School'), L('Dixiplina', 'Discipline'), L('Rezultadu', 'Result')], rows: Wn.map((p, i) => [i + 1, p.titulu || '', p.eskola || '', W(dixN(p.dixiplina)), W(p.rezultadu)]), widths: [6, 46, 28, 10, 10] } },
+      { table: { head: [L('Nú.', 'No.'), L('Títulu projetu', 'Project title'), L('Eskola', 'School'), L('Dixiplina', 'Discipline'), L('Rezultadu', 'Result')], rows: Wn.map((p, i) => [i + 1, p.titulu || '', p.eskola || '', W(dixN(p.dixiplina)), lang === 'en' ? W(p.rezultadu) : rzL(p.rezultadu)]), widths: [6, 42, 26, 10, 16] } },
       suk.length ? { h2: L('8. Suksesu internasionál', '8. International achievements') } : null,
       suk.length ? { table: { head: [L('Kompetisaun', 'Competition'), L('Fatin', 'Venue'), L('Partisipante', 'Participants'), L('Prémiu', 'Award')], rows: suk.map(x => [x.kompetisaun, x.fatin, x.partisipante, x.premiu]) } } : null,
       { h2: L((suk.length ? '9' : '8') + '. Tendénsia LMSM', (suk.length ? '9' : '8') + '. LMSM trends') },
@@ -467,7 +487,7 @@
     if (LR.length) B.push({ pagebreak: true }, { h2: L('Aneksu 1. Lista kanorin no manorin', 'Annex 1. List of students and mentors') },
       { p: L('Lista tuir munisípiu, eskola no projetu. Kontaktu (telefone / email) la inklui tanba konfidensiál.', 'Listed by municipality, school and project. Contacts (phone / email) are not included because they are confidential.') },
       { table: { head: [L('Nú.', 'No.'), L('Munisípiu', 'Municipality'), L('Eskola', 'School'), L('Naran kompletu', 'Full name'), L('Seksu', 'Sex'), L('Pozisaun', 'Role'), L('Klase', 'Class'), L('Títulu projetu', 'Project title'), L('Rezultadu', 'Result')],
-        rows: LR.map((x, i) => [i + 1, x.munisipiu, x.eskola, x.naran, W(x.seksu), W(x.kategoria), x.klase, x.titulu, W(x.rezultadu)]), widths: [5, 10, 15, 16, 6, 8, 7, 23, 10] } });
+        rows: LR.map((x, i) => [i + 1, x.munisipiu, x.eskola, x.naran, W(x.seksu), W(x.kategoria), x.klase, x.titulu, lang === 'en' ? W(x.rezultadu) : rzL(x.rezultadu)]), widths: [5, 10, 15, 16, 6, 8, 7, 23, 10] } });
     return { title: L('RELATÓRIU LMSM ', 'LMSM REPORT ') + (d.tinan || ''), sub: [L('Selebrasaun Loron Mundiál Siénsia no Matemátika', 'Celebration of World Science and Mathematics Day'), L('Komisaun Nasionál Timor-Leste ba UNESCO – Divizaun Siénsia (SESIM)', 'Timor-Leste National Commission for UNESCO – Science Division (SESIM)')],
       blocks: B, foot: '', lang };
   }
@@ -545,7 +565,7 @@
   $('#sCek').onclick = segCek; $('#sTaka').onclick = segTaka;
 
   // ba módulu Galeria / Jera Automátiku (js/dadus-media.js)
-  window.LMSM_D = { dixN, S, api, busy, toast, esc, fmt, show, openForm, loadDadus, renderDadus, patchLocal, loadDash, loadDashView, renderDash, geraRel, relWord, relPdf, geraInfo, infoPng, download, sorted, isAdmin, TEMA_UNESCO, PALETTE, fillYears };
+  window.LMSM_D = { edSet, rzL, ver, dixN, S, api, busy, toast, esc, fmt, show, openForm, loadDadus, renderDadus, patchLocal, loadDash, loadDashView, renderDash, geraRel, relWord, relPdf, geraInfo, infoPng, download, sorted, isAdmin, TEMA_UNESCO, PALETTE, fillYears };
 
   // sesaun anterior (tab ne'e de'it)
   try { const p = JSON.parse(sessionStorage.getItem('lmsmDadus') || 'null'); if (p && p.t) { S.token = p.t; S.role = p.r; S.email = p.e; start().catch(() => logout()); } } catch (e) { }

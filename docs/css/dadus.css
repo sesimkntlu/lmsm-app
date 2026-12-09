@@ -310,3 +310,11 @@ footer.parseiru { position: relative; } footer.parseiru .ft-lmsm { position: abs
 .lsEd { padding: 4px 10px; } .dl { display: inline-flex; gap: 4px; flex-wrap: wrap; }
 .dupBody { max-height: 60vh; overflow: auto; min-width: min(720px, 90vw); } .dupG { border: 1px solid #d6e0dd; border-radius: 10px; padding: 8px 10px; margin: 8px 0; }
 .dupK { color: #1f7a3d; margin-bottom: 4px; } .dupR { display: block; padding: 4px 0 4px 6px; border-top: 1px dashed #e0e6e4; cursor: pointer; }
+
+/* Hadia barak */
+.kEBar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; position: sticky; top: 0; z-index: 5; background: #fffdf3; border: 1px solid #f0d48a; }
+#kTbl td.ed { padding: 3px 4px; } #kTbl td.ed input, #kTbl td.ed select { width: 100%; min-width: 90px; padding: 5px 6px; border: 1px solid #d6e0dd; border-radius: 6px; font: inherit; font-size: 13px; background: #fff; }
+#kTbl td.ed.chg input, #kTbl td.ed.chg select { background: #fff3c4; border-color: #e0a800; font-weight: 600; }
+#kTbl td.ed.bad input, #kTbl td.ed.bad select { border-color: #b3261e; }
+button.tog.on { background: #0b5d55; color: #fff; }
+.nowrap { white-space: nowrap; }

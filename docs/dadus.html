@@ -8,7 +8,7 @@
 <link rel="icon" href="img/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="theme-color" content="#0b5d55">
-<link rel="stylesheet" href="css/dadus.css?v=20261210b">
+<link rel="stylesheet" href="css/dadus.css?v=20261210c">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -24,8 +24,8 @@
   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button onclick="this.closest('dialog').close()">Taka</button><button id="rzHaree">👁 Haree uluk</button><button id="rzGo" class="pri" hidden>✔ Aplika</button></div></dialog>
 <dialog id="dlgDup" class="dlg"><h3>🧹 Projetu duplikadu</h3><div id="dupBody" class="dupBody"></div>
   <div class="nav" style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button onclick="this.closest('dialog').close()">Taka</button><button id="dupGo" class="danger">🗑 Hamoos ne'ebé marka</button></div></dialog>
-<script src="config.js?v=20261210b"></script>
-<script src="js/bridge.js?v=20261210b"></script>
+<script src="config.js?v=20261210c"></script>
+<script src="js/bridge.js?v=20261210c"></script>
 </head>
 <body>
 <header class="top">
@@ -124,11 +124,18 @@
       <button id="kExp">⬇ CSV</button>
       <span class="dl"><button data-kd="word">⬇ Word</button><button data-kd="pdf">⬇ PDF</button><button data-kd="ppt">⬇ PPT</button><button data-kd="xls">⬇ Excel</button></span>
       <button id="kDup" data-admin title="Hamoos projetu duplikadu (mantein ida PASA)">🧹 Duplikadu</button>
+      <button id="kEdit" data-admin class="tog" title="Hadia liña barak iha tabela no rai dala ida">✏️ Hadia barak</button>
       <button id="kRez" data-admin title="Atualiza rezultadu projetu husi lista PASA">✅ Rezultadu husi lista</button>
       <button id="kDrive" data-admin>☁ Rai iha Drive</button>
       <button id="kDel" class="danger" data-admin>🗑 Hamoos hili</button>
     </div>
     <p class="muted" id="kInfo"></p>
+    <div class="card kEBar" id="kEBar" hidden>
+      <b>✏️ Modu hadia barak</b> – hakerek direita iha tabela, ka marka liña (☑) no aplika valór ida ba hotu:
+      <span class="dl"><select id="kEF"></select><span id="kEVw"></span><button id="kEApl">⤵ Aplika ba liña hili</button></span>
+      <span class="sp"></span><span class="muted" id="kEN">Laiha mudansa</span>
+      <button id="kESave" class="pri" disabled>💾 Rai hotu</button><button id="kECan">✖ Kansela</button>
+    </div>
     <div class="card"><div id="kTbl" class="tblwrap"></div></div>
   </section>
 
@@ -273,14 +280,14 @@
 <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
-<script src="js/analiza.js?v=20261210b"></script>
-<script src="js/eksporta.js?v=20261210b"></script>
-<script src="js/grafiku3d.js?v=20261210b"></script>
-<script src="js/dadus.js?v=20261210b"></script>
-<script src="js/dadus-media.js?v=20261210b"></script>
-<script src="js/aprezenta.js?v=20261210b"></script>
-<script src="js/rejistu-admin.js?v=20261210b"></script>
-<script src="js/dadus-lista.js?v=20261210b"></script>
-<script src="js/versaun.js?v=20261210b"></script>
+<script src="js/analiza.js?v=20261210c"></script>
+<script src="js/eksporta.js?v=20261210c"></script>
+<script src="js/grafiku3d.js?v=20261210c"></script>
+<script src="js/dadus.js?v=20261210c"></script>
+<script src="js/dadus-media.js?v=20261210c"></script>
+<script src="js/aprezenta.js?v=20261210c"></script>
+<script src="js/rejistu-admin.js?v=20261210c"></script>
+<script src="js/dadus-lista.js?v=20261210c"></script>
+<script src="js/versaun.js?v=20261210c"></script>
 </body>
 </html>
