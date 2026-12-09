@@ -508,8 +508,10 @@
 
   // ───────── infografiku ─────────
   async function geraInfo() {
-    const t = $('#iTinan').value; if (!S.dash || String(S.dash.tinan) !== String(t)) await loadDash(t);
-    const d = S.dash, ist = d.istoria.find(r => String(r.tinan) === String(d.tinan)) || {}, dt = d.detallu, el = $('#iCanvas');
+    // Karrega sempre dadus tinan ne'e (uluk uza S.dash husi Dashboard – dadus tinan hotu – entaun suksesu tinan seluk mosu
+    // no númeru bele tuan). Suksesu: tinan ne'ebé hili de'it.
+    const t = $('#iTinan').value; await loadDash(t);
+    const d = S.dash, suk = (d.suksesu || []).filter(s => String(s.tinan) === String(d.tinan)), ist = d.istoria.find(r => String(r.tinan) === String(d.tinan)) || {}, dt = d.detallu, el = $('#iCanvas');
     el.className = 'info ' + $('#iFmt').value;
     const hb = (o, n) => { const e = sorted(o).slice(0, n || 6), mx = Math.max(1, ...e.map(x => x[1]));
       return e.map(x => '<div class="hbar"><span>' + esc(x[0]) + '</span><i style="width:' + Math.round(100 * x[1] / mx) + '%"></i><b>' + esc(x[1]) + '</b></div>').join('') || '<p class="muted">Seidauk iha dadus.</p>'; };
@@ -519,7 +521,7 @@
       '<div class="row"><div class="panel"><h3>Dixiplina</h3>' + hb(dt.dixiplina) + '</div><div class="panel"><h3>Partisipante</h3>' + hb(dt.kategoria) +
       (fem + mas ? '<p style="margin:8px 0 0;font-size:13px">Kanorin: <b>' + esc(fem) + '</b> feto · <b>' + esc(mas) + '</b> mane</p>' : '') + '</div></div>' +
       '<div class="row"><div class="panel"><h3>Munisípiu</h3>' + hb(dt.munisipiu, 7) + '</div><div class="panel"><h3>Suksesu internasionál</h3>' +
-      (d.suksesu.length ? d.suksesu.slice(0, 6).map(s => '<div style="font-size:13px;margin:4px 0">🏅 <b>' + esc(s.kompetisaun) + '</b> ' + esc(s.tinan) + (s.premiu ? ' – ' + esc(s.premiu) : '') + '</div>').join('') : '<p class="muted">Seidauk iha dadus.</p>') + '</div></div>' +
+      (suk.length ? suk.slice(0, 6).map(s => '<div style="font-size:13px;margin:4px 0">🏅 <b>' + esc(s.kompetisaun) + '</b> ' + esc(s.tinan) + (s.premiu ? ' – ' + esc(s.premiu) : '') + '</div>').join('') : '<p class="muted">Seidauk iha dadus.</p>') + '</div></div>' +
       '<div class="panel"><h3>Dalan LMSM</h3><div class="tl">' + d.istoria.map(r => '<div><b>' + esc(r.tinan) + '</b>' + esc(r.munisipiu || r.fatin || '') + '</div>').join('') + '</div></div>' +
       '<div class="ft"><span>KNTLU · Divizaun Siénsia (SESIM)</span><span>SESIM — Kaer rasik, Koko rasik mak foin hatene!</span></div>';
   }
