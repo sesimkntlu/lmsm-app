@@ -136,3 +136,20 @@ footer.parseiru .pr { display: inline-flex; align-items: center; gap: 14px; marg
 footer.parseiru img { height: 42px; width: auto; } footer.parseiru .dn { color: #0b5d55; font-size: 18px; letter-spacing: .5px; }
 footer.parseiru small { display: block; margin-top: 8px; }
 @media print { footer.parseiru, header.top { display: none !important; } }
+
+/* Filtru dashboard, tabela sort, telefone */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0 4px; min-height: 30px; }
+.chip { background: #fff4d6; border: 1px solid #ecd27a; border-radius: 16px; padding: 3px 10px; font-size: 13px; cursor: pointer; }
+.chip.clr { background: #fdeeee; border-color: #e7b3ae; }
+table.sortable th, th.srt { cursor: pointer; user-select: none; white-space: nowrap; } table.sortable th i, th.srt i { font-style: normal; color: #9aa8a4; font-size: 11px; }
+tr.clk { cursor: pointer; } tr.clk:hover td { background: #f3faf8; }
+@media (max-width: 760px) {
+  header.top { flex-wrap: wrap; gap: 6px; padding: 8px 10px; }
+  header.top nav { order: 3; width: 100%; overflow-x: auto; white-space: nowrap; display: flex; gap: 4px; -webkit-overflow-scrolling: touch; }
+  header.top nav button { flex: 0 0 auto; }
+  .brand .logos img { height: 24px; } .who { font-size: 12px; }
+  main { padding: 10px !important; } .grid2 { grid-template-columns: 1fr !important; }
+  .bar { flex-wrap: wrap; } .bar input, .bar select { max-width: 100%; }
+  .kpis { grid-template-columns: repeat(2, 1fr) !important; }
+  dialog { width: 96vw; max-width: 96vw; } .fgrid { grid-template-columns: 1fr !important; }
+}

@@ -67,36 +67,109 @@
     $$('[data-admin]').forEach(b => { b.hidden = !isAdmin(); });
     const sk = await api('dadusSkema'); S.skema = sk.skema; S.lixuLoron = sk.lixuLoron;
     $('#kCol').innerHTML = Object.keys(S.skema).map(k => '<option value="' + esc(k) + '">' + esc(S.skema[k].label) + '</option>').join('');
-    show('dash'); await loadDash();
+    show('dash');
   }
   function show(v) {
     $$('main > section').forEach(s => { s.hidden = s.id !== 'v-' + v; });
     $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
     if (v === 'dadus' && S.skema) loadDadus();
     if (v === 'lixu') loadLixu();
+    if (v === 'dash' && S.skema) busy(null, () => loadDashView(false));
     if ((v === 'rel' || v === 'info') && !S.dash) loadDash();
     if (window.LMSM_D && window.LMSM_D.onShow) window.LMSM_D.onShow(v);
   }
 
-  // ───────── dashboard ─────────
-  async function loadDash(tinan) {
+  // ───────── dashboard (filtru liga malu: tinan + klik iha gráfiku) ─────────
+  const nk = v => String(v == null ? '' : v).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const dixN = v => /fizik|fisic/.test(nk(v)) ? 'Fízika' : (v || '–');
+  const isPasa = r => ['PASA', 'TOP 10', "MANÁN-NA'IN"].indexOf(String(r || '')) > -1;
+  const FLBL = { tinan: 'Tinan', rezultadu: 'Rezultadu', dixiplina: 'Dixiplina', munisipiu: 'Munisípiu', kategoria: 'Kategoria', seksu: 'Seksu', nivel: 'Nivel' };
+  S.f = {}; S.raw = null; S.sort = {};
+  const anosDadus = d => (d.istoria || []).filter(r => r.projetu || r.partisipante).map(r => r.tinan);
+  function fillSelects(d) {
+    const ys = anosDadus(d).length ? anosDadus(d) : d.tinanHotu;
+    ['#rTinan', '#iTinan', '#jTinan'].forEach(s => { if ($(s)) fillYears($(s), ys, false); });
+    fillYears($('#kTinan'), d.tinanHotu, true);
+    const cur = S.f.tinan || ''; $('#dTinan').innerHTML = '<option value="">Tinan hotu</option>' + ys.slice().reverse().map(y => '<option>' + esc(y) + '</option>').join(''); $('#dTinan').value = cur;
+  }
+  async function loadDash(tinan) {   // relatóriu / infografiku / jera uza dadus tinan ida
     const d = await api('dadusDashboard', tinan ? { tinan } : {}); S.dash = d;
     d.istoria.forEach(r => { if (!r.tema) r.tema = TEMA_UNESCO[r.tinan] || ''; });
-    ['#dTinan', '#rTinan', '#iTinan', '#jTinan'].forEach(s => { if ($(s)) fillYears($(s), d.tinanHotu, false); });
-    fillYears($('#kTinan'), d.tinanHotu, true);
-    if (d.tinan) $('#dTinan').value = d.tinan;
-    const tot = d.istoria.reduce((a, r) => ({ p: a.p + r.projetu, a: a.a + r.partisipante }), { p: 0, a: 0 });
-    const kpi = [['Edisaun LMSM', d.istoria.length], ['Projetu (hotu)', tot.p], ['Partisipante (hotu)', tot.a], ['Suksesu internasionál', d.suksesu.length],
-      ['Projetu ' + (d.tinan || ''), d.detallu.projetu], ['Partisipante ' + (d.tinan || ''), d.detallu.partisipante]];
-    if (d.avaliasaun) kpi.push(['Tópiku avalia ona', d.avaliasaun.avalia + ' / ' + d.avaliasaun.topiku], ['Tópiku PASA', d.avaliasaun.pasa]);
+    if (!tinan) S.dashAll = d;
+    fillSelects(S.dashAll || d);
+    return d;
+  }
+  async function loadDashView(force) {
+    if (!S.raw || force) {
+      const [all, P, A] = await Promise.all([api('dadusDashboard', {}), api('dadusLista', 'Projetu', {}), api('dadusLista', 'Partisipante', {})]);
+      all.istoria.forEach(r => { if (!r.tema) r.tema = TEMA_UNESCO[r.tinan] || ''; });
+      S.dashAll = all; S.raw = { P: P.rows, A: A.rows };
+      if (!S.dash) S.dash = all;
+      if (S.f.tinan === undefined) S.f.tinan = String(all.tinan || '');
+      fillSelects(all);
+    }
+    renderDash();
+  }
+  function pick(k, v) { setTimeout(() => pick_(k, v), 0); }   // keta destroi gráfiku durante ninia eventu
+  function pick_(k, v) { if (v == null || v === '') return; S.f[k] = String(S.f[k]) === String(v) ? '' : String(v); if (k === 'tinan') $('#dTinan').value = S.f.tinan; renderDash(); }
+  function dashData() {
+    const f = S.f, P0 = S.raw.P, A0 = S.raw.A, has = k => f[k] !== undefined && f[k] !== '';
+    const mP = (p, skipT) => (skipT || !has('tinan') || String(p.tinan) === f.tinan) && (!has('rezultadu') || (p.rezultadu || '–') === f.rezultadu) &&
+      (!has('dixiplina') || dixN(p.dixiplina) === f.dixiplina) && (!has('munisipiu') || (p.munisipiu || '–') === f.munisipiu) && (!has('nivel') || (p.nivel || '–') === f.nivel);
+    const mA = (a, skipT) => (skipT || !has('tinan') || String(a.tinan) === f.tinan) && (!has('kategoria') || (a.kategoria || '–') === f.kategoria) &&
+      (!has('seksu') || (a.seksu || '–') === f.seksu) && (!has('munisipiu') || (a.munisipiu || '–') === f.munisipiu) && (!has('nivel') || (a.nivel || '–') === f.nivel);
+    const ttl = a => String(a.projetu || '').split(';').map(t => a.tinan + '|' + nk(t)).filter(x => !/\|$/.test(x));
+    function run(skipT) {
+      let P = P0.filter(p => mP(p, skipT)), A = A0.filter(a => mA(a, skipT));
+      if (has('rezultadu') || has('dixiplina')) { const ks = new Set(P.map(p => p.tinan + '|' + nk(p.titulu))); A = A.filter(a => ttl(a).some(t => ks.has(t))); }
+      if (has('kategoria') || has('seksu')) { const ks = new Set([].concat(...A.map(ttl))); P = P.filter(p => ks.has(p.tinan + '|' + nk(p.titulu))); }
+      return { P, A };
+    }
+    return Object.assign(run(false), { hist: run(true) });
+  }
+  const cnt = (rows, fn) => rows.reduce((m, r) => { const k = fn(r); m[k] = (m[k] || 0) + 1; return m; }, {});
+  function renderDash() {
+    if (!S.raw) return;
+    const d = S.dashAll, f = S.f, { P, A, hist } = dashData(), yr = f.tinan, lab = yr ? ' ' + yr : ' (tinan hotu)';
+    const kan = A.filter(a => a.kategoria === 'Kanorin');
+    const anos = Array.from(new Set(P.map(p => p.tinan).concat(A.map(a => a.tinan)).map(String))).sort();
+    const suk = (d.suksesu || []).filter(s => !yr || String(s.tinan) === yr).length;
+    const kpi = [['Edisaun ho dadus', anos.length], ['Projetu' + lab, P.length], ['Projetu PASA' + lab, P.filter(p => isPasa(p.rezultadu)).length],
+      ['Partisipante' + lab, A.length], ['Kanorin' + lab, kan.length], ['Eskola' + lab, new Set(P.map(p => nk(p.eskola)).filter(String)).size],
+      ['Munisípiu' + lab, new Set(P.map(p => p.munisipiu).filter(Boolean)).size], ['Suksesu internasionál' + lab, suk]];
+    if (d.avaliasaun && String(d.tinan) === yr) kpi.push(['Tópiku avalia ona ' + yr, d.avaliasaun.avalia + ' / ' + d.avaliasaun.topiku]);
     const nv = d.verifika ? (d.verifika.Projetu || 0) + (d.verifika.Partisipante || 0) : 0;
     $('#dKpi').innerHTML = kpi.map(k => '<div class="kpi"><b>' + esc(typeof k[1] === 'number' ? fmt(k[1]) : k[1]) + '</b><span>' + esc(k[0]) + '</span></div>').join('') +
       (nv ? '<div class="kpi warn" id="kpiVer" title="Klik atu prienxe"><b>⚠ ' + fmt(nv) + '</b><span>Grava atu prienxe / konfirma (Projetu ' + fmt(d.verifika.Projetu || 0) + ' · Partisipante ' + fmt(d.verifika.Partisipante || 0) + ')</span></div>' : '');
     const kv = $('#kpiVer'); if (kv) kv.onclick = () => { $('#kCol').value = d.verifika.Projetu ? 'Projetu' : 'Partisipante'; $('#kTinan').value = ''; $('#kVer').checked = true; show('dadus'); };
-    chart('cIst', 'bar', d.istoria.map(r => r.tinan), [{ label: 'Projetu', data: d.istoria.map(r => r.projetu) }, { label: 'Partisipante', data: d.istoria.map(r => r.partisipante) }]);
-    pie('cRez', d.detallu.rezultadu); bars('cDix', d.detallu.dixiplina); pie('cKat', d.detallu.kategoria); pie('cSex', d.detallu.seksu); bars('cMun', d.detallu.munisipiu);
-    $('#dIst').innerHTML = table(['Tinan', 'Fatin', 'Munisípiu', 'Tema', 'Projetu', 'PASA', 'Partisipante', 'Eskola', 'Suksesu int.'],
-      d.istoria.slice().reverse().map(r => [r.tinan, r.fatin, r.munisipiu, r.tema, r.projetu, r.pasa, r.partisipante, r.eskola, r.suksesu]));
+    // filtru ativu
+    const act = Object.keys(f).filter(k => f[k]);
+    $('#dChips').innerHTML = act.length ? '<span class="muted">Filtru:</span> ' + act.map(k => '<button class="chip" data-k="' + k + '">' + esc(FLBL[k] || k) + ': <b>' + esc(f[k]) + '</b> ✖</button>').join('') +
+      (act.length > 1 ? ' <button class="chip clr" data-k="*">Hamoos hotu</button>' : '') : '<span class="muted">💡 Klik iha gráfiku (bar / pedasu) atu filtra – dashboard tomak sei muda tuir.</span>';
+    $$('#dChips .chip').forEach(b => b.onclick = () => { if (b.dataset.k === '*') S.f = { tinan: '' }; else S.f[b.dataset.k] = ''; $('#dTinan').value = S.f.tinan || ''; renderDash(); });
+    // gráfiku
+    const ys = Array.from(new Set(hist.P.map(p => String(p.tinan)).concat(hist.A.map(a => String(a.tinan))))).sort();
+    const cp = cnt(hist.P, r => String(r.tinan)), ca = cnt(hist.A, r => String(r.tinan)), dim = (c, y) => !yr || y === yr ? c : c + '55';
+    chart('cIst', 'bar', ys, [{ label: 'Projetu', data: ys.map(y => cp[y] || 0), backgroundColor: ys.map(y => dim(PALETTE[0], y)) },
+      { label: 'Partisipante', data: ys.map(y => ca[y] || 0), backgroundColor: ys.map(y => dim(PALETTE[1], y)) }], { onClick: (e, el, c) => { if (el.length) pick('tinan', c.data.labels[el[0].index]); } });
+    pie('cRez', cnt(P, r => r.rezultadu || '–'), 'rezultadu'); bars('cDix', cnt(P, r => dixN(r.dixiplina)), 'dixiplina');
+    pie('cKat', cnt(A, r => r.kategoria || '–'), 'kategoria'); pie('cSex', cnt(kan, r => r.seksu || '–'), 'seksu'); bars('cMun', cnt(P, r => r.munisipiu || '–'), 'munisipiu');
+    // tabela edisaun
+    const sv = $('#dVazio').checked, q = nk($('#dBusk').value);
+    let rows = d.istoria.filter(r => sv || r.projetu || r.partisipante).filter(r => !q || nk([r.tinan, r.fatin, r.munisipiu, r.tema].join(' ')).indexOf(q) > -1)
+      .map(r => [r.tinan, r.fatin, r.munisipiu, r.tema, r.projetu || 0, r.pasa || 0, r.partisipante || 0, r.eskola || 0, r.suksesu || 0]);
+    tableS('#dIst', ['Tinan', 'Fatin', 'Munisípiu', 'Tema', 'Projetu', 'PASA', 'Partisipante', 'Eskola', 'Suksesu int.'], rows, { k: 0, dir: -1 }, r => pick('tinan', r[0]));
+  }
+  /** Tabela ho sort (klik iha títulu kolúna) */
+  function tableS(sel, head, rows, def, onRow) {
+    const st = S.sort[sel] || (S.sort[sel] = Object.assign({}, def || { k: 0, dir: 1 }));
+    const cmp = (a, b) => { const x = a[st.k], y = b[st.k]; const nx = typeof x === 'number' || (/^-?\d+(\.\d+)?$/.test(String(x)) && x !== ''), ny = typeof y === 'number' || /^-?\d+(\.\d+)?$/.test(String(y));
+      return (nx && ny ? Number(x) - Number(y) : String(x == null ? '' : x).localeCompare(String(y == null ? '' : y), 'pt', { numeric: true })) * st.dir; };
+    const R = rows.slice().sort(cmp);
+    $(sel).innerHTML = '<table class="sortable"><thead><tr>' + head.map((h, i) => '<th data-i="' + i + '">' + esc(h) + ' <i>' + (st.k === i ? (st.dir > 0 ? '▲' : '▼') : '↕') + '</i></th>').join('') + '</tr></thead><tbody>' +
+      (R.length ? R.map((r, i) => '<tr data-r="' + i + '"' + (onRow ? ' class="clk"' : '') + '>' + r.map(c => '<td' + (typeof c === 'number' ? ' class="num"' : '') + '>' + esc(c) + '</td>').join('') + '</tr>').join('') : '<tr><td colspan="' + head.length + '" class="muted">Seidauk iha dadus.</td></tr>') + '</tbody></table>';
+    $$(sel + ' th').forEach(th => th.onclick = () => { const i = +th.dataset.i; if (st.k === i) st.dir *= -1; else { st.k = i; st.dir = 1; } tableS(sel, head, rows, def, onRow); });
+    if (onRow) $$(sel + ' tr[data-r]').forEach(tr => tr.onclick = () => onRow(R[+tr.dataset.r]));
   }
   // Label númeru iha gráfiku: valór iha bar nia rohan; valór + % iha doughnut nia pedasu.
   const LABEL = {
@@ -131,8 +204,9 @@
         plugins: { legend: { display: sets.length > 1 || type !== 'bar' } } }, opt || {}) });
   }
   const sorted = o => Object.entries(o || {}).sort((a, b) => b[1] - a[1]);
-  function pie(id, o) { const e = sorted(o); chart(id, 'doughnut', e.map(x => x[0]), [{ data: e.map(x => x[1]) }]); }
-  function bars(id, o) { const e = sorted(o).slice(0, 15); chart(id, 'bar', e.map(x => x[0]), [{ label: 'Totál', data: e.map(x => x[1]) }], { indexAxis: 'y' }); }
+  const clickF = k => k ? { onClick: (e, el, c) => { if (el.length) pick(k, c.data.labels[el[0].index]); }, onHover: (e, el) => { e.native.target.style.cursor = el.length ? 'pointer' : 'default'; } } : {};
+  function pie(id, o, k) { const e = sorted(o); chart(id, 'doughnut', e.map(x => x[0]), [{ data: e.map(x => x[1]), backgroundColor: e.map((x, i) => S.f && S.f[k] && S.f[k] !== x[0] ? PALETTE[i % PALETTE.length] + '55' : PALETTE[i % PALETTE.length]) }], clickF(k)); }
+  function bars(id, o, k) { const e = sorted(o).slice(0, 15); chart(id, 'bar', e.map(x => x[0]), [{ label: 'Totál', data: e.map(x => x[1]), backgroundColor: e.map((x, i) => S.f && S.f[k] && S.f[k] !== x[0] ? PALETTE[i % PALETTE.length] + '55' : PALETTE[i % PALETTE.length]) }], Object.assign({ indexAxis: 'y' }, clickF(k))); }
   function table(head, rows) {
     return '<table><thead><tr>' + head.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' +
       (rows.length ? rows.map(r => '<tr>' + r.map(c => '<td' + (typeof c === 'number' ? ' class="num"' : '') + '>' + esc(c) + '</td>').join('') + '</tr>').join('') : '<tr><td colspan="' + head.length + '" class="muted">Seidauk iha dadus.</td></tr>') + '</tbody></table>';
@@ -152,12 +226,15 @@
     $('#kVerN').textContent = nVer ? '(' + nVer + ')' : ''; $('#kVerBox').hidden = !sk.fields.some(f => f.t === 'check');
     const rows = S.rows.filter(r => (!q || sk.fields.some(f => String(r[f.k] || '').toLowerCase().indexOf(q) > -1)) && (!soVer || ver(r).length));
     const cols = sk.fields.filter(f => f.t !== 'textarea' && f.t !== 'check');
+    const ks = S.kSort && S.kSort.col === S.col ? S.kSort : (S.kSort = { col: S.col, k: '', dir: 1 });
+    if (ks.k) { const num = cols.find(f => f.k === ks.k && f.t === 'num'); rows.sort((a, b) => (num ? (Number(a[ks.k]) || 0) - (Number(b[ks.k]) || 0) : String(a[ks.k] || '').localeCompare(String(b[ks.k] || ''), 'pt', { numeric: true })) * ks.dir); }
     $('#kInfo').textContent = rows.length + ' grava · ' + sk.label + (isAdmin() ? ' · klik liña atu haree / hadia' : '') + (nVer ? ' · ⚠ ' + nVer + ' atu prienxe / konfirma' : '');
-    $('#kTbl').innerHTML = '<table><thead><tr>' + (isAdmin() ? '<th><input type="checkbox" id="kAll"></th>' : '') + cols.map(f => '<th>' + esc(f.l) + '</th>').join('') + '<th>Atualiza</th></tr></thead><tbody>' +
+    $('#kTbl').innerHTML = '<table><thead><tr>' + (isAdmin() ? '<th><input type="checkbox" id="kAll"></th>' : '') + cols.map(f => '<th class="srt" data-k="' + esc(f.k) + '">' + esc(f.l) + ' <i>' + (ks.k === f.k ? (ks.dir > 0 ? '▲' : '▼') : '↕') + '</i></th>').join('') + '<th>Atualiza</th></tr></thead><tbody>' +
       (rows.length ? rows.map(r => { const v = ver(r), cls = k => { const x = v.find(i => i.k === k); return x ? (x.tipu === 'prienxe' ? ' need' : ' chk') : ''; };
         return '<tr data-id="' + esc(r.id) + '"' + (v.length ? ' class="hasver" title="' + esc(v.map(i => '⚠ ' + i.msg).join('\n')) + '"' : '') + '>' + (isAdmin() ? '<td><input type="checkbox" class="kSel" value="' + esc(r.id) + '"></td>' : '') +
         cols.map(f => '<td class="' + (f.t === 'num' ? 'num' : '') + cls(f.k) + '">' + (f.t === 'url' && safeUrl(r[f.k]) ? '<a href="' + esc(safeUrl(r[f.k])) + '" target="_blank" rel="noopener">Loke</a>' : esc(r[f.k])) + '</td>').join('') +
         '<td class="muted">' + esc(r._atualiza) + '</td></tr>'; }).join('') : '<tr><td colspan="99" class="muted">Seidauk iha dadus. Klik "＋ Aumenta" ka "⬆ Importa CSV".</td></tr>') + '</tbody></table>';
+    $$('#kTbl th.srt').forEach(th => th.onclick = () => { if (ks.k === th.dataset.k) ks.dir *= -1; else { ks.k = th.dataset.k; ks.dir = 1; } renderDadus(); });
     const all = $('#kAll'); if (all) all.onchange = () => $$('.kSel').forEach(c => { c.checked = all.checked; });
     $$('#kTbl tbody tr[data-id]').forEach(tr => tr.addEventListener('click', ev => { if (ev.target.closest('input,a')) return; if (isAdmin()) openForm(S.rows.find(r => r.id === tr.dataset.id)); }));
   }
@@ -207,7 +284,7 @@
       toast((r.atualiza ? 'Hadia ona. Versaun tuan iha Lixu.' : 'Rai ona.') + (r.liga ? ' Partisipante ' + r.liga + ' atualiza automátiku.' : '') +
         (S.col === 'Projetu' || S.col === 'Partisipante' ? ' Totál Edisaun atualiza ona.' : '') + (r.verifika ? ' ⚠ Sei iha buat atu prienxe.' : ''));
       const order = S.rows.filter(x => ver(x).length).map(x => x.id), at = order.indexOf(curId);
-      await loadDadus(); S.dash = null;
+      await loadDadus(); S.dash = null; S.raw = null;
       if (next) {
         const pend = S.rows.filter(x => ver(x).length);
         const nx = pend.find(x => order.indexOf(x.id) > at && x.id !== curId) || pend.find(x => x.id !== curId);
@@ -218,7 +295,7 @@
   async function delSel() {
     const ids = $$('.kSel:checked').map(c => c.value); if (!ids.length) return toast('Hili liña uluk.', true);
     if (!confirm('Hamoos grava ' + ids.length + '? Sira tama Lixu no bele restaura iha loron ' + S.lixuLoron + '.')) return;
-    await busy($('#kDel'), async () => { const r = await api('dadusHamoos', S.col, ids); toast(r.hamoos + ' tama Lixu.'); await loadDadus(); S.dash = null; });
+    await busy($('#kDel'), async () => { const r = await api('dadusHamoos', S.col, ids); toast(r.hamoos + ' tama Lixu.'); await loadDadus(); S.dash = null; S.raw = null; });
   }
   function csvOf(col, rows) {
     const f = S.skema[col].fields.map(x => x.k);
@@ -249,7 +326,7 @@
     if (modu === 'troka' && !confirm('Dadus tuan ' + (tinan ? 'tinan ' + tinan : 'HOTU') + ' iha "' + S.skema[S.col].label + '" sei tama Lixu no troka ho liña ' + IMP.length + '. Kontinua?')) return;
     await busy($('#impGo'), async () => {
       const r = await api('dadusImporta', S.col, IMP, modu, tinan || '');
-      $('#dlgImp').close(); toast('Rai ' + r.rai + ' · ba Lixu ' + r.baLixu + (r.duplikadu ? ' · duplikadu ' + r.duplikadu : '')); await loadDadus(); S.dash = null;
+      $('#dlgImp').close(); toast('Rai ' + r.rai + ' · ba Lixu ' + r.baLixu + (r.duplikadu ? ' · duplikadu ' + r.duplikadu : '')); await loadDadus(); S.dash = null; S.raw = null;
     });
   }
   function tplCsv(ev) { ev.preventDefault(); download('Template_' + S.col + '.csv', '﻿' + Papa.unparse({ fields: S.skema[S.col].fields.map(x => x.k), data: [] }), 'text/csv'); }
@@ -345,7 +422,8 @@
   $('#lBtn').onclick = login; $('#lCode').onkeydown = e => { if (e.key === 'Enter') login(); };
   $('#sai').onclick = logout;
   $$('#nav button').forEach(b => { b.onclick = () => show(b.dataset.v); });
-  $('#dTinan').onchange = () => busy(null, () => loadDash($('#dTinan').value)); $('#dReload').onclick = e => busy(e.target, () => loadDash($('#dTinan').value));
+  $('#dTinan').onchange = () => { S.f.tinan = $('#dTinan').value; renderDash(); }; $('#dReload').onclick = e => busy(e.target, () => loadDashView(true));
+  $('#dVazio').onchange = renderDash; $('#dBusk').oninput = renderDash;
   $('#kCol').onchange = () => busy(null, loadDadus); $('#kTinan').onchange = () => busy(null, loadDadus); $('#kBusk').oninput = renderDadus;
   $('#kFoun').onclick = () => openForm(null); $('#fNext').onclick = e => { e.preventDefault(); saveForm(null, true); };
   $('#kVer').onchange = renderDadus; $('#fForm').onsubmit = saveForm; $('#fForm').querySelector('[value=cancel]').onclick = () => $('#dlgForm').close();
@@ -357,7 +435,7 @@
   $('#sCek').onclick = segCek; $('#sTaka').onclick = segTaka;
 
   // ba módulu Galeria / Jera Automátiku (js/dadus-media.js)
-  window.LMSM_D = { S, api, busy, toast, esc, fmt, show, loadDash, geraRel, geraInfo, infoPng, download, sorted, isAdmin, TEMA_UNESCO, PALETTE, fillYears };
+  window.LMSM_D = { S, api, busy, toast, esc, fmt, show, loadDash, loadDashView, renderDash, geraRel, geraInfo, infoPng, download, sorted, isAdmin, TEMA_UNESCO, PALETTE, fillYears };
 
   // sesaun anterior (tab ne'e de'it)
   try { const p = JSON.parse(sessionStorage.getItem('lmsmDadus') || 'null'); if (p && p.t) { S.token = p.t; S.role = p.r; S.email = p.e; start().catch(() => logout()); } } catch (e) { }
