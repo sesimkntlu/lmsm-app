@@ -562,8 +562,11 @@
   $('#kDel').onclick = delSel; $('#kExp').onclick = expCsv; $('#kDrive').onclick = toDrive;
   $('#kImp').onclick = openImp; $('#impFile').onchange = readImp; $('#impGo').onclick = doImp; $('#impTpl').onclick = tplCsv;
   $('#xRest').onclick = e => lixuAct('rest', e.target); $('#xDel').onclick = e => lixuAct('del', e.target);
-  $('#rGera').onclick = e => busy(e.target, geraRel); $('#rLang').onchange = () => { if (S.relM) busy(null, geraRel); }; $('#rWord').onclick = e => busy(e.target, relWord); $('#rPdf').onclick = e => busy(e.target, relPdf); $('#rPrint').onclick = async () => { if (!$('#rDoc').innerHTML.trim()) await geraRel(); window.print(); }; $('#rDrive').onclick = relDrive;
+  $('#rGera').onclick = e => busy(e.target, geraRel); $('#rLang').onchange = () => busy($('#rGera'), geraRel); $('#rTinan').onchange = () => busy($('#rGera'), geraRel);   // muda tinan / lian → relatóriu atualiza rasik $('#rWord').onclick = e => busy(e.target, relWord); $('#rPdf').onclick = e => busy(e.target, relPdf); $('#rPrint').onclick = async () => { if (!$('#rDoc').innerHTML.trim()) await geraRel(); window.print(); }; $('#rDrive').onclick = relDrive;
   $('#iGera').onclick = e => busy(e.target, geraInfo); $('#iPng').onclick = infoPng;
+  // Muda tinan → karrega fali; muda formatu → troka layout de'it (la presiza klik "Gera")
+  $('#iTinan').addEventListener('change', () => busy($('#iGera'), geraInfo));
+  $('#iFmt').addEventListener('change', () => { const el = $('#iCanvas'); if (el.innerHTML.trim()) el.className = 'info ' + $('#iFmt').value; else busy($('#iGera'), geraInfo); });
   $('#sCek').onclick = segCek; $('#sTaka').onclick = segTaka;
 
   // ba módulu Galeria / Jera Automátiku (js/dadus-media.js)
