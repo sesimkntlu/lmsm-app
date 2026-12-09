@@ -57,6 +57,7 @@
       <label>Kolesaun <select id="kCol"></select></label>
       <label>Tinan <select id="kTinan"><option value="">Hotu</option></select></label>
       <input id="kBusk" placeholder="🔎 Buka…">
+      <label class="verbox" id="kVerBox"><input type="checkbox" id="kVer"> ⚠ Atu prienxe de'it <b id="kVerN"></b></label>
       <span class="sp"></span>
       <button id="kFoun" class="pri" data-admin>＋ Aumenta</button>
       <button id="kImp" data-admin>⬆ Importa CSV</button>
@@ -101,9 +102,10 @@
 <!-- FORMULÁRIU AUMENTA / HADIA + PREVIEW -->
 <dialog id="dlgForm"><form method="dialog" id="fForm">
   <h3 id="fTitle"></h3>
+  <div id="fVer" class="fver" hidden></div>
   <div id="fFields" class="fgrid"></div>
   <div class="prev"><b>Preview</b><div id="fPrev"></div></div>
-  <menu><button value="cancel" formnovalidate>Kansela</button><button id="fSave" class="pri" value="ok">💾 Rai</button></menu>
+  <menu><button value="cancel" formnovalidate>Kansela</button><button id="fSave" class="pri" value="ok">💾 Rai</button><button id="fNext" type="button" class="pri" hidden>💾 Rai ➜ Tuir mai</button></menu>
 </form></dialog>
 
 <!-- IMPORTA CSV -->
@@ -113,7 +115,7 @@
   <input type="file" id="impFile" accept=".csv,text/csv">
   <label>Modu
     <select id="impModu">
-      <option value="aumenta">Aumenta / atualiza – rekord hanesan troka ida tuan (tuan ba Lixu)</option>
+      <option value="aumenta">Aumenta / atualiza – grava hanesan troka ida tuan (tuan ba Lixu)</option>
       <option value="troka">Troka hotu – dadus tuan tinan ne'e ba Lixu, rai foun de'it</option>
     </select></label>
   <label>Tinan (ba modu "Troka hotu") <input id="impTinan" type="number" placeholder="ex. 2026"></label>

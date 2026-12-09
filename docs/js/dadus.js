@@ -6,6 +6,15 @@
   const safeUrl = u => /^https:\/\//i.test(String(u || '')) ? String(u) : '';
   const fmt = n => (Number(n) || 0).toLocaleString('pt-PT');
   const S = { token: '', role: '', email: '', skema: null, lixuLoron: 14, rows: [], col: 'Edisaun', dash: null, charts: {} };
+  // Tema LMSM = tema Loron Mundiál Siénsia ba Pás no Dezenvolvimentu (UNESCO) iha tinan ne'e.
+  const TEMA_UNESCO = {
+    2014: 'Quality Science Education: Ensuring a Sustainable Future for All', 2015: 'Science for a Sustainable Future',
+    2016: 'Celebrating Science Centres and Science Museums', 2017: 'Science for Global Understanding', 2018: 'Science, a Human Right',
+    2019: 'Open Science, Leaving No One Behind', 2020: 'Science for and with Society', 2021: 'Building Climate-Ready Communities',
+    2022: 'Basic Sciences for Sustainable Development', 2023: 'Building Trust in Science',
+    2024: 'Why Science Matters: Engaging Minds and Empowering Futures', 2025: 'Trust, Transformation, and Tomorrow: The Science We Need for 2050',
+    2026: 'Common Ground through Science Diplomacy'
+  };
   const PALETTE = ['#0b5d55', '#808000', '#c99a2e', '#0a5ea8', '#b3261e', '#6b4fa0', '#2f8f6b', '#d07a2a', '#5a6b67', '#9c3d6e'];
 
   // ───────── ajuda ─────────
@@ -20,6 +29,13 @@
   function fillYears(sel, years, withAll) {
     const cur = sel.value; sel.innerHTML = (withAll ? '<option value="">Hotu</option>' : '') + years.slice().reverse().map(y => '<option>' + esc(y) + '</option>').join('');
     if (cur && years.map(String).indexOf(cur) > -1) sel.value = cur;
+  }
+
+  // verifika: "tipu:kampu:mensajen ¦ ..." (prienxe = presiza hakerek; konfirma = presiza konfirma)
+  function ver(r) {
+    return String((r && r.verifika) || '').split(' ¦ ').map(x => x.trim()).filter(String).map(x => {
+      const a = x.indexOf(':'), b = x.indexOf(':', a + 1); return { tipu: x.slice(0, a), k: x.slice(a + 1, b), msg: x.slice(b + 1) };
+    }).filter(x => x.tipu && x.k);
   }
 
   // ───────── login ─────────
@@ -71,16 +87,46 @@
     const kpi = [['Edisaun LMSM', d.istoria.length], ['Projetu (hotu)', tot.p], ['Partisipante (hotu)', tot.a], ['Suksesu internasionál', d.suksesu.length],
       ['Projetu ' + (d.tinan || ''), d.detallu.projetu], ['Partisipante ' + (d.tinan || ''), d.detallu.partisipante]];
     if (d.avaliasaun) kpi.push(['Tópiku avalia ona', d.avaliasaun.avalia + ' / ' + d.avaliasaun.topiku], ['Tópiku PASA', d.avaliasaun.pasa]);
-    $('#dKpi').innerHTML = kpi.map(k => '<div class="kpi"><b>' + esc(typeof k[1] === 'number' ? fmt(k[1]) : k[1]) + '</b><span>' + esc(k[0]) + '</span></div>').join('');
+    const nv = d.verifika ? (d.verifika.Projetu || 0) + (d.verifika.Partisipante || 0) : 0;
+    $('#dKpi').innerHTML = kpi.map(k => '<div class="kpi"><b>' + esc(typeof k[1] === 'number' ? fmt(k[1]) : k[1]) + '</b><span>' + esc(k[0]) + '</span></div>').join('') +
+      (nv ? '<div class="kpi warn" id="kpiVer" title="Klik atu prienxe"><b>⚠ ' + fmt(nv) + '</b><span>Grava atu prienxe / konfirma (Projetu ' + fmt(d.verifika.Projetu || 0) + ' · Partisipante ' + fmt(d.verifika.Partisipante || 0) + ')</span></div>' : '');
+    const kv = $('#kpiVer'); if (kv) kv.onclick = () => { $('#kCol').value = d.verifika.Projetu ? 'Projetu' : 'Partisipante'; $('#kTinan').value = ''; $('#kVer').checked = true; show('dadus'); };
     chart('cIst', 'bar', d.istoria.map(r => r.tinan), [{ label: 'Projetu', data: d.istoria.map(r => r.projetu) }, { label: 'Partisipante', data: d.istoria.map(r => r.partisipante) }]);
     pie('cRez', d.detallu.rezultadu); bars('cDix', d.detallu.dixiplina); pie('cKat', d.detallu.kategoria); pie('cSex', d.detallu.seksu); bars('cMun', d.detallu.munisipiu);
     $('#dIst').innerHTML = table(['Tinan', 'Fatin', 'Munisípiu', 'Tema', 'Projetu', 'PASA', 'Partisipante', 'Eskola', 'Suksesu int.'],
       d.istoria.slice().reverse().map(r => [r.tinan, r.fatin, r.munisipiu, r.tema, r.projetu, r.pasa, r.partisipante, r.eskola, r.suksesu]));
   }
+  // Label númeru iha gráfiku: valór iha bar nia rohan; valór + % iha doughnut nia pedasu.
+  const LABEL = {
+    id: 'lmsmLabel',
+    afterDatasetsDraw(c) {
+      const x = c.ctx, tipu = c.config.type, horiz = c.options.indexAxis === 'y';
+      x.save(); x.font = '600 11px system-ui, sans-serif'; x.textBaseline = 'middle';
+      c.data.datasets.forEach((ds, di) => {
+        const meta = c.getDatasetMeta(di); if (meta.hidden) return;
+        const tot = ds.data.reduce((a, b) => a + (Number(b) || 0), 0);
+        meta.data.forEach((el, i) => {
+          const v = Number(ds.data[i]) || 0; if (!v) return;
+          if (tipu === 'doughnut' || tipu === 'pie') {
+            const pct = tot ? v / tot * 100 : 0; if (pct < 4) return;
+            const p = el.tooltipPosition(); x.fillStyle = '#fff'; x.textAlign = 'center';
+            x.fillText(fmt(v), p.x, p.y - 7); x.fillText(pct.toFixed(pct < 10 ? 1 : 0) + '%', p.x, p.y + 7);
+          } else {
+            x.fillStyle = '#1d2b28';
+            if (horiz) { x.textAlign = 'left'; x.fillText(fmt(v), el.x + 4, el.y); }
+            else { x.textAlign = 'center'; x.fillText(fmt(v), el.x, el.y - 8); }
+          }
+        });
+      });
+      x.restore();
+    }
+  };
   function chart(id, type, labels, sets, opt) {
     if (S.charts[id]) S.charts[id].destroy();
-    S.charts[id] = new Chart(document.getElementById(id), { type, data: { labels, datasets: sets.map((s, i) => Object.assign({ backgroundColor: type === 'bar' && sets.length > 1 ? PALETTE[i] : PALETTE, borderWidth: 0 }, s)) },
-      options: Object.assign({ responsive: true, plugins: { legend: { display: sets.length > 1 || type !== 'bar' } } }, opt || {}) });
+    const horiz = opt && opt.indexAxis === 'y';
+    S.charts[id] = new Chart(document.getElementById(id), { type, plugins: [LABEL], data: { labels, datasets: sets.map((s, i) => Object.assign({ backgroundColor: type === 'bar' && sets.length > 1 ? PALETTE[i] : PALETTE, borderWidth: 0 }, s)) },
+      options: Object.assign({ responsive: true, layout: { padding: type === 'bar' ? (horiz ? { right: 34 } : { top: 18 }) : 4 },
+        plugins: { legend: { display: sets.length > 1 || type !== 'bar' } } }, opt || {}) });
   }
   const sorted = o => Object.entries(o || {}).sort((a, b) => b[1] - a[1]);
   function pie(id, o) { const e = sorted(o); chart(id, 'doughnut', e.map(x => x[0]), [{ data: e.map(x => x[1]) }]); }
@@ -98,47 +144,76 @@
   }
   function renderDadus() {
     const sk = S.skema[S.col], q = $('#kBusk').value.trim().toLowerCase();
-    const rows = S.rows.filter(r => !q || sk.fields.some(f => String(r[f.k] || '').toLowerCase().indexOf(q) > -1));
-    const cols = sk.fields.filter(f => f.t !== 'textarea');
-    $('#kInfo').textContent = rows.length + ' rekord · ' + sk.label + (isAdmin() ? ' · klik liña atu haree / hadia' : '');
+    const soVer = $('#kVer').checked, nVer = S.rows.filter(r => ver(r).length).length;
+    $('#kVerN').textContent = nVer ? '(' + nVer + ')' : ''; $('#kVerBox').hidden = !sk.fields.some(f => f.t === 'check');
+    const rows = S.rows.filter(r => (!q || sk.fields.some(f => String(r[f.k] || '').toLowerCase().indexOf(q) > -1)) && (!soVer || ver(r).length));
+    const cols = sk.fields.filter(f => f.t !== 'textarea' && f.t !== 'check');
+    $('#kInfo').textContent = rows.length + ' grava · ' + sk.label + (isAdmin() ? ' · klik liña atu haree / hadia' : '') + (nVer ? ' · ⚠ ' + nVer + ' atu prienxe / konfirma' : '');
     $('#kTbl').innerHTML = '<table><thead><tr>' + (isAdmin() ? '<th><input type="checkbox" id="kAll"></th>' : '') + cols.map(f => '<th>' + esc(f.l) + '</th>').join('') + '<th>Atualiza</th></tr></thead><tbody>' +
-      (rows.length ? rows.map(r => '<tr data-id="' + esc(r.id) + '">' + (isAdmin() ? '<td><input type="checkbox" class="kSel" value="' + esc(r.id) + '"></td>' : '') +
-        cols.map(f => '<td' + (f.t === 'num' ? ' class="num"' : '') + '>' + (f.t === 'url' && safeUrl(r[f.k]) ? '<a href="' + esc(safeUrl(r[f.k])) + '" target="_blank" rel="noopener">Loke</a>' : esc(r[f.k])) + '</td>').join('') +
-        '<td class="muted">' + esc(r._atualiza) + '</td></tr>').join('') : '<tr><td colspan="99" class="muted">Seidauk iha dadus. Klik "＋ Aumenta" ka "⬆ Importa CSV".</td></tr>') + '</tbody></table>';
+      (rows.length ? rows.map(r => { const v = ver(r), cls = k => { const x = v.find(i => i.k === k); return x ? (x.tipu === 'prienxe' ? ' need' : ' chk') : ''; };
+        return '<tr data-id="' + esc(r.id) + '"' + (v.length ? ' class="hasver" title="' + esc(v.map(i => '⚠ ' + i.msg).join('\n')) + '"' : '') + '>' + (isAdmin() ? '<td><input type="checkbox" class="kSel" value="' + esc(r.id) + '"></td>' : '') +
+        cols.map(f => '<td class="' + (f.t === 'num' ? 'num' : '') + cls(f.k) + '">' + (f.t === 'url' && safeUrl(r[f.k]) ? '<a href="' + esc(safeUrl(r[f.k])) + '" target="_blank" rel="noopener">Loke</a>' : esc(r[f.k])) + '</td>').join('') +
+        '<td class="muted">' + esc(r._atualiza) + '</td></tr>'; }).join('') : '<tr><td colspan="99" class="muted">Seidauk iha dadus. Klik "＋ Aumenta" ka "⬆ Importa CSV".</td></tr>') + '</tbody></table>';
     const all = $('#kAll'); if (all) all.onchange = () => $$('.kSel').forEach(c => { c.checked = all.checked; });
     $$('#kTbl tbody tr[data-id]').forEach(tr => tr.addEventListener('click', ev => { if (ev.target.closest('input,a')) return; if (isAdmin()) openForm(S.rows.find(r => r.id === tr.dataset.id)); }));
   }
   function openForm(rec) {
     const sk = S.skema[S.col], r = rec || { tinan: $('#kTinan').value || new Date().getFullYear() };
     $('#fTitle').textContent = (rec ? 'Hadia – ' : 'Aumenta – ') + sk.label;
-    $('#fFields').innerHTML = sk.fields.map(f => {
-      const v = r[f.k] == null ? '' : r[f.k], lab = '<span class="' + (f.req ? 'req' : '') + '">' + esc(f.l) + '</span>';
-      if (f.t === 'select') return '<label>' + lab + '<select name="' + esc(f.k) + '"' + (f.req ? ' required' : '') + '><option value=""></option>' + f.o.map(o => '<option' + (String(v) === o ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select></label>';
-      if (f.t === 'textarea') return '<label class="wide">' + lab + '<textarea name="' + esc(f.k) + '">' + esc(v) + '</textarea></label>';
-      return '<label>' + lab + '<input name="' + esc(f.k) + '" type="' + (f.t === 'num' ? 'number' : f.t === 'url' ? 'url' : 'text') + '" value="' + esc(v) + '"' + (f.req ? ' required' : '') + (f.t === 'num' ? ' step="any"' : '') + '></label>';
+    const v = ver(rec), need = k => v.some(i => i.k === k && i.tipu === 'prienxe');
+    $('#fVer').hidden = !v.length;
+    $('#fVer').innerHTML = v.length ? '<b>⚠ Informasaun atu prienxe / konfirma</b><ul>' + v.map(i => '<li>' +
+      (i.tipu === 'konfirma' ? '<label class="ck"><input type="checkbox" class="fKonf" value="' + esc(i.k) + '"> ✔ Konfirma ona – ' : '<span class="tag">Prienxe</span> ') +
+      esc(i.msg) + (i.tipu === 'konfirma' ? '</label>' : '') + '</li>').join('') + '</ul>' : '';
+    $('#fFields').innerHTML = sk.fields.filter(f => f.t !== 'check').map(f => {
+      const v = r[f.k] == null ? '' : r[f.k], lab = '<span class="' + (f.req ? 'req' : '') + '">' + esc(f.l) + (need(f.k) ? ' ⚠' : '') + '</span>';
+      const L = need(f.k) ? '<label class="need">' : '<label>';
+      if (f.t === 'select') return L + lab + '<select name="' + esc(f.k) + '"' + (f.req ? ' required' : '') + '><option value=""></option>' + f.o.map(o => '<option' + (String(v) === o ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select></label>';
+      if (f.t === 'textarea') return '<label class="wide' + (need(f.k) ? ' need' : '') + '">' + lab + '<textarea name="' + esc(f.k) + '">' + esc(v) + '</textarea></label>';
+      return L + lab + '<input name="' + esc(f.k) + '" type="' + (f.t === 'num' ? 'number' : f.t === 'url' ? 'url' : 'text') + '" value="' + esc(v) + '"' + (f.req ? ' required' : '') + (f.t === 'num' ? ' step="any"' : '') + '></label>';
     }).join('');
-    const form = $('#fForm'), prev = () => {
+    const form = $('#fForm');
+    if (S.col === 'Edisaun') {   // prienxe tema automátiku tuirmai tinan (bele hadia)
+      const iT = form.querySelector('[name="tinan"]'), iM = form.querySelector('[name="tema"]');
+      if (iT && iM) {
+        const auto = () => { const t = TEMA_UNESCO[parseInt(iT.value, 10)]; if (t && (!iM.value || Object.values(TEMA_UNESCO).indexOf(iM.value) > -1)) iM.value = t; };
+        iM.placeholder = 'Tema UNESCO – Loron Mundiál Siénsia'; iT.addEventListener('input', auto); auto();
+      }
+    }
+    const prev = () => {
       const o = formData();
-      $('#fPrev').innerHTML = '<dl>' + sk.fields.filter(f => o[f.k] !== '').map(f => '<dt>' + esc(f.l) + '</dt><dd>' + esc(o[f.k]) + '</dd>').join('') + '</dl>' +
-        (rec ? '<p class="muted">Versaun tuan sei tama Lixu (loron ' + S.lixuLoron + ') bainhira Ita rai.</p>' : '');
+      $('#fPrev').innerHTML = '<dl>' + sk.fields.filter(f => f.t !== 'check' && o[f.k] !== undefined && o[f.k] !== '').map(f => '<dt>' + esc(f.l) + '</dt><dd>' + esc(o[f.k]) + '</dd>').join('') + '</dl>' +
+        (rec ? '<p class="muted">Versaun tuan sei tama Lixu (loron ' + S.lixuLoron + ') bainhira Ita rai.' + (S.col === 'Projetu' ? ' Partisipante sira husi projetu ne\'e no totál iha Edisaun sei atualiza automátiku.' : (S.col === 'Partisipante' ? ' Totál iha Edisaun sei atualiza automátiku.' : '')) + '</p>' : '');
     };
     form.oninput = prev; prev();
     form.dataset.id = rec ? rec.id : '';
+    $('#fNext').hidden = !(rec && v.length);
     $('#dlgForm').showModal();
   }
   function formData() { const o = {}; new FormData($('#fForm')).forEach((v, k) => { o[k] = String(v).trim(); }); return o; }
-  async function saveForm(ev) {
-    ev.preventDefault();
+  async function saveForm(ev, next) {
+    if (ev) ev.preventDefault();
     if (!$('#fForm').reportValidity()) return;
     const o = formData(); if ($('#fForm').dataset.id) o.id = $('#fForm').dataset.id;
-    await busy($('#fSave'), async () => {
+    o._konfirma = $$('.fKonf:checked').map(c => c.value);
+    const curId = o.id;
+    await busy(next ? $('#fNext') : $('#fSave'), async () => {
       const r = await api('dadusRai', S.col, o);
-      $('#dlgForm').close(); toast(r.atualiza ? 'Hadia ona. Versaun tuan iha Lixu.' : 'Rai ona.'); await loadDadus(); S.dash = null;
+      $('#dlgForm').close();
+      toast((r.atualiza ? 'Hadia ona. Versaun tuan iha Lixu.' : 'Rai ona.') + (r.liga ? ' Partisipante ' + r.liga + ' atualiza automátiku.' : '') +
+        (S.col === 'Projetu' || S.col === 'Partisipante' ? ' Totál Edisaun atualiza ona.' : '') + (r.verifika ? ' ⚠ Sei iha buat atu prienxe.' : ''));
+      const order = S.rows.filter(x => ver(x).length).map(x => x.id), at = order.indexOf(curId);
+      await loadDadus(); S.dash = null;
+      if (next) {
+        const pend = S.rows.filter(x => ver(x).length);
+        const nx = pend.find(x => order.indexOf(x.id) > at && x.id !== curId) || pend.find(x => x.id !== curId);
+        if (nx) openForm(nx); else toast('✔ Hotu ona – laiha tan grava atu prienxe iha lista ne\'e.');
+      }
     });
   }
   async function delSel() {
     const ids = $$('.kSel:checked').map(c => c.value); if (!ids.length) return toast('Hili liña uluk.', true);
-    if (!confirm('Hamoos rekord ' + ids.length + '? Sira tama Lixu no bele restaura iha loron ' + S.lixuLoron + '.')) return;
+    if (!confirm('Hamoos grava ' + ids.length + '? Sira tama Lixu no bele restaura iha loron ' + S.lixuLoron + '.')) return;
     await busy($('#kDel'), async () => { const r = await api('dadusHamoos', S.col, ids); toast(r.hamoos + ' tama Lixu.'); await loadDadus(); S.dash = null; });
   }
   function csvOf(col, rows) {
@@ -268,7 +343,8 @@
   $$('#nav button').forEach(b => { b.onclick = () => show(b.dataset.v); });
   $('#dTinan').onchange = () => busy(null, () => loadDash($('#dTinan').value)); $('#dReload').onclick = e => busy(e.target, () => loadDash($('#dTinan').value));
   $('#kCol').onchange = () => busy(null, loadDadus); $('#kTinan').onchange = () => busy(null, loadDadus); $('#kBusk').oninput = renderDadus;
-  $('#kFoun').onclick = () => openForm(null); $('#fForm').onsubmit = saveForm; $('#fForm').querySelector('[value=cancel]').onclick = () => $('#dlgForm').close();
+  $('#kFoun').onclick = () => openForm(null); $('#fNext').onclick = e => { e.preventDefault(); saveForm(null, true); };
+  $('#kVer').onchange = renderDadus; $('#fForm').onsubmit = saveForm; $('#fForm').querySelector('[value=cancel]').onclick = () => $('#dlgForm').close();
   $('#kDel').onclick = delSel; $('#kExp').onclick = expCsv; $('#kDrive').onclick = toDrive;
   $('#kImp').onclick = openImp; $('#impFile').onchange = readImp; $('#impGo').onclick = doImp; $('#impTpl').onclick = tplCsv;
   $('#xRest').onclick = e => lixuAct('rest', e.target); $('#xDel').onclick = e => lixuAct('del', e.target);
