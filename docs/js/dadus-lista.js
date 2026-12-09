@@ -175,6 +175,66 @@
     const r = await api('dadusSinkApp', t); toast('Lista aplikasaun: ' + r.lista + ' · atualiza ' + r.hadia + ' · foun ' + r.foun + '.'); S.raw = null; await load();
   }
 
+  // ───────── Dashboard → Word / PDF / PowerPoint (tuir filtru agora) ─────────
+  const DT = { ist: ['Istória LMSM – projetu no partisipante kada tinan', 'LMSM history – projects and participants per year'], rez: ['Projetu tuir rezultadu', 'Projects by result'],
+    dix: ['Projetu tuir dixiplina', 'Projects by discipline'], kat: ['Partisipante tuir kategoria', 'Participants by category'], sex: ['Kanorin tuir seksu', 'Students by sex'], mun: ['Projetu tuir munisípiu', 'Projects by municipality'] };
+  const KEN = [[/^Edisaun ho dadus/, 'Editions with data'], [/^Projetu PASA/, 'Passed projects'], [/^Projetu/, 'Projects'], [/^Partisipante/, 'Participants'], [/^Kanorin/, 'Students'],
+    [/^Eskola/, 'Schools'], [/^Munisípiu/, 'Municipalities'], [/^Suksesu internasionál/, 'International achievements'], [/^Tópiku avalia ona/, 'Topics evaluated']];
+  function dashModel() {
+    const V = S.dashView, An = S.dashAna; if (!V || !An) throw new Error('Karrega dashboard uluk.');
+    const en = An.lang === 'en', Lg = (t, e) => en ? e : t, tr = v => en && window.LMSM_A ? window.LMSM_A.tr(v, 'en') : v, X = window.LMSM_X;
+    const kl = l => { if (!en) return l; const m = KEN.find(k => k[0].test(l)); return m ? l.replace(m[0], m[1]).replace('(tinan hotu)', '(all years)') : l; };
+    const fil = V.filtru.length ? V.filtru.map(x => tr(x[0]) + ': ' + tr(x[1])).join(' · ') : Lg('Dadus hotu (laiha filtru)', 'All data (no filter)');
+    const B = [{ p: Lg('Filtru: ', 'Filter: ') + fil + ' · ' + Lg('Data: ', 'Date: ') + new Date().toLocaleDateString('pt-PT') },
+      { h2: Lg('1. Indikadór prinsipál', '1. Key indicators') }, { table: { head: [Lg('Indikadór', 'Indicator'), Lg('Totál', 'Total')], rows: V.kpi.map(k => [kl(k[0]), k[1]]), widths: [70, 30] } },
+      { h2: Lg('2. Gráfiku no interpretasaun', '2. Charts and interpretation') }];
+    let n = 0;
+    Object.keys(DT).forEach(k => { const c = V.ch[k]; if (!c || !c.e.length || !c.e.some(x => x[1])) return; n++;
+      const e = c.e.map(x => [tr(x[0]), x[1]]), o = c.series ? { series: c.series.map(sr => Object.assign({}, sr, { name: tr(sr.name) })) } : {};
+      B.push({ h3: Lg('Gráfiku ', 'Figure ') + n + '. ' + DT[k][en ? 1 : 0] }, { img: Object.assign(X.chartPng(c.kind, e, o), { wcm: c.kind === 'pie' ? 12 : 15 }) });
+      if (An.map[k]) B.push({ p: An.map[k] }); });
+    B.push({ h2: Lg('3. Análize dadus', '3. Data analysis') }); An.r.findings.forEach(x => B.push({ p: '• ' + x })); if (An.r.conclusion) B.push({ p: An.r.conclusion });
+    B.push({ h2: Lg('4. Rekomendasaun', '4. Recommendations') }); (An.r.recs.length ? An.r.recs : [Lg('Laiha rekomendasaun espesífiku ba filtru ne\'e.', 'No specific recommendation for this selection.')]).forEach((x, i) => B.push({ p: (i + 1) + '. ' + x }));
+    const LR = S.listRows || [];
+    if (LR.length) B.push({ pagebreak: true }, { h2: Lg('Aneksu. Lista projetu (tuir filtru)', 'Annex. Project list (current filter)') },
+      { table: { head: [Lg('Nú.', 'No.'), Lg('Tinan', 'Year'), Lg('Títulu', 'Title'), Lg('Eskola', 'School'), Lg('Munisípiu', 'Municipality'), Lg('Dixiplina', 'Discipline'), Lg('Rezultadu', 'Result')],
+        rows: LR.map((r, i) => [i + 1, r[0], r[1], r[2], r[3], tr(r[5]), tr(r[6])]), widths: [5, 7, 36, 24, 10, 9, 9] } });
+    return { title: 'DASHBOARD LMSM ' + (V.yr || Lg('(tinan hotu)', '(all years)')), sub: en ? ['Celebration of World Science and Mathematics Day', 'Timor-Leste National Commission for UNESCO – Science Division (SESIM)'] : SUB, blocks: B, foot: '', lang: An.lang };
+  }
+  const dashName = () => 'Dashboard_LMSM_' + ((S.dashView && S.dashView.yr) || 'hotu');
+  async function dashPptx() {
+    if (typeof PptxGenJS === 'undefined') throw new Error('Biblioteka PowerPoint seidauk karrega. Refresh pájina.');
+    const m = dashModel(), en = m.lang === 'en', X = window.LMSM_X, lg0 = await X.logos(), lg = {}, pp = new PptxGenJS(), W = 13.33;
+    for (const k of ['moe', 'tlncu', 'lmsm']) lg[k] = lg0[k] ? await small(lg0[k]) : '';
+    const obj = []; if (lg.moe) obj.push({ image: { data: lg.moe, x: 0.3, y: 0.15, w: 0.55, h: 0.55 } }); if (lg.tlncu) obj.push({ image: { data: lg.tlncu, x: 0.95, y: 0.2, w: 1.0, h: 0.45 } }); if (lg.lmsm) obj.push({ image: { data: lg.lmsm, x: W - 0.9, y: 0.12, w: 0.6, h: 0.6 } });
+    pp.layout = 'LAYOUT_WIDE'; pp.title = m.title; pp.defineSlideMaster({ title: 'LM', objects: obj }); pp.defineSlideMaster({ title: 'LT', background: { color: '0B5D55' }, objects: obj });
+    const head = (sl, t) => sl.addText(t, { x: 2.1, y: 0.15, w: W - 3.2, h: 0.6, fontSize: 22, bold: true, color: '0B5D55', fontFace: 'Arial' });
+    const t0 = pp.addSlide({ masterName: 'LT' }); t0.addText(m.title, { x: 0.6, y: 2.3, w: W - 1.2, h: 1.2, fontSize: 40, bold: true, color: 'FFFFFF', fontFace: 'Arial', align: 'center' });
+    t0.addText(m.sub.concat([m.blocks[0].p]).join('\n'), { x: 0.6, y: 3.6, w: W - 1.2, h: 1.6, fontSize: 16, color: 'D6EEE8', fontFace: 'Arial', align: 'center' });
+    const V = S.dashView, sk = pp.addSlide({ masterName: 'LM' }); head(sk, en ? 'Key indicators' : 'Indikadór prinsipál');
+    const kp = m.blocks.find(b => b.table).table.rows;
+    kp.forEach((k, i) => { const c = i % 4, r = Math.floor(i / 4), x = 0.4 + c * 3.15, y = 1.1 + r * 1.9;
+      sk.addShape(pp.ShapeType.roundRect, { x, y, w: 2.95, h: 1.7, fill: { color: 'EAF4F1' }, line: { color: 'C9DED8' }, rectRadius: 0.12 });
+      sk.addText(String(typeof k[1] === 'number' ? k[1].toLocaleString('pt-PT') : k[1]), { x, y: y + 0.15, w: 2.95, h: 0.8, fontSize: 32, bold: true, color: '0B5D55', align: 'center', fontFace: 'Arial' });
+      sk.addText(String(k[0]), { x: x + 0.1, y: y + 0.95, w: 2.75, h: 0.65, fontSize: 13, color: '33423E', align: 'center', fontFace: 'Arial' }); });
+    const B = m.blocks;
+    B.forEach((b, i) => { if (!b.img) return; const sl = pp.addSlide({ masterName: 'LM' }); head(sl, B[i - 1].h3); const note = B[i + 1] && B[i + 1].p && !B[i + 1].p.startsWith('•') ? B[i + 1].p : '';
+      const mw = note ? 8.2 : 12.3, mh = 6.2, r = Math.min(mw / b.img.w, mh / b.img.h); sl.addImage({ data: b.img.src, x: 0.4, y: 1.0, w: b.img.w * r, h: b.img.h * r });
+      if (note) sl.addText(note, { x: 8.9, y: 1.1, w: 4.1, h: 5.8, fontSize: 14, color: '1D2B28', fontFace: 'Arial', valign: 'top', fill: { color: 'FFF8E6' }, margin: 10 }); });
+    const txt = (title, lines) => { for (let i = 0; i < lines.length; i += 7) { const sl = pp.addSlide({ masterName: 'LM' }); head(sl, title);
+      sl.addText(lines.slice(i, i + 7).map(t => ({ text: t, options: { breakLine: true, paraSpaceAfter: 8 } })), { x: 0.6, y: 1.0, w: W - 1.2, h: 6.2, fontSize: 16, color: '1D2B28', fontFace: 'Arial', valign: 'top' }); } };
+    const an = S.dashAna; txt(en ? 'Data analysis' : 'Análize dadus', an.r.findings.map(x => '• ' + x).concat(an.r.conclusion ? [an.r.conclusion] : []));
+    if (an.r.recs.length) txt(en ? 'Recommendations' : 'Rekomendasaun', an.r.recs.map((x, i) => (i + 1) + '. ' + x));
+    await pp.writeFile({ fileName: dashName() + '.pptx', compression: true });
+  }
+  const dashDo = { word: async () => { await window.LMSM_X.docx(dashModel(), dashName()); toast('Dashboard Word (.docx) download ona.'); },
+    pdf: async () => { await window.LMSM_X.pdf(dashModel(), dashName()); toast('Dashboard PDF download ona.'); },
+    ppt: async () => { await dashPptx(); toast('Dashboard PowerPoint (.pptx) download ona.'); },
+    print: async () => { const w = window.open('', '_blank'); if (!w) throw new Error('Browser blokeia janela foun – permite pop-up.'); await window.LMSM_X.logos();
+      w.document.write('<html><head><meta charset="utf-8"><title>' + esc(dashName()) + '</title><link rel="stylesheet" href="css/dadus.css"><style>body{background:#fff;padding:10mm}.xdoc{max-width:190mm;margin:auto}</style></head><body>' + window.LMSM_X.html(dashModel()) + '</body></html>');
+      w.document.close(); setTimeout(() => { w.focus(); w.print(); }, 700); } };
+  $$('[data-dd]').forEach(b => b.onclick = e => busy(e.target, dashDo[b.dataset.dd]));
+
   // ───────── rezultadu husi lista PASA ─────────
   function rzTitulus() {
     const lines = $('#rzTxt').value.split(/\r?\n/).map(l => l.split('\t').map(c => c.trim())).filter(l => l.some(String));

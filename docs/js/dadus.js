@@ -166,6 +166,11 @@
       pie('cRez', cnt(P, r => r.rezultadu || '–'), 'rezultadu'); bars('cDix', cnt(P, r => dixN(r.dixiplina)), 'dixiplina');
       pie('cKat', cnt(A, r => r.kategoria || '–'), 'kategoria'); pie('cSex', cnt(kan, r => r.seksu || '–'), 'seksu'); bars('cMun', cnt(P, r => r.munisipiu || '–'), 'munisipiu');
     }
+    S.dashView = { yr, kpi, filtru: act.map(k => [FLBL[k] || k, f[k]]), ch: {
+      ist: { kind: 'bar', e: ys.map(y => [y, cp[y] || 0]), series: [{ name: 'Projetu', values: ys.map(y => cp[y] || 0), color: PALETTE[0] }, { name: 'Partisipante', values: ys.map(y => ca[y] || 0), color: PALETTE[2] }] },
+      rez: { kind: 'pie', e: sorted(cnt(P, r => r.rezultadu || '–')) }, dix: { kind: 'hbar', e: sorted(cnt(P, r => dixN(r.dixiplina))).slice(0, 15) },
+      kat: { kind: 'pie', e: sorted(cnt(A, r => r.kategoria || '–')) }, sex: { kind: 'pie', e: sorted(cnt(kan, r => r.seksu || '–')) },
+      mun: { kind: 'hbar', e: sorted(cnt(P, r => r.munisipiu || '–')).slice(0, 15) } } };
     countUp(); renderAna(P, A, yr);
     // tabela edisaun
     const sv = $('#dVazio').checked, q = nk($('#dBusk').value);
@@ -183,6 +188,7 @@
     $('#dAnaSub').textContent = (lang === 'en' ? 'Based on: ' : 'Baze: ') + (act.length ? act.join(' · ') : (lang === 'en' ? 'all data' : 'dadus hotu'));
     $('#dAna').innerHTML = r.findings.length ? '<ul>' + r.findings.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' + (r.conclusion ? '<div class="concl">' + esc(r.conclusion) + '</div>' : '') : '<p class="muted">–</p>';
     $('#dRec').innerHTML = r.recs.length ? '<ul>' + r.recs.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '<p class="muted">' + (lang === 'en' ? 'No specific recommendation for this selection.' : 'Laiha rekomendasaun espesífiku ba filtru ne\'e.') + '</p>';
+    S.dashAna = { r, map, act, lang };
     S.listP = P; renderList();
   }
   function renderList() {
@@ -539,7 +545,7 @@
   $('#sCek').onclick = segCek; $('#sTaka').onclick = segTaka;
 
   // ba módulu Galeria / Jera Automátiku (js/dadus-media.js)
-  window.LMSM_D = { S, api, busy, toast, esc, fmt, show, openForm, loadDadus, renderDadus, patchLocal, loadDash, loadDashView, renderDash, geraRel, relWord, relPdf, geraInfo, infoPng, download, sorted, isAdmin, TEMA_UNESCO, PALETTE, fillYears };
+  window.LMSM_D = { dixN, S, api, busy, toast, esc, fmt, show, openForm, loadDadus, renderDadus, patchLocal, loadDash, loadDashView, renderDash, geraRel, relWord, relPdf, geraInfo, infoPng, download, sorted, isAdmin, TEMA_UNESCO, PALETTE, fillYears };
 
   // sesaun anterior (tab ne'e de'it)
   try { const p = JSON.parse(sessionStorage.getItem('lmsmDadus') || 'null'); if (p && p.t) { S.token = p.t; S.role = p.r; S.email = p.e; start().catch(() => logout()); } } catch (e) { }
