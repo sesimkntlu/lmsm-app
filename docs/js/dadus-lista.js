@@ -175,6 +175,28 @@
     const r = await api('dadusSinkApp', t); toast('Lista aplikasaun: ' + r.lista + ' · atualiza ' + r.hadia + ' · foun ' + r.foun + '.'); S.raw = null; await load();
   }
 
+  // ───────── rezultadu husi lista PASA ─────────
+  function rzTitulus() {
+    const lines = $('#rzTxt').value.split(/\r?\n/).map(l => l.split('\t').map(c => c.trim())).filter(l => l.some(String));
+    if (!lines.length) return [];
+    const h = lines[0].map(c => kn(c)), ix = h.findIndex(c => /topiku|titulu|topic|title/.test(c));
+    if (ix > -1) return lines.slice(1).map(l => l[ix] || '').filter(String);
+    return lines.map(l => l.length > 1 ? l.slice().sort((a, b) => b.length - a.length)[0] : l[0]).filter(t => !/^\d+$/.test(t));
+  }
+  async function rz(aplika) {
+    const T = rzTitulus(); if (!T.length) return toast('Cola lista uluk.', true);
+    const r = await api('dadusRezultaduLista', $('#rzTinan').value, T, aplika, $('#rzSeluk').checked);
+    const row = m => '<tr><td>' + esc(m.titulu) + '</td><td>' + esc(m.eskola) + '</td><td>' + esc(m.antes || '–') + '</td><td><b>' + esc(m.depois) + '</b></td></tr>';
+    $('#rzOut').innerHTML = '<p><b>' + (aplika ? '✔ Aplika ona.' : 'Haree uluk (seidauk muda):') + '</b> Lista ' + r.lista + ' · hetan ' + r.hetan.length + ' husi projetu ' + r.projetu + ' (tinan ' + esc(r.tinan) + ') · sei muda ' + r.muda.length + ' · totál PASA ' + r.pasa + '</p>' +
+      (r.laHetan.length ? '<p class="err">⚠ La hetan (' + r.laHetan.length + '): ' + r.laHetan.map(esc).join(' · ') + '</p>' : '') +
+      (r.muda.length ? '<table><thead><tr><th>Projetu</th><th>Eskola</th><th>Antes</th><th>Depois</th></tr></thead><tbody>' + r.muda.map(row).join('') + '</tbody></table>' : '<p class="muted">Laiha buat atu muda – dadus loos ona.</p>') +
+      (r.hetan.some(h => h.simil < 100) ? '<p class="muted">Títulu besik (hakerek la hanesan): ' + r.hetan.filter(h => h.simil < 100).map(h => esc(h.lista) + ' → ' + esc(h.titulu)).join(' · ') + '</p>' : '');
+    $('#rzGo').hidden = aplika || !r.muda.length;
+    if (aplika) { toast('Rezultadu atualiza ona: ' + r.muda.length + ' projetu. Totál PASA ' + r.tinan + ': ' + r.pasa + '.'); S.dash = null; S.raw = null; S.listaStale = true; await D.loadDadus(); }
+  }
+  $('#kRez').onclick = () => { $('#rzTinan').value = $('#kTinan').value || new Date().getFullYear() - 1; $('#rzOut').innerHTML = ''; $('#rzGo').hidden = true; $('#dlgRez').showModal(); };
+  $('#rzHaree').onclick = e => busy(e.target, () => rz(false)); $('#rzGo').onclick = e => busy(e.target, () => rz(true));
+
   // ───────── liga ─────────
   const prevShow = D.onShow;
   D.onShow = v => { if (prevShow) prevShow(v); if (v === 'lis') { if (!L.A || S.listaStale) busy(null, load); else render(); } };

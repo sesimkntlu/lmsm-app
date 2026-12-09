@@ -15,6 +15,13 @@
 <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts-gl@2.0.9/dist/echarts-gl.min.js"></script>
+<dialog id="dlgRez" class="dlg"><h3>✅ Atualiza rezultadu husi lista PASA</h3>
+  <p class="muted">Kopia tabela / lista projetu ne'ebé <b>PASA</b> (husi Excel, Word ka WhatsApp) no cola iha kraik. Se tabela iha koluna "Tópiku" ka "Títulu", aplikasaun foti koluna ne'e rasik; se lae, liña ida = títulu ida.</p>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><label>Tinan <input id="rzTinan" type="number" style="width:90px"></label>
+    <label class="verbox"><input type="checkbox" id="rzSeluk" checked> Projetu seluk tinan ne'e sai <b>LA PASA</b></label></div>
+  <textarea id="rzTxt" rows="8" style="width:100%;margin-top:8px" placeholder="Cola lista iha ne'e…"></textarea>
+  <div id="rzOut" class="dupBody" style="margin-top:8px"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button onclick="this.closest('dialog').close()">Taka</button><button id="rzHaree">👁 Haree uluk</button><button id="rzGo" class="pri" hidden>✔ Aplika</button></div></dialog>
 <dialog id="dlgDup" class="dlg"><h3>🧹 Projetu duplikadu</h3><div id="dupBody" class="dupBody"></div>
   <div class="nav" style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button onclick="this.closest('dialog').close()">Taka</button><button id="dupGo" class="danger">🗑 Hamoos ne'ebé marka</button></div></dialog>
 <script src="config.js?v=20261210b"></script>
@@ -117,6 +124,7 @@
       <button id="kExp">⬇ CSV</button>
       <span class="dl"><button data-kd="word">⬇ Word</button><button data-kd="pdf">⬇ PDF</button><button data-kd="ppt">⬇ PPT</button><button data-kd="xls">⬇ Excel</button></span>
       <button id="kDup" data-admin title="Hamoos projetu duplikadu (mantein ida PASA)">🧹 Duplikadu</button>
+      <button id="kRez" data-admin title="Atualiza rezultadu projetu husi lista PASA">✅ Rezultadu husi lista</button>
       <button id="kDrive" data-admin>☁ Rai iha Drive</button>
       <button id="kDel" class="danger" data-admin>🗑 Hamoos hili</button>
     </div>
