@@ -139,7 +139,9 @@
       ['Munisípiu' + lab, new Set(P.map(p => p.munisipiu).filter(Boolean)).size], ['Suksesu internasionál' + lab, suk]];
     if (d.avaliasaun && String(d.tinan) === yr) kpi.push(['Tópiku avalia ona ' + yr, d.avaliasaun.avalia + ' / ' + d.avaliasaun.topiku]);
     const nv = d.verifika ? (d.verifika.Projetu || 0) + (d.verifika.Partisipante || 0) : 0;
-    $('#dKpi').innerHTML = kpi.map(k => '<div class="kpi"><b>' + esc(typeof k[1] === 'number' ? fmt(k[1]) : k[1]) + '</b><span>' + esc(k[0]) + '</span></div>').join('') +
+    const ICO = [['Edisaun', '🗓️'], ['PASA', '🏅'], ['Projetu', '🔬'], ['Kanorin', '🎓'], ['Partisipante', '👥'], ['Eskola', '🏫'], ['Munisípiu', '📍'], ['Suksesu', '🌏'], ['Tópiku', '⚖️']];
+    const ico = l => (ICO.find(x => l.indexOf(x[0]) > -1) || ['', '📊'])[1];
+    $('#dKpi').innerHTML = kpi.map(k => '<div class="kpi"><i>' + ico(k[0]) + '</i><b>' + esc(typeof k[1] === 'number' ? fmt(k[1]) : k[1]) + '</b><span>' + esc(k[0]) + '</span></div>').join('') +
       (nv ? '<div class="kpi warn" id="kpiVer" title="Klik atu prienxe"><b>⚠ ' + fmt(nv) + '</b><span>Grava atu prienxe / konfirma (Projetu ' + fmt(d.verifika.Projetu || 0) + ' · Partisipante ' + fmt(d.verifika.Partisipante || 0) + ')</span></div>' : '');
     const kv = $('#kpiVer'); if (kv) kv.onclick = () => { $('#kCol').value = d.verifika.Projetu ? 'Projetu' : 'Partisipante'; $('#kTinan').value = ''; $('#kVer').checked = true; show('dadus'); };
     // filtru ativu
@@ -150,15 +152,39 @@
     // gráfiku
     const ys = Array.from(new Set(hist.P.map(p => String(p.tinan)).concat(hist.A.map(a => String(a.tinan))))).sort();
     const cp = cnt(hist.P, r => String(r.tinan)), ca = cnt(hist.A, r => String(r.tinan)), dim = (c, y) => !yr || y === yr ? c : c + '55';
-    chart('cIst', 'bar', ys, [{ label: 'Projetu', data: ys.map(y => cp[y] || 0), backgroundColor: ys.map(y => dim(PALETTE[0], y)) },
-      { label: 'Partisipante', data: ys.map(y => ca[y] || 0), backgroundColor: ys.map(y => dim(PALETTE[1], y)) }], { onClick: (e, el, c) => { if (el.length) pick('tinan', c.data.labels[el[0].index]); } });
-    pie('cRez', cnt(P, r => r.rezultadu || '–'), 'rezultadu'); bars('cDix', cnt(P, r => dixN(r.dixiplina)), 'dixiplina');
-    pie('cKat', cnt(A, r => r.kategoria || '–'), 'kategoria'); pie('cSex', cnt(kan, r => r.seksu || '–'), 'seksu'); bars('cMun', cnt(P, r => r.munisipiu || '–'), 'munisipiu');
+    if (use3d()) {
+      const T = window.LMSM_3D;
+      T.bars(box3('cIst'), ys, [{ name: 'Projetu', values: ys.map(y => cp[y] || 0), color: PALETTE[0] }, { name: 'Partisipante', values: ys.map(y => ca[y] || 0), color: PALETTE[2] }], { sel: yr, onClick: v => pick('tinan', v) });
+      const p3 = (id, o, k) => T.pie(box3(id), sorted(o), PALETTE, { sel: f[k], onClick: v => pick(k, v) });
+      const b3 = (id, o, k) => { const e = sorted(o).slice(0, 12); T.bars(box3(id), e.map(x => x[0]), [{ name: 'Totál', values: e.map(x => x[1]), colors: PALETTE }], { sel: f[k], onClick: v => pick(k, v) }); };
+      p3('cRez', cnt(P, r => r.rezultadu || '–'), 'rezultadu'); b3('cDix', cnt(P, r => dixN(r.dixiplina)), 'dixiplina');
+      p3('cKat', cnt(A, r => r.kategoria || '–'), 'kategoria'); p3('cSex', cnt(kan, r => r.seksu || '–'), 'seksu'); b3('cMun', cnt(P, r => r.munisipiu || '–'), 'munisipiu');
+    } else {
+      ['cIst', 'cRez', 'cDix', 'cKat', 'cSex', 'cMun'].forEach(box2);
+      chart('cIst', 'bar', ys, [{ label: 'Projetu', data: ys.map(y => cp[y] || 0), backgroundColor: ys.map(y => dim(PALETTE[0], y)) },
+        { label: 'Partisipante', data: ys.map(y => ca[y] || 0), backgroundColor: ys.map(y => dim(PALETTE[2], y)) }], { onClick: (e, el, c) => { if (el.length) pick('tinan', c.data.labels[el[0].index]); } });
+      pie('cRez', cnt(P, r => r.rezultadu || '–'), 'rezultadu'); bars('cDix', cnt(P, r => dixN(r.dixiplina)), 'dixiplina');
+      pie('cKat', cnt(A, r => r.kategoria || '–'), 'kategoria'); pie('cSex', cnt(kan, r => r.seksu || '–'), 'seksu'); bars('cMun', cnt(P, r => r.munisipiu || '–'), 'munisipiu');
+    }
+    countUp();
     // tabela edisaun
     const sv = $('#dVazio').checked, q = nk($('#dBusk').value);
     let rows = d.istoria.filter(r => sv || r.projetu || r.partisipante).filter(r => !q || nk([r.tinan, r.fatin, r.munisipiu, r.tema].join(' ')).indexOf(q) > -1)
       .map(r => [r.tinan, r.fatin, r.munisipiu, r.tema, r.projetu || 0, r.pasa || 0, r.partisipante || 0, r.eskola || 0, r.suksesu || 0]);
     tableS('#dIst', ['Tinan', 'Fatin', 'Munisípiu', 'Tema', 'Projetu', 'PASA', 'Partisipante', 'Eskola', 'Suksesu int.'], rows, { k: 0, dir: -1 }, r => pick('tinan', r[0]));
+  }
+  // 3D / 2D
+  function use3d() { if (S.m3 === undefined) { try { S.m3 = localStorage.getItem('lmsm3d') !== '0'; } catch (e) { S.m3 = true; } } $('#d3d').textContent = S.m3 ? '🧊 3D' : '📊 2D'; $('#d3d').classList.toggle('on', S.m3); return S.m3 && window.LMSM_3D && window.LMSM_3D.ok(); }
+  function box3(id) {
+    const cv = document.getElementById(id); let d = document.getElementById(id + '_3');
+    if (!d) { d = document.createElement('div'); d.id = id + '_3'; d.className = 'e3'; cv.parentNode.insertBefore(d, cv.nextSibling); }
+    if (S.charts[id]) { S.charts[id].destroy(); delete S.charts[id]; }
+    cv.style.display = 'none'; d.style.display = 'block'; return d;
+  }
+  function box2(id) { const cv = document.getElementById(id), d = document.getElementById(id + '_3'); if (d) { const c = window.echarts && echarts.getInstanceByDom(d); if (c) c.dispose(); d.style.display = 'none'; } cv.style.display = ''; }
+  function countUp() {
+    $$('#dKpi .kpi b').forEach(b => { const m = String(b.textContent).match(/^([^\d]*)([\d.\s]+)$/); if (!m) return; const to = Number(m[2].replace(/[.\s]/g, '')); if (!to) return;
+      const pre = m[1], t0 = performance.now(); (function st(n) { const p = Math.min(1, (n - t0) / 700), e = 1 - Math.pow(1 - p, 3); b.textContent = pre + fmt(Math.round(to * e)); if (p < 1) requestAnimationFrame(st); })(t0); });
   }
   /** Tabela ho sort (klik iha títulu kolúna) */
   function tableS(sel, head, rows, def, onRow) {
@@ -423,7 +449,7 @@
   $('#sai').onclick = logout;
   $$('#nav button').forEach(b => { b.onclick = () => show(b.dataset.v); });
   $('#dTinan').onchange = () => { S.f.tinan = $('#dTinan').value; renderDash(); }; $('#dReload').onclick = e => busy(e.target, () => loadDashView(true));
-  $('#dVazio').onchange = renderDash; $('#dBusk').oninput = renderDash;
+  $('#dVazio').onchange = renderDash; $('#d3d').onclick = () => { S.m3 = !S.m3; try { localStorage.setItem('lmsm3d', S.m3 ? '1' : '0'); } catch (e) { } renderDash(); }; $('#dBusk').oninput = renderDash;
   $('#kCol').onchange = () => busy(null, loadDadus); $('#kTinan').onchange = () => busy(null, loadDadus); $('#kBusk').oninput = renderDadus;
   $('#kFoun').onclick = () => openForm(null); $('#fNext').onclick = e => { e.preventDefault(); saveForm(null, true); };
   $('#kVer').onchange = renderDadus; $('#fForm').onsubmit = saveForm; $('#fForm').querySelector('[value=cancel]').onclick = () => $('#dlgForm').close();

@@ -8,17 +8,19 @@
 <link rel="icon" href="img/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="theme-color" content="#0b5d55">
-<link rel="stylesheet" href="css/dadus.css">
+<link rel="stylesheet" href="css/dadus.css?v=20261209d">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js" defer></script>
-<script src="config.js"></script>
-<script src="js/bridge.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts-gl@2.0.9/dist/echarts-gl.min.js"></script>
+<script src="config.js?v=20261209d"></script>
+<script src="js/bridge.js?v=20261209d"></script>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="logos"><img src="img/moe.png" alt="Ministériu Edukasaun" title="Ministériu Edukasaun"><img src="img/tlncu.png" alt="KNTLU" title="Komisaun Nasionál Timor-Leste ba UNESCO"><img src="img/lmsm.png" alt="LMSM" title="LMSM"></span><span><b>LMSM</b> · Sentru Dadus</span></div>
+  <div class="brand"><span class="logos"><img src="img/moe.png" height="30" alt="Ministériu Edukasaun" title="Ministériu Edukasaun"><img src="img/tlncu.png" height="30" alt="KNTLU" title="Komisaun Nasionál Timor-Leste ba UNESCO"><img src="img/lmsm.png" height="30" alt="LMSM" title="LMSM"></span><span class="bt"><b>LMSM</b><small>Sentru Dadus</small></span></div>
   <nav id="nav" hidden>
     <button data-v="dash" class="on">📊 Dashboard</button>
     <button data-v="dadus">🗂️ Dadus</button>
@@ -34,27 +36,44 @@
 
 <main>
   <!-- LOGIN -->
-  <section id="v-login" class="card narrow">
-    <h2>Tama Sentru Dadus</h2>
-    <p class="muted">Admin no Komisaun Organizadora (OC) de'it. Uza email no Kódigu Asesu hanesan iha aplikasaun.</p>
-    <label>Email <input id="lEmail" type="email" autocomplete="username"></label>
-    <label>Kódigu Asesu <input id="lCode" type="password" inputmode="numeric" autocomplete="current-password"></label>
-    <button id="lBtn" class="pri">Tama</button>
-    <p id="lMsg" class="err"></p>
+  <section id="v-login" class="login">
+    <div class="lg-art" aria-hidden="true">
+      <span style="--x:8%;--y:18%;--d:0s">π</span><span style="--x:22%;--y:72%;--d:-3s">√x</span><span style="--x:40%;--y:30%;--d:-6s">∑</span>
+      <span style="--x:58%;--y:80%;--d:-2s">⚛</span><span style="--x:75%;--y:22%;--d:-5s">e=mc²</span><span style="--x:88%;--y:60%;--d:-8s">∞</span>
+      <span style="--x:12%;--y:45%;--d:-9s">🧪</span><span style="--x:66%;--y:48%;--d:-4s">🔭</span><span style="--x:32%;--y:88%;--d:-7s">📐</span><span style="--x:92%;--y:88%;--d:-1s">🌱</span>
+    </div>
+    <div class="lg-wrap">
+      <div class="lg-hero">
+        <div class="lg-logos"><img src="img/moe.png" height="64" alt="Ministériu Edukasaun"><img src="img/tlncu.png" height="58" alt="KNTLU"><img src="img/lmsm.png" height="70" alt="LMSM"></div>
+        <h1>Sentru Dadus <span>LMSM</span></h1>
+        <p class="lg-sub">Selebrasaun Loron Mundiál Siénsia no Matemátika · 2014 – 2026</p>
+        <p class="lg-tema">Tema 2026 (UNESCO): <b>“Common Ground through Science Diplomacy”</b></p>
+        <ul class="lg-feat"><li>📊 Dashboard 3D interativu</li><li>🗂️ Dadus edisaun hotu</li><li>🖼️ Galeria foto no vídeo</li><li>⚡ Relatóriu, PowerPoint no vídeo automátiku</li></ul>
+      </div>
+      <div class="lg-card">
+        <h2>Tama</h2>
+        <p class="muted">Admin no Komisaun Organizadora (OC) de'it. Uza email no Kódigu Asesu hanesan iha aplikasaun.</p>
+        <label>Email <input id="lEmail" type="email" autocomplete="username" placeholder="naran@email.com"></label>
+        <label>Kódigu Asesu <input id="lCode" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••••"></label>
+        <button id="lBtn" class="pri big">Tama →</button>
+        <p id="lMsg" class="err"></p>
+        <p class="muted sm">🔒 Dadus privadu – Admin no OC de'it.</p>
+      </div>
+    </div>
   </section>
 
   <!-- DASHBOARD -->
   <section id="v-dash" hidden>
-    <div class="bar"><h2>Dashboard LMSM</h2><label>Tinan <select id="dTinan"></select></label><button id="dReload">↻ Atualiza</button></div>
+    <div class="bar"><h2>Dashboard LMSM</h2><label>Tinan <select id="dTinan"></select></label><button id="dReload">↻ Atualiza</button><span class="sp"></span><button id="d3d" class="tog" title="Troka 3D / 2D">🧊 3D</button></div>
     <div id="dKpi" class="kpis"></div>
     <div id="dChips" class="chips"></div>
     <div class="grid2">
-      <div class="card"><h3>Istória LMSM – projetu no partisipante kada tinan</h3><canvas id="cIst" height="220"></canvas></div>
-      <div class="card"><h3>Projetu tuir rezultadu</h3><canvas id="cRez" height="220"></canvas></div>
-      <div class="card"><h3>Projetu tuir dixiplina</h3><canvas id="cDix" height="220"></canvas></div>
-      <div class="card"><h3>Partisipante tuir kategoria</h3><canvas id="cKat" height="220"></canvas></div>
-      <div class="card"><h3>Kanorin tuir seksu</h3><canvas id="cSex" height="220"></canvas></div>
-      <div class="card"><h3>Projetu tuir munisípiu</h3><canvas id="cMun" height="220"></canvas></div>
+      <div class="card ch"><h3>Istória LMSM – projetu no partisipante kada tinan</h3><small class="hint">Klik atu filtra · dada atu roda</small><canvas id="cIst" height="220"></canvas></div>
+      <div class="card ch"><h3>Projetu tuir rezultadu</h3><small class="hint">Klik atu filtra · dada atu roda</small><canvas id="cRez" height="220"></canvas></div>
+      <div class="card ch"><h3>Projetu tuir dixiplina</h3><small class="hint">Klik atu filtra · dada atu roda</small><canvas id="cDix" height="220"></canvas></div>
+      <div class="card ch"><h3>Partisipante tuir kategoria</h3><small class="hint">Klik atu filtra · dada atu roda</small><canvas id="cKat" height="220"></canvas></div>
+      <div class="card ch"><h3>Kanorin tuir seksu</h3><small class="hint">Klik atu filtra · dada atu roda</small><canvas id="cSex" height="220"></canvas></div>
+      <div class="card ch"><h3>Projetu tuir munisípiu</h3><small class="hint">Klik atu filtra · dada atu roda</small><canvas id="cMun" height="220"></canvas></div>
     </div>
     <div class="card"><div class="bar"><h3>Edisaun LMSM hotu</h3><input id="dBusk" placeholder="🔎 Filtra (tinan, fatin, tema…)"><label class="verbox"><input type="checkbox" id="dVazio"> Hatudu tinan laiha dadus</label><span class="muted">Klik títulu kolúna atu hatama tuir orden · klik liña atu filtra tinan</span></div><div id="dIst" class="tblwrap"></div></div>
   </section>
@@ -157,11 +176,11 @@
 </main>
 
 <footer class="parseiru">
-  <div class="pr"><span>Organiza husi</span><img src="img/tlncu.png" alt="KNTLU"><img src="img/moe.png" alt="Ministériu Edukasaun"><img src="img/lmsm.png" alt="LMSM"></div>
+  <div class="pr"><span>Organiza husi</span><img src="img/tlncu.png" height="40" alt="KNTLU"><img src="img/moe.png" height="44" alt="Ministériu Edukasaun"><img src="img/lmsm.png" height="44" alt="LMSM"></div>
   <div class="pr"><span>Ho apoiu husi</span>
-    <img src="img/santos.png" alt="SANTOS" onerror="this.outerHTML='&lt;b class=&quot;dn&quot;&gt;SANTOS&lt;/b&gt;'">
-    <img src="img/bayu-undan.png" alt="Bayu-Undan" onerror="this.outerHTML='&lt;b class=&quot;dn&quot;&gt;Bayu-Undan&lt;/b&gt;'"></div>
-  <small>Komisaun Nasionál Timor-Leste ba UNESCO – Divizaun Siénsia (SESIM) · LMSM – Selebrasaun Loron Mundiál Siénsia no Matemátika</small>
+    <img src="img/santos.png" height="40" alt="SANTOS" onerror="this.outerHTML='&lt;b class=&quot;dn&quot;&gt;SANTOS&lt;/b&gt;'">
+    <img src="img/bayu-undan.png" height="40" alt="Bayu-Undan" onerror="this.outerHTML='&lt;b class=&quot;dn&quot;&gt;Bayu-Undan&lt;/b&gt;'"></div>
+  <small>Komisaun Nasionál Timor-Leste ba UNESCO – Divizaun Siénsia (SESIM) · LMSM – Selebrasaun Loron Mundiál Siénsia no Matemátika<br><span id="lmsmVer"></span></small>
 </footer>
 
 <!-- GALERIA: album / foto / vídeo -->
@@ -198,7 +217,9 @@
 </form></dialog>
 
 <div id="toast"></div>
-<script src="js/dadus.js"></script>
-<script src="js/dadus-media.js"></script>
+<script src="js/grafiku3d.js?v=20261209d"></script>
+<script src="js/dadus.js?v=20261209d"></script>
+<script src="js/dadus-media.js?v=20261209d"></script>
+<script src="js/versaun.js?v=20261209d"></script>
 </body>
 </html>

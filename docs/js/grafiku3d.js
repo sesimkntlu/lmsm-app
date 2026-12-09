@@ -1,0 +1,81 @@
+/* LMSM – gráfiku 3D (ECharts + ECharts-GL): kolúna 3D no pie / doughnut 3D. Bele roda ho rato / liman; klik atu filtra. */
+(function () {
+  'use strict';
+  const ok = () => typeof window.echarts !== 'undefined' && !!window['echarts-gl'];
+  const fmt = n => (Number(n) || 0).toLocaleString('pt-PT');
+  const inst = el => echarts.getInstanceByDom(el) || echarts.init(el, null, { renderer: 'canvas' });
+  const light = { main: { intensity: 1.25, shadow: true, shadowQuality: 'high', alpha: 40, beta: 35 }, ambient: { intensity: 0.35 } };
+  const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    r = Math.min(255, Math.round(r + (255 - r) * f)); g = Math.min(255, Math.round(g + (255 - g) * f)); b = Math.min(255, Math.round(b + (255 - b) * f));
+    return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1); };
+  function bind(c, fn) { c.off('click'); if (fn) c.on('click', p => { const n = p.data && p.data.cat != null ? p.data.cat : p.seriesName; if (n != null) setTimeout(() => fn(n), 0); }); }
+
+  /** Kolúna 3D. series: [{ name, values, color }] ; labels: kategoria (eixu X). */
+  function bars(el, labels, series, o) {
+    o = o || {}; const c = inst(el), sel = o.sel || '', many = labels.length > 6;
+    const data = [];
+    series.forEach((s, si) => labels.forEach((lb, li) => {
+      const dim = sel && sel !== String(lb);
+      data.push({ value: [li, si, s.values[li] || 0], cat: lb, itemStyle: { color: dim ? shade(s.colors ? s.colors[li % s.colors.length] : s.color, 0.45) : (s.colors ? s.colors[li % s.colors.length] : s.color), opacity: dim ? 0.55 : 1 } });
+    }));
+    const mx = Math.max(1, ...data.map(d => d.value[2]));
+    c.setOption({
+      tooltip: { formatter: p => '<b>' + p.data.cat + '</b><br>' + (series.length > 1 ? series[p.value[1]].name + ': ' : '') + fmt(p.value[2]) },
+      legend: series.length > 1 ? { data: series.map(s => s.name), bottom: 0, textStyle: { color: '#3b4a46' } } : undefined,
+      xAxis3D: { type: 'category', data: labels.map(String), name: '', axisLabel: { interval: 0, color: '#3b4a46', fontSize: many ? 10 : 12, formatter: v => String(v).length > 12 ? String(v).slice(0, 11) + '…' : v } },
+      yAxis3D: { type: 'category', data: series.map(s => s.name), name: '', axisLabel: { show: series.length > 1, color: '#3b4a46' } },
+      zAxis3D: { type: 'value', name: '', max: Math.ceil(mx * 1.15), axisLabel: { color: '#7a8a86', fontSize: 10 } },
+      grid3D: { boxWidth: Math.max(120, Math.min(200, labels.length * 26)), boxDepth: series.length > 1 ? 40 : 18, boxHeight: 70,
+        environment: 'none', light, axisPointer: { show: false },
+        axisLine: { lineStyle: { color: '#b9c7c3' } }, splitLine: { lineStyle: { color: '#e3ebe8' } },
+        viewControl: { alpha: 18, beta: series.length > 1 ? 28 : 18, distance: many ? 230 : 200, zoomSensitivity: 0, panSensitivity: 0, autoRotate: false, animationDurationUpdate: 900 },
+        top: -10, bottom: series.length > 1 ? 24 : 0 },
+      series: series.map((s, si) => ({ type: 'bar3D', name: s.name, itemStyle: { color: s.color || (s.colors && s.colors[0]) }, shading: 'lambert', bevelSize: 0.35, bevelSmoothness: 4,
+        data: data.filter(d => d.value[1] === si), barSize: series.length > 1 ? 8 : Math.max(8, Math.min(16, 120 / labels.length)),
+        label: { show: true, distance: 2, formatter: p => fmt(p.value[2]), textStyle: { fontSize: 12, fontWeight: 700, color: '#1d2b28', backgroundColor: 'rgba(255,255,255,.85)', padding: [2, 4], borderRadius: 3 } },
+        emphasis: { label: { show: true }, itemStyle: { color: '#f3c14b' } },
+        animationDurationUpdate: 700 }))
+    }, true);
+    bind(c, o.onClick);
+    return c;
+  }
+
+  // Pie / doughnut 3D (superfísie paramétrika)
+  function eq(s, e, selected, k, h) {
+    const mid = (s + e) / 2 * Math.PI * 2, sR = s * Math.PI * 2, eR = e * Math.PI * 2;
+    if (s === 0 && e === 1) selected = false;
+    const ox = selected ? Math.cos(mid) * 0.12 : 0, oy = selected ? Math.sin(mid) * 0.12 : 0;
+    const X = (u, v, f) => { const a = u < sR ? sR : u > eR ? eR : u; return f(a) * (1 + Math.cos(v) * k); };
+    return {
+      u: { min: -Math.PI, max: Math.PI * 3, step: Math.PI / 40 }, v: { min: 0, max: Math.PI * 2, step: Math.PI / 20 },
+      x: (u, v) => ox + X(u, v, Math.cos), y: (u, v) => oy + X(u, v, Math.sin),
+      z: (u, v) => u < -Math.PI * 0.5 ? Math.sin(u) : u > Math.PI * 2.5 ? Math.sin(u) * h : (Math.sin(v) > 0 ? h : -1)
+    };
+  }
+  /** entries: [[label, valor], …] ; colors ; o.sel = label hili (sai ba li'ur) */
+  function pie(el, entries, colors, o) {
+    o = o || {}; const c = inst(el), tot = entries.reduce((a, x) => a + x[1], 0) || 1, mx = Math.max(1, ...entries.map(x => x[1]));
+    const k = 0.42;   // doughnut: kuak iha klaran
+    let acc = 0;
+    const series = entries.map((x, i) => { const s = acc / tot, e = (acc + x[1]) / tot; acc += x[1];
+      const h = 0.25 + 0.75 * x[1] / mx, dim = o.sel && o.sel !== x[0];
+      return { name: x[0], type: 'surface', parametric: true, wireframe: { show: false }, shading: 'realistic', realisticMaterial: { roughness: 0.55, metalness: 0.05 },
+        itemStyle: { color: dim ? shade(colors[i % colors.length], 0.6) : colors[i % colors.length], opacity: dim ? 0.6 : 1 },
+        parametricEquation: eq(s, e, o.sel === x[0], k, h * 1.6), pieVal: x[1] }; });
+    c.setOption({
+      tooltip: { formatter: p => { const v = (entries.find(x => x[0] === p.seriesName) || [0, 0])[1]; return '<b>' + p.seriesName + '</b><br>' + fmt(v) + ' (' + (100 * v / tot).toFixed(1) + '%)'; } },
+      legend: { bottom: 0, icon: 'circle', itemGap: 12, textStyle: { color: '#1d2b28', fontSize: 12, rich: { b: { fontWeight: 700 } } },
+        data: entries.map(x => x[0]), formatter: n => { const v = (entries.find(x => x[0] === n) || [0, 0])[1]; return n + '  {b|' + fmt(v) + '} (' + (100 * v / tot).toFixed(0) + '%)'; }, selectedMode: false },
+      xAxis3D: { min: -1.3, max: 1.3 }, yAxis3D: { min: -1.3, max: 1.3 }, zAxis3D: { min: -1, max: 3 },
+      grid3D: { show: false, boxHeight: 22, top: -30, bottom: 40, environment: 'none',
+        light: { main: { intensity: 1.3, shadow: true, alpha: 55, beta: 40 }, ambient: { intensity: 0.4 } },
+        postEffect: { enable: false }, viewControl: { alpha: 38, beta: 30, distance: 175, rotateSensitivity: 1, zoomSensitivity: 0, panSensitivity: 0, autoRotate: !!o.spin, autoRotateSpeed: 6 } },
+      series
+    }, true);
+    bind(c, o.onClick);
+    return c;
+  }
+  function resizeAll() { document.querySelectorAll('.e3').forEach(el => { const c = window.echarts && echarts.getInstanceByDom(el); if (c) c.resize(); }); }
+  window.addEventListener('resize', () => { clearTimeout(resizeAll.t); resizeAll.t = setTimeout(resizeAll, 150); });
+  window.LMSM_3D = { ok, bars, pie, resizeAll };
+})();
