@@ -65,7 +65,7 @@ dialog menu{display:flex;justify-content:flex-end;gap:8px;padding:0;margin:14px 
 .doc .wm::before{content:"LMSM";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 140px sans-serif;color:#0b5d5510;transform:rotate(-30deg);pointer-events:none}
 /* Infografiku */
 .infowrap{overflow:auto;padding:8px;background:#cfd8d5;border-radius:10px}
-.info{margin:0 auto;background:linear-gradient(160deg,#f6f6ea 0%,#e8ecd2 100%);color:#203020;font-family:system-ui,sans-serif;position:relative;overflow:hidden;padding:36px}
+.info{display:flex;flex-direction:column;margin:0 auto;background:linear-gradient(160deg,#f6f6ea 0%,#e8ecd2 100%);color:#203020;font-family:system-ui,sans-serif;position:relative;overflow:hidden;padding:36px}
 .info.v{width:794px;min-height:1123px}.info.h{width:1280px;height:720px}.info.s{width:1080px;height:1080px}
 .info .hd{background:var(--olive);color:#fff;margin:-36px -36px 24px;padding:26px 36px}
 .info .hd h1{margin:0;font-size:34px;letter-spacing:.5px}.info .hd p{margin:4px 0 0;opacity:.9}
@@ -80,7 +80,9 @@ dialog menu{display:flex;justify-content:flex-end;gap:8px;padding:0;margin:14px 
 .info .tl{display:flex;gap:6px;flex-wrap:wrap}
 .info .tl div{flex:1 1 90px;background:#fff;border-top:4px solid var(--gold);border-radius:8px;padding:6px 8px;font-size:11px}
 .info .tl b{display:block;font-size:15px;color:var(--olive)}
-.info .ft{position:absolute;left:36px;right:36px;bottom:20px;display:flex;justify-content:space-between;font-size:12px;color:#556}
+.info .ib{flex:1 1 auto;min-height:0;transform-origin:top center}
+.info .suk{font-size:13px;margin:4px 0}
+.info .ft{flex:none;margin:12px 0 -16px;display:flex;justify-content:space-between;font-size:12px;color:#556}
 @media print{
   .top,.bar,#toast{display:none!important}
   main{padding:0;max-width:none}

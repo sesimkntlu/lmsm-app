@@ -515,15 +515,27 @@
     el.className = 'info ' + $('#iFmt').value;
     const hb = (o, n) => { const e = sorted(o).slice(0, n || 6), mx = Math.max(1, ...e.map(x => x[1]));
       return e.map(x => '<div class="hbar"><span>' + esc(x[0]) + '</span><i style="width:' + Math.round(100 * x[1] / mx) + '%"></i><b>' + esc(x[1]) + '</b></div>').join('') || '<p class="muted">Seidauk iha dadus.</p>'; };
+    // Kompetisaun hanesan mosu dala ida de'it; prémiu sira tuir malu (uluk naran kompetisaun repete kada liña)
+    const sukG = []; suk.forEach(s => { const k = String(s.kompetisaun || '').trim(); let g = sukG.find(x => x.k === k); if (!g) sukG.push(g = { k, p: [] });
+      String(s.premiu || '').split(';').map(x => x.trim()).filter(Boolean).forEach(x => g.p.push(x)); });
     const fem = dt.seksu.Feto || 0, mas = dt.seksu.Mane || 0;
     el.innerHTML = '<div class="hd"><h1>LMSM ' + esc(d.tinan || '') + ' – Iha Númeru</h1><p>' + esc([ist.fatin, ist.munisipiu].filter(Boolean).join(' · ')) + (ist.tema ? ' · ' + esc(ist.tema) : '') + '</p></div>' +
-      '<div class="big"><div><b>' + esc(fmt(ist.projetu)) + '</b><span>Projetu</span></div><div><b>' + esc(fmt(ist.pasa)) + '</b><span>Projetu PASA</span></div><div><b>' + esc(fmt(ist.partisipante)) + '</b><span>Partisipante</span></div><div><b>' + esc(fmt(ist.eskola)) + '</b><span>Eskola</span></div></div>' +
+      '<div class="ib"><div class="big"><div><b>' + esc(fmt(ist.projetu)) + '</b><span>Projetu</span></div><div><b>' + esc(fmt(ist.pasa)) + '</b><span>Projetu PASA</span></div><div><b>' + esc(fmt(ist.partisipante)) + '</b><span>Partisipante</span></div><div><b>' + esc(fmt(ist.eskola)) + '</b><span>Eskola</span></div></div>' +
       '<div class="row"><div class="panel"><h3>Dixiplina</h3>' + hb(dt.dixiplina) + '</div><div class="panel"><h3>Partisipante</h3>' + hb(dt.kategoria) +
       (fem + mas ? '<p style="margin:8px 0 0;font-size:13px">Kanorin: <b>' + esc(fem) + '</b> feto · <b>' + esc(mas) + '</b> mane</p>' : '') + '</div></div>' +
       '<div class="row"><div class="panel"><h3>Munisípiu</h3>' + hb(dt.munisipiu, 7) + '</div><div class="panel"><h3>Suksesu internasionál</h3>' +
-      (suk.length ? suk.slice(0, 6).map(s => '<div style="font-size:13px;margin:4px 0">🏅 <b>' + esc(s.kompetisaun) + '</b> ' + esc(s.tinan) + (s.premiu ? ' – ' + esc(s.premiu) : '') + '</div>').join('') : '<p class="muted">Seidauk iha dadus.</p>') + '</div></div>' +
-      '<div class="panel"><h3>Dalan LMSM</h3><div class="tl">' + d.istoria.map(r => '<div><b>' + esc(r.tinan) + '</b>' + esc(r.munisipiu || r.fatin || '') + '</div>').join('') + '</div></div>' +
+      (sukG.length ? sukG.slice(0, 6).map(g => '<div class="suk">🏅 <b>' + esc(g.k) + '</b>' + (g.p.length ? ': ' + esc(g.p.join(' · ')) : '') + '</div>').join('') : '<p class="muted">Seidauk iha dadus.</p>') + '</div></div>' +
+      '<div class="panel"><h3>Dalan LMSM</h3><div class="tl">' + d.istoria.map(r => '<div><b>' + esc(r.tinan) + '</b>' + esc(r.munisipiu || r.fatin || '') + '</div>').join('') + '</div></div></div>' +
       '<div class="ft"><span>KNTLU · Divizaun Siénsia (SESIM)</span><span>SESIM — Kaer rasik, Koko rasik mak foin hatene!</span></div>';
+    fitInfo();
+  }
+  // Formatu ho altura fiksu (16:9, kuadradu): se konteúdu boot liu, hamenus tamañu atu la sobu rodapé
+  function fitInfo() {
+    const el = $('#iCanvas'), ib = el.querySelector('.ib'); if (!ib) return;
+    ib.style.transform = '';
+    if (el.classList.contains('v')) return;
+    const need = ib.scrollHeight, avail = ib.clientHeight;
+    if (need > avail + 1) ib.style.transform = 'scale(' + (avail / need).toFixed(4) + ')';
   }
   async function infoPng() {
     if (!$('#iCanvas').innerHTML.trim()) await geraInfo();
@@ -566,7 +578,7 @@
   $('#iGera').onclick = e => busy(e.target, geraInfo); $('#iPng').onclick = infoPng;
   // Muda tinan → karrega fali; muda formatu → troka layout de'it (la presiza klik "Gera")
   $('#iTinan').addEventListener('change', () => busy($('#iGera'), geraInfo));
-  $('#iFmt').addEventListener('change', () => { const el = $('#iCanvas'); if (el.innerHTML.trim()) el.className = 'info ' + $('#iFmt').value; else busy($('#iGera'), geraInfo); });
+  $('#iFmt').addEventListener('change', () => { const el = $('#iCanvas'); if (el.innerHTML.trim()) { el.className = 'info ' + $('#iFmt').value; fitInfo(); } else busy($('#iGera'), geraInfo); });
   $('#sCek').onclick = segCek; $('#sTaka').onclick = segTaka;
 
   // ba módulu Galeria / Jera Automátiku (js/dadus-media.js)
