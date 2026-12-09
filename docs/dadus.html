@@ -4,21 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LMSM – Sentru Dadus</title>
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="icon" href="img/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#0b5d55">
 <link rel="stylesheet" href="css/dadus.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js" defer></script>
 <script src="config.js"></script>
 <script src="js/bridge.js"></script>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><b>LMSM</b> · Sentru Dadus</div>
+  <div class="brand"><span class="logos"><img src="img/moe.png" alt="Ministériu Edukasaun" title="Ministériu Edukasaun"><img src="img/tlncu.png" alt="KNTLU" title="Komisaun Nasionál Timor-Leste ba UNESCO"><img src="img/lmsm.png" alt="LMSM" title="LMSM"></span><span><b>LMSM</b> · Sentru Dadus</span></div>
   <nav id="nav" hidden>
     <button data-v="dash" class="on">📊 Dashboard</button>
     <button data-v="dadus">🗂️ Dadus</button>
     <button data-v="rel">📄 Relatóriu</button>
-    <button data-v="info">🖼️ Infografiku</button>
+    <button data-v="info">📈 Infografiku</button>
+    <button data-v="gal">🖼️ Galeria</button>
+    <button data-v="jera">⚡ Jera Automátiku</button>
     <button data-v="lixu" data-admin>🗑️ Lixu</button>
     <button data-v="seg" data-admin>🔒 Seguransa Drive</button>
   </nav>
@@ -84,6 +91,55 @@
     <div class="infowrap"><div id="iCanvas" class="info v"></div></div>
   </section>
 
+  <!-- GALERIA -->
+  <section id="v-gal" hidden>
+    <div class="bar"><h2>Galeria</h2>
+      <span class="seg" id="gTabs"><button data-t="foto" class="on">📷 Foto</button><button data-t="vid">🎬 Vídeo</button></span>
+      <label>Tinan <select id="gTinan"><option value="">Hotu</option></select></label>
+      <button id="gRef">↻</button><button id="gNovu" class="pri">＋ Album foun</button>
+      <button id="gUp" class="pri" hidden>⬆ Upload foto / vídeo</button><input type="file" id="gFile" accept="image/*,video/*" multiple hidden>
+      <span class="sp"></span><span class="muted" id="gSel"></span> <button id="gSelClr" title="Hamoos hili">✖ Hili</button></div>
+    <p class="muted">Foto no vídeo rai iha Google Drive ▸ LMSM ▸ "Galeria LMSM" – <b>privadu</b>, Admin no Komisaun Organizadora de'it mak bele haree. Album ida ba kada eventu / atividade (ex. "LMSM 2026 – Ekspozisaun"). Hili foto (☑) atu uza iha aprezentasaun no vídeo automátiku.</p>
+    <div id="gFotoBox">
+      <div id="gAlb" class="albs"></div>
+      <div id="gFot" hidden><div class="bar" id="gFotHd"></div><div id="gGrid" class="phs"></div><div id="gPg" class="pager"></div></div>
+    </div>
+    <div id="gVidBox" hidden>
+      <div class="bar" id="gVidAdm" hidden><button id="gVUp" class="pri">⬆ Upload vídeo</button><input type="file" id="gVFile" accept="video/*" hidden><button id="gYt">＋ Link YouTube</button><span class="muted" id="gVInfo"></span></div>
+      <div id="gVidL" class="vids"></div>
+    </div>
+  </section>
+
+  <!-- JERA AUTOMÁTIKU -->
+  <section id="v-jera" hidden>
+    <div class="bar"><h2>⚡ Jera Automátiku</h2><label>Tinan <select id="jTinan"></select></label><span class="muted" id="jStatus"></span></div>
+    <p class="muted">Hili tinan, depois klik. Sistema uza dadus iha Sentru Dadus no foto iha Galeria, ho logo Ministériu Edukasaun, KNTLU, LMSM no parseiru sira.</p>
+    <div class="jcards">
+      <div class="jc"><i>📄</i><b>Relatóriu</b><p>Relatóriu kompletu ba tinan ne'e (rezumu, tabela, rezultadu).</p><div><button data-j="rel">Haree</button><button data-j="relpdf" class="pri">🖨 PDF</button></div></div>
+      <div class="jc"><i>📊</i><b>Dashboard</b><p>Gráfiku hotu ba tinan ne'e; rai hanesan imajen.</p><div><button data-j="dash">Haree</button><button data-j="dashpng" class="pri">⬇ PNG</button></div></div>
+      <div class="jc"><i>📈</i><b>Infografiku</b><p>Infografiku vertikál / orizontál / sosiál.</p><div><button data-j="info" class="pri">⬇ PNG</button></div></div>
+      <div class="jc"><i>📽️</i><b>Aprezentasaun</b><p>PowerPoint ho logo, rezumu, gráfiku (bele hadia), projetu pasa no foto.</p><div><button data-j="pptx" class="pri">⬇ PowerPoint</button></div></div>
+      <div class="jc"><i>🎬</i><b>Vídeo</b><p>Vídeo kurtu husi foto Galeria ka foto / vídeo husi komputadór, ho dadus no logo.</p><div><button data-j="vid" class="pri">Prepara vídeo</button></div></div>
+      <div class="jc"><i>📚</i><b>Lista Tópiku</b><p>Lista projetu tuir rezultadu (booklet) – imprime ka rai PDF.</p><div><button data-j="lista" class="pri">🖨 PDF</button></div></div>
+      <div class="jc"><i>🗂️</i><b>Dadus CSV</b><p>Esporta dadus hotu tinan ne'e (Excel bele loke).</p><div><button data-j="csv" class="pri">⬇ CSV</button></div></div>
+    </div>
+    <div id="jVid" class="card" hidden>
+      <h3>🎬 Kria vídeo</h3>
+      <div class="vform">
+        <div><b>Foto husi Galeria:</b> <span id="jSelN" class="muted"></span></div>
+        <label>Foto maksimu husi Galeria <input id="vMax" type="number" min="0" max="40" value="12"></label>
+        <label>Foto / vídeo husi komputadór <input id="vFiles" type="file" accept="image/*,video/*" multiple> <span id="vFilesN" class="muted"></span></label>
+        <label>Múzika (opsionál, mp3) <input id="vMusic" type="file" accept="audio/*"></label>
+        <label>Segundu kada foto <input id="vSec" type="number" min="2" max="10" value="3"></label>
+        <label>Formatu <select id="vFmt"><option value="h">Orizontál 16:9 (YouTube / ekran)</option><option value="v">Vertikál 9:16 (Facebook / TikTok)</option></select></label>
+      </div>
+      <p class="muted">Vídeo kria iha Ita-nia browser (Chrome / Edge). Keta taka ka troka tab durante kria. Vídeo husi komputadór la ho son; múzika bele aumenta.</p>
+      <button id="vGo" class="pri">▶ Kria vídeo</button>
+      <div class="vstage"><canvas id="vCanvas" hidden></canvas><div id="vOut" hidden><video id="vPlayer" controls playsinline></video>
+        <div><button id="vDown" class="pri">⬇ Download vídeo</button> <button id="vDrive" data-admin>☁ Rai iha Drive (Video LMSM)</button></div></div></div>
+    </div>
+  </section>
+
   <!-- LIXU -->
   <section id="v-lixu" hidden>
     <div class="bar"><h2>Lixu</h2><span class="muted" id="xInfo"></span><span class="sp"></span>
@@ -98,6 +154,23 @@
     <div class="card"><div id="sTbl" class="tblwrap"></div></div>
   </section>
 </main>
+
+<footer class="parseiru">
+  <div class="pr"><span>Organiza husi</span><img src="img/tlncu.png" alt="KNTLU"><img src="img/moe.png" alt="Ministériu Edukasaun"><img src="img/lmsm.png" alt="LMSM"></div>
+  <div class="pr"><span>Ho apoiu husi</span>
+    <img src="img/santos.png" alt="SANTOS" onerror="this.outerHTML='&lt;b class=&quot;dn&quot;&gt;SANTOS&lt;/b&gt;'">
+    <img src="img/bayu-undan.png" alt="Bayu-Undan" onerror="this.outerHTML='&lt;b class=&quot;dn&quot;&gt;Bayu-Undan&lt;/b&gt;'"></div>
+  <small>Komisaun Nasionál Timor-Leste ba UNESCO – Divizaun Siénsia (SESIM) · LMSM – Selebrasaun Loron Mundiál Siénsia no Matemátika</small>
+</footer>
+
+<!-- GALERIA: album / foto / vídeo -->
+<dialog id="dlgAlb"><form id="aForm" method="dialog"><h3>＋ Album foun</h3>
+  <label>Tinan <input id="aTinan" inputmode="numeric" maxlength="4" required></label>
+  <label>Atividade <select id="aAtiv"></select></label>
+  <label>ka hakerek naran seluk <input id="aSeluk" placeholder="ex. Vizita Parke Nasionál"></label>
+  <menu><button type="button" id="aCancel">Kansela</button><button id="aOk" class="pri">Kria</button></menu></form></dialog>
+<dialog id="dlgLb" class="lb"><img id="lbImg" alt=""><p id="lbCap" class="muted"></p><menu><button id="lbClose">Taka</button></menu></dialog>
+<dialog id="dlgVid" class="lb"><iframe id="vfFrame" allow="autoplay; fullscreen" allowfullscreen></iframe><p id="vfCap" class="muted"></p><menu><button id="vfClose">Taka</button></menu></dialog>
 
 <!-- FORMULÁRIU AUMENTA / HADIA + PREVIEW -->
 <dialog id="dlgForm"><form method="dialog" id="fForm">
@@ -125,5 +198,6 @@
 
 <div id="toast"></div>
 <script src="js/dadus.js"></script>
+<script src="js/dadus-media.js"></script>
 </body>
 </html>

@@ -75,12 +75,14 @@
     if (v === 'dadus' && S.skema) loadDadus();
     if (v === 'lixu') loadLixu();
     if ((v === 'rel' || v === 'info') && !S.dash) loadDash();
+    if (window.LMSM_D && window.LMSM_D.onShow) window.LMSM_D.onShow(v);
   }
 
   // ───────── dashboard ─────────
   async function loadDash(tinan) {
     const d = await api('dadusDashboard', tinan ? { tinan } : {}); S.dash = d;
-    ['#dTinan', '#rTinan', '#iTinan'].forEach(s => fillYears($(s), d.tinanHotu, false));
+    d.istoria.forEach(r => { if (!r.tema) r.tema = TEMA_UNESCO[r.tinan] || ''; });
+    ['#dTinan', '#rTinan', '#iTinan', '#jTinan'].forEach(s => { if ($(s)) fillYears($(s), d.tinanHotu, false); });
     fillYears($('#kTinan'), d.tinanHotu, true);
     if (d.tinan) $('#dTinan').value = d.tinan;
     const tot = d.istoria.reduce((a, r) => ({ p: a.p + r.projetu, a: a.a + r.partisipante }), { p: 0, a: 0 });
@@ -140,7 +142,9 @@
   async function loadDadus() {
     S.col = $('#kCol').value || S.col;
     const r = await api('dadusLista', S.col, $('#kTinan').value ? { tinan: $('#kTinan').value } : {});
-    S.rows = r.rows; renderDadus();
+    S.rows = r.rows;
+    if (S.col === 'Edisaun') S.rows.forEach(x => { if (!x.tema) x.tema = TEMA_UNESCO[x.tinan] || ''; });
+    renderDadus();
   }
   function renderDadus() {
     const sk = S.skema[S.col], q = $('#kBusk').value.trim().toLowerCase();
@@ -351,6 +355,9 @@
   $('#rGera').onclick = e => busy(e.target, geraRel); $('#rPrint').onclick = async () => { if (!$('#rDoc').innerHTML.trim()) await geraRel(); window.print(); }; $('#rDrive').onclick = relDrive;
   $('#iGera').onclick = e => busy(e.target, geraInfo); $('#iPng').onclick = infoPng;
   $('#sCek').onclick = segCek; $('#sTaka').onclick = segTaka;
+
+  // ba módulu Galeria / Jera Automátiku (js/dadus-media.js)
+  window.LMSM_D = { S, api, busy, toast, esc, fmt, show, loadDash, geraRel, geraInfo, infoPng, download, sorted, isAdmin, TEMA_UNESCO, PALETTE, fillYears };
 
   // sesaun anterior (tab ne'e de'it)
   try { const p = JSON.parse(sessionStorage.getItem('lmsmDadus') || 'null'); if (p && p.t) { S.token = p.t; S.role = p.r; S.email = p.e; start().catch(() => logout()); } } catch (e) { }

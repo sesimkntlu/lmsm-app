@@ -5,6 +5,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LMSM - SESIM - KNTLU</title>
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="icon" href="img/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#0b5d55">
 <style>
   :root{--bg:#eef3f1;--card:#fff;--ink:#17201e;--muted:#56645f;--line:#d9e1de;--brand:#0b5d55;--brand-d:#07443e;--brand-2:#e3f1ee;
     --blue:#0a5ea8;--good:#1f7a3d;--good-2:#e3f4e8;--bad:#b3261e;--bad-2:#fdeeee;--warn:#fff4d6;--sh:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(11,93,85,.07)}
@@ -109,9 +113,10 @@
 <body>
 <header>
   <div class="hd1"><div class="row">
-    <img id="logo1" alt="Logo institusaun">
+    <img src="img/moe.png" alt="Ministériu Edukasaun" title="Ministériu Edukasaun" class="lg-moe">
+    <img id="logo1" src="img/tlncu.png" alt="Logo institusaun">
     <div class="ttl"><b><span id="appTitle">LMSM - SESIM - KNTLU</span></b><span id="eventName"></span></div>
-    <img id="logo2" alt="Logo LMSM">
+    <img id="logo2" src="img/lmsm.png" alt="Logo LMSM">
   </div></div>
   <div class="hd2"><div class="row">
     <small id="who">…</small>
@@ -8593,6 +8598,14 @@ body.lmWide .pt td,body.lmWide .pt th{white-space:normal}
 </script>
 
 
+<footer id="lmsmParseiru" style="max-width:860px;margin:24px auto 70px;padding:14px;text-align:center;font:13px system-ui,sans-serif;color:#56645f;border-top:1px solid #d9e1de">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px 22px">
+    <span>Organiza husi</span><img src="img/tlncu.png" alt="KNTLU" style="height:40px"><img src="img/moe.png" alt="Ministériu Edukasaun" style="height:44px">
+    <span style="margin-left:10px">Ho apoiu husi</span>
+    <img src="img/santos.png" alt="SANTOS" style="height:38px" onerror="this.outerHTML='&lt;b style=&quot;color:#0b5d55&quot;&gt;SANTOS&lt;/b&gt;'">
+    <img src="img/bayu-undan.png" alt="Bayu-Undan" style="height:38px" onerror="this.outerHTML='&lt;b style=&quot;color:#0b5d55&quot;&gt;Bayu-Undan&lt;/b&gt;'">
+  </div>
+</footer>
 <a id="lmsmDadusLink" href="dadus.html" style="display:none;position:fixed;left:12px;bottom:12px;z-index:9999;background:#0b5d55;color:#fff;padding:8px 12px;border-radius:20px;font:600 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)">📊 Sentru Dadus</a>
 <script>setInterval(function(){try{var r=(typeof S!=='undefined'&&S.boot&&S.boot.role)||'';document.getElementById('lmsmDadusLink').style.display=(r==='ADMIN'||r==='OC')?'block':'none';}catch(e){}},1500);</script>
 </body>

@@ -100,3 +100,39 @@ tr.hasver td:first-child { box-shadow: inset 3px 0 0 #c99a2e; }
 .fver ul { margin: 6px 0 0; padding-left: 18px; } .fver li { margin: 4px 0; }
 .fver .tag { background: #FFF2A8; border: 1px solid #e0c34d; border-radius: 6px; padding: 0 6px; font-size: 12px; font-weight: 600; }
 .fver .ck { display: inline; font-weight: 400; }
+
+/* Logo, Galeria, Jera Automátiku, parseiru */
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand .logos { display: inline-flex; align-items: center; gap: 6px; background: #fff; border-radius: 8px; padding: 3px 6px; }
+.brand .logos img { height: 30px; width: auto; display: block; }
+.seg { display: inline-flex; border: 1px solid #c9d3d0; border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; } .seg button.on { background: #0b5d55; color: #fff; }
+.albs { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+.alb { display: flex; flex-direction: column; text-align: left; padding: 0; overflow: hidden; background: #fff; border: 1px solid #d9e1de; border-radius: 12px; cursor: pointer; }
+.alb img, .alb .noimg { width: 100%; height: 140px; object-fit: cover; display: flex; align-items: center; justify-content: center; background: #e3f1ee; font-size: 40px; }
+.alb b { padding: 8px 10px 0; } .alb small { padding: 0 10px 10px; color: #5a6b67; }
+.phs { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.ph { position: relative; margin: 0; border-radius: 10px; overflow: hidden; background: #e3f1ee; border: 3px solid transparent; }
+.ph.on { border-color: #c99a2e; }
+.ph img { width: 100%; height: 130px; object-fit: cover; display: block; cursor: zoom-in; }
+.ph .pk { position: absolute; left: 6px; bottom: 6px; background: rgba(255,255,255,.9); border-radius: 6px; padding: 1px 6px; font-size: 12px; display: flex; gap: 4px; align-items: center; }
+.ph .del { position: absolute; right: 6px; top: 6px; padding: 2px 7px; font-size: 12px; background: rgba(179,38,30,.9); color: #fff; border: 0; }
+.pager { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0; } .pager .on { background: #0b5d55; color: #fff; }
+.vids { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.vid { background: #fff; border: 1px solid #d9e1de; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; gap: 4px; padding-bottom: 10px; }
+.vid img, .vid .noimg { width: 100%; height: 140px; object-fit: cover; background: #e3f1ee; display: flex; align-items: center; justify-content: center; font-size: 40px; }
+.vid b, .vid small, .vid div { padding: 0 10px; } .vid small { color: #5a6b67; }
+dialog.lb { max-width: min(96vw, 1100px); } dialog.lb img { max-width: 100%; max-height: 78vh; display: block; margin: 0 auto; }
+dialog.lb iframe { width: min(92vw, 960px); height: min(54vw, 540px); border: 0; }
+.jcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin-bottom: 16px; }
+.jc { background: #fff; border: 1px solid #d9e1de; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+.jc i { font-style: normal; font-size: 30px; } .jc b { font-size: 17px; color: #0b5d55; } .jc p { margin: 0; color: #5a6b67; font-size: 14px; flex: 1; }
+.jc div { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.vform { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px 16px; margin: 8px 0; }
+.vstage canvas, .vstage video { max-width: 100%; max-height: 70vh; border-radius: 10px; background: #000; margin-top: 12px; display: block; }
+#vCanvas[hidden], #vOut[hidden] { display: none; }
+footer.parseiru { margin: 30px auto 20px; max-width: 1200px; padding: 16px; border-top: 1px solid #d9e1de; text-align: center; color: #5a6b67; }
+footer.parseiru .pr { display: inline-flex; align-items: center; gap: 14px; margin: 6px 16px; flex-wrap: wrap; justify-content: center; }
+footer.parseiru img { height: 42px; width: auto; } footer.parseiru .dn { color: #0b5d55; font-size: 18px; letter-spacing: .5px; }
+footer.parseiru small { display: block; margin-top: 8px; }
+@media print { footer.parseiru, header.top { display: none !important; } }

@@ -1,0 +1,425 @@
+/* LMSM – Sentru Dadus: 🖼 Galeria (foto / vídeo iha Google Drive) no ⚡ Jera Automátiku
+   (relatóriu, dashboard, infografiku, aprezentasaun PowerPoint, vídeu, lista tópiku, dadus CSV).
+   Uza funsaun backend ne'ebé iha ona: galAlbums, galFotos, galFoto, galAlbumAdd, galUpload, galHamoos, vidList, vidLinkAdd, vidUpStart, vidUpChunk, vidHamoos. */
+(function () {
+  'use strict';
+  const D = window.LMSM_D; if (!D) return;
+  const { S, api, busy, toast, esc, fmt } = D;
+  const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const yearOf = s => (String(s || '').match(/20\d\d/) || [''])[0];
+  const ATIVIDADE = ['Ekspozisaun', 'Avaliasaun Júri', 'Estudu Kampu', 'Seremónia Abertura', 'Entrega Prémiu', 'Preparasaun', 'Enkerramentu', 'Seluk'];
+  const G = { albums: null, album: null, page: 0, data: null, sel: new Map(), tab: 'foto', vids: null };
+
+  // ═════════════ LOGO (ba aprezentasaun / vídeo) ═════════════
+  const LOGO = {};
+  async function asData(url) {
+    try { const r = await fetch(url, { cache: 'force-cache' }); if (!r.ok) return '';
+      const b = await r.blob(); if (!/^image\//.test(b.type)) return '';
+      return await new Promise(res => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = () => res(''); f.readAsDataURL(b); });
+    } catch (e) { return ''; }
+  }
+  async function logos() {
+    if (LOGO.ok) return LOGO;
+    const [moe, tlncu, lmsm, santos, bayu] = await Promise.all(['img/moe.png', 'img/tlncu.png', 'img/lmsm.png', 'img/santos.png', 'img/bayu-undan.png'].map(asData));
+    Object.assign(LOGO, { moe, tlncu, lmsm, santos, bayu, ok: true });
+    return LOGO;
+  }
+  const loadImg = src => new Promise(res => { if (!src) return res(null); const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+  const imgSize = src => loadImg(src).then(i => i ? { w: i.naturalWidth, h: i.naturalHeight } : { w: 1, h: 1 });
+
+  // ═════════════ 🖼 GALERIA ═════════════
+  async function galLoad(force) {
+    if (!G.albums || force) { $('#gAlb').innerHTML = '<p class="muted">Karrega album… (dala uluk bele naruk uitoan)</p>'; G.albums = (await api('galAlbums')).albums || []; }
+    const ys = Array.from(new Set(G.albums.map(a => yearOf(a.name)).filter(Boolean))).sort();
+    const cur = $('#gTinan').value; $('#gTinan').innerHTML = '<option value="">Hotu</option>' + ys.slice().reverse().map(y => '<option>' + y + '</option>').join('');
+    if (cur && ys.indexOf(cur) > -1) $('#gTinan').value = cur;
+    galAlbums();
+  }
+  function galAlbums() {
+    G.album = null; $('#gFot').hidden = true; $('#gAlb').hidden = false; $('#gUp').hidden = true;
+    const y = $('#gTinan').value, A = G.albums.filter(a => !y || yearOf(a.name) === y);
+    $('#gAlb').innerHTML = A.length ? A.map(a => '<button class="alb" data-id="' + esc(a.id) + '">' +
+      (a.cover ? '<img src="' + esc(a.cover) + '" alt="">' : '<span class="noimg">🖼</span>') +
+      '<b>' + esc(a.name) + '</b><small>' + fmt(a.n) + ' foto' + (a.up ? '' : ' · arkivu (haree de\'it)') + '</small></button>').join('') :
+      '<p class="muted">Seidauk iha album ba tinan ne\'e. Klik "＋ Album foun".</p>';
+    $$('#gAlb .alb').forEach(b => b.onclick = () => busy(null, () => galOpen(b.dataset.id, 0)));
+  }
+  async function galOpen(id, page) {
+    G.album = G.albums.find(a => a.id === id); G.page = page || 0;
+    $('#gAlb').hidden = true; $('#gFot').hidden = false; $('#gUp').hidden = !(G.album && G.album.up);
+    $('#gFotHd').innerHTML = '<button id="gBack">← Album sira</button> <b>' + esc(G.album ? G.album.name : '') + '</b> <span class="muted" id="gFotInfo">Karrega…</span>';
+    $('#gBack').onclick = galAlbums; $('#gGrid').innerHTML = '';
+    G.data = await api('galFotos', id, G.page);
+    $('#gFotInfo').textContent = fmt(G.data.total) + ' foto · pájina ' + (G.data.page + 1) + ' / ' + Math.max(1, G.data.pages);
+    $('#gGrid').innerHTML = G.data.items.map(f => '<figure class="ph' + (G.sel.has(f.id) ? ' on' : '') + '" data-id="' + esc(f.id) + '">' +
+      (f.thumb ? '<img src="' + esc(f.thumb) + '" alt="' + esc(f.name) + '" loading="lazy">' : '<span class="noimg">🖼</span>') +
+      '<label class="pk"><input type="checkbox"' + (G.sel.has(f.id) ? ' checked' : '') + '> Hili</label>' +
+      (D.isAdmin() && G.album && G.album.up ? '<button class="del" title="Hasai foto">✖</button>' : '') + '</figure>').join('') || '<p class="muted">Album mamuk. Klik "⬆ Upload".</p>';
+    $('#gPg').innerHTML = G.data.pages > 1 ? Array.from({ length: G.data.pages }, (_, i) => '<button data-p="' + i + '"' + (i === G.data.page ? ' class="on"' : '') + '>' + (i + 1) + '</button>').join('') : '';
+    $$('#gPg button').forEach(b => b.onclick = () => busy(null, () => galOpen(G.album.id, +b.dataset.p)));
+    $$('#gGrid .ph').forEach(fg => {
+      const it = G.data.items.find(x => x.id === fg.dataset.id);
+      fg.querySelector('input').onchange = e => { if (e.target.checked) G.sel.set(it.id, { id: it.id, name: it.name, thumb: it.thumb, album: G.album.name }); else G.sel.delete(it.id); fg.classList.toggle('on', e.target.checked); selInfo(); };
+      const del = fg.querySelector('.del'); if (del) del.onclick = ev => { ev.stopPropagation(); if (confirm('Hasai foto "' + it.name + '"? (Ba Lixu Google Drive, loron 30)')) busy(null, async () => { await api('galHamoos', it.id); G.sel.delete(it.id); toast('Foto hasai ona.'); await galOpen(G.album.id, G.page); }); };
+      const im = fg.querySelector('img'); if (im) im.onclick = () => lightbox(it);
+    });
+  }
+  function selInfo() { const n = G.sel.size; $('#gSel').textContent = n ? '✔ ' + n + ' foto hili ba Jera Automátiku' : ''; $('#jSelN').textContent = n ? n + ' foto hili husi Galeria' : 'Seidauk hili foto (sistema foti foto husi album tinan ne\'e automátiku)'; }
+  async function lightbox(it) {
+    $('#lbImg').src = it.thumb || ''; $('#lbCap').textContent = it.name; $('#dlgLb').showModal();
+    try { const r = await api('galFoto', it.id, 1600); if (r && r.src && $('#dlgLb').open) $('#lbImg').src = r.src; } catch (e) { }
+  }
+  function albumDlg() {
+    const y = $('#gTinan').value || String(new Date().getFullYear());
+    $('#aTinan').value = y; $('#aAtiv').innerHTML = ATIVIDADE.map(a => '<option>' + a + '</option>').join(''); $('#aSeluk').value = ''; $('#dlgAlb').showModal();
+  }
+  async function albumCria(ev) {
+    ev.preventDefault();
+    const y = $('#aTinan').value.trim(), at = $('#aSeluk').value.trim() || $('#aAtiv').value;
+    if (!/^20\d\d$/.test(y)) return toast('Tinan la loos.', true);
+    await busy($('#aOk'), async () => {
+      const r = await api('galAlbumAdd', 'LMSM ' + y + ' – ' + at); $('#dlgAlb').close(); toast('Album kria ona: ' + r.name);
+      await galLoad(true); $('#gTinan').value = y; G.albums = G.albums || []; await galOpen(r.id, 0);
+    });
+  }
+  // Upload: foto → JPEG 1600 px; vídeo → pedasuk 8 MB (resumable Drive)
+  function shrink(file, max) {
+    return new Promise((res, rej) => { const u = URL.createObjectURL(file), i = new Image();
+      i.onload = () => { const k = Math.min(1, max / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.round(i.width * k); c.height = Math.round(i.height * k);
+        c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', 0.86)); };
+      i.onerror = () => { URL.revokeObjectURL(u); rej(new Error('Foto la bele loke: ' + file.name)); }; i.src = u; });
+  }
+  const b64Of = blob => new Promise(res => { const f = new FileReader(); f.onload = () => res(String(f.result).split(',')[1]); f.readAsDataURL(blob); });
+  async function upBig(blob, name, dest, onp) {
+    const s = await api('vidUpStart', name, blob.type || 'video/mp4', blob.size, dest), CH = 8 * 1024 * 1024;
+    let at = 0, r = null;
+    while (at < blob.size) { r = await api('vidUpChunk', s.uri, await b64Of(blob.slice(at, at + CH)), at, blob.size); if (onp) onp(Math.min(1, (at + CH) / blob.size)); if (r.done) break; at = r.next; }
+    return r;
+  }
+  async function upload(files) {
+    if (!G.album || !G.album.up) return toast('Loke album ida (ne\'ebé la\'ós arkivu) uluk.', true);
+    const L = Array.from(files || []); if (!L.length) return;
+    let ok = 0;
+    for (let i = 0; i < L.length; i++) {
+      const f = L[i]; $('#gFotInfo').textContent = 'Upload ' + (i + 1) + ' / ' + L.length + ': ' + f.name + '…';
+      try {
+        if (/^image\//.test(f.type)) await api('galUpload', G.album.id, f.name.replace(/\.[^.]+$/, '') + '.jpg', await shrink(f, 1600), 'image/jpeg');
+        else if (/^video\//.test(f.type)) await upBig(f, f.name, G.album.id, p => { $('#gFotInfo').textContent = 'Upload vídeo ' + f.name + ': ' + Math.round(p * 100) + '%'; });
+        else continue;
+        ok++;
+      } catch (e) { toast(f.name + ': ' + (e.message || e), true); }
+    }
+    toast(ok + ' file upload ona ba "' + G.album.name + '" (privadu – Admin + OC).'); G.albums = null; await galLoad(true); await galOpen(G.album.id, 0);
+  }
+  // Vídeo
+  async function vidLoad(force) {
+    if (!G.vids || force) { $('#gVidL').innerHTML = '<p class="muted">Karrega vídeo…</p>'; G.vids = await api('vidList'); }
+    const V = G.vids.items || [];
+    $('#gVidAdm').hidden = !D.isAdmin();
+    $('#gVidL').innerHTML = V.length ? V.map(v => '<div class="vid" data-id="' + esc(v.id) + '">' +
+      (v.thumb ? '<img src="' + esc(v.thumb) + '" alt="">' : '<span class="noimg">🎬</span>') + '<b>' + esc(v.name) + '</b><small>' + (v.kind === 'yt' ? 'YouTube' : (v.mb || 0) + ' MB · Drive (privadu)') + '</small>' +
+      '<div><button class="vplay">▶ Haree</button>' + (D.isAdmin() ? ' <button class="vdel danger">✖</button>' : '') + '</div></div>').join('') : '<p class="muted">Seidauk iha vídeo.</p>';
+    $$('#gVidL .vid').forEach(el => { const v = V.find(x => x.id === el.dataset.id);
+      el.querySelector('.vplay').onclick = () => { $('#vfFrame').src = v.src; $('#vfCap').textContent = v.name; $('#dlgVid').showModal(); };
+      const d = el.querySelector('.vdel'); if (d) d.onclick = () => { if (confirm('Hasai vídeo "' + v.name + '"?')) busy(null, async () => { G.vids = await api('vidHamoos', v.id); vidLoad(); }); };
+    });
+  }
+  function galTab(t) { G.tab = t; $$('#gTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); $('#gFotoBox').hidden = t !== 'foto'; $('#gVidBox').hidden = t !== 'vid'; if (t === 'vid') busy(null, () => vidLoad()); }
+
+  // ═════════════ ⚡ JERA AUTOMÁTIKU ═════════════
+  const jT = () => $('#jTinan').value;
+  async function dashFor(t) { if (!S.dash || String(S.dash.tinan) !== String(t)) await D.loadDash(t); return S.dash; }
+  function istFor(d) { return d.istoria.find(r => String(r.tinan) === String(d.tinan)) || {}; }
+  async function projetuFor(t) { try { return (await api('dadusLista', 'Projetu', { tinan: t })).rows || []; } catch (e) { return []; } }
+  async function fotoFor(t, n, size) {   // foto hili iha Galeria; se laiha → album ho tinan ne'e
+    let L = Array.from(G.sel.values());
+    if (!L.length) {
+      if (!G.albums) { try { G.albums = (await api('galAlbums')).albums || []; } catch (e) { G.albums = []; } }
+      for (const a of G.albums.filter(a => yearOf(a.name) === String(t) && a.n)) {
+        if (L.length >= n) break;
+        try { const r = await api('galFotos', a.id, 0); const step = Math.max(1, Math.floor(r.items.length / n));
+          r.items.filter((_, i) => i % step === 0).forEach(it => { if (L.length < n) L.push(Object.assign({ album: a.name }, it)); }); } catch (e) { }
+      }
+    }
+    L = L.slice(0, n);
+    const out = [];
+    for (const it of L) { let src = it.thumb; try { const r = await api('galFoto', it.id, size || 1280); if (r && r.src) src = r.src; } catch (e) { } if (src) out.push({ src, name: it.name, album: it.album || '' }); }
+    return out;
+  }
+  function jStatus(m) { $('#jStatus').textContent = m || ''; }
+
+  // 1–3: relatóriu / dashboard / infografiku (uza ferramenta iha ona)
+  async function jRel(print) { $('#rTinan').value = jT(); D.show('rel'); await D.geraRel(); if (print) { await sleep(300); window.print(); } }
+  async function jDashPng() {
+    const t = jT(); D.show('dash'); $('#dTinan').value = t; await D.loadDash(t); await sleep(900);
+    const c = await html2canvas($('#v-dash'), { scale: 2, backgroundColor: '#eef3f1' });
+    const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'Dashboard_LMSM_' + t + '.png'; a.click();
+  }
+  async function jInfo() { $('#iTinan').value = jT(); D.show('info'); await D.geraInfo(); await sleep(300); await D.infoPng(); }
+
+  // 4: aprezentasaun PowerPoint (gráfiku natív – bele hadia iha PowerPoint)
+  async function jPptx() {
+    if (typeof PptxGenJS === 'undefined') throw new Error('Biblioteka PowerPoint seidauk karrega. Refresh pájina.');
+    const t = jT(); jStatus('Prepara dadus…');
+    const d = await dashFor(t), ist = istFor(d), dt = d.detallu, L = await logos(), P = await projetuFor(t);
+    jStatus('Foti foto husi Galeria…'); const F = await fotoFor(t, 6, 1280);
+    jStatus('Kria slide…');
+    const pp = new PptxGenJS(); pp.layout = 'LAYOUT_WIDE'; pp.author = 'KNTLU – Divizaun Siénsia (SESIM)'; pp.title = 'LMSM ' + t;
+    const C = { br: '0B5D55', ol: '808000', go: 'C99A2E', ink: '1D2B28', mu: '5A6B67', bg: 'EEF3F1' }, PAL = D.PALETTE.map(x => x.slice(1));
+    const W = 13.333;
+    async function logoAt(s, src, x, y, h) { if (!src) return; const z = await imgSize(src); s.addImage({ data: src, x, y, h, w: h * z.w / z.h }); }
+    async function hdr(s, title) {
+      s.background = { color: 'FFFFFF' };
+      s.addShape(pp.ShapeType.rect, { x: 0, y: 0, w: W, h: 0.95, fill: { color: C.br } });
+      s.addText(title, { x: 0.5, y: 0.12, w: 9.6, h: 0.7, fontSize: 24, bold: true, color: 'FFFFFF', fontFace: 'Calibri' });
+      s.addShape(pp.ShapeType.rect, { x: W - 2.75, y: 0.1, w: 2.55, h: 0.75, fill: { color: 'FFFFFF' }, rectRadius: 0.08 });
+      await logoAt(s, L.moe, W - 2.65, 0.15, 0.65); await logoAt(s, L.tlncu, W - 2.0, 0.17, 0.6); await logoAt(s, L.lmsm, W - 0.85, 0.13, 0.68);
+      s.addText('LMSM ' + t + ' · KNTLU – Divizaun Siénsia (SESIM)', { x: 0.5, y: 7.05, w: 8, h: 0.3, fontSize: 10, color: C.mu });
+    }
+    const chartData = (o, n) => { const e = D.sorted(o).slice(0, n || 10); return [{ name: 'Totál', labels: e.map(x => x[0]), values: e.map(x => x[1]) }]; };
+    const lbl = { showValue: true, dataLabelColor: C.ink, dataLabelFontSize: 11, catAxisLabelFontSize: 11, valAxisLabelFontSize: 10, showLegend: false };
+
+    // 1 – títulu
+    let s = pp.addSlide(); s.background = { color: 'FFFFFF' };
+    s.addShape(pp.ShapeType.rect, { x: 0, y: 5.6, w: W, h: 1.9, fill: { color: C.br } });
+    await logoAt(s, L.moe, 0.6, 0.45, 1.25); await logoAt(s, L.tlncu, 2.0, 0.5, 1.15);
+    if (L.lmsm) { const z = await imgSize(L.lmsm); s.addImage({ data: L.lmsm, x: W - 0.6 - 1.45 * z.w / z.h, y: 0.35, h: 1.45, w: 1.45 * z.w / z.h }); }
+    s.addText('LMSM ' + t, { x: 0.6, y: 2.0, w: 12, h: 1.1, fontSize: 54, bold: true, color: C.br });
+    s.addText('Selebrasaun Loron Mundiál Siénsia no Matemátika', { x: 0.6, y: 3.05, w: 12, h: 0.6, fontSize: 24, color: C.ink });
+    if (ist.tema) s.addText('Tema UNESCO: “' + ist.tema + '”', { x: 0.6, y: 3.7, w: 12, h: 0.9, fontSize: 18, italic: true, color: C.ol });
+    s.addText([ist.fatin, ist.munisipiu].filter(Boolean).join(' · ') || ' ', { x: 0.6, y: 4.6, w: 12, h: 0.5, fontSize: 16, color: C.mu });
+    s.addText('Komisaun Nasionál Timor-Leste ba UNESCO (KNTLU) – Divizaun Siénsia (SESIM)\nho Ministériu Edukasaun', { x: 0.6, y: 5.85, w: 9, h: 1.2, fontSize: 15, color: 'FFFFFF' });
+    const dn = [L.santos, L.bayu].filter(Boolean);
+    if (dn.length) { s.addShape(pp.ShapeType.rect, { x: W - 4.1, y: 5.85, w: 3.6, h: 1.25, fill: { color: 'FFFFFF' }, rectRadius: 0.1 }); s.addText('Ho apoiu husi', { x: W - 4.0, y: 5.88, w: 3.4, h: 0.3, fontSize: 10, color: C.mu });
+      let x = W - 3.95; for (const src of dn) { const z = await imgSize(src), h = 0.75, w = Math.min(1.6, h * z.w / z.h); s.addImage({ data: src, x, y: 6.2, w, h: w * z.h / z.w > h ? h : w * z.h / z.w }); x += w + 0.15; } }
+    else s.addText('Ho apoiu husi SANTOS · Bayu-Undan', { x: W - 4.6, y: 6.3, w: 4.1, h: 0.4, fontSize: 13, color: 'FFFFFF', align: 'right' });
+
+    // 2 – rezumu
+    s = pp.addSlide(); await hdr(s, 'Rezumu LMSM ' + t);
+    const K = [['Projetu', ist.projetu], ['Projetu PASA', ist.pasa], ['Partisipante', ist.partisipante], ['Eskola', ist.eskola], ['Munisípiu', Object.keys(dt.munisipiu || {}).filter(k => k && k !== '–').length]];
+    K.forEach((k, i) => { const x = 0.5 + i * 2.5;
+      s.addShape(pp.ShapeType.rect, { x, y: 1.5, w: 2.3, h: 1.7, fill: { color: C.bg }, line: { color: C.br, width: 1 }, rectRadius: 0.1 });
+      s.addText(fmt(k[1] || 0), { x, y: 1.65, w: 2.3, h: 0.9, fontSize: 40, bold: true, color: C.br, align: 'center' });
+      s.addText(k[0], { x, y: 2.55, w: 2.3, h: 0.5, fontSize: 15, color: C.mu, align: 'center' }); });
+    s.addText([{ text: 'Fatin: ', options: { bold: true } }, { text: [ist.fatin, ist.munisipiu].filter(Boolean).join(', ') || '–' }, { text: '\nTema UNESCO: ', options: { bold: true } }, { text: ist.tema || '–' },
+      { text: '\nSuksesu internasionál: ', options: { bold: true } }, { text: String(ist.suksesu || 0) }], { x: 0.5, y: 3.6, w: 12.3, h: 1.6, fontSize: 16, color: C.ink, valign: 'top' });
+
+    // 3 – rezultadu no dixiplina
+    s = pp.addSlide(); await hdr(s, 'Projetu: rezultadu no dixiplina');
+    s.addText('Projetu tuir rezultadu', { x: 0.5, y: 1.15, w: 6, h: 0.4, fontSize: 16, bold: true, color: C.br });
+    s.addChart(pp.ChartType.doughnut, chartData(dt.rezultadu), { x: 0.4, y: 1.6, w: 6, h: 5.2, chartColors: PAL, showPercent: true, showValue: true, showLegend: true, legendPos: 'b', dataLabelColor: 'FFFFFF', dataLabelFontSize: 12, holeSize: 50 });
+    s.addText('Projetu tuir dixiplina', { x: 6.9, y: 1.15, w: 6, h: 0.4, fontSize: 16, bold: true, color: C.br });
+    s.addChart(pp.ChartType.bar, chartData(dt.dixiplina), Object.assign({ x: 6.8, y: 1.6, w: 6.1, h: 5.2, barDir: 'bar', chartColors: [C.br] }, lbl));
+
+    // 4 – partisipante
+    s = pp.addSlide(); await hdr(s, 'Partisipante');
+    s.addText('Tuir kategoria', { x: 0.5, y: 1.15, w: 6, h: 0.4, fontSize: 16, bold: true, color: C.br });
+    s.addChart(pp.ChartType.bar, chartData(dt.kategoria), Object.assign({ x: 0.4, y: 1.6, w: 6.2, h: 5.2, barDir: 'col', chartColors: [C.ol] }, lbl));
+    s.addText('Kanorin tuir seksu', { x: 6.9, y: 1.15, w: 6, h: 0.4, fontSize: 16, bold: true, color: C.br });
+    s.addChart(pp.ChartType.pie, chartData(dt.seksu), { x: 6.8, y: 1.6, w: 6, h: 5.2, chartColors: [C.br, C.go, C.ol], showPercent: true, showValue: true, showLegend: true, legendPos: 'b', dataLabelColor: 'FFFFFF', dataLabelFontSize: 12 });
+
+    // 5 – munisípiu no istória
+    s = pp.addSlide(); await hdr(s, 'Munisípiu no istória LMSM');
+    s.addText('Projetu tuir munisípiu (' + t + ')', { x: 0.5, y: 1.15, w: 6, h: 0.4, fontSize: 16, bold: true, color: C.br });
+    s.addChart(pp.ChartType.bar, chartData(dt.munisipiu, 13), Object.assign({ x: 0.4, y: 1.6, w: 6.2, h: 5.3, barDir: 'bar', chartColors: [C.go] }, lbl));
+    s.addText('LMSM kada tinan', { x: 6.9, y: 1.15, w: 6, h: 0.4, fontSize: 16, bold: true, color: C.br });
+    const H = d.istoria.filter(r => r.projetu || r.partisipante);
+    if (H.length) s.addChart(pp.ChartType.bar, [{ name: 'Projetu', labels: H.map(r => String(r.tinan)), values: H.map(r => r.projetu) }, { name: 'Partisipante', labels: H.map(r => String(r.tinan)), values: H.map(r => r.partisipante) }],
+      Object.assign({}, lbl, { x: 6.8, y: 1.6, w: 6.1, h: 5.3, barDir: 'col', barGrouping: 'clustered', chartColors: [C.br, C.ol], showLegend: true, legendPos: 'b', dataLabelFontSize: 9 }));
+
+    // 6 – projetu manán (TOP 10 / MANÁN-NA'IN / PASA)
+    const ord = { 'MANÁN-NA\'IN': 0, 'TOP 10': 1, 'PASA': 2 };
+    const W1 = P.filter(p => p.rezultadu in ord).sort((a, b) => ord[a.rezultadu] - ord[b.rezultadu] || (Number(b.pontu) || 0) - (Number(a.pontu) || 0));
+    for (let i = 0; i < Math.min(W1.length, 48); i += 12) {
+      s = pp.addSlide(); await hdr(s, 'Projetu pasa' + (W1.length > 12 ? ' (' + (i / 12 + 1) + ')' : ''));
+      const rows = [[{ text: 'Nú.', options: { bold: true, color: 'FFFFFF', fill: { color: C.br } } }, { text: 'Títulu projetu', options: { bold: true, color: 'FFFFFF', fill: { color: C.br } } },
+        { text: 'Eskola', options: { bold: true, color: 'FFFFFF', fill: { color: C.br } } }, { text: 'Rezultadu', options: { bold: true, color: 'FFFFFF', fill: { color: C.br } } }]]
+        .concat(W1.slice(i, i + 12).map((p, k) => [String(i + k + 1), p.titulu || '', p.eskola || '', p.rezultadu + (p.pontu ? ' · ' + p.pontu : '')]));
+      s.addTable(rows, { x: 0.4, y: 1.2, w: 12.5, colW: [0.6, 6.4, 4.0, 1.5], fontSize: 11, color: C.ink, border: { type: 'solid', color: 'D9E1DE', pt: 0.5 }, valign: 'middle', rowH: 0.4 });
+    }
+    // 7 – foto
+    for (let i = 0; i < F.length; i += 6) {
+      s = pp.addSlide(); await hdr(s, 'Dokumentasaun LMSM ' + t);
+      const part = F.slice(i, i + 6);
+      for (let k = 0; k < part.length; k++) {
+        const cx = 0.45 + (k % 3) * 4.2, cy = 1.2 + Math.floor(k / 3) * 2.9, z = await imgSize(part[k].src), bw = 4.0, bh = 2.7;
+        s.addImage({ data: part[k].src, x: cx, y: cy, w: bw, h: bh, sizing: { type: 'cover', w: bw, h: bh, x: 0, y: 0 } });
+        void z;
+      }
+    }
+    // 8 – agradesimentu
+    s = pp.addSlide(); s.background = { color: C.br };
+    s.addText('Obrigadu barak!', { x: 0.5, y: 1.2, w: 12.3, h: 1.2, fontSize: 48, bold: true, color: 'FFFFFF', align: 'center' });
+    s.addText('Ba eskola, manorin, kanorin, júri, Komisaun Organizadora no parseiru sira hotu.', { x: 0.5, y: 2.4, w: 12.3, h: 0.6, fontSize: 18, color: 'FFFFFF', align: 'center' });
+    s.addShape(pp.ShapeType.rect, { x: 1.5, y: 3.5, w: 10.3, h: 2.6, fill: { color: 'FFFFFF' }, rectRadius: 0.15 });
+    s.addText('Parseiru no apoiu', { x: 1.5, y: 3.55, w: 10.3, h: 0.4, fontSize: 13, color: C.mu, align: 'center' });
+    const PL = [L.moe, L.tlncu, L.lmsm, L.santos, L.bayu].filter(Boolean); let px = 1.9;
+    const tot = (await Promise.all(PL.map(imgSize))).reduce((a, z) => a + 1.5 * z.w / z.h + 0.4, 0); px = 1.5 + Math.max(0.3, (10.3 - tot) / 2);
+    for (const src of PL) { const z = await imgSize(src), w = 1.5 * z.w / z.h; s.addImage({ data: src, x: px, y: 4.15, w, h: 1.5 }); px += w + 0.4; }
+    if (!L.santos && !L.bayu) s.addText('SANTOS · Bayu-Undan', { x: 1.5, y: 5.65, w: 10.3, h: 0.4, fontSize: 14, bold: true, color: C.br, align: 'center' });
+    await pp.writeFile({ fileName: 'Aprezentasaun_LMSM_' + t + '.pptx' });
+    jStatus(''); toast('Aprezentasaun PowerPoint download ona.');
+  }
+
+  // 5: vídeo husi foto / vídeo (rekorda canvas iha browser)
+  const V = { files: [], music: null, blob: null };
+  function vidOpen() { $('#jVid').hidden = false; $('#jVid').scrollIntoView({ behavior: 'smooth' }); selInfo(); }
+  async function jVideo() {
+    const t = jT(), secs = Math.max(2, Number($('#vSec').value) || 3), fmtV = $('#vFmt').value;
+    const Wd = fmtV === 'v' ? 720 : 1280, Ht = fmtV === 'v' ? 1280 : 720;
+    jStatus('Prepara dadus no foto…');
+    const d = await dashFor(t), ist = istFor(d), dt = d.detallu, L = await logos();
+    const fotos = await fotoFor(t, Number($('#vMax').value) || 12, 1600);
+    const imgs = (await Promise.all(fotos.map(f => loadImg(f.src)))).filter(Boolean);
+    const loc = [];
+    for (const f of V.files) {
+      if (/^image\//.test(f.type)) { const i = await loadImg(URL.createObjectURL(f)); if (i) loc.push({ k: 'img', el: i }); }
+      else if (/^video\//.test(f.type)) { const v = document.createElement('video'); v.src = URL.createObjectURL(f); v.muted = true; v.playsInline = true; v.preload = 'auto';
+        await new Promise(r => { v.onloadeddata = r; v.onerror = r; }); if (v.videoWidth) loc.push({ k: 'vid', el: v, dur: Math.min(15, v.duration || 5) }); }
+    }
+    const LG = { moe: await loadImg(L.moe), tlncu: await loadImg(L.tlncu), lmsm: await loadImg(L.lmsm), santos: await loadImg(L.santos), bayu: await loadImg(L.bayu) };
+    const cv = $('#vCanvas'); cv.width = Wd; cv.height = Ht; const g = cv.getContext('2d');
+    // sena sira
+    const scenes = [{ k: 'title', d: 4 }, { k: 'kpi', d: 4 }];
+    imgs.forEach(i => scenes.push({ k: 'img', el: i, d: secs }));
+    loc.forEach(x => scenes.push(x.k === 'img' ? { k: 'img', el: x.el, d: secs } : { k: 'vid', el: x.el, d: x.dur }));
+    scenes.push({ k: 'res', d: 4 }, { k: 'end', d: 4 });
+    if (scenes.length <= 4) toast('Laiha foto: vídeo sei hatudu dadus de\'it. Hili foto iha Galeria ka aumenta file husi komputadór.');
+    const total = scenes.reduce((a, s) => a + s.d, 0);
+    const fit = (im, x, y, w, h, cover, z) => { const iw = im.videoWidth || im.naturalWidth, ih = im.videoHeight || im.naturalHeight, k = (cover ? Math.max : Math.min)(w / iw, h / ih) * (z || 1);
+      g.drawImage(im, x + (w - iw * k) / 2, y + (h - ih * k) / 2, iw * k, ih * k); };
+    const txt = (s, x, y, size, col, al, wt, maxW) => { g.font = (wt || 700) + ' ' + size + 'px system-ui, Segoe UI, sans-serif'; g.fillStyle = col; g.textAlign = al || 'center'; g.textBaseline = 'middle';
+      if (!maxW) return g.fillText(s, x, y); const ws = String(s).split(' '); let line = '', yy = y; const lines = [];
+      ws.forEach(w => { const tt = line ? line + ' ' + w : w; if (g.measureText(tt).width > maxW && line) { lines.push(line); line = w; } else line = tt; }); lines.push(line);
+      yy = y - (lines.length - 1) * size * 0.6; lines.forEach(l => { g.fillText(l, x, yy); yy += size * 1.2; }); };
+    const logoBar = (y, h) => { const L2 = [LG.moe, LG.tlncu, LG.lmsm].filter(Boolean); let tw = L2.reduce((a, i) => a + h * i.naturalWidth / i.naturalHeight + 24, -24), x = (Wd - tw) / 2;
+      g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.roundRect((Wd - tw) / 2 - 20, y - 12, tw + 40, h + 24, 16); g.fill();
+      L2.forEach(i => { const w = h * i.naturalWidth / i.naturalHeight; g.drawImage(i, x, y, w, h); x += w + 24; }); };
+    const ease = p => p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+    const S2 = Math.min(Wd, Ht) / 720;
+    function draw(sc, p) {
+      g.globalAlpha = 1; g.fillStyle = '#0b5d55'; g.fillRect(0, 0, Wd, Ht);
+      const grd = g.createLinearGradient(0, 0, Wd, Ht); grd.addColorStop(0, '#0b5d55'); grd.addColorStop(1, '#07443e'); g.fillStyle = grd; g.fillRect(0, 0, Wd, Ht);
+      if (sc.k === 'title') {
+        logoBar(Ht * 0.1, 110 * S2);
+        txt('LMSM ' + t, Wd / 2, Ht * 0.42, 96 * S2, '#fff');
+        txt('Selebrasaun Loron Mundiál Siénsia no Matemátika', Wd / 2, Ht * 0.53, 30 * S2, '#d9efe9', 'center', 500, Wd * 0.85);
+        if (ist.tema) txt('“' + ist.tema + '”', Wd / 2, Ht * 0.65, 28 * S2, '#f3d68a', 'center', 600, Wd * 0.85);
+        txt([ist.fatin, ist.munisipiu].filter(Boolean).join(' · '), Wd / 2, Ht * 0.8, 24 * S2, '#fff', 'center', 500, Wd * 0.9);
+      } else if (sc.k === 'kpi') {
+        txt('LMSM ' + t + ' iha númeru', Wd / 2, Ht * 0.14, 46 * S2, '#fff');
+        const K = [['Projetu', ist.projetu], ['PASA', ist.pasa], ['Partisipante', ist.partisipante], ['Eskola', ist.eskola]], n = K.length;
+        const cols = Wd > Ht ? 4 : 2, bw = Wd / cols * 0.84, bh = 180 * S2;
+        K.forEach((k, i) => { const cx = (i % cols + 0.5) * Wd / cols, cy = Ht * (Wd > Ht ? 0.52 : 0.38 + Math.floor(i / cols) * 0.28);
+          g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.roundRect(cx - bw / 2, cy - bh / 2, bw, bh, 18); g.fill();
+          txt(fmt(Math.round((k[1] || 0) * ease(Math.min(1, p * 1.6)))), cx, cy - 18 * S2, 70 * S2, '#f3d68a'); txt(k[0], cx, cy + 50 * S2, 26 * S2, '#fff', 'center', 500); });
+        void n;
+      } else if (sc.k === 'img') {
+        g.fillStyle = '#000'; g.fillRect(0, 0, Wd, Ht); fit(sc.el, 0, 0, Wd, Ht, true, 1 + 0.08 * p);
+        const gb = g.createLinearGradient(0, Ht * 0.75, 0, Ht); gb.addColorStop(0, 'rgba(0,0,0,0)'); gb.addColorStop(1, 'rgba(0,0,0,.65)'); g.fillStyle = gb; g.fillRect(0, Ht * 0.7, Wd, Ht * 0.3);
+        txt('LMSM ' + t + ' · ' + ([ist.fatin, ist.munisipiu].filter(Boolean).join(', ')), 30 * S2, Ht - 40 * S2, 24 * S2, '#fff', 'left', 600);
+        if (LG.lmsm) g.drawImage(LG.lmsm, Wd - 80 * S2, 20 * S2, 60 * S2, 60 * S2 * LG.lmsm.naturalHeight / LG.lmsm.naturalWidth);
+      } else if (sc.k === 'vid') {
+        g.fillStyle = '#000'; g.fillRect(0, 0, Wd, Ht); fit(sc.el, 0, 0, Wd, Ht, false);
+      } else if (sc.k === 'res') {
+        txt('Projetu tuir dixiplina', Wd / 2, Ht * 0.13, 42 * S2, '#fff');
+        const e = D.sorted(dt.dixiplina).slice(0, 6), mx = Math.max(1, ...e.map(x => x[1])), top = Ht * 0.24, rh = (Ht * 0.66) / Math.max(1, e.length);
+        e.forEach((x, i) => { const y = top + i * rh, bwm = Wd * 0.5, w = bwm * x[1] / mx * ease(Math.min(1, p * 1.5));
+          txt(x[0], Wd * 0.3, y + rh / 2, 24 * S2, '#fff', 'right', 600); g.fillStyle = D.PALETTE[i % D.PALETTE.length] === '#0b5d55' ? '#9fe3c9' : D.PALETTE[i % D.PALETTE.length];
+          g.fillRect(Wd * 0.32, y + rh * 0.2, w, rh * 0.6); txt(String(x[1]), Wd * 0.32 + w + 12, y + rh / 2, 24 * S2, '#fff', 'left'); });
+      } else if (sc.k === 'end') {
+        txt('Obrigadu barak!', Wd / 2, Ht * 0.25, 70 * S2, '#fff');
+        txt('KNTLU – Divizaun Siénsia (SESIM) · Ministériu Edukasaun', Wd / 2, Ht * 0.38, 24 * S2, '#d9efe9', 'center', 500, Wd * 0.9);
+        logoBar(Ht * 0.48, 100 * S2);
+        const dn = [LG.santos, LG.bayu].filter(Boolean);
+        txt('Ho apoiu husi', Wd / 2, Ht * 0.74, 22 * S2, '#fff', 'center', 500);
+        if (dn.length) { let tw = dn.reduce((a, i) => a + 70 * S2 * i.naturalWidth / i.naturalHeight + 30, -30), x = (Wd - tw) / 2; g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x - 20, Ht * 0.79, tw + 40, 70 * S2 + 20, 14); g.fill();
+          dn.forEach(i => { const w = 70 * S2 * i.naturalWidth / i.naturalHeight; g.drawImage(i, x, Ht * 0.79 + 10, w, 70 * S2); x += w + 30; }); }
+        else txt('SANTOS · Bayu-Undan', Wd / 2, Ht * 0.84, 34 * S2, '#f3d68a');
+      }
+      // fade
+      const f = Math.min(p * sc.d, (1 - p) * sc.d) / 0.5; if (f < 1) { g.globalAlpha = 1 - Math.max(0, f); g.fillStyle = '#000'; g.fillRect(0, 0, Wd, Ht); g.globalAlpha = 1; }
+    }
+    // rekorda
+    const stream = cv.captureStream(30); let ac = null;
+    if (V.music) { try { ac = new AudioContext(); const buf = await ac.decodeAudioData(await V.music.arrayBuffer()); const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+      const gn = ac.createGain(); gn.gain.value = 0.8; const dst = ac.createMediaStreamDestination(); src.connect(gn).connect(dst); dst.stream.getAudioTracks().forEach(tr => stream.addTrack(tr)); src.start();
+      gn.gain.setValueAtTime(0.8, ac.currentTime + total - 2); gn.gain.linearRampToValueAtTime(0, ac.currentTime + total); } catch (e) { toast('Múzika la bele uza: ' + e.message, true); } }
+    const mime = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+    if (!mime) throw new Error('Browser ne\'e la suporta kria vídeo. Uza Google Chrome ka Microsoft Edge.');
+    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6e6 }), chunks = [];
+    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    const done = new Promise(r => { rec.onstop = r; });
+    $('#vOut').hidden = true; cv.hidden = false; rec.start(500);
+    let si = 0, t0 = performance.now(), base = 0;
+    await new Promise(resolve => {
+      function frame(now) {
+        const el = (now - t0) / 1000; while (si < scenes.length && el - base >= scenes[si].d) { if (scenes[si].k === 'vid') scenes[si].el.pause(); base += scenes[si].d; si++; }
+        if (si >= scenes.length) return resolve();
+        const sc = scenes[si]; if (sc.k === 'vid' && sc.el.paused) { sc.el.currentTime = 0; sc.el.play().catch(() => { }); }
+        draw(sc, Math.min(1, (el - base) / sc.d)); jStatus('Kria vídeo… ' + Math.round(100 * el / total) + '% (keta taka tab ne\'e)');
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    });
+    rec.stop(); await done; if (ac) ac.close();
+    V.blob = new Blob(chunks, { type: mime.split(';')[0] }); V.ext = /mp4/.test(mime) ? 'mp4' : 'webm';
+    $('#vPlayer').src = URL.createObjectURL(V.blob); $('#vOut').hidden = false; cv.hidden = true;
+    jStatus(''); toast('Vídeo prontu (' + Math.round(V.blob.size / 1048576 * 10) / 10 + ' MB, ' + Math.round(total) + ' s).');
+  }
+  function vidDown() { if (!V.blob) return; const a = document.createElement('a'); a.href = URL.createObjectURL(V.blob); a.download = 'Video_LMSM_' + jT() + '.' + V.ext; a.click(); }
+  async function vidDrive() {
+    if (!V.blob) return;
+    await busy($('#vDrive'), async () => { await upBig(V.blob, 'Video LMSM ' + jT() + ' (automátiku).' + V.ext, 'video', p => jStatus('Rai iha Drive… ' + Math.round(p * 100) + '%')); jStatus(''); G.vids = null;
+      toast('Vídeo rai ona iha Drive ▸ "Video LMSM" (privadu – Admin + OC).'); });
+  }
+
+  // 6: lista tópiku / booklet (PDF)
+  async function jLista() {
+    const t = jT(), d = await dashFor(t), ist = istFor(d), P = await projetuFor(t), L = await logos();
+    if (!P.length) throw new Error('Laiha projetu ba tinan ' + t + '.');
+    const grp = ['MANÁN-NA\'IN', 'TOP 10', 'PASA', 'LA PASA', ''];
+    const sec = grp.map(gk => { const R = P.filter(p => (p.rezultadu || '') === gk).sort((a, b) => (Number(b.pontu) || 0) - (Number(a.pontu) || 0) || String(a.titulu).localeCompare(String(b.titulu)));
+      if (!R.length) return ''; return '<h2>' + esc(gk || 'Seidauk iha rezultadu') + ' (' + R.length + ')</h2><table><tr><th>Nú.</th><th>Títulu projetu</th><th>Eskola</th><th>Munisípiu</th><th>Dixiplina</th>' + (R.some(p => p.pontu) ? '<th>Pontu</th>' : '') + '</tr>' +
+        R.map((p, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(p.titulu) + '</td><td>' + esc(p.eskola) + '</td><td>' + esc(p.munisipiu) + '</td><td>' + esc(p.dixiplina) + '</td>' + (R.some(x => x.pontu) ? '<td>' + esc(p.pontu) + '</td>' : '') + '</tr>').join('') + '</table>'; }).join('');
+    const w = window.open('', '_blank'); if (!w) throw new Error('Browser blokeia janela foun. Permite "pop-up" ba site ne\'e.');
+    w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Lista Topiku LMSM ' + t + '</title><style>body{font:11pt/1.45 "Segoe UI",Arial,sans-serif;color:#17201e;margin:18mm}' +
+      '.hd{display:flex;align-items:center;gap:14px;border-bottom:3px solid #0b5d55;padding-bottom:10px}.hd img{height:62px}.hd div{flex:1;text-align:center}h1{margin:0;color:#0b5d55;font-size:19pt}.sub{color:#56645f}' +
+      'h2{color:#0b5d55;font-size:13pt;margin:18px 0 6px}table{width:100%;border-collapse:collapse;font-size:10pt}th,td{border:1px solid #c9d3d0;padding:4px 6px;text-align:left;vertical-align:top}th{background:#e3f1ee}tr{page-break-inside:avoid}' +
+      '.ft{margin-top:22px;font-size:9pt;color:#56645f;text-align:center}@page{size:A4;margin:14mm}</style></head><body>' +
+      '<div class="hd">' + (L.moe ? '<img src="' + L.moe + '">' : '') + (L.tlncu ? '<img src="' + L.tlncu + '">' : '') + '<div><h1>LISTA TÓPIKU LMSM ' + esc(t) + '</h1><div class="sub">' + esc([ist.fatin, ist.munisipiu].filter(Boolean).join(', ')) + '<br><i>' + esc(ist.tema || '') + '</i></div></div>' + (L.lmsm ? '<img src="' + L.lmsm + '">' : '') + '</div>' +
+      '<p>Totál projetu: <b>' + P.length + '</b> · PASA (inklui TOP 10 / Manán-na\'in): <b>' + P.filter(p => /^(PASA|TOP 10|MANÁN)/.test(p.rezultadu || '')).length + '</b></p>' + sec +
+      '<div class="ft">Komisaun Nasionál Timor-Leste ba UNESCO – Divizaun Siénsia (SESIM) · Jera automátiku husi Sentru Dadus LMSM · ' + new Date().toLocaleDateString('pt-PT') + '</div>' +
+      '<script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>');
+    w.document.close();
+  }
+  // 7: dadus CSV tinan ne'e
+  async function jCsv() {
+    const t = jT(), cols = ['Edisaun', 'Projetu', 'Partisipante', 'Suksesu', 'Dokumentu'];
+    for (const c of cols) {
+      const r = await api('dadusLista', c, { tinan: t }); if (!r.rows.length) continue;
+      const ks = S.skema[c].fields.map(f => f.k), q = v => { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+      D.download('LMSM_' + t + '_' + c + '.csv', '﻿' + [ks.join(',')].concat(r.rows.map(o => ks.map(k => q(o[k])).join(','))).join('\n'), 'text/csv'); await sleep(400);
+    }
+    toast('CSV download ona.');
+  }
+
+  // ═════════════ ligasaun ═════════════
+  D.onShow = v => { if (v === 'gal') busy(null, () => galLoad(false)); if (v === 'jera') { if (!S.dash) busy(null, () => D.loadDash()); selInfo(); } };
+  $('#gTinan').onchange = galAlbums; $('#gRef').onclick = e => busy(e.target, () => (G.tab === 'vid' ? vidLoad(true) : galLoad(true)));
+  $('#gNovu').onclick = albumDlg; $('#aForm').onsubmit = albumCria; $('#aCancel').onclick = () => $('#dlgAlb').close();
+  $('#gUp').onclick = () => $('#gFile').click(); $('#gFile').onchange = e => { const f = e.target.files; busy($('#gUp'), () => upload(f)).then(() => { e.target.value = ''; }); };
+  $('#gSelClr').onclick = () => { G.sel.clear(); $$('#gGrid .ph').forEach(f => { f.classList.remove('on'); f.querySelector('input').checked = false; }); selInfo(); };
+  $$('#gTabs button').forEach(b => b.onclick = () => galTab(b.dataset.t));
+  $('#lbClose').onclick = () => $('#dlgLb').close(); $('#vfClose').onclick = () => { $('#vfFrame').src = 'about:blank'; $('#dlgVid').close(); };
+  $('#gYt').onclick = () => { const u = prompt('Link YouTube:'); if (!u) return; const tt = prompt('Títulu vídeo:', 'LMSM ' + ($('#gTinan').value || new Date().getFullYear())); busy(null, async () => { G.vids = await api('vidLinkAdd', tt, u); vidLoad(); }); };
+  $('#gVUp').onclick = () => $('#gVFile').click(); $('#gVFile').onchange = e => { const f = e.target.files[0]; if (!f) return;
+    busy($('#gVUp'), async () => { await upBig(f, f.name, 'video', p => { $('#gVidL').firstChild && ($('#gVInfo').textContent = 'Upload ' + Math.round(p * 100) + '%'); }); $('#gVInfo').textContent = ''; toast('Vídeo upload ona.'); await vidLoad(true); }).then(() => { e.target.value = ''; }); };
+  const J = { rel: () => jRel(false), relpdf: () => jRel(true), dash: () => { D.show('dash'); $('#dTinan').value = jT(); return D.loadDash(jT()); }, dashpng: jDashPng,
+    info: jInfo, pptx: jPptx, vid: async () => vidOpen(), lista: jLista, csv: jCsv };
+  $$('#v-jera [data-j]').forEach(b => b.onclick = e => busy(e.target, J[b.dataset.j]).finally(() => jStatus('')));
+  $('#vFiles').onchange = e => { V.files = Array.from(e.target.files || []); $('#vFilesN').textContent = V.files.length ? V.files.length + ' file' : ''; };
+  $('#vMusic').onchange = e => { V.music = e.target.files[0] || null; };
+  $('#vGo').onclick = e => busy(e.target, jVideo).finally(() => jStatus('')); $('#vDown').onclick = vidDown; $('#vDrive').onclick = vidDrive;
+})();
