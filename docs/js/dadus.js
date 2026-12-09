@@ -156,7 +156,7 @@
       const T = window.LMSM_3D;
       T.bars(box3('cIst'), ys, [{ name: 'Projetu', values: ys.map(y => cp[y] || 0), color: PALETTE[0] }, { name: 'Partisipante', values: ys.map(y => ca[y] || 0), color: PALETTE[2] }], { sel: yr, onClick: v => pick('tinan', v) });
       const p3 = (id, o, k) => T.pie(box3(id), sorted(o), PALETTE, { sel: f[k], onClick: v => pick(k, v) });
-      const b3 = (id, o, k) => { const e = sorted(o).slice(0, 12); T.bars(box3(id), e.map(x => x[0]), [{ name: 'Totál', values: e.map(x => x[1]), colors: PALETTE }], { sel: f[k], onClick: v => pick(k, v) }); };
+      const b3 = (id, o, k) => { const e = sorted(o).slice(0, 15); if (e.length > 6) T.hbars(box3(id), e.map(x => x[0]), e.map(x => x[1]), PALETTE, { sel: f[k], onClick: v => pick(k, v) }); else T.bars(box3(id), e.map(x => x[0]), [{ name: 'Totál', values: e.map(x => x[1]), colors: PALETTE }], { sel: f[k], onClick: v => pick(k, v) }); };
       p3('cRez', cnt(P, r => r.rezultadu || '–'), 'rezultadu'); b3('cDix', cnt(P, r => dixN(r.dixiplina)), 'dixiplina');
       p3('cKat', cnt(A, r => r.kategoria || '–'), 'kategoria'); p3('cSex', cnt(kan, r => r.seksu || '–'), 'seksu'); b3('cMun', cnt(P, r => r.munisipiu || '–'), 'munisipiu');
     } else {
@@ -378,21 +378,48 @@
   }
 
   // ───────── relatóriu ─────────
-  async function geraRel() {
-    const t = $('#rTinan').value; if (!S.dash || String(S.dash.tinan) !== String(t)) await loadDash(t);
-    const d = S.dash, ist = d.istoria.find(r => String(r.tinan) === String(d.tinan)) || {}, dt = d.detallu;
-    const list = o => sorted(o).map(e => [e[0], e[1]]);
-    $('#rDoc').innerHTML = '<div class="wm"><h1>RELATÓRIU LMSM ' + esc(d.tinan || '') + '</h1>' +
-      '<div class="sub">Komemorasaun Loron Mundiál Siénsia no Matemátika · Komisaun Nasionál Timor-Leste ba UNESCO – Divizaun Siénsia (SESIM)<br>' + esc([ist.fatin, ist.munisipiu].filter(Boolean).join(', ')) + (ist.tema ? ' · Tema: ' + esc(ist.tema) : '') + '</div>' +
-      '<h2>1. Rezumu</h2><table><tr><th>Projetu</th><th>Projetu PASA</th><th>Partisipante</th><th>Eskola</th><th>Suksesu internasionál</th></tr><tr><td>' +
-      [ist.projetu, ist.pasa, ist.partisipante, ist.eskola, ist.suksesu].map(v => esc(fmt(v))).join('</td><td>') + '</td></tr></table>' +
-      (d.avaliasaun ? '<p>Avaliasaun júri: tópiku ' + esc(d.avaliasaun.avalia) + ' husi ' + esc(d.avaliasaun.topiku) + ' avalia ona; ' + esc(d.avaliasaun.pasa) + ' PASA.</p>' : '') +
-      '<h2>2. Projetu</h2>' + table(['Rezultadu', 'Totál'], list(dt.rezultadu)) + table(['Dixiplina', 'Totál'], list(dt.dixiplina)) + table(['Nivel', 'Totál'], list(dt.nivel)) +
-      '<h2>3. Partisipante</h2>' + table(['Kategoria', 'Totál'], list(dt.kategoria)) + table(['Kanorin – seksu', 'Totál'], list(dt.seksu)) + table(['Munisípiu (projetu)', 'Totál'], list(dt.munisipiu)) +
-      '<h2>4. Suksesu internasionál</h2>' + table(['Tinan', 'Kompetisaun', 'Fatin', 'Partisipante', 'Prémiu'], d.suksesu.map(s => [s.tinan, s.kompetisaun, s.fatin, s.partisipante, s.premiu])) +
-      '<h2>5. Istória LMSM</h2>' + table(['Tinan', 'Fatin', 'Munisípiu', 'Projetu', 'Partisipante'], d.istoria.map(r => [r.tinan, r.fatin, r.munisipiu, r.projetu, r.partisipante])) +
-      '<p class="muted" style="margin-top:24px;font-size:9pt">Gera automátiku husi Sentru Dadus LMSM · ' + esc(d.atualiza) + '</p></div>';
+  // Relatóriu: modelu ida ba pájina, Word (.docx) no PDF – ho gráfiku klaru
+  async function relModel(t) {
+    const d = await loadDash(t), ist = d.istoria.find(r => String(r.tinan) === String(d.tinan)) || {}, dt = d.detallu, X = window.LMSM_X;
+    let P = []; try { P = (await api('dadusLista', 'Projetu', { tinan: d.tinan })).rows || []; } catch (e) { }
+    const list = o => sorted(o).map(e => [e[0], e[1]]), nMun = Object.keys(dt.munisipiu || {}).filter(k => k && k !== '–').length;
+    const pie = (o, cap) => ({ img: Object.assign(X.chartPng('pie', sorted(o)), { wcm: 13, caption: cap }) });
+    const hbar = (o, cap) => ({ img: Object.assign(X.chartPng('hbar', sorted(o).slice(0, 15)), { wcm: 14, caption: cap }) });
+    const ord = { 'MANÁN-NA\'IN': 0, 'TOP 10': 1, 'PASA': 2 };
+    const W = P.filter(p => p.rezultadu in ord).sort((a, b) => ord[a.rezultadu] - ord[b.rezultadu] || (Number(b.pontu) || 0) - (Number(a.pontu) || 0));
+    const H = d.istoria.filter(r => r.projetu || r.partisipante);
+    const B = [
+      { h2: '1. Rezumu' },
+      { table: { head: ['Projetu', 'Projetu PASA', 'Partisipante', 'Eskola', 'Munisípiu', 'Suksesu int.'], rows: [[ist.projetu || 0, ist.pasa || 0, ist.partisipante || 0, ist.eskola || 0, nMun, ist.suksesu || 0]] } },
+      { p: 'Fatin: ' + ([ist.fatin, ist.munisipiu].filter(Boolean).join(', ') || '–') + '. Tema (UNESCO – Loron Mundiál Siénsia ba Pás no Dezenvolvimentu): ' + (ist.tema || '–') + '.' },
+      d.avaliasaun && String(d.tinan) === String((S.dashAll || {}).tinan) ? { p: 'Avaliasaun júri: tópiku ' + d.avaliasaun.avalia + ' husi ' + d.avaliasaun.topiku + ' avalia ona; ' + d.avaliasaun.pasa + ' PASA.' } : null,
+      { h2: '2. Projetu' },
+      pie(dt.rezultadu, 'Gráfiku 1. Projetu tuir rezultadu'), { table: { head: ['Rezultadu', 'Totál'], rows: list(dt.rezultadu), widths: [70, 30] } },
+      hbar(dt.dixiplina, 'Gráfiku 2. Projetu tuir dixiplina'), { table: { head: ['Dixiplina', 'Totál'], rows: list(dt.dixiplina), widths: [70, 30] } },
+      { table: { head: ['Nivel', 'Totál'], rows: list(dt.nivel), widths: [70, 30] } },
+      { h2: '3. Partisipante' },
+      pie(dt.kategoria, 'Gráfiku 3. Partisipante tuir kategoria'), { table: { head: ['Kategoria', 'Totál'], rows: list(dt.kategoria), widths: [70, 30] } },
+      pie(dt.seksu, 'Gráfiku 4. Kanorin tuir seksu'),
+      hbar(dt.munisipiu, 'Gráfiku 5. Projetu tuir munisípiu'), { table: { head: ['Munisípiu', 'Totál'], rows: list(dt.munisipiu), widths: [70, 30] } },
+      { h2: '4. Projetu pasa (Manán-na\'in, TOP 10, PASA)' },
+      { table: { head: ['Nú.', 'Títulu projetu', 'Eskola', 'Dixiplina', 'Rezultadu'], rows: W.map((p, i) => [i + 1, p.titulu || '', p.eskola || '', p.dixiplina || '', p.rezultadu + (p.pontu ? ' (' + p.pontu + ')' : '')]), widths: [6, 44, 26, 12, 12] } },
+      { h2: '5. Suksesu internasionál' },
+      { table: { head: ['Tinan', 'Kompetisaun', 'Fatin', 'Partisipante', 'Prémiu'], rows: (d.suksesu || []).map(x => [String(x.tinan), x.kompetisaun, x.fatin, x.partisipante, x.premiu]) } },
+      { h2: '6. Istória LMSM' },
+      H.length ? { img: Object.assign(X.chartPng('bar', H.map(r => [String(r.tinan), r.projetu]), { series: [{ name: 'Projetu', values: H.map(r => r.projetu), color: PALETTE[0] }, { name: 'Partisipante', values: H.map(r => r.partisipante), color: PALETTE[2] }] }), { wcm: 15, caption: 'Gráfiku 6. Projetu no partisipante kada tinan' }) } : null,
+      { table: { head: ['Tinan', 'Fatin', 'Munisípiu', 'Tema', 'Projetu', 'Partisipante'], rows: d.istoria.filter(r => r.projetu || r.partisipante).map(r => [String(r.tinan), r.fatin, r.munisipiu, r.tema, r.projetu, r.partisipante]), widths: [8, 24, 12, 34, 10, 12] } },
+      { h2: '7. Konkluzaun no rekomendasaun' },
+      { p: '(Hakerek konkluzaun, lisaun aprende no rekomendasaun ba LMSM tinan oin iha ne\'e.)' }
+    ].filter(Boolean);
+    return { title: 'RELATÓRIU LMSM ' + (d.tinan || ''), sub: ['Selebrasaun Loron Mundiál Siénsia no Matemátika', 'Komisaun Nasionál Timor-Leste ba UNESCO – Divizaun Siénsia (SESIM)'],
+      blocks: B, foot: 'Gera automátiku husi Sentru Dadus LMSM · ' + (d.atualiza || '') };
   }
+  async function geraRel() {
+    const t = $('#rTinan').value; await window.LMSM_X.logos();
+    S.relM = await relModel(t); $('#rDoc').innerHTML = window.LMSM_X.html(S.relM);
+  }
+  async function relWord() { if (!S.relM || String(S.relM.title).indexOf($('#rTinan').value) < 0) await geraRel(); await window.LMSM_X.docx(S.relM, 'Relatoriu_LMSM_' + $('#rTinan').value); toast('Word (.docx) download ona – loke iha Microsoft Word atu hadia.'); }
+  async function relPdf() { if (!S.relM || String(S.relM.title).indexOf($('#rTinan').value) < 0) await geraRel(); await window.LMSM_X.pdf(S.relM, 'Relatoriu_LMSM_' + $('#rTinan').value); toast('PDF download ona.'); }
   async function relDrive() {
     if (!$('#rDoc').innerHTML.trim()) await geraRel();
     await busy($('#rDrive'), async () => {
@@ -456,12 +483,12 @@
   $('#kDel').onclick = delSel; $('#kExp').onclick = expCsv; $('#kDrive').onclick = toDrive;
   $('#kImp').onclick = openImp; $('#impFile').onchange = readImp; $('#impGo').onclick = doImp; $('#impTpl').onclick = tplCsv;
   $('#xRest').onclick = e => lixuAct('rest', e.target); $('#xDel').onclick = e => lixuAct('del', e.target);
-  $('#rGera').onclick = e => busy(e.target, geraRel); $('#rPrint').onclick = async () => { if (!$('#rDoc').innerHTML.trim()) await geraRel(); window.print(); }; $('#rDrive').onclick = relDrive;
+  $('#rGera').onclick = e => busy(e.target, geraRel); $('#rWord').onclick = e => busy(e.target, relWord); $('#rPdf').onclick = e => busy(e.target, relPdf); $('#rPrint').onclick = async () => { if (!$('#rDoc').innerHTML.trim()) await geraRel(); window.print(); }; $('#rDrive').onclick = relDrive;
   $('#iGera').onclick = e => busy(e.target, geraInfo); $('#iPng').onclick = infoPng;
   $('#sCek').onclick = segCek; $('#sTaka').onclick = segTaka;
 
   // ba módulu Galeria / Jera Automátiku (js/dadus-media.js)
-  window.LMSM_D = { S, api, busy, toast, esc, fmt, show, loadDash, loadDashView, renderDash, geraRel, geraInfo, infoPng, download, sorted, isAdmin, TEMA_UNESCO, PALETTE, fillYears };
+  window.LMSM_D = { S, api, busy, toast, esc, fmt, show, loadDash, loadDashView, renderDash, geraRel, relWord, relPdf, geraInfo, infoPng, download, sorted, isAdmin, TEMA_UNESCO, PALETTE, fillYears };
 
   // sesaun anterior (tab ne'e de'it)
   try { const p = JSON.parse(sessionStorage.getItem('lmsmDadus') || 'null'); if (p && p.t) { S.token = p.t; S.role = p.r; S.email = p.e; start().catch(() => logout()); } } catch (e) { }

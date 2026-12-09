@@ -172,9 +172,11 @@
     async function hdr(s, title) {
       s.background = { color: 'FFFFFF' };
       s.addShape(pp.ShapeType.rect, { x: 0, y: 0, w: W, h: 0.95, fill: { color: C.br } });
-      s.addText(title, { x: 0.5, y: 0.12, w: 9.6, h: 0.7, fontSize: 24, bold: true, color: 'FFFFFF', fontFace: 'Calibri' });
-      s.addShape(pp.ShapeType.rect, { x: W - 2.75, y: 0.1, w: 2.55, h: 0.75, fill: { color: 'FFFFFF' }, rectRadius: 0.08 });
-      await logoAt(s, L.moe, W - 2.65, 0.15, 0.65); await logoAt(s, L.tlncu, W - 2.0, 0.17, 0.6); await logoAt(s, L.lmsm, W - 0.85, 0.13, 0.68);
+      s.addShape(pp.ShapeType.rect, { x: 0.25, y: 0.1, w: 1.75, h: 0.75, fill: { color: 'FFFFFF' }, rectRadius: 0.08 });   // ME – KNTLU (karuk)
+      await logoAt(s, L.moe, 0.33, 0.15, 0.65); await logoAt(s, L.tlncu, 0.98, 0.17, 0.6);
+      s.addText(title, { x: 2.2, y: 0.12, w: 9.2, h: 0.7, fontSize: 24, bold: true, color: 'FFFFFF', fontFace: 'Calibri' });
+      s.addShape(pp.ShapeType.rect, { x: W - 1.0, y: 0.08, w: 0.8, h: 0.8, fill: { color: 'FFFFFF' }, rectRadius: 0.08 });   // LMSM (kantu loos)
+      await logoAt(s, L.lmsm, W - 0.86, 0.11, 0.74);
       s.addText('LMSM ' + t + ' · KNTLU – Divizaun Siénsia (SESIM)', { x: 0.5, y: 7.05, w: 8, h: 0.3, fontSize: 10, color: C.mu });
     }
     const chartData = (o, n) => { const e = D.sorted(o).slice(0, n || 10); return [{ name: 'Totál', labels: e.map(x => x[0]), values: e.map(x => x[1]) }]; };
@@ -254,7 +256,8 @@
     s.addText('Ba eskola, manorin, kanorin, júri, Komisaun Organizadora no parseiru sira hotu.', { x: 0.5, y: 2.4, w: 12.3, h: 0.6, fontSize: 18, color: 'FFFFFF', align: 'center' });
     s.addShape(pp.ShapeType.rect, { x: 1.5, y: 3.5, w: 10.3, h: 2.6, fill: { color: 'FFFFFF' }, rectRadius: 0.15 });
     s.addText('Parseiru no apoiu', { x: 1.5, y: 3.55, w: 10.3, h: 0.4, fontSize: 13, color: C.mu, align: 'center' });
-    const PL = [L.moe, L.tlncu, L.lmsm, L.santos, L.bayu].filter(Boolean); let px = 1.9;
+    if (L.lmsm) await logoAt(s, L.lmsm, W - 1.3, 0.25, 1.0);
+    const PL = [L.moe, L.tlncu, L.santos, L.bayu].filter(Boolean); let px = 1.9;
     const tot = (await Promise.all(PL.map(imgSize))).reduce((a, z) => a + 1.5 * z.w / z.h + 0.4, 0); px = 1.5 + Math.max(0.3, (10.3 - tot) / 2);
     for (const src of PL) { const z = await imgSize(src), w = 1.5 * z.w / z.h; s.addImage({ data: src, x: px, y: 4.15, w, h: 1.5 }); px += w + 0.4; }
     if (!L.santos && !L.bayu) s.addText('SANTOS · Bayu-Undan', { x: 1.5, y: 5.65, w: 10.3, h: 0.4, fontSize: 14, bold: true, color: C.br, align: 'center' });
@@ -293,7 +296,8 @@
       if (!maxW) return g.fillText(s, x, y); const ws = String(s).split(' '); let line = '', yy = y; const lines = [];
       ws.forEach(w => { const tt = line ? line + ' ' + w : w; if (g.measureText(tt).width > maxW && line) { lines.push(line); line = w; } else line = tt; }); lines.push(line);
       yy = y - (lines.length - 1) * size * 0.6; lines.forEach(l => { g.fillText(l, x, yy); yy += size * 1.2; }); };
-    const logoBar = (y, h) => { const L2 = [LG.moe, LG.tlncu, LG.lmsm].filter(Boolean); let tw = L2.reduce((a, i) => a + h * i.naturalWidth / i.naturalHeight + 24, -24), x = (Wd - tw) / 2;
+    const corner = () => { if (!LG.lmsm) return; const h = 92 * S2, w = h * LG.lmsm.naturalWidth / LG.lmsm.naturalHeight; g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.roundRect(Wd - w - 34 * S2, 18 * S2, w + 16 * S2, h + 16 * S2, 12); g.fill(); g.drawImage(LG.lmsm, Wd - w - 26 * S2, 26 * S2, w, h); };
+    const logoBar = (y, h) => { const L2 = [LG.moe, LG.tlncu].filter(Boolean); let tw = L2.reduce((a, i) => a + h * i.naturalWidth / i.naturalHeight + 24, -24), x = (Wd - tw) / 2;
       g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.roundRect((Wd - tw) / 2 - 20, y - 12, tw + 40, h + 24, 16); g.fill();
       L2.forEach(i => { const w = h * i.naturalWidth / i.naturalHeight; g.drawImage(i, x, y, w, h); x += w + 24; }); };
     const ease = p => p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
@@ -302,7 +306,7 @@
       g.globalAlpha = 1; g.fillStyle = '#0b5d55'; g.fillRect(0, 0, Wd, Ht);
       const grd = g.createLinearGradient(0, 0, Wd, Ht); grd.addColorStop(0, '#0b5d55'); grd.addColorStop(1, '#07443e'); g.fillStyle = grd; g.fillRect(0, 0, Wd, Ht);
       if (sc.k === 'title') {
-        logoBar(Ht * 0.1, 110 * S2);
+        logoBar(Ht * 0.1, 100 * S2); corner();
         txt('LMSM ' + t, Wd / 2, Ht * 0.42, 96 * S2, '#fff');
         txt('Selebrasaun Loron Mundiál Siénsia no Matemátika', Wd / 2, Ht * 0.53, 30 * S2, '#d9efe9', 'center', 500, Wd * 0.85);
         if (ist.tema) txt('“' + ist.tema + '”', Wd / 2, Ht * 0.65, 28 * S2, '#f3d68a', 'center', 600, Wd * 0.85);
@@ -331,7 +335,7 @@
       } else if (sc.k === 'end') {
         txt('Obrigadu barak!', Wd / 2, Ht * 0.25, 70 * S2, '#fff');
         txt('KNTLU – Divizaun Siénsia (SESIM) · Ministériu Edukasaun', Wd / 2, Ht * 0.38, 24 * S2, '#d9efe9', 'center', 500, Wd * 0.9);
-        logoBar(Ht * 0.48, 100 * S2);
+        logoBar(Ht * 0.48, 100 * S2); corner();
         const dn = [LG.santos, LG.bayu].filter(Boolean);
         txt('Ho apoiu husi', Wd / 2, Ht * 0.74, 22 * S2, '#fff', 'center', 500);
         if (dn.length) { let tw = dn.reduce((a, i) => a + 70 * S2 * i.naturalWidth / i.naturalHeight + 30, -30), x = (Wd - tw) / 2; g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x - 20, Ht * 0.79, tw + 40, 70 * S2 + 20, 14); g.fill();
@@ -394,6 +398,18 @@
       '<script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>');
     w.document.close();
   }
+  // 6b: lista tópiku ba Word / PDF
+  async function listaModel() {
+    const t = jT(), d = await dashFor(t), ist = istFor(d), P = await projetuFor(t);
+    if (!P.length) throw new Error('Laiha projetu ba tinan ' + t + '.');
+    const B = [{ p: 'Fatin: ' + ([ist.fatin, ist.munisipiu].filter(Boolean).join(', ') || '–') + ' · Tema: ' + (ist.tema || '–') },
+      { p: 'Totál projetu: ' + P.length + ' · PASA (inklui TOP 10 / Manán-na\'in): ' + P.filter(p => /^(PASA|TOP 10|MANÁN)/.test(p.rezultadu || '')).length }];
+    ['MANÁN-NA\'IN', 'TOP 10', 'PASA', 'LA PASA', ''].forEach(gk => { const R = P.filter(p => (p.rezultadu || '') === gk).sort((a, b) => (Number(b.pontu) || 0) - (Number(a.pontu) || 0) || String(a.titulu).localeCompare(String(b.titulu)));
+      if (!R.length) return; B.push({ h2: (gk || 'Seidauk iha rezultadu') + ' (' + R.length + ')' },
+        { table: { head: ['Nú.', 'Títulu projetu', 'Eskola', 'Munisípiu', 'Dixiplina'], rows: R.map((p, i) => [i + 1, p.titulu || '', p.eskola || '', p.munisipiu || '', p.dixiplina || '']), widths: [6, 44, 28, 11, 11] } }); });
+    return { title: 'LISTA TÓPIKU LMSM ' + t, sub: ['Selebrasaun Loron Mundiál Siénsia no Matemátika', 'Komisaun Nasionál Timor-Leste ba UNESCO – Divizaun Siénsia (SESIM)'], blocks: B,
+      foot: 'Gera automátiku husi Sentru Dadus LMSM · ' + new Date().toLocaleDateString('pt-PT') };
+  }
   // 7: dadus CSV tinan ne'e
   async function jCsv() {
     const t = jT(), cols = ['Edisaun', 'Projetu', 'Partisipante', 'Suksesu', 'Dokumentu'];
@@ -416,7 +432,8 @@
   $('#gYt').onclick = () => { const u = prompt('Link YouTube:'); if (!u) return; const tt = prompt('Títulu vídeo:', 'LMSM ' + ($('#gTinan').value || new Date().getFullYear())); busy(null, async () => { G.vids = await api('vidLinkAdd', tt, u); vidLoad(); }); };
   $('#gVUp').onclick = () => $('#gVFile').click(); $('#gVFile').onchange = e => { const f = e.target.files[0]; if (!f) return;
     busy($('#gVUp'), async () => { await upBig(f, f.name, 'video', p => { $('#gVidL').firstChild && ($('#gVInfo').textContent = 'Upload ' + Math.round(p * 100) + '%'); }); $('#gVInfo').textContent = ''; toast('Vídeo upload ona.'); await vidLoad(true); }).then(() => { e.target.value = ''; }); };
-  const J = { rel: () => jRel(false), relpdf: () => jRel(true), dash: () => { D.show('dash'); $('#dTinan').value = jT(); return D.loadDash(jT()); }, dashpng: jDashPng,
+  const J = { rel: () => jRel(false), relpdf: () => jRel(true), relword: async () => { $('#rTinan').value = jT(); await D.relWord(); }, relpdf2: async () => { $('#rTinan').value = jT(); await D.relPdf(); },
+    listaword: async () => { await window.LMSM_X.docx(await listaModel(), 'Lista_Topiku_LMSM_' + jT()); toast('Word download ona.'); }, listapdf: async () => { await window.LMSM_X.pdf(await listaModel(), 'Lista_Topiku_LMSM_' + jT()); toast('PDF download ona.'); }, dash: () => { D.show('dash'); $('#dTinan').value = jT(); return D.loadDash(jT()); }, dashpng: jDashPng,
     info: jInfo, pptx: jPptx, vid: async () => vidOpen(), lista: jLista, csv: jCsv };
   $$('#v-jera [data-j]').forEach(b => b.onclick = e => busy(e.target, J[b.dataset.j]).finally(() => jStatus('')));
   $('#vFiles').onchange = e => { V.files = Array.from(e.target.files || []); $('#vFilesN').textContent = V.files.length ? V.files.length + ' file' : ''; };

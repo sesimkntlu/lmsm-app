@@ -8,6 +8,8 @@
   const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
     r = Math.min(255, Math.round(r + (255 - r) * f)); g = Math.min(255, Math.round(g + (255 - g) * f)); b = Math.min(255, Math.round(b + (255 - b) * f));
     return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1); };
+  const nice = mx => { const raw = mx / 4, p = Math.pow(10, Math.floor(Math.log10(raw || 1))), f = raw / p, st = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; return { step: st, max: Math.ceil(mx * 1.12 / st) * st }; };
+  const wrap = (v, n) => { const w = String(v).split(/\s+/), L = ['']; w.forEach(x => { const c = L[L.length - 1]; if (c && (c + ' ' + x).length > n && L.length < 2) L.push(x); else L[L.length - 1] = c ? c + ' ' + x : x; }); return L.map(l => l.length > n + 2 ? l.slice(0, n) + '…' : l).join('\n'); };
   function bind(c, fn) { c.off('click'); if (fn) c.on('click', p => { const n = p.data && p.data.cat != null ? p.data.cat : p.seriesName; if (n != null) setTimeout(() => fn(n), 0); }); }
 
   /** Kolúna 3D. series: [{ name, values, color }] ; labels: kategoria (eixu X). */
@@ -16,25 +18,42 @@
     const data = [];
     series.forEach((s, si) => labels.forEach((lb, li) => {
       const dim = sel && sel !== String(lb);
-      data.push({ value: [li, si, s.values[li] || 0], cat: lb, itemStyle: { color: dim ? shade(s.colors ? s.colors[li % s.colors.length] : s.color, 0.45) : (s.colors ? s.colors[li % s.colors.length] : s.color), opacity: dim ? 0.55 : 1 } });
+      data.push({ value: [li, si, s.values[li] || 0], cat: lb, itemStyle: { color: dim ? shade(s.colors ? s.colors[li % s.colors.length] : s.color, 0.3) : (s.colors ? s.colors[li % s.colors.length] : s.color), opacity: dim ? 0.8 : 1 } });
     }));
-    const mx = Math.max(1, ...data.map(d => d.value[2]));
+    const mx = Math.max(1, ...data.map(d => d.value[2])), nz = nice(mx), multi = series.length > 1, n = labels.length;
     c.setOption({
       tooltip: { formatter: p => '<b>' + p.data.cat + '</b><br>' + (series.length > 1 ? series[p.value[1]].name + ': ' : '') + fmt(p.value[2]) },
       legend: series.length > 1 ? { data: series.map(s => s.name), bottom: 0, textStyle: { color: '#3b4a46' } } : undefined,
-      xAxis3D: { type: 'category', data: labels.map(String), name: '', axisLabel: { interval: 0, color: '#3b4a46', fontSize: many ? 10 : 12, formatter: v => String(v).length > 12 ? String(v).slice(0, 11) + '…' : v } },
-      yAxis3D: { type: 'category', data: series.map(s => s.name), name: '', axisLabel: { show: series.length > 1, color: '#3b4a46' } },
-      zAxis3D: { type: 'value', name: '', max: Math.ceil(mx * 1.15), axisLabel: { color: '#7a8a86', fontSize: 10 } },
-      grid3D: { boxWidth: Math.max(120, Math.min(200, labels.length * 26)), boxDepth: series.length > 1 ? 40 : 18, boxHeight: 70,
+      xAxis3D: { type: 'category', data: labels.map(String), name: '', axisTick: { show: false }, axisLabel: { interval: 0, margin: 10, color: '#2b3a36', fontSize: n > 8 ? 10 : 11, lineHeight: 13, formatter: v => wrap(v, n > 8 ? 8 : 11) } },
+      yAxis3D: { type: 'category', data: series.map(s => s.name), name: '', axisLabel: { show: false }, axisTick: { show: false } },
+      zAxis3D: { type: 'value', name: '', min: 0, max: nz.max, interval: nz.step, axisLabel: { color: '#7a8a86', fontSize: 10, margin: 6, formatter: v => fmt(v) } },
+      grid3D: { boxWidth: Math.max(110, Math.min(240, n * 34)), boxDepth: multi ? 34 : 14, boxHeight: 64,
         environment: 'none', light, axisPointer: { show: false },
         axisLine: { lineStyle: { color: '#b9c7c3' } }, splitLine: { lineStyle: { color: '#e3ebe8' } },
-        viewControl: { alpha: 18, beta: series.length > 1 ? 28 : 18, distance: many ? 230 : 200, zoomSensitivity: 0, panSensitivity: 0, autoRotate: false, animationDurationUpdate: 900 },
-        top: -10, bottom: series.length > 1 ? 24 : 0 },
+        viewControl: { alpha: 10, beta: multi ? 14 : 6, distance: n > 8 ? 255 : 215, minAlpha: 0, maxAlpha: 40, minBeta: -35, maxBeta: 35, zoomSensitivity: 0, panSensitivity: 0, autoRotate: false, animationDurationUpdate: 900 },
+        top: -18, bottom: multi ? 30 : 4 },
       series: series.map((s, si) => ({ type: 'bar3D', name: s.name, itemStyle: { color: s.color || (s.colors && s.colors[0]) }, shading: 'lambert', bevelSize: 0.35, bevelSmoothness: 4,
-        data: data.filter(d => d.value[1] === si), barSize: series.length > 1 ? 8 : Math.max(8, Math.min(16, 120 / labels.length)),
-        label: { show: true, distance: 2, formatter: p => fmt(p.value[2]), textStyle: { fontSize: 12, fontWeight: 700, color: '#1d2b28', backgroundColor: 'rgba(255,255,255,.85)', padding: [2, 4], borderRadius: 3 } },
+        data: data.filter(d => d.value[1] === si), barSize: multi ? 9 : Math.max(9, Math.min(18, 150 / n)),
+        label: { show: true, distance: 3, formatter: p => fmt(p.value[2]), textStyle: { fontSize: n > 10 ? 10 : 12, fontWeight: 700, color: '#1d2b28', backgroundColor: 'rgba(255,255,255,.85)', padding: [2, 4], borderRadius: 3 } },
         emphasis: { label: { show: true }, itemStyle: { color: '#f3c14b' } },
         animationDurationUpdate: 700 }))
+    }, true);
+    bind(c, o.onClick);
+    return c;
+  }
+
+  /** Bar orizontál ho efeitu 3D (ba kategoria barak – naran sira klaru, la sobrepoin). */
+  function hbars(el, labels, values, colors, o) {
+    o = o || {}; const c = inst(el), sel = o.sel || '';
+    c.setOption({
+      tooltip: { trigger: 'item', formatter: p => '<b>' + p.name + '</b><br>' + fmt(p.value) },
+      grid: { left: 8, right: 48, top: 8, bottom: 8, containLabel: true },
+      xAxis: { type: 'value', splitLine: { lineStyle: { color: '#eef2f0' } }, axisLabel: { color: '#7a8a86', fontSize: 10 } },
+      yAxis: { type: 'category', inverse: true, data: labels.map(String), axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: '#2b3a36', fontSize: 12, width: 110, overflow: 'truncate' } },
+      series: [{ type: 'bar', barMaxWidth: 22, data: values.map((v, i) => { const col = colors[i % colors.length], dim = sel && sel !== String(labels[i]);
+        return { value: v, cat: labels[i], itemStyle: { opacity: dim ? 0.45 : 1, borderRadius: [0, 6, 6, 0], shadowBlur: 6, shadowOffsetX: 3, shadowOffsetY: 3, shadowColor: 'rgba(0,0,0,.25)',
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: shade(col, 0.35) }, { offset: 0.5, color: col }, { offset: 1, color: shade(col, -0.25 > 0 ? 0 : 0) }]) } }; }),
+        label: { show: true, position: 'right', fontWeight: 700, color: '#1d2b28', fontSize: 12, formatter: p => fmt(p.value) }, animationDuration: 700 }]
     }, true);
     bind(c, o.onClick);
     return c;
@@ -77,5 +96,5 @@
   }
   function resizeAll() { document.querySelectorAll('.e3').forEach(el => { const c = window.echarts && echarts.getInstanceByDom(el); if (c) c.resize(); }); }
   window.addEventListener('resize', () => { clearTimeout(resizeAll.t); resizeAll.t = setTimeout(resizeAll, 150); });
-  window.LMSM_3D = { ok, bars, pie, resizeAll };
+  window.LMSM_3D = { ok, bars, hbars, pie, resizeAll };
 })();

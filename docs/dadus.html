@@ -8,19 +8,19 @@
 <link rel="icon" href="img/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="theme-color" content="#0b5d55">
-<link rel="stylesheet" href="css/dadus.css?v=20261209d">
+<link rel="stylesheet" href="css/dadus.css?v=20261209e">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts-gl@2.0.9/dist/echarts-gl.min.js"></script>
-<script src="config.js?v=20261209d"></script>
-<script src="js/bridge.js?v=20261209d"></script>
+<script src="config.js?v=20261209e"></script>
+<script src="js/bridge.js?v=20261209e"></script>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="logos"><img src="img/moe.png" height="30" alt="Ministériu Edukasaun" title="Ministériu Edukasaun"><img src="img/tlncu.png" height="30" alt="KNTLU" title="Komisaun Nasionál Timor-Leste ba UNESCO"><img src="img/lmsm.png" height="30" alt="LMSM" title="LMSM"></span><span class="bt"><b>LMSM</b><small>Sentru Dadus</small></span></div>
+  <div class="brand"><span class="logos"><img src="img/moe.png" height="30" alt="Ministériu Edukasaun" title="Ministériu Edukasaun"><img src="img/tlncu.png" height="30" alt="KNTLU" title="Komisaun Nasionál Timor-Leste ba UNESCO"></span><span class="bt"><b>LMSM</b><small>Sentru Dadus</small></span></div>
   <nav id="nav" hidden>
     <button data-v="dash" class="on">📊 Dashboard</button>
     <button data-v="dadus">🗂️ Dadus</button>
@@ -32,6 +32,7 @@
     <button data-v="seg" data-admin>🔒 Seguransa Drive</button>
   </nav>
   <div class="who"><span id="who"></span> <a href="index.html">↩ Aplikasaun</a> <button id="sai" hidden>Sai</button></div>
+  <img class="lmsm-corner" src="img/lmsm.png" height="44" alt="LMSM" title="LMSM">
 </header>
 
 <main>
@@ -42,9 +43,10 @@
       <span style="--x:58%;--y:80%;--d:-2s">⚛</span><span style="--x:75%;--y:22%;--d:-5s">e=mc²</span><span style="--x:88%;--y:60%;--d:-8s">∞</span>
       <span style="--x:12%;--y:45%;--d:-9s">🧪</span><span style="--x:66%;--y:48%;--d:-4s">🔭</span><span style="--x:32%;--y:88%;--d:-7s">📐</span><span style="--x:92%;--y:88%;--d:-1s">🌱</span>
     </div>
+    <img class="lg-lmsm" src="img/lmsm.png" height="96" alt="LMSM">
     <div class="lg-wrap">
       <div class="lg-hero">
-        <div class="lg-logos"><img src="img/moe.png" height="64" alt="Ministériu Edukasaun"><img src="img/tlncu.png" height="58" alt="KNTLU"><img src="img/lmsm.png" height="70" alt="LMSM"></div>
+        <div class="lg-logos"><img src="img/moe.png" height="64" alt="Ministériu Edukasaun"><img src="img/tlncu.png" height="58" alt="KNTLU"></div>
         <h1>Sentru Dadus <span>LMSM</span></h1>
         <p class="lg-sub">Selebrasaun Loron Mundiál Siénsia no Matemátika · 2014 – 2026</p>
         <p class="lg-tema">Tema 2026 (UNESCO): <b>“Common Ground through Science Diplomacy”</b></p>
@@ -99,7 +101,7 @@
   <!-- RELATÓRIU -->
   <section id="v-rel" hidden>
     <div class="bar"><h2>Relatóriu</h2><label>Tinan <select id="rTinan"></select></label>
-      <button id="rGera" class="pri">Gera</button><button id="rPrint">🖨 Imprime / PDF</button><button id="rDrive" data-admin>☁ Rai PDF iha Drive</button></div>
+      <button id="rGera" class="pri">Gera</button><button id="rWord" class="pri">⬇ Word (.docx)</button><button id="rPdf" class="pri">⬇ PDF</button><button id="rPrint">🖨 Imprime</button><button id="rDrive" data-admin>☁ Rai PDF iha Drive</button></div>
     <article id="rDoc" class="doc"></article>
   </section>
 
@@ -135,12 +137,12 @@
     <div class="bar"><h2>⚡ Jera Automátiku</h2><label>Tinan <select id="jTinan"></select></label><span class="muted" id="jStatus"></span></div>
     <p class="muted">Hili tinan, depois klik. Sistema uza dadus iha Sentru Dadus no foto iha Galeria, ho logo Ministériu Edukasaun, KNTLU, LMSM no parseiru sira.</p>
     <div class="jcards">
-      <div class="jc"><i>📄</i><b>Relatóriu</b><p>Relatóriu kompletu ba tinan ne'e (rezumu, tabela, rezultadu).</p><div><button data-j="rel">Haree</button><button data-j="relpdf" class="pri">🖨 PDF</button></div></div>
+      <div class="jc"><i>📄</i><b>Relatóriu</b><p>Relatóriu kompletu ho gráfiku no tabela. Word (.docx) atu hadia / aumenta informasaun, ka PDF.</p><div><button data-j="rel">Haree</button><button data-j="relword" class="pri">⬇ Word</button><button data-j="relpdf2" class="pri">⬇ PDF</button></div></div>
       <div class="jc"><i>📊</i><b>Dashboard</b><p>Gráfiku hotu ba tinan ne'e; rai hanesan imajen.</p><div><button data-j="dash">Haree</button><button data-j="dashpng" class="pri">⬇ PNG</button></div></div>
       <div class="jc"><i>📈</i><b>Infografiku</b><p>Infografiku vertikál / orizontál / sosiál.</p><div><button data-j="info" class="pri">⬇ PNG</button></div></div>
       <div class="jc"><i>📽️</i><b>Aprezentasaun</b><p>PowerPoint ho logo, rezumu, gráfiku (bele hadia), projetu pasa no foto.</p><div><button data-j="pptx" class="pri">⬇ PowerPoint</button></div></div>
       <div class="jc"><i>🎬</i><b>Vídeo</b><p>Vídeo kurtu husi foto Galeria ka foto / vídeo husi komputadór, ho dadus no logo.</p><div><button data-j="vid" class="pri">Prepara vídeo</button></div></div>
-      <div class="jc"><i>📚</i><b>Lista Tópiku</b><p>Lista projetu tuir rezultadu (booklet) – imprime ka rai PDF.</p><div><button data-j="lista" class="pri">🖨 PDF</button></div></div>
+      <div class="jc"><i>📚</i><b>Lista Tópiku</b><p>Lista projetu tuir rezultadu (booklet) – imprime ka rai PDF.</p><div><button data-j="lista">🖨 Imprime</button><button data-j="listaword" class="pri">⬇ Word</button><button data-j="listapdf" class="pri">⬇ PDF</button></div></div>
       <div class="jc"><i>🗂️</i><b>Dadus CSV</b><p>Esporta dadus hotu tinan ne'e (Excel bele loke).</p><div><button data-j="csv" class="pri">⬇ CSV</button></div></div>
     </div>
     <div id="jVid" class="card" hidden>
@@ -176,10 +178,11 @@
 </main>
 
 <footer class="parseiru">
-  <div class="pr"><span>Organiza husi</span><img src="img/tlncu.png" height="40" alt="KNTLU"><img src="img/moe.png" height="44" alt="Ministériu Edukasaun"><img src="img/lmsm.png" height="44" alt="LMSM"></div>
+  <div class="pr"><span>Organiza husi</span><img src="img/moe.png" height="44" alt="Ministériu Edukasaun"><img src="img/tlncu.png" height="40" alt="KNTLU"></div>
   <div class="pr"><span>Ho apoiu husi</span>
     <img src="img/santos.png" height="40" alt="SANTOS" onerror="this.outerHTML='&lt;b class=&quot;dn&quot;&gt;SANTOS&lt;/b&gt;'">
     <img src="img/bayu-undan.png" height="40" alt="Bayu-Undan" onerror="this.outerHTML='&lt;b class=&quot;dn&quot;&gt;Bayu-Undan&lt;/b&gt;'"></div>
+  <img class="ft-lmsm" src="img/lmsm.png" height="54" alt="LMSM">
   <small>Komisaun Nasionál Timor-Leste ba UNESCO – Divizaun Siénsia (SESIM) · LMSM – Selebrasaun Loron Mundiál Siénsia no Matemátika<br><span id="lmsmVer"></span></small>
 </footer>
 
@@ -217,9 +220,12 @@
 </form></dialog>
 
 <div id="toast"></div>
-<script src="js/grafiku3d.js?v=20261209d"></script>
-<script src="js/dadus.js?v=20261209d"></script>
-<script src="js/dadus-media.js?v=20261209d"></script>
-<script src="js/versaun.js?v=20261209d"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+<script src="js/eksporta.js?v=20261209e"></script>
+<script src="js/grafiku3d.js?v=20261209e"></script>
+<script src="js/dadus.js?v=20261209e"></script>
+<script src="js/dadus-media.js?v=20261209e"></script>
+<script src="js/versaun.js?v=20261209e"></script>
 </body>
 </html>

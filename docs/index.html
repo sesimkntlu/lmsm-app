@@ -133,8 +133,8 @@
   <button class="btn" id="bSubmit"></button>
 </div></div>
 <div id="modal"></div>
-<script src="config.js?v=20261209d"></script>
-<script src="js/bridge.js?v=20261209d"></script>
+<script src="config.js?v=20261209e"></script>
+<script src="js/bridge.js?v=20261209e"></script>
 <script>
 
 (function(){
@@ -6252,9 +6252,22 @@ body.lmWide .pt td,body.lmWide .pt th{white-space:normal}
   };
   const fakeEv = b => ({ target: b, currentTarget: b, preventDefault() { }, stopPropagation() { } });
   function fresh(m) { const x = document.createElement('div'); x.className = 'lmFresh'; x.textContent = m; document.body.appendChild(x); setTimeout(() => x.remove(), 2600); }
-  async function refreshView() {
+  // Atualiza MANUÁL de'it: dadus foun → avizu ho butaun; ekran la muda rasik durante Ita uza.
+  function refreshView() {
     if (!S.token || S.view === 'form' || S.view === 'login') { A.pend = false; return; }
-    if (busyNow()) { A.pend = true; return; }
+    A.pend = false;
+    if (document.getElementById('lmFreshBar')) return;
+    const d = document.createElement('div'); d.id = 'lmFreshBar';
+    d.style.cssText = 'position:fixed;right:14px;bottom:60px;z-index:9998;background:#0b5d55;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.3);font:600 14px system-ui,sans-serif;display:flex;gap:10px;align-items:center';
+    d.innerHTML = '<span>🔄 Dadus foun iha</span>';
+    const b = document.createElement('button'); b.textContent = '↻ Atualiza'; b.style.cssText = 'background:#c99a2e;color:#fff;border:0;border-radius:8px;padding:6px 12px;font:700 13px system-ui;cursor:pointer';
+    b.onclick = () => { d.remove(); doRefreshView(); };
+    const x = document.createElement('button'); x.textContent = '✖'; x.title = 'Taka'; x.style.cssText = 'background:transparent;color:#fff;border:0;cursor:pointer;font-size:14px';
+    x.onclick = () => d.remove();
+    d.appendChild(b); d.appendChild(x); document.body.appendChild(d);
+  }
+  async function doRefreshView() {
+    if (!S.token || S.view === 'form' || S.view === 'login') { A.pend = false; return; }
     A.pend = false;
     window.dispatchEvent(new CustomEvent('lmsm:data', { detail: { v: A.v } }));
     if (S.view === 'karta' && window.lmsmKartaRender) { await window.lmsmKartaRender(true, true); fresh('🔄 Dadus foun – karta atualiza ona'); return; }
@@ -6277,8 +6290,8 @@ body.lmWide .pt td,body.lmWide .pt th{white-space:normal}
   }
   setInterval(poll, 40000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(poll, 800); });
-  document.addEventListener('focusout', () => { if (A.pend) setTimeout(() => { if (A.pend && !busyNow()) refreshView(); }, 1500); });
-  setInterval(() => { if (A.pend && !busyNow()) refreshView(); }, 15000);
+
+  // (atualiza automátiku kada segundu 15 hasai ona – manuál de'it)
 
   function run() { try { document.body.classList.toggle('lmWide', ['part', 'fv', 'pz'].indexOf(S.view) > -1); loginHero(); banner(); tabFind(); if (S.token && !A.v && !A.t) { A.t = 1; setTimeout(poll, 3000); } if (!S.token) { A.v = ''; A.t = 0; } } catch (e) { console.warn('LMSM UI', e); } }
   if (app) new MutationObserver(run).observe(app, { childList: true });
@@ -8600,14 +8613,14 @@ body.lmWide .pt td,body.lmWide .pt th{white-space:normal}
 
 <footer id="lmsmParseiru" style="max-width:860px;margin:24px auto 70px;padding:14px;text-align:center;font:13px system-ui,sans-serif;color:#56645f;border-top:1px solid #d9e1de">
   <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px 22px">
-    <span>Organiza husi</span><img src="img/tlncu.png" alt="KNTLU" style="height:40px"><img src="img/moe.png" alt="Ministériu Edukasaun" style="height:44px">
+    <span>Organiza husi</span><img src="img/moe.png" alt="Ministériu Edukasaun" style="height:44px"><img src="img/tlncu.png" alt="KNTLU" style="height:40px">
     <span style="margin-left:10px">Ho apoiu husi</span>
     <img src="img/santos.png" alt="SANTOS" style="height:38px" onerror="this.outerHTML='&lt;b style=&quot;color:#0b5d55&quot;&gt;SANTOS&lt;/b&gt;'">
     <img src="img/bayu-undan.png" alt="Bayu-Undan" style="height:38px" onerror="this.outerHTML='&lt;b style=&quot;color:#0b5d55&quot;&gt;Bayu-Undan&lt;/b&gt;'">
   </div>
   <div id="lmsmVer" style="margin-top:6px;font-size:12px"></div>
 </footer>
-<script src="js/versaun.js?v=20261209d"></script>
+<script src="js/versaun.js?v=20261209e"></script>
 <a id="lmsmDadusLink" href="dadus.html" style="display:none;position:fixed;left:12px;bottom:12px;z-index:9999;background:#0b5d55;color:#fff;padding:8px 12px;border-radius:20px;font:600 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)">📊 Sentru Dadus</a>
 <script>setInterval(function(){try{var r=(typeof S!=='undefined'&&S.boot&&S.boot.role)||'';document.getElementById('lmsmDadusLink').style.display=(r==='ADMIN'||r==='OC')?'block':'none';}catch(e){}},1500);</script>
 </body>
