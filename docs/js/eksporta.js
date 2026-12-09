@@ -103,9 +103,18 @@
       // blokus la koko fahe: kada elementu (h2, tabela, figura) tama iha pájina ida se bele
       const parts = Array.from(host.querySelector('.xdoc').children); let y = M, page = 1;
       const foot = () => { doc.setFontSize(8); doc.setTextColor(90); doc.text((m.lang === 'en' ? 'TLNCU – Science Division (SESIM) · LMSM · page ' : 'KNTLU – Divizaun Siénsia (SESIM) · LMSM · pájina ') + page, PW / 2, PH - 6, { align: 'center' }); };
-      for (const el of parts) {
+      // tabela boot (liña barak) → fahe ba pedasu liña 25 (kanvas boot liu sai metan)
+      const expand = [];
+      parts.forEach(el => {
+        const tb = el.tagName === 'TABLE' && el.tBodies[0], trs = tb ? Array.from(tb.rows) : [];
+        if (trs.length <= 30) return expand.push(el);
+        for (let i = 0; i < trs.length; i += 25) { const t = el.cloneNode(false); if (el.tHead) t.appendChild(el.tHead.cloneNode(true)); const b = document.createElement('tbody'); trs.slice(i, i + 25).forEach(r => b.appendChild(r.cloneNode(true))); t.appendChild(b); t.dataset.chunk = '1'; expand.push(t); }
+      });
+      for (const el of expand) {
         if (el.classList.contains('xpb')) { foot(); doc.addPage(); page++; y = M; continue; }
-        const c = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff' }); const hmm = c.height / 2 * scale;
+        const tmp = el.dataset && el.dataset.chunk && !el.isConnected; if (tmp) host.querySelector('.xdoc').appendChild(el);
+        let c; try { c = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff' }); } finally { if (tmp) el.remove(); }
+        const hmm = c.height / 2 * scale;
         const nx = /^H[23]$/.test(el.tagName) && el.nextElementSibling ? Math.min(60, el.nextElementSibling.offsetHeight * scale) : 0;   // títulu la mesak iha pájina nia rohan
         const LIM = PH - M - 6, big = hmm > LIM - M;
         if (!big && y + hmm + nx > LIM && y > M) { foot(); doc.addPage(); page++; y = M; }
@@ -114,9 +123,9 @@
           let off = 0; const cuts = el.tagName === 'TABLE' ? Array.from(el.querySelectorAll('tr')).map(tr => (tr.offsetTop + tr.offsetHeight) * 2) : [];
           while (off < c.height) { const avail = (LIM - y) / scale * 2; let hpx = Math.min(avail, c.height - off);
             if (off + hpx < c.height && cuts.length) { const ok = cuts.filter(b => b > off + 10 && b <= off + avail); if (ok.length) hpx = ok[ok.length - 1] - off; } const sl = document.createElement('canvas'); sl.width = c.width; sl.height = hpx;
-            sl.getContext('2d').drawImage(c, 0, -off); doc.addImage(sl.toDataURL('image/jpeg', 0.92), 'JPEG', M, y, CW, hpx / 2 * scale); off += hpx;
+            sl.getContext('2d').drawImage(c, 0, -off); doc.addImage(sl.toDataURL('image/jpeg', 0.78), 'JPEG', M, y, CW, hpx / 2 * scale); off += hpx;
             if (off < c.height) { foot(); doc.addPage(); page++; y = M; } else y += hpx / 2 * scale + 2; }
-        } else { doc.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', M, y, CW, hmm); y += hmm + 2; }
+        } else { doc.addImage(c.toDataURL('image/jpeg', 0.78), 'JPEG', M, y, CW, hmm); y += hmm + 2; }
       }
       foot(); doc.save(fname + '.pdf');
     } finally { host.remove(); }

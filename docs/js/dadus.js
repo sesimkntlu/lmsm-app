@@ -72,7 +72,7 @@
   function show(v) {
     $$('main > section').forEach(s => { s.hidden = s.id !== 'v-' + v; });
     $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-    if (v === 'dadus' && S.skema) loadDadus();
+    if (v === 'dadus' && S.skema) { if (S.rows && S.rowsKey === ($('#kCol').value || S.col) + '|' + $('#kTinan').value) renderDadus(); else loadDadus(); }
     if (v === 'lixu') loadLixu();
     if (v === 'dash' && S.skema) busy(null, () => loadDashView(false));
     if ((v === 'rel' || v === 'info') && !S.dash) loadDash();
@@ -266,7 +266,7 @@
   async function loadDadus() {
     S.col = $('#kCol').value || S.col;
     const r = await api('dadusLista', S.col, $('#kTinan').value ? { tinan: $('#kTinan').value } : {});
-    S.rows = r.rows;
+    S.rows = r.rows; S.rowsKey = S.col + '|' + $('#kTinan').value;
     if (S.col === 'Edisaun') S.rows.forEach(x => { if (!x.tema) x.tema = TEMA_UNESCO[x.tinan] || ''; });
     renderDadus();
   }
@@ -275,9 +275,10 @@
     const soVer = $('#kVer').checked, nVer = S.rows.filter(r => ver(r).length).length;
     $('#kVerN').textContent = nVer ? '(' + nVer + ')' : ''; $('#kVerBox').hidden = !sk.fields.some(f => f.t === 'check');
     const rows = S.rows.filter(r => (!q || sk.fields.some(f => String(r[f.k] || '').toLowerCase().indexOf(q) > -1)) && (!soVer || ver(r).length));
-    const cols = sk.fields.filter(f => f.t !== 'textarea' && f.t !== 'check');
+    const cols = sk.fields.filter(f => f.t !== 'textarea' && f.t !== 'check' && (!f.priv || isAdmin()));
     const ks = S.kSort && S.kSort.col === S.col ? S.kSort : (S.kSort = { col: S.col, k: '', dir: 1 });
     if (ks.k) { const num = cols.find(f => f.k === ks.k && f.t === 'num'); rows.sort((a, b) => (num ? (Number(a[ks.k]) || 0) - (Number(b[ks.k]) || 0) : String(a[ks.k] || '').localeCompare(String(b[ks.k] || ''), 'pt', { numeric: true })) * ks.dir); }
+    S.view = { col: S.col, cols, rows };
     $('#kInfo').textContent = rows.length + ' grava · ' + sk.label + (isAdmin() ? ' · klik liña atu haree / hadia' : '') + (nVer ? ' · ⚠ ' + nVer + ' atu prienxe / konfirma' : '');
     $('#kTbl').innerHTML = '<table><thead><tr>' + (isAdmin() ? '<th><input type="checkbox" id="kAll"></th>' : '') + cols.map(f => '<th class="srt" data-k="' + esc(f.k) + '">' + esc(f.l) + ' <i>' + (ks.k === f.k ? (ks.dir > 0 ? '▲' : '▼') : '↕') + '</i></th>').join('') + '<th>Atualiza</th></tr></thead><tbody>' +
       (rows.length ? rows.map(r => { const v = ver(r), cls = k => { const x = v.find(i => i.k === k); return x ? (x.tipu === 'prienxe' ? ' need' : ' chk') : ''; };
@@ -296,7 +297,7 @@
     $('#fVer').innerHTML = v.length ? '<b>⚠ Informasaun atu prienxe / konfirma</b><ul>' + v.map(i => '<li>' +
       (i.tipu === 'konfirma' ? '<label class="ck"><input type="checkbox" class="fKonf" value="' + esc(i.k) + '"> ✔ Konfirma ona – ' : '<span class="tag">Prienxe</span> ') +
       esc(i.msg) + (i.tipu === 'konfirma' ? '</label>' : '') + '</li>').join('') + '</ul>' : '';
-    $('#fFields').innerHTML = sk.fields.filter(f => f.t !== 'check').map(f => {
+    $('#fFields').innerHTML = sk.fields.filter(f => f.t !== 'check' && (!f.priv || isAdmin())).map(f => {
       const v = r[f.k] == null ? '' : r[f.k], lab = '<span class="' + (f.req ? 'req' : '') + '">' + esc(f.l) + (need(f.k) ? ' ⚠' : '') + '</span>';
       const L = need(f.k) ? '<label class="need">' : '<label>';
       if (f.t === 'select') return L + lab + '<select name="' + esc(f.k) + '"' + (f.req ? ' required' : '') + '><option value=""></option>' + f.o.map(o => '<option' + (String(v) === o ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select></label>';
@@ -333,8 +334,8 @@
       $('#dlgForm').close();
       toast((r.atualiza ? 'Hadia ona. Versaun tuan iha Lixu.' : 'Rai ona.') + (r.liga ? ' Partisipante ' + r.liga + ' atualiza automátiku.' : '') +
         (S.col === 'Projetu' || S.col === 'Partisipante' ? ' Totál Edisaun atualiza ona.' : '') + (r.verifika ? ' ⚠ Sei iha buat atu prienxe.' : ''));
-      const order = S.rows.filter(x => ver(x).length).map(x => x.id), at = order.indexOf(curId);
-      await loadDadus(); S.dash = null; S.raw = null;
+      const order = (S.rows || []).filter(x => ver(x).length).map(x => x.id), at = order.indexOf(curId);
+      patchLocal(S.col, r.rec);   // la karrega fali lista tomak → lalais liu
       if (next) {
         const pend = S.rows.filter(x => ver(x).length);
         const nx = pend.find(x => order.indexOf(x.id) > at && x.id !== curId) || pend.find(x => x.id !== curId);
@@ -342,10 +343,20 @@
       }
     });
   }
+  /** Troka grava ida iha lista lokál (la presiza karrega dadus hotu husi servidór). */
+  function patchLocal(col, rec) {
+    if (rec && S.rows && S.rowsKey && S.rowsKey.split('|')[0] === col) {
+      const i = S.rows.findIndex(x => x.id === rec.id);
+      if (i > -1) S.rows[i] = Object.assign({}, S.rows[i], rec); else S.rows.unshift(rec);
+      renderDadus();
+    } else if (S.rows && S.rowsKey && S.rowsKey.split('|')[0] !== col) S.rowsKey = '';
+    S.dash = null; S.raw = null;
+    if (window.LMSM_D && window.LMSM_D.onSaved) try { window.LMSM_D.onSaved(col, rec); } catch (e) { }
+  }
   async function delSel() {
     const ids = $$('.kSel:checked').map(c => c.value); if (!ids.length) return toast('Hili liña uluk.', true);
     if (!confirm('Hamoos grava ' + ids.length + '? Sira tama Lixu no bele restaura iha loron ' + S.lixuLoron + '.')) return;
-    await busy($('#kDel'), async () => { const r = await api('dadusHamoos', S.col, ids); toast(r.hamoos + ' tama Lixu.'); await loadDadus(); S.dash = null; S.raw = null; });
+    await busy($('#kDel'), async () => { const r = await api('dadusHamoos', S.col, ids); toast(r.hamoos + ' tama Lixu.'); await loadDadus(); S.dash = null; S.raw = null; S.listaStale = true; });
   }
   function csvOf(col, rows) {
     const f = S.skema[col].fields.map(x => x.k);
@@ -376,7 +387,7 @@
     if (modu === 'troka' && !confirm('Dadus tuan ' + (tinan ? 'tinan ' + tinan : 'HOTU') + ' iha "' + S.skema[S.col].label + '" sei tama Lixu no troka ho liña ' + IMP.length + '. Kontinua?')) return;
     await busy($('#impGo'), async () => {
       const r = await api('dadusImporta', S.col, IMP, modu, tinan || '');
-      $('#dlgImp').close(); toast('Rai ' + r.rai + ' · ba Lixu ' + r.baLixu + (r.duplikadu ? ' · duplikadu ' + r.duplikadu : '')); await loadDadus(); S.dash = null; S.raw = null;
+      $('#dlgImp').close(); toast('Rai ' + r.rai + ' · ba Lixu ' + r.baLixu + (r.duplikadu ? ' · duplikadu ' + r.duplikadu : '')); await loadDadus(); S.dash = null; S.raw = null; S.listaStale = true;
     });
   }
   function tplCsv(ev) { ev.preventDefault(); download('Template_' + S.col + '.csv', '﻿' + Papa.unparse({ fields: S.skema[S.col].fields.map(x => x.k), data: [] }), 'text/csv'); }
@@ -445,6 +456,12 @@
       { h2: L((suk.length ? '10' : '9') + '. Konkluzaun no rekomendasaun', (suk.length ? '10' : '9') + '. Conclusion and recommendations') },
       { p: r.conclusion }
     ].concat(r.recs.map((x, i) => ({ p: (i + 1) + '. ' + x }))).filter(b => b && (!('p' in b) || b.p));
+    // Aneksu: lista kanorin no manorin (hanesan lista iha aplikasaun; la iha kontaktu)
+    const LR = window.LMSM_L ? window.LMSM_L.rows(P, A.filter(a => a.kategoria === 'Kanorin' || a.kategoria === 'Manorin')) : [];
+    if (LR.length) B.push({ pagebreak: true }, { h2: L('Aneksu 1. Lista kanorin no manorin', 'Annex 1. List of students and mentors') },
+      { p: L('Lista tuir munisípiu, eskola no projetu. Kontaktu (telefone / email) la inklui tanba konfidensiál.', 'Listed by municipality, school and project. Contacts (phone / email) are not included because they are confidential.') },
+      { table: { head: [L('Nú.', 'No.'), L('Munisípiu', 'Municipality'), L('Eskola', 'School'), L('Naran kompletu', 'Full name'), L('Seksu', 'Sex'), L('Pozisaun', 'Role'), L('Klase', 'Class'), L('Títulu projetu', 'Project title'), L('Rezultadu', 'Result')],
+        rows: LR.map((x, i) => [i + 1, x.munisipiu, x.eskola, x.naran, W(x.seksu), W(x.kategoria), x.klase, x.titulu, W(x.rezultadu)]), widths: [5, 10, 15, 16, 6, 8, 7, 23, 10] } });
     return { title: L('RELATÓRIU LMSM ', 'LMSM REPORT ') + (d.tinan || ''), sub: [L('Selebrasaun Loron Mundiál Siénsia no Matemátika', 'Celebration of World Science and Mathematics Day'), L('Komisaun Nasionál Timor-Leste ba UNESCO – Divizaun Siénsia (SESIM)', 'Timor-Leste National Commission for UNESCO – Science Division (SESIM)')],
       blocks: B, foot: '', lang };
   }
@@ -522,7 +539,7 @@
   $('#sCek').onclick = segCek; $('#sTaka').onclick = segTaka;
 
   // ba módulu Galeria / Jera Automátiku (js/dadus-media.js)
-  window.LMSM_D = { S, api, busy, toast, esc, fmt, show, loadDash, loadDashView, renderDash, geraRel, relWord, relPdf, geraInfo, infoPng, download, sorted, isAdmin, TEMA_UNESCO, PALETTE, fillYears };
+  window.LMSM_D = { S, api, busy, toast, esc, fmt, show, openForm, loadDadus, renderDadus, patchLocal, loadDash, loadDashView, renderDash, geraRel, relWord, relPdf, geraInfo, infoPng, download, sorted, isAdmin, TEMA_UNESCO, PALETTE, fillYears };
 
   // sesaun anterior (tab ne'e de'it)
   try { const p = JSON.parse(sessionStorage.getItem('lmsmDadus') || 'null'); if (p && p.t) { S.token = p.t; S.role = p.r; S.email = p.e; start().catch(() => logout()); } } catch (e) { }

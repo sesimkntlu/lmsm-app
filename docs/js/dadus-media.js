@@ -276,7 +276,7 @@
     const tot = dims.reduce((a, d) => a + d.w + 0.35, -0.35); px = 1.5 + Math.max(0.2, (10.3 - tot) / 2);
     PL.forEach((src, i) => { const d = dims[i]; s.addImage({ data: src, x: px, y: 4.15 + (1.4 - d.h) / 2, w: d.w, h: d.h }); px += d.w + 0.35; });
     if (!L.santos && !L.bayu) s.addText('SANTOS · Bayu-Undan', { x: 1.5, y: 5.65, w: 10.3, h: 0.4, fontSize: 14, bold: true, color: C.br, align: 'center' });
-    await pp.writeFile({ fileName: LL('Aprezentasaun_LMSM_', 'Presentation_LMSM_') + t + '.pptx' });
+    await pp.writeFile({ fileName: LL('Aprezentasaun_LMSM_', 'Presentation_LMSM_') + t + '.pptx', compression: true });
     jStatus(''); toast('Aprezentasaun PowerPoint download ona.');
   }
 

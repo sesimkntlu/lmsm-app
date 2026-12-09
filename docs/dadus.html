@@ -8,15 +8,17 @@
 <link rel="icon" href="img/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="theme-color" content="#0b5d55">
-<link rel="stylesheet" href="css/dadus.css?v=20261210a">
+<link rel="stylesheet" href="css/dadus.css?v=20261210b">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts-gl@2.0.9/dist/echarts-gl.min.js"></script>
-<script src="config.js?v=20261210a"></script>
-<script src="js/bridge.js?v=20261210a"></script>
+<dialog id="dlgDup" class="dlg"><h3>🧹 Projetu duplikadu</h3><div id="dupBody" class="dupBody"></div>
+  <div class="nav" style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button onclick="this.closest('dialog').close()">Taka</button><button id="dupGo" class="danger">🗑 Hamoos ne'ebé marka</button></div></dialog>
+<script src="config.js?v=20261210b"></script>
+<script src="js/bridge.js?v=20261210b"></script>
 </head>
 <body>
 <header class="top">
@@ -24,6 +26,7 @@
   <nav id="nav" hidden>
     <button data-v="dash" class="on">📊 Dashboard</button>
     <button data-v="dadus">🗂️ Dadus</button>
+    <button data-v="lis">👥 Lista</button>
     <button data-v="rel">📄 Relatóriu</button>
     <button data-v="info">📈 Infografiku</button>
     <button data-v="gal">🖼️ Galeria</button>
@@ -85,6 +88,22 @@
     <div class="card"><div class="bar"><h3>Edisaun LMSM hotu</h3><input id="dBusk" placeholder="🔎 Filtra (tinan, fatin, tema…)"><label class="verbox"><input type="checkbox" id="dVazio"> Hatudu tinan laiha dadus</label><span class="muted">Klik títulu kolúna atu hatama tuir orden · klik liña atu filtra tinan</span></div><div id="dIst" class="tblwrap"></div></div>
   </section>
 
+  <!-- LISTA PARTISIPANTE (hanesan lista iha aplikasaun) -->
+  <section id="v-lis" hidden>
+    <div class="bar"><h2>👥 Lista Partisipante</h2>
+      <label>Tinan <select id="lsTinan"></select></label>
+      <input id="lsBusk" placeholder="🔎 Buka naran, eskola, títulu…">
+      <span class="sp"></span>
+      <button id="lsFoun" class="pri" data-admin>＋ Aumenta</button>
+      <button id="lsSink" data-admin title="Foti lista husi aplikasaun LMSM (formuláriu rejistu)">⟳ Foti husi aplikasaun</button>
+      <button id="lsRef">↻ Atualiza</button>
+    </div>
+    <div class="lsCats" id="lsCats"></div>
+    <div class="bar"><span class="muted" id="lsInfo"></span><span class="sp"></span>
+      <span class="dl"><button data-ls="word">⬇ Word</button><button data-ls="pdf">⬇ PDF</button><button data-ls="ppt">⬇ PowerPoint</button><button data-ls="xls">⬇ Excel</button></span></div>
+    <div class="card"><div id="lsTbl" class="tblwrap"></div></div>
+  </section>
+
   <!-- DADUS -->
   <section id="v-dadus" hidden>
     <div class="bar"><h2>Dadus</h2>
@@ -96,6 +115,8 @@
       <button id="kFoun" class="pri" data-admin>＋ Aumenta</button>
       <button id="kImp" data-admin>⬆ Importa CSV</button>
       <button id="kExp">⬇ CSV</button>
+      <span class="dl"><button data-kd="word">⬇ Word</button><button data-kd="pdf">⬇ PDF</button><button data-kd="ppt">⬇ PPT</button><button data-kd="xls">⬇ Excel</button></span>
+      <button id="kDup" data-admin title="Hamoos projetu duplikadu (mantein ida PASA)">🧹 Duplikadu</button>
       <button id="kDrive" data-admin>☁ Rai iha Drive</button>
       <button id="kDel" class="danger" data-admin>🗑 Hamoos hili</button>
     </div>
@@ -244,13 +265,14 @@
 <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
-<script src="js/analiza.js?v=20261210a"></script>
-<script src="js/eksporta.js?v=20261210a"></script>
-<script src="js/grafiku3d.js?v=20261210a"></script>
-<script src="js/dadus.js?v=20261210a"></script>
-<script src="js/dadus-media.js?v=20261210a"></script>
-<script src="js/aprezenta.js?v=20261210a"></script>
-<script src="js/rejistu-admin.js?v=20261210a"></script>
-<script src="js/versaun.js?v=20261210a"></script>
+<script src="js/analiza.js?v=20261210b"></script>
+<script src="js/eksporta.js?v=20261210b"></script>
+<script src="js/grafiku3d.js?v=20261210b"></script>
+<script src="js/dadus.js?v=20261210b"></script>
+<script src="js/dadus-media.js?v=20261210b"></script>
+<script src="js/aprezenta.js?v=20261210b"></script>
+<script src="js/rejistu-admin.js?v=20261210b"></script>
+<script src="js/dadus-lista.js?v=20261210b"></script>
+<script src="js/versaun.js?v=20261210b"></script>
 </body>
 </html>

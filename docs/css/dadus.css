@@ -296,3 +296,17 @@ footer.parseiru { position: relative; } footer.parseiru .ft-lmsm { position: abs
 /* Rejistu */
 .rjcfg { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-end; } .rjcfg label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; } .rjcfg .wide { flex: 1; min-width: 260px; }
 .rjst { padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; } .rj-Foun { background: #e3f0ff; color: #0a5ea8; } .rj-Haree { background: #fff4d6; color: #8a5a00; } .rj-Aprova { background: #dff3e8; color: #1f7a3d; } .rj-Rejeita { background: #fdeeee; color: #b3261e; }
+
+/* Lista partisipante */
+.lsCats { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+.lsCats button { border-radius: 999px; background: #fff; border: 1px solid #d6e0dd; padding: 8px 14px; font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.lsCats button b { background: #e3f0ec; color: #0b5d55; border-radius: 999px; padding: 1px 8px; margin-left: 4px; font-size: 12px; }
+.lsCats button.on { background: #0b5d55; color: #fff; border-color: #0b5d55; } .lsCats button.on b { background: #fff; }
+.lsT td { vertical-align: top; } .lsT th { white-space: nowrap; }
+.lsX { background: #f4b400; color: #fff; border-radius: 6px; padding: 0 5px; font-size: 11px; font-weight: 800; }
+.lsK { padding: 2px 9px; border-radius: 10px; font-size: 12px; font-weight: 700; background: #e8f2ef; color: #0b5d55; white-space: nowrap; }
+.lsK-manorin { background: #fff1d1; color: #8a5a00; } .lsK-oc, .lsK-voluntariu { background: #e8ecff; color: #3346a8; } .lsK-juri { background: #f3e8ff; color: #6b2fa8; }
+.lsR { padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; white-space: nowrap; } .lsR.ok { background: #dff3e8; color: #1f7a3d; } .lsR.no { background: #f1f1f1; color: #666; }
+.lsEd { padding: 4px 10px; } .dl { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.dupBody { max-height: 60vh; overflow: auto; min-width: min(720px, 90vw); } .dupG { border: 1px solid #d6e0dd; border-radius: 10px; padding: 8px 10px; margin: 8px 0; }
+.dupK { color: #1f7a3d; margin-bottom: 4px; } .dupR { display: block; padding: 4px 0 4px 6px; border-top: 1px dashed #e0e6e4; cursor: pointer; }
