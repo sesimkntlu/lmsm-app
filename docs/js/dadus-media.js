@@ -150,7 +150,7 @@
   function jStatus(m) { $('#jStatus').textContent = m || ''; }
 
   // 1–3: relatóriu / dashboard / infografiku (uza ferramenta iha ona)
-  async function jRel(print) { $('#rTinan').value = jT(); D.show('rel'); await D.geraRel(); if (print) { await sleep(300); window.print(); } }
+  async function jRel(print) { $('#rTinan').value = jT(); $('#rLang').value = jL(); D.show('rel'); await D.geraRel(); if (print) { await sleep(300); window.print(); } }
   async function jDashPng() {
     const t = jT(); D.show('dash'); $('#dTinan').value = t; await D.loadDash(t); await sleep(900);
     const c = await html2canvas($('#v-dash'), { scale: 2, backgroundColor: '#eef3f1' });
