@@ -23,6 +23,7 @@
     try { return await window.LMSM_API.call(fn, [S.token].concat(args)); }
     catch (e) { const m = String((e && e.message) || e); if (m.indexOf('SESAUN_REMATA') > -1) { logout(); throw new Error('Sesaun remata. Tama fali.'); } throw e; }
   }
+  const KARREGA = '<p class="muted" role="status" style="padding:16px">⟳ Karrega hela dadus husi servidór…</p>';   // hatudu iha kaixa mamuk bainhira hein servidór
   async function busy(btn, fn) { if (btn) btn.disabled = true; try { return await fn(); } catch (e) { toast(e.message || String(e), true); } finally { if (btn) btn.disabled = false; } }
   const isAdmin = () => S.role === 'ADMIN';
   function download(name, text, mime) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: mime })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
@@ -58,7 +59,7 @@
   }
   function logout() {
     if (S.token) window.LMSM_API.call('logoutSession', [S.token]).catch(() => { });
-    S.token = ''; S.raw = null; try { sessionStorage.removeItem('lmsmDadus'); sessionStorage.removeItem(SNAP); } catch (e) { }
+    S.token = ''; S.raw = null; S.dashBy = {}; S.relM = null; try { sessionStorage.removeItem('lmsmDadus'); sessionStorage.removeItem(SNAP); } catch (e) { }
     $('#nav').hidden = true; $('#sai').hidden = true; $('#who').textContent = ''; show('login');
   }
   // ───────── kópia lokál (velosidade) ─────────
@@ -95,7 +96,9 @@
     if (v === 'dadus' && S.skema) { if (S.rows && S.rowsKey === ($('#kCol').value || S.col) + '|' + $('#kTinan').value) renderDadus(); else loadDadus(); }
     if (v === 'lixu') loadLixu();
     if (v === 'dash' && S.skema) busy(null, () => loadDashView(false));
-    if ((v === 'rel' || v === 'info') && !S.dash) loadDash();
+    // Relatóriu / infografiku: kria rasik bainhira loke (la presiza klik "Gera")
+    if (v === 'rel' && S.skema && !relPronto()) busy($('#rGera'), geraRel);
+    if (v === 'info' && S.skema && !$('#iCanvas').innerHTML.trim()) busy($('#iGera'), geraInfo);
     if (window.LMSM_D && window.LMSM_D.onShow) window.LMSM_D.onShow(v);
   }
 
@@ -116,8 +119,11 @@
     const cur = S.f.tinan || ''; $('#dTinan').innerHTML = '<option value="">Tinan hotu</option>' + ys.slice().reverse().map(y => '<option>' + esc(y) + '</option>').join(''); $('#dTinan').value = cur;
   }
   async function loadDash(tinan) {   // relatóriu / infografiku / jera uza dadus tinan ida
-    const d = await api('dadusDashboard', tinan ? { tinan } : {}); S.dash = d;
-    d.istoria.forEach(r => { if (!r.tema) r.tema = TEMA_UNESCO[r.tinan] || ''; });
+    // Rai iha memória kada tinan: loke fali relatóriu / infografiku la husu servidór dala rua (hamoos bainhira dadus muda)
+    const key = String(tinan || ''); if (!S.dash || !S.dashBy) S.dashBy = {};   // S.dash = null → dadus muda: hamoos memória
+    let d = S.dashBy[key];
+    if (!d) { d = await api('dadusDashboard', tinan ? { tinan } : {}); d.istoria.forEach(r => { if (!r.tema) r.tema = TEMA_UNESCO[r.tinan] || ''; }); S.dashBy[key] = d; }
+    S.dash = d;
     if (!tinan) S.dashAll = d;
     fillSelects(S.dashAll || d);
     return d;
@@ -134,23 +140,24 @@
     if (!S.raw && !force) {          // kópia lokál → hatudu kedas, depois atualiza
       const s = snapGet();
       if (s && s.dash) { useDash(s.dash.all, s.dash.raw); renderDash(); dashNota(true); }
+      else dashNota(true, '⟳ Karrega hela dadus husi servidór… (bele to\'o segundu balun)');
     }
     if (fresh) {
       try {
         const [all, P, A] = await Promise.all([api('dadusDashboard', {}), api('dadusLista', 'Projetu', {}), api('dadusLista', 'Partisipante', {})]);
-        useDash(all, { P: P.rows, A: A.rows }); snapPut('dash', { all, raw: S.raw });
+        useDash(all, { P: P.rows, A: A.rows, priv: !!A.priv }); S.dashBy = { '': all }; snapPut('dash', { all, raw: S.raw });
       } finally { dashNota(false); }
     }
     renderDash();
   }
   /** Avizu kiik "atualiza hela…" bainhira dashboard hatudu kópia lokál. */
-  function dashNota(on) {
+  function dashNota(on, txt) {
     let n = $('#dNota');
     if (!n && on) {
       n = document.createElement('div'); n.id = 'dNota'; n.setAttribute('role', 'status'); n.className = 'muted'; n.style.cssText = 'font-size:14px;margin:4px 0';
       const v = $('#v-dash'); if (v) v.insertBefore(n, v.firstChild);
     }
-    if (n) { n.textContent = on ? '⟳ Hatudu dadus ikus · atualiza hela husi servidór…' : ''; n.hidden = !on; }
+    if (n) { n.textContent = on ? (txt || '⟳ Hatudu dadus ikus · atualiza hela husi servidór…') : ''; n.hidden = !on; }
   }
   function pick(k, v) { setTimeout(() => pick_(k, v), 0); }   // keta destroi gráfiku durante ninia eventu
   function pick_(k, v) { if (v == null || v === '') return; S.f[k] = String(S.f[k]) === String(v) ? '' : String(v); if (k === 'tinan') $('#dTinan').value = S.f.tinan; renderDash(); }
@@ -313,6 +320,7 @@
   // ───────── dadus ─────────
   async function loadDadus() {
     S.col = $('#kCol').value || S.col;
+    if (S.rowsKey !== S.col + '|' + $('#kTinan').value) $('#kTbl').innerHTML = KARREGA;
     const r = await api('dadusLista', S.col, $('#kTinan').value ? { tinan: $('#kTinan').value } : {});
     S.rows = r.rows; S.rowsKey = S.col + '|' + $('#kTinan').value;
     if (S.col === 'Edisaun') S.rows.forEach(x => { if (!x.tema) x.tema = TEMA_UNESCO[x.tinan] || ''; });
@@ -415,7 +423,7 @@
       if (i > -1) S.rows[i] = Object.assign({}, S.rows[i], rec); else S.rows.unshift(rec);
       renderDadus();
     } else if (S.rows && S.rowsKey && S.rowsKey.split('|')[0] !== col) S.rowsKey = '';
-    S.dash = null; S.raw = null;
+    S.dash = null; S.raw = null; S.dashBy = {};
     if (window.LMSM_D && window.LMSM_D.onSaved) try { window.LMSM_D.onSaved(col, rec); } catch (e) { }
   }
   async function delSel() {
@@ -482,7 +490,9 @@
   async function relModel(t, lang) {
     lang = lang === 'en' ? 'en' : 'tet'; const L = (tet, en) => lang === 'en' ? en : tet, AN = window.LMSM_A, W = v => AN.tr(v, lang);
     const d = await loadDash(t), ist = d.istoria.find(r => String(r.tinan) === String(d.tinan)) || {}, X = window.LMSM_X;
-    let P = [], A = []; try { [P, A] = (await Promise.all([api('dadusLista', 'Projetu', { tinan: d.tinan }), api('dadusLista', 'Partisipante', { tinan: d.tinan })])).map(r => r.rows || []); } catch (e) { }
+    let P = [], A = [];
+    if (S.raw) { const sy = r => String(r.tinan) === String(d.tinan); P = S.raw.P.filter(sy); A = S.raw.A.filter(sy); }   // dashboard lee ona: la husu servidór fali
+    else try { [P, A] = (await Promise.all([api('dadusLista', 'Projetu', { tinan: d.tinan }), api('dadusLista', 'Partisipante', { tinan: d.tinan })])).map(r => r.rows || []); } catch (e) { }
     const r = AN.analyze({ P, A, E: d.istoria, t: String(d.tinan), lang }), K = r.kpi;
     const cntW = (rows, fn) => rows.reduce((m, x) => { const k = W(fn(x)); if (k) m[k] = (m[k] || 0) + 1; return m; }, {});
     const rez = cntW(P, p => lang === 'en' ? (p.rezultadu || '–') : rzL(p.rezultadu || '–')), dix = cntW(P, p => dixN(p.dixiplina)), niv = cntW(P, p => p.nivel || '–'), kat = cntW(A, a => a.kategoria || '–'),
@@ -530,14 +540,20 @@
     return { title: L('RELATÓRIU LMSM ', 'LMSM REPORT ') + (d.tinan || ''), sub: [L('Selebrasaun Loron Mundiál Siénsia no Matemátika', 'Celebration of World Science and Mathematics Day'), L('Komisaun Nasionál Timor-Leste ba UNESCO – Divizaun Siénsia (SESIM)', 'Timor-Leste National Commission for UNESCO – Science Division (SESIM)')],
       blocks: B, foot: '', lang };
   }
+  const relPronto = () => !!S.relM && !!S.dash && S.relDash === S.dashBy && S.relKey === $('#rTinan').value + '|' + $('#rLang').value;
   async function geraRel() {
-    const t = $('#rTinan').value; await window.LMSM_X.logos();
-    S.relM = await relModel(t, $('#rLang').value); $('#rDoc').innerHTML = window.LMSM_X.html(S.relM);
+    const my = S.relSeq = (S.relSeq || 0) + 1;
+    if (!relPronto()) $('#rDoc').innerHTML = KARREGA;
+    if (!$('#rTinan').value) await loadDash();          // lista tinan seidauk prienxe
+    const t = $('#rTinan').value, lang = $('#rLang').value; await window.LMSM_X.logos();
+    const m = await relModel(t, lang);
+    if (my !== S.relSeq) return;                        // ema muda tinan / lian durante hein: rezultadu tuan la hatudu
+    S.relM = m; S.relKey = t + '|' + lang; S.relDash = S.dashBy; $('#rDoc').innerHTML = window.LMSM_X.html(m);
   }
   async function relWord() { if (!S.relM || String(S.relM.title).indexOf($('#rTinan').value) < 0 || S.relM.lang !== $('#rLang').value) await geraRel(); await window.LMSM_X.docx(S.relM, (S.relM.lang === 'en' ? 'Report_LMSM_' : 'Relatoriu_LMSM_') + $('#rTinan').value); toast('Word (.docx) download ona – loke iha Microsoft Word atu hadia.'); }
   async function relPdf() { if (!S.relM || String(S.relM.title).indexOf($('#rTinan').value) < 0 || S.relM.lang !== $('#rLang').value) await geraRel(); await window.LMSM_X.pdf(S.relM, (S.relM.lang === 'en' ? 'Report_LMSM_' : 'Relatoriu_LMSM_') + $('#rTinan').value); toast('PDF download ona.'); }
   async function relDrive() {
-    if (!$('#rDoc').innerHTML.trim()) await geraRel();
+    if (!relPronto()) await geraRel();
     await busy($('#rDrive'), async () => {
       const css = '<style>body{font:11pt/1.5 "Times New Roman",serif;color:#111}h1{font-size:17pt;text-align:center;color:#0b5d55;margin:0}.sub{text-align:center;color:#555;margin-bottom:14px}h2{font-size:12.5pt;color:#0b5d55;border-bottom:2px solid #0b5d55}table{border-collapse:collapse;width:100%;margin:6px 0 10px;font-size:10pt}th,td{border:1px solid #999;padding:4px 6px;text-align:left}th{background:#e3f1ee}</style>';
       const r = await api('dadusRaiDrive', { nome: 'Relatoriu LMSM ' + $('#rTinan').value, tipu: 'pdf', konteudu: '<html><head><meta charset="utf-8">' + css + '</head><body>' + $('#rDoc').innerHTML + '</body></html>', privasidade: 'Komisaun' });
@@ -549,8 +565,11 @@
   async function geraInfo() {
     // Karrega sempre dadus tinan ne'e (uluk uza S.dash husi Dashboard – dadus tinan hotu – entaun suksesu tinan seluk mosu
     // no númeru bele tuan). Suksesu: tinan ne'ebé hili de'it.
-    const t = $('#iTinan').value; await loadDash(t);
-    const d = S.dash, suk = (d.suksesu || []).filter(s => String(s.tinan) === String(d.tinan)), ist = d.istoria.find(r => String(r.tinan) === String(d.tinan)) || {}, dt = d.detallu, el = $('#iCanvas');
+    const my = S.infoSeq = (S.infoSeq || 0) + 1;
+    if (!$('#iTinan').value) await loadDash();
+    const t = $('#iTinan').value, d = await loadDash(t);
+    if (my !== S.infoSeq) return;                       // tinan muda durante hein
+    const suk = (d.suksesu || []).filter(s => String(s.tinan) === String(d.tinan)), ist = d.istoria.find(r => String(r.tinan) === String(d.tinan)) || {}, dt = d.detallu, el = $('#iCanvas');
     el.className = 'info ' + $('#iFmt').value;
     const hb = (o, n) => { const e = sorted(o).slice(0, n || 6), mx = Math.max(1, ...e.map(x => x[1]));
       return e.map(x => '<div class="hbar"><span>' + esc(x[0]) + '</span><i style="width:' + Math.round(100 * x[1] / mx) + '%"></i><b>' + esc(x[1]) + '</b></div>').join('') || '<p class="muted">Seidauk iha dadus.</p>'; };
@@ -613,7 +632,7 @@
   $('#kDel').onclick = delSel; $('#kExp').onclick = expCsv; $('#kDrive').onclick = toDrive;
   $('#kImp').onclick = openImp; $('#impFile').onchange = readImp; $('#impGo').onclick = doImp; $('#impTpl').onclick = tplCsv;
   $('#xRest').onclick = e => lixuAct('rest', e.target); $('#xDel').onclick = e => lixuAct('del', e.target);
-  $('#rGera').onclick = e => busy(e.target, geraRel); $('#rLang').onchange = () => busy($('#rGera'), geraRel); $('#rTinan').onchange = () => busy($('#rGera'), geraRel);   // muda tinan / lian → relatóriu atualiza rasik $('#rWord').onclick = e => busy(e.target, relWord); $('#rPdf').onclick = e => busy(e.target, relPdf); $('#rPrint').onclick = async () => { if (!$('#rDoc').innerHTML.trim()) await geraRel(); window.print(); }; $('#rDrive').onclick = relDrive;
+  $('#rGera').onclick = e => busy(e.target, geraRel); $('#rLang').onchange = () => busy($('#rGera'), geraRel); $('#rTinan').onchange = () => busy($('#rGera'), geraRel);   // muda tinan / lian → relatóriu atualiza rasik $('#rWord').onclick = e => busy(e.target, relWord); $('#rPdf').onclick = e => busy(e.target, relPdf); $('#rPrint').onclick = async () => { if (!relPronto()) await geraRel(); window.print(); }; $('#rDrive').onclick = relDrive;
   $('#iGera').onclick = e => busy(e.target, geraInfo); $('#iPng').onclick = infoPng;
   // Muda tinan → karrega fali; muda formatu → troka layout de'it (la presiza klik "Gera")
   $('#iTinan').addEventListener('change', () => busy($('#iGera'), geraInfo));

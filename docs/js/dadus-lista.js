@@ -39,8 +39,15 @@
     .concat(priv() ? [['telefone', 'Númeru Kontaktu 🔒'], ['email', 'Email 🔒']] : []).concat([['rezultadu', 'Rezultadu Avaliasaun']]);
 
   async function load() {
-    const [P, A] = await Promise.all([api('dadusLista', 'Projetu', {}), api('dadusLista', 'Partisipante', {})]);
-    L.P = P.rows; L.A = A.rows; L.priv = !!A.priv; S.listaStale = false;
+    if (S.raw && S.raw.priv !== undefined && !S.listaStale) {   // dashboard lee ona lista hanesan: hatudu kedas, la husu servidór
+      const cp = rows => rows.map(o => Object.assign({}, o));
+      L.P = cp(S.raw.P); L.A = cp(S.raw.A); L.priv = S.raw.priv;
+    } else {
+      if (!L.A) $('#lsTbl').innerHTML = '<p class="muted" role="status" style="padding:16px">⟳ Karrega hela dadus husi servidór…</p>';
+      const [P, A] = await Promise.all([api('dadusLista', 'Projetu', {}), api('dadusLista', 'Partisipante', {})]);
+      L.P = P.rows; L.A = A.rows; L.priv = !!A.priv;
+    }
+    S.listaStale = false;
     const ys = Array.from(new Set(L.A.map(a => String(a.tinan)))).filter(String).sort().reverse(), sel = $('#lsTinan'), cur = sel.value;
     sel.innerHTML = ys.map(y => '<option>' + esc(y) + '</option>').join('');
     sel.value = ys.indexOf(cur) > -1 ? cur : (ys[0] || '');
@@ -167,7 +174,7 @@
     const ids = $$('.dupSel:checked').map(c => c.value); if (!ids.length) return toast('Hili duplikadu uluk.', true);
     const r = await api('dadusDuplikaduHamoos', ids); $('#dlgDup').close();
     toast('Hamoos ' + r.hamoos + ' duplikadu (iha Lixu)' + (r.hadia ? ' · prienxe ' + r.hadia + ' projetu' : '') + (r.partisipante ? ' · partisipante ' + r.partisipante + ' liga fali' : '') + '.');
-    S.dash = null; S.raw = null; S.listaStale = true; await D.loadDadus();
+    S.dash = null; S.raw = null; S.dashBy = {}; S.listaStale = true; await D.loadDadus();
   }
   async function sink() {
     const t = $('#lsTinan').value || new Date().getFullYear();
@@ -261,7 +268,7 @@
     const r = await api('dadusRaiBarak', S.col, recs);
     S.pendErr = {}; r.recs.forEach(x => { const i = S.rows.findIndex(y => y.id === x.id); if (i > -1) S.rows[i] = Object.assign({}, S.rows[i], x); delete S.pend[x.id]; });
     r.erru.forEach(e => { if (e.id) S.pendErr[e.id] = e.msg; });
-    S.dash = null; S.raw = null; S.listaStale = true; D.renderDadus();
+    S.dash = null; S.raw = null; S.dashBy = {}; S.listaStale = true; D.renderDadus();
     if (r.erru.length) toast('Rai ' + r.rai + '. La rai ' + r.erru.length + ': ' + r.erru.map(e => (e.naran || e.id) + ' – ' + e.msg).slice(0, 3).join(' · '), true);
     else toast('✔ Rai ona ' + r.rai + ' grava' + (r.liga ? ' · partisipante ' + r.liga + ' atualiza' : '') + '.');
   }
@@ -287,7 +294,7 @@
       (r.muda.length ? '<table><thead><tr><th>Projetu</th><th>Eskola</th><th>Antes</th><th>Depois</th></tr></thead><tbody>' + r.muda.map(row).join('') + '</tbody></table>' : '<p class="muted">Laiha buat atu muda – dadus loos ona.</p>') +
       (r.hetan.some(h => h.simil < 100) ? '<p class="muted">Títulu besik (hakerek la hanesan): ' + r.hetan.filter(h => h.simil < 100).map(h => esc(h.lista) + ' → ' + esc(h.titulu)).join(' · ') + '</p>' : '');
     $('#rzGo').hidden = aplika || !r.muda.length;
-    if (aplika) { toast('Rezultadu atualiza ona: ' + r.muda.length + ' projetu. Totál PASA ' + r.tinan + ': ' + r.pasa + '.'); S.dash = null; S.raw = null; S.listaStale = true; await D.loadDadus(); }
+    if (aplika) { toast('Rezultadu atualiza ona: ' + r.muda.length + ' projetu. Totál PASA ' + r.tinan + ': ' + r.pasa + '.'); S.dash = null; S.raw = null; S.dashBy = {}; S.listaStale = true; await D.loadDadus(); }
   }
   $('#kRez').onclick = () => { $('#rzTinan').value = $('#kTinan').value || new Date().getFullYear() - 1; $('#rzOut').innerHTML = ''; $('#rzGo').hidden = true; $('#dlgRez').showModal(); };
   $('#rzHaree').onclick = e => busy(e.target, () => rz(false)); $('#rzGo').onclick = e => busy(e.target, () => rz(true));
