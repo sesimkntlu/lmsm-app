@@ -7,9 +7,9 @@
     return l === 'en' ? 1 : l === 'pt' ? 2 : 0;
   }
   var T = {
-    h: ['Ba Utilizadór hotu (la presiza login):', 'For everyone (no login needed):', 'Para todos (sem login):'],
-    map: ['🗺️ Istória LMSM', '🗺️ LMSM history', '🗺️ História LMSM'],
-    quiz: ['🧠 Kuíz Siénsia & Mat.', '🧠 Science & Maths quiz', '🧠 Quiz Ciência & Mat.']
+    h: ['Ba Utilizadór hotu (la presiza login):', 'For everyone (no login needed):', 'Para todos (sem necessidade de login):'],
+    map: ['🗺️ Istória LMSM', '🗺️ LMSM history', '🗺️ História do LMSM'],
+    quiz: ['🧠 Kuíz Siénsia & Mat.', '🧠 Science & Math quiz', '🧠 Quiz de Ciência e Mat.']
   };
   var css = document.createElement('style');
   css.textContent = '#lmLinks{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#d9e1de)}' +
