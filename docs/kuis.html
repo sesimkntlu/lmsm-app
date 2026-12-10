@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="tet" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kuis Siénsia no Matemátika – LMSM</title>
+<meta name="description" content="Kuis LMSM: Siénsia no Matemátika ba Ensinu Báziku no Sekundáriu, iha Tetun, English no Português.">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#0b5d55">
+<link rel="manifest" href="manifest.webmanifest">
+<script src="js/aparensia.js?v=20261210q" defer></script>
+<script src="js/pwa.js?v=20261210p" defer></script>
+<style>
+  :root{--bg:#eef3f1;--card:#fff;--ink:#17201e;--muted:#56645f;--line:#d9e1de;--brand:#0b5d55;--brand-d:#07443e;--brand-2:#e3f1ee;--gold:#c99a2e;--gold-2:#fdf3dc;--good:#1f7a3d;--good-2:#e3f4e8;--bad:#b3261e;--bad-2:#fdeeee}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{position:sticky;top:0;z-index:10;background:var(--brand);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+  header .row{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:8px 14px}
+  header .ttl{flex:1;min-width:0} header .ttl b{display:block;font-size:17px;line-height:1.2} header .ttl span{font-size:12.5px;opacity:.9}
+  .hb{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:9px;padding:7px 10px;font:600 13.5px system-ui;cursor:pointer;text-decoration:none;white-space:nowrap}
+  select.hb option{color:#17201e}
+  main{max-width:720px;margin:0 auto;padding:14px 14px 90px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(11,93,85,.07)}
+  h1{font-size:22px;margin:0 0 4px;color:var(--brand)} h2{font-size:18px;margin:0 0 10px;color:var(--brand)}
+  .muted{color:var(--muted);font-size:14px}
+  .grp{margin:14px 0 0} .grp > b{display:block;margin:0 0 6px}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .seg.two{grid-template-columns:repeat(2,1fr)}
+  .seg button{border:1.5px solid #9fc2b9;background:#fff;color:var(--brand);border-radius:12px;padding:12px 6px;font:700 15px system-ui;cursor:pointer;line-height:1.25}
+  .seg button small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+  .seg button.on{background:var(--brand);color:#fff;border-color:var(--brand)} .seg button.on small{color:#d8eee9}
+  .btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font:800 17px system-ui;cursor:pointer;background:var(--brand);color:#fff;box-shadow:0 4px 0 var(--brand-d);margin-top:16px;text-align:center;text-decoration:none}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--brand-d)}
+  .btn.ghost{background:#fff;color:var(--brand);border:1.5px solid #9fc2b9;box-shadow:0 4px 0 #b7d1cb}
+  .btn.gold{background:var(--gold);box-shadow:0 4px 0 #8a6a1d}
+  button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .best{margin-top:12px;padding:10px 12px;background:var(--gold-2);border:1px solid #ecd39b;border-radius:12px;font-size:14.5px}
+  .top{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--brand)}
+  .top .sp{flex:1}
+  .pill{background:var(--brand-2);border-radius:999px;padding:3px 10px;font-size:14px}
+  .pill.fire{background:#ffe7d1;color:#a24a00}
+  .tbar{height:8px;background:#dbe7e4;border-radius:9px;overflow:hidden;margin:10px 0 14px}
+  .tbar span{display:block;height:100%;background:linear-gradient(90deg,var(--good),var(--gold));transition:width .25s linear}
+  .tbar.low span{background:var(--bad)}
+  .qtx{font-size:20px;font-weight:700;margin:0 0 14px;line-height:1.35}
+  .qtx .tag{display:inline-block;font-size:12.5px;font-weight:700;color:var(--muted);background:#f1f5f4;border-radius:999px;padding:2px 9px;margin:0 0 6px}
+  .opts{display:grid;gap:10px}
+  .opt{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;font:600 17px system-ui;cursor:pointer;color:var(--ink);transition:transform .08s,border-color .15s}
+  .opt:hover{border-color:#9fc2b9}
+  .opt:active{transform:scale(.98)}
+  .opt i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--brand-2);color:var(--brand);display:flex;align-items:center;justify-content:center;font:800 14px system-ui;font-style:normal}
+  .opt.ok{border-color:var(--good);background:var(--good-2)} .opt.ok i{background:var(--good);color:#fff}
+  .opt.no{border-color:var(--bad);background:var(--bad-2)} .opt.no i{background:var(--bad);color:#fff}
+  .opt[disabled]{cursor:default}
+  .fb{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:15.5px;animation:pop .25s ease}
+  .fb.ok{background:var(--good-2);color:#14532a} .fb.no{background:var(--bad-2);color:#7a1a14}
+  @keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+  .shake{animation:sh .35s}
+  @keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+  .res{text-align:center}
+  .res .stars{font-size:44px;letter-spacing:4px;margin:6px 0}
+  .res .score{font-size:46px;font-weight:900;color:var(--brand);line-height:1}
+  .res .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+  .res .grid div{background:linear-gradient(180deg,#f4fbf9,#dbeee9);border:1px solid #cbe1db;border-radius:12px;padding:10px 4px}
+  .res .grid b{display:block;font-size:22px;color:var(--brand)}
+  .rev{text-align:left;margin-top:12px}
+  .rev li{margin:0 0 10px} .rev .a{color:var(--good);font-weight:700}
+  #conf{position:fixed;inset:0;pointer-events:none;z-index:50}
+  .snd{background:none;border:0;font-size:20px;cursor:pointer;padding:2px 4px}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="row">
+  <a class="hb" href="./" id="back">← App</a>
+  <div class="ttl"><b id="tTitle"></b><span>LMSM · SESIM</span></div>
+  <select class="hb" id="lang" aria-label="Lian / Language / Língua"><option value="tet">Tetun</option><option value="en">English</option><option value="pt">Português</option></select>
+</div></header>
+<main id="app" aria-live="polite"></main>
+<canvas id="conf" aria-hidden="true"></canvas>
+
+<script>
+(function () {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let LANG = 'tet';
+  try { LANG = localStorage.getItem('lmsm_lang') || 'tet'; } catch (e) { }
+  const LI = () => LANG === 'en' ? 1 : LANG === 'pt' ? 2 : 0;
+  const L = a => Array.isArray(a) ? (a[LI()] || a[0]) : a;
+  const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+  const sup = n => String(n).split('').map(c => SUP[c] || c).join('');
+  const pn = n => n < 0 ? '(' + n + ')' : String(n);   // númeru negativu iha parénteze
+  const fmt = n => { const s = (Math.round(n * 100) / 100).toString(); return LANG === 'en' ? s : s.replace('.', ','); };
+
+  const TX = {
+    title: ['Kuis Siénsia & Matemátika', 'Science & Maths Quiz', 'Quiz de Ciência e Matemática'],
+    hi: ['🧠 Koko ita-nia matenek!', '🧠 Test your knowledge!', '🧠 Teste os seus conhecimentos!'],
+    intro: ['Pergunta 10, kada ida segundu 20. Responde lalais hetan pontu bónus; responde loos ba dala barak hamutuk hetan 🔥.',
+      '10 questions, 20 seconds each. Answer fast for bonus points; answer correctly in a row to build a 🔥 streak.',
+      '10 perguntas, 20 segundos cada. Responda depressa para ganhar bónus; acerte seguidas para fazer uma sequência 🔥.'],
+    subj: ['Matéria', 'Subject', 'Disciplina'],
+    mat: ['🔢 Matemátika', '🔢 Maths', '🔢 Matemática'], sie: ['🔬 Siénsia', '🔬 Science', '🔬 Ciência'], mix: ['🎲 Mistura', '🎲 Mixed', '🎲 Misto'],
+    lvl: ['Nivel', 'Level', 'Nível'],
+    bas: ['Ensinu Báziku', 'Basic education', 'Ensino Básico'], basS: ['Siklu 2–3', 'Cycles 2–3', '2.º–3.º ciclo'],
+    sek: ['Ensinu Sekundáriu', 'Secondary', 'Ensino Secundário'], sekS: ['Klase 10–12', 'Grades 10–12', '10.º–12.º ano'],
+    start: ['▶️ Hahú', '▶️ Start', '▶️ Começar'],
+    best: ['🏆 Ita-nia pontu di\'ak liu iha ne\'e:', '🏆 Your best score here:', '🏆 A sua melhor pontuação aqui:'],
+    none: ['seidauk iha', 'none yet', 'ainda não há'],
+    q: ['Pergunta', 'Question', 'Pergunta'], pts: ['pontu', 'points', 'pontos'],
+    ok: ['✅ Loos!', '✅ Correct!', '✅ Certo!'], no: ['❌ La loos.', '❌ Not quite.', '❌ Errado.'],
+    late: ['⏰ Tempu remata!', '⏰ Time is up!', '⏰ O tempo acabou!'],
+    ans: ['Resposta loos:', 'Correct answer:', 'Resposta certa:'],
+    next: ['Tuirmai ➜', 'Next ➜', 'Seguinte ➜'], fin: ['Haree rezultadu 🏁', 'See results 🏁', 'Ver resultados 🏁'],
+    done: ['Kuis remata!', 'Quiz complete!', 'Quiz terminado!'],
+    right: ['Loos', 'Correct', 'Certas'], streak: ['🔥 Loos tuituir', '🔥 Best streak', '🔥 Sequência'], time: ['⏱ Tempu', '⏱ Time', '⏱ Tempo'],
+    newBest: ['🎉 Rekordu foun!', '🎉 New personal best!', '🎉 Novo recorde!'],
+    again: ['🔁 Koko fali', '🔁 Play again', '🔁 Jogar outra vez'], menu: ['⚙️ Troka matéria ka nivel', '⚙️ Change subject or level', '⚙️ Mudar disciplina ou nível'],
+    review: ['📖 Haree fali pergunta ne\'ebé sala', '📖 Review your mistakes', '📖 Rever os erros'],
+    hist: ['🗺️ Istória LMSM iha mapa', '🗺️ LMSM history map', '🗺️ História do LMSM no mapa'],
+    msg: [['Kontinua estuda – ita bele!', 'Keep practising – you can do it!', 'Continue a praticar – consegue!'],
+      ['Di\'ak! Koko fali atu hetan liu tan.', 'Good! Try again to score higher.', 'Bom! Tente outra vez para melhorar.'],
+      ['Furak! Ita hatene barak.', 'Great! You know a lot.', 'Ótimo! Sabe muito.'],
+      ['Ekselente! Ita mak sientista!', 'Excellent! You are a real scientist!', 'Excelente! É um verdadeiro cientista!']],
+    snd: ['Son', 'Sound', 'Som']
+  };
+  const T = k => L(TX[k]);
+
+  // ───── Pergunta Siénsia (lv: b = báziku, s = sekundáriu). o[0] mak resposta loos (sei baralha). ─────
+  const SCI = [
+    { lv: 'b', q: ['Planeta ida-ne\'ebé mak besik liu ba loro-matan?', 'Which planet is closest to the Sun?', 'Qual é o planeta mais próximo do Sol?'],
+      o: [['Merkúriu', 'Mercury', 'Mercúrio'], ['Vénus', 'Venus', 'Vénus'], ['Marte', 'Mars', 'Marte'], ['Terra', 'Earth', 'Terra']],
+      x: ['Merkúriu mak planeta primeiru husi loro-matan.', 'Mercury is the first planet from the Sun.', 'Mercúrio é o primeiro planeta a contar do Sol.'] },
+    { lv: 'b', q: ['Bee nakonu (fervura) iha temperatura hira, iha nivel tasi?', 'At what temperature does water boil at sea level?', 'A que temperatura ferve a água ao nível do mar?'],
+      o: ['100 °C', '50 °C', '0 °C', '212 °C'],
+      x: ['Bee nakonu iha 100 °C no sai jelu iha 0 °C.', 'Water boils at 100 °C and freezes at 0 °C.', 'A água ferve a 100 °C e congela a 0 °C.'] },
+    { lv: 'b', q: ['Ai-horis halo ai-han rasik liuhusi prosesu saida?', 'Plants make their own food through which process?', 'As plantas produzem o seu alimento através de que processo?'],
+      o: [['Fotosíntese', 'Photosynthesis', 'Fotossíntese'], ['Respirasaun', 'Respiration', 'Respiração'], ['Dijestaun', 'Digestion', 'Digestão'], ['Evaporasaun', 'Evaporation', 'Evaporação']],
+      x: ['Ho naroman loro-matan, bee no CO₂, ai-horis halo açúcar no fó sai oxijéniu.', 'Using sunlight, water and CO₂, plants make sugar and release oxygen.', 'Com luz solar, água e CO₂, as plantas produzem açúcar e libertam oxigénio.'] },
+    { lv: 'b', q: ['Gás ida-ne\'ebé mak ita-nia isin presiza atu moris, bainhira ita dada iis?', 'Which gas does our body need when we breathe in?', 'Que gás o nosso corpo precisa quando inspiramos?'],
+      o: [['Oxijéniu', 'Oxygen', 'Oxigénio'], ['Karbonu dióksidu', 'Carbon dioxide', 'Dióxido de carbono'], ['Nitrojéniu', 'Nitrogen', 'Azoto'], ['Idrojéniu', 'Hydrogen', 'Hidrogénio']],
+      x: ['Ita dada oxijéniu no husik sai karbonu dióksidu.', 'We breathe in oxygen and breathe out carbon dioxide.', 'Inspiramos oxigénio e expiramos dióxido de carbono.'] },
+    { lv: 'b', q: ['Órgaun ida-ne\'ebé mak pompa raan ba isin tomak?', 'Which organ pumps blood around the body?', 'Que órgão bombeia o sangue por todo o corpo?'],
+      o: [['Fuan', 'Heart', 'Coração'], ['Kakutak', 'Brain', 'Cérebro'], ['Aten', 'Liver', 'Fígado'], ['Pulmaun', 'Lungs', 'Pulmões']],
+      x: ['Fuan mak múskulu ne\'ebé pompa raan liuhusi veia no artéria.', 'The heart is a muscle that pumps blood through veins and arteries.', 'O coração é um músculo que bombeia o sangue pelas veias e artérias.'] },
+    { lv: 'b', q: ['Foho aas liu iha Timor-Leste mak...', 'The highest mountain in Timor-Leste is…', 'A montanha mais alta de Timor-Leste é…'],
+      o: [['Ramelau (Tatamailau)', 'Ramelau (Tatamailau)', 'Ramelau (Tatamailau)'], ['Matebian', 'Matebian', 'Matebian'], ['Kablaki', 'Kablaki', 'Cablac'], ['Mundo Perdido', 'Mundo Perdido', 'Mundo Perdido']],
+      x: ['Foho Ramelau iha Ainaro, aas besik metru 2 986.', 'Mount Ramelau, in Ainaro, is about 2,986 metres high.', 'O monte Ramelau, em Ainaro, tem cerca de 2 986 metros.'] },
+    { lv: 'b', q: ['Lafaek mak animál tipu saida?', 'What kind of animal is a crocodile?', 'Que tipo de animal é o crocodilo?'],
+      o: [['Réptil', 'Reptile', 'Réptil'], ['Mamíferu', 'Mammal', 'Mamífero'], ['Anfíbiu', 'Amphibian', 'Anfíbio'], ['Ikan', 'Fish', 'Peixe']],
+      x: ['Lafaek iha kulit ho kaskas no tolun ovu – nia mak réptil.', 'Crocodiles have scaly skin and lay eggs – they are reptiles.', 'O crocodilo tem escamas e põe ovos – é um réptil.'] },
+    { lv: 'b', q: ['Fórmula kímika bee nian mak...', 'The chemical formula of water is…', 'A fórmula química da água é…'],
+      o: ['H₂O', 'CO₂', 'O₂', 'NaCl'],
+      x: ['Bee nia molékula ida iha idrojéniu átomu 2 no oxijéniu átomu 1.', 'A water molecule has 2 hydrogen atoms and 1 oxygen atom.', 'Uma molécula de água tem 2 átomos de hidrogénio e 1 de oxigénio.'] },
+    { lv: 'b', q: ['Forsa saida mak dada sasán tun ba rai?', 'Which force pulls objects down to the ground?', 'Que força puxa os objetos para o chão?'],
+      o: [['Gravidade', 'Gravity', 'Gravidade'], ['Magnetismu', 'Magnetism', 'Magnetismo'], ['Friksaun', 'Friction', 'Atrito'], ['Eletrisidade', 'Electricity', 'Eletricidade']],
+      x: ['Gravidade rai nian dada buat hotu ba sentru rai.', 'Earth\'s gravity pulls everything towards its centre.', 'A gravidade da Terra puxa tudo para o seu centro.'] },
+    { lv: 'b', q: ['Rai (planeta Terra) halo volta ba loro-matan dala ida iha tempu hira?', 'How long does the Earth take to go once around the Sun?', 'Quanto tempo leva a Terra a dar uma volta ao Sol?'],
+      o: [['Tinan ida', 'One year', 'Um ano'], ['Loron ida', 'One day', 'Um dia'], ['Fulan ida', 'One month', 'Um mês'], ['Semana ida', 'One week', 'Uma semana']],
+      x: ['Volta ida ba loro-matan = tinan ida (besik loron 365). Rai fila an rasik dala ida = loron ida.', 'One orbit = one year (about 365 days). One spin on its axis = one day.', 'Uma volta ao Sol = um ano (cerca de 365 dias). Uma rotação = um dia.'] },
+    { lv: 'b', q: ['Parke Nasionál Nino Konis Santana iha munisípiu ida-ne\'ebé?', 'In which municipality is Nino Konis Santana National Park?', 'Em que município fica o Parque Nacional Nino Konis Santana?'],
+      o: ['Lautém', 'Baucau', 'Viqueque', 'Bobonaro'],
+      x: ['Parke ne\'e iha Lautém, fatin LMSM 2026 halo esplorasaun iha terrenu.', 'The park is in Lautém, where LMSM 2026 held its field exploration.', 'O parque fica em Lautém, onde o LMSM 2026 fez exploração de campo.'] },
+    { lv: 'b', q: ['Jelu (gelo) mak bee iha estadu saida?', 'Ice is water in which state?', 'O gelo é água em que estado?'],
+      o: [['Sólidu', 'Solid', 'Sólido'], ['Líkidu', 'Liquid', 'Líquido'], ['Gás', 'Gas', 'Gasoso'], ['Plazma', 'Plasma', 'Plasma']],
+      x: ['Bee iha estadu tolu: sólidu (jelu), líkidu (bee) no gás (vapór).', 'Water has three states: solid (ice), liquid (water) and gas (vapour).', 'A água tem três estados: sólido (gelo), líquido e gasoso (vapor).'] },
+
+    { lv: 's', q: ['Partíkula ida-ne\'ebé iha karga negativu iha átomu?', 'Which particle in an atom has a negative charge?', 'Que partícula do átomo tem carga negativa?'],
+      o: [['Eletraun', 'Electron', 'Eletrão'], ['Protaun', 'Proton', 'Protão'], ['Neutraun', 'Neutron', 'Neutrão'], ['Núkleu', 'Nucleus', 'Núcleo']],
+      x: ['Eletraun (−) la\'o haleu núkleu; protaun (+) no neutraun (0) iha núkleu laran.', 'Electrons (−) move around the nucleus; protons (+) and neutrons (0) are inside it.', 'Os eletrões (−) giram à volta do núcleo; protões (+) e neutrões (0) estão no núcleo.'] },
+    { lv: 's', q: ['Unidade SI ba forsa mak...', 'The SI unit of force is the…', 'A unidade SI de força é o…'],
+      o: ['Newton (N)', 'Joule (J)', 'Watt (W)', 'Pascal (Pa)'],
+      x: ['1 N = 1 kg·m/s². Joule ba enerjia, Watt ba poténsia, Pascal ba presaun.', '1 N = 1 kg·m/s². Joule is energy, watt is power, pascal is pressure.', '1 N = 1 kg·m/s². Joule é energia, watt é potência, pascal é pressão.'] },
+    { lv: 's', q: ['Solusaun ida ho pH 7 mak...', 'A solution with pH 7 is…', 'Uma solução com pH 7 é…'],
+      o: [['Neutru', 'Neutral', 'Neutra'], ['Ásidu', 'Acidic', 'Ácida'], ['Báziku (alkalinu)', 'Basic (alkaline)', 'Básica (alcalina)'], ['Saturadu', 'Saturated', 'Saturada']],
+      x: ['pH < 7 ásidu, pH = 7 neutru (bee moos), pH > 7 báziku.', 'pH < 7 is acidic, pH = 7 is neutral (pure water), pH > 7 is basic.', 'pH < 7 é ácido, pH = 7 é neutro (água pura), pH > 7 é básico.'] },
+    { lv: 's', q: ['Velosidade naroman (luz) iha vákuu besik...', 'The speed of light in a vacuum is about…', 'A velocidade da luz no vácuo é cerca de…'],
+      o: ['300 000 km/s', '30 000 km/s', '3 000 km/s', '300 km/s'],
+      x: ['c ≈ 3 × 10⁸ m/s = 300 000 km/s.', 'c ≈ 3 × 10⁸ m/s = 300,000 km/s.', 'c ≈ 3 × 10⁸ m/s = 300 000 km/s.'] },
+    { lv: 's', q: ['Iha kélula, organela ida-ne\'ebé mak halo respirasaun selulár no prodús enerjia (ATP)?', 'Which organelle carries out cellular respiration and produces energy (ATP)?', 'Que organelo realiza a respiração celular e produz energia (ATP)?'],
+      o: [['Mitokóndria', 'Mitochondrion', 'Mitocôndria'], ['Ribosoma', 'Ribosome', 'Ribossoma'], ['Núkleu', 'Nucleus', 'Núcleo'], ['Parede selulár', 'Cell wall', 'Parede celular']],
+      x: ['Mitokóndria mak "sentrál enerjia" kélula nian.', 'Mitochondria are the "power stations" of the cell.', 'As mitocôndrias são as "centrais de energia" da célula.'] },
+    { lv: 's', q: ['Elementu kímiku ho símbolu "Fe" mak...', 'The chemical element with symbol "Fe" is…', 'O elemento químico com o símbolo "Fe" é o…'],
+      o: [['Besi (ferru)', 'Iron', 'Ferro'], ['Ouru', 'Gold', 'Ouro'], ['Prata', 'Silver', 'Prata'], ['Kobre', 'Copper', 'Cobre']],
+      x: ['Fe husi latin "ferrum". Ouru = Au, prata = Ag, kobre = Cu.', 'Fe comes from Latin "ferrum". Gold = Au, silver = Ag, copper = Cu.', 'Fe vem do latim "ferrum". Ouro = Au, prata = Ag, cobre = Cu.'] },
+    { lv: 's', q: ['F = m × a mak lei Newton nian ida-ne\'ebé?', 'F = m × a is which of Newton\'s laws?', 'F = m × a é qual das leis de Newton?'],
+      o: [['Lei daruak', 'Second law', 'Segunda lei'], ['Lei dahuluk', 'First law', 'Primeira lei'], ['Lei datoluk', 'Third law', 'Terceira lei'], ['Lei gravitasaun', 'Law of gravitation', 'Lei da gravitação']],
+      x: ['Lei daruak: aselerasaun depende ba forsa no masa.', 'Second law: acceleration depends on force and mass.', 'Segunda lei: a aceleração depende da força e da massa.'] },
+    { lv: 's', q: ['Kamada atmosfera ida-ne\'ebé mak proteje ita husi raiu ultravioleta (UV)?', 'Which layer of the atmosphere protects us from ultraviolet (UV) rays?', 'Que camada da atmosfera nos protege dos raios ultravioleta (UV)?'],
+      o: [['Kamada ozónio', 'Ozone layer', 'Camada de ozono'], ['Ionosfera', 'Ionosphere', 'Ionosfera'], ['Troposfera', 'Troposphere', 'Troposfera'], ['Kamada nitrojéniu', 'Nitrogen layer', 'Camada de azoto']],
+      x: ['Ozónio (O₃) iha estratosfera absorve raiu UV barak.', 'Ozone (O₃) in the stratosphere absorbs most UV rays.', 'O ozono (O₃) na estratosfera absorve a maior parte dos raios UV.'] },
+    { lv: 's', q: ['Planeta boot liu iha sistema solar mak...', 'The largest planet in the solar system is…', 'O maior planeta do sistema solar é…'],
+      o: [['Júpiter', 'Jupiter', 'Júpiter'], ['Saturnu', 'Saturn', 'Saturno'], ['Neptunu', 'Neptune', 'Neptuno'], ['Terra', 'Earth', 'Terra']],
+      x: ['Júpiter boot liu planeta seluk hotu hamutuk.', 'Jupiter is more massive than all the other planets combined.', 'Júpiter tem mais massa do que todos os outros planetas juntos.'] },
+    { lv: 's', q: ['Tuir Lei Ohm (V = I × R), se I = 2 A no R = 5 Ω, V hamutuk hira?', 'By Ohm\'s law (V = I × R), if I = 2 A and R = 5 Ω, what is V?', 'Pela lei de Ohm (V = I × R), se I = 2 A e R = 5 Ω, quanto vale V?'],
+      o: ['10 V', '2,5 V', '7 V', '0,4 V'],
+      x: ['V = 2 × 5 = 10 V.', 'V = 2 × 5 = 10 V.', 'V = 2 × 5 = 10 V.'] },
+    { lv: 's', q: ['ADN (DNA) iha forma saida?', 'What shape does DNA have?', 'Que forma tem o ADN?'],
+      o: [['Elise dupla', 'Double helix', 'Dupla hélice'], ['Liña los', 'Straight line', 'Linha reta'], ['Esfera', 'Sphere', 'Esfera'], ['Kubu', 'Cube', 'Cubo']],
+      x: ['ADN mak kadeia rua ne\'ebé fila malu hanesan eskada espirál.', 'DNA is two strands twisted like a spiral ladder.', 'O ADN são duas cadeias enroladas como uma escada em espiral.'] },
+    { lv: 's', q: ['Gás estufa prinsipál husi sunu kombustível (mina-rai, karvaun) mak...', 'The main greenhouse gas from burning fuels (oil, coal) is…', 'O principal gás com efeito de estufa da queima de combustíveis é…'],
+      o: ['CO₂', 'O₂', 'N₂', 'H₂'],
+      x: ['Sunu kombustível fósil fó sai karbonu dióksidu (CO₂) barak.', 'Burning fossil fuels releases large amounts of carbon dioxide (CO₂).', 'A queima de combustíveis fósseis liberta muito dióxido de carbono (CO₂).'] }
+  ];
+
+  // ───── Pergunta Matemátika (kria foun kada dala) ─────
+  function near(ans, spread, isInt) {
+    const set = new Set([String(ans)]), out = [];
+    let guard = 0;
+    while (out.length < 3 && guard++ < 60) {
+      let d = R(1, spread) * (Math.random() < .5 ? -1 : 1), v = ans + d;
+      if (!isInt) v = Math.round((ans + d * (Math.random() < .5 ? .5 : 1)) * 100) / 100;
+      if (v < 0 && ans >= 0) continue;
+      if (!set.has(String(v))) { set.add(String(v)); out.push(v); }
+    }
+    return out;
+  }
+  const M = {
+    b: [
+      () => { const a = R(120, 899), b = R(105, 899); return { q: [`${a} + ${b} = ?`, `${a} + ${b} = ?`, `${a} + ${b} = ?`], a: a + b, s: 20, x: `${a} + ${b} = ${a + b}` }; },
+      () => { const a = R(400, 999), b = R(101, 399); return { q: [`${a} − ${b} = ?`, `${a} − ${b} = ?`, `${a} − ${b} = ?`], a: a - b, s: 20, x: `${a} − ${b} = ${a - b}` }; },
+      () => { const a = R(6, 12), b = R(6, 12); return { q: [`${a} × ${b} = ?`, `${a} × ${b} = ?`, `${a} × ${b} = ?`], a: a * b, s: 12, x: `${a} × ${b} = ${a * b}` }; },
+      () => { const b = R(3, 9), c = R(4, 12), a = b * c; return { q: [`${a} ÷ ${b} = ?`, `${a} ÷ ${b} = ?`, `${a} ÷ ${b} = ?`], a: c, s: 4, x: `${b} × ${c} = ${a}` }; },
+      () => { const d = pick([2, 4, 5, 10]), n = R(3, 20) * d; return { q: [`1/${d} husi ${n} mak hira?`, `What is 1/${d} of ${n}?`, `Quanto é 1/${d} de ${n}?`], a: n / d, s: 6, x: `${n} ÷ ${d} = ${n / d}` }; },
+      () => { const p = pick([10, 20, 25, 50]), n = R(2, 20) * 20; const a = n * p / 100; return { q: [`${p}% husi ${n} mak hira?`, `What is ${p}% of ${n}?`, `Quanto é ${p}% de ${n}?`], a, s: 10, x: `${n} × ${p} ÷ 100 = ${a}` }; },
+      () => { const c = R(4, 15), l = R(2, 10); return { q: [`Retángulu ida ho naruk ${c} cm no luan ${l} cm. Perímetru hira (cm)?`, `A rectangle is ${c} cm long and ${l} cm wide. What is its perimeter (cm)?`, `Um retângulo tem ${c} cm de comprimento e ${l} cm de largura. Qual é o perímetro (cm)?`], a: 2 * (c + l), s: 6, x: `2 × (${c} + ${l}) = ${2 * (c + l)}` }; },
+      () => { const c = R(4, 15), l = R(2, 10); return { q: [`Retángulu ida ho naruk ${c} m no luan ${l} m. Área hira (m²)?`, `A rectangle is ${c} m long and ${l} m wide. What is its area (m²)?`, `Um retângulo tem ${c} m por ${l} m. Qual é a área (m²)?`], a: c * l, s: 8, x: `${c} × ${l} = ${c * l}` }; },
+      () => { const a = R(2, 20), b = R(2, 9), c = R(2, 9); return { q: [`${a} + ${b} × ${c} = ?`, `${a} + ${b} × ${c} = ?`, `${a} + ${b} × ${c} = ?`], a: a + b * c, s: 8, x: `${b} × ${c} = ${b * c}; ${a} + ${b * c} = ${a + b * c}`, xt: ['Multiplika uluk, depois soma.', 'Multiply first, then add.', 'Primeiro multiplica, depois soma.'] }; },
+      () => { const n = R(4, 15); return { q: [`${n}² = ?`, `${n}² = ?`, `${n}² = ?`], a: n * n, s: 10, x: `${n} × ${n} = ${n * n}` }; },
+      () => { const a = R(10, 60), b = R(10, 60), c = 180 - a - b; return { q: [`Triángulu ida iha ângulu ${a}° no ${b}°. Ângulu datoluk hira?`, `A triangle has angles of ${a}° and ${b}°. What is the third angle?`, `Um triângulo tem ângulos de ${a}° e ${b}°. Quanto mede o terceiro?`], a: c, s: 10, u: '°', x: `180 − ${a} − ${b} = ${c}` }; }
+    ],
+    s: [
+      () => { const x = R(-9, 12), a = R(2, 9), b = R(-20, 20), c = a * x + b; const bs = b < 0 ? `− ${-b}` : `+ ${b}`; return { q: [`Rezolve: ${a}x ${bs} = ${c}. x = ?`, `Solve: ${a}x ${bs} = ${c}. x = ?`, `Resolva: ${a}x ${bs} = ${c}. x = ?`], a: x, s: 5, x: `${a}x = ${c} ${b < 0 ? '+ ' + (-b) : '− ' + b} = ${c - b} → x = ${x}` }; },
+      () => { const n = R(11, 30); return { q: [`√${n * n} = ?`, `√${n * n} = ?`, `√${n * n} = ?`], a: n, s: 4, x: `${n} × ${n} = ${n * n}` }; },
+      () => { const b = pick([2, 3, 5]), e = b === 2 ? R(5, 10) : b === 3 ? R(3, 6) : R(2, 4); const a = Math.pow(b, e); return { q: [`${b}${sup(e)} = ?`, `${b}${sup(e)} = ?`, `${b}${sup(e)} = ?`], a, s: Math.max(4, Math.round(a / 6)), x: `${b}${sup(e)} = ${a}` }; },
+      () => { const k = R(1, 6), t = pick([[3, 4, 5], [5, 12, 13], [8, 15, 17]]); const [p, q, h] = t.map(v => v * k); return { q: [`Triángulu retángulu ho katetu ${p} no ${q}. Ipotenuza hira?`, `A right triangle has legs ${p} and ${q}. What is the hypotenuse?`, `Um triângulo retângulo tem catetos ${p} e ${q}. Qual é a hipotenusa?`], a: h, s: 5, x: `√(${p}² + ${q}²) = √${p * p + q * q} = ${h}` }; },
+      () => { const p = R(1, 9) * 100, r = pick([10, 20, 25, 50]), up = Math.random() < .5; const a = up ? p + p * r / 100 : p - p * r / 100;
+        return { q: up ? [`Folin $${p} sa'e ${r}%. Folin foun hira?`, `A price of $${p} rises by ${r}%. What is the new price?`, `Um preço de $${p} sobe ${r}%. Qual é o novo preço?`]
+          : [`Folin $${p} tun ${r}%. Folin foun hira?`, `A price of $${p} falls by ${r}%. What is the new price?`, `Um preço de $${p} desce ${r}%. Qual é o novo preço?`], a, s: 40, pre: '$', x: `${p} ${up ? '+' : '−'} ${p * r / 100} = ${a}` }; },
+      () => { const a = R(2, 20), d = R(3, 12); const s = [a, a + d, a + 2 * d, a + 3 * d]; return { q: [`Sekuénsia: ${s.join(', ')}, ... Termu tuirmai mak?`, `Sequence: ${s.join(', ')}, … What is the next term?`, `Sequência: ${s.join(', ')}, … Qual é o termo seguinte?`], a: a + 4 * d, s: 5, x: `+${d} → ${a + 3 * d} + ${d} = ${a + 4 * d}` }; },
+      () => { const m = R(50, 90), v = [m - R(1, 15), m + R(1, 15)]; v.push(m * 4 - v[0] - v[1] - (m + R(-8, 8))); v.push(m * 4 - v[0] - v[1] - v[2]); return { q: [`Média husi ${v.join(', ')} mak hira?`, `What is the mean of ${v.join(', ')}?`, `Qual é a média de ${v.join(', ')}?`], a: m, s: 6, x: `(${v.join(' + ')}) ÷ 4 = ${m * 4} ÷ 4 = ${m}` }; },
+      () => { const a = R(1, 9), b = R(1, 9); return { q: [`(x + ${a})(x + ${b}) = x² + ?x + ${a * b}. Koefisiente x nian mak?`, `(x + ${a})(x + ${b}) = x² + ?x + ${a * b}. What is the coefficient of x?`, `(x + ${a})(x + ${b}) = x² + ?x + ${a * b}. Qual é o coeficiente de x?`], a: a + b, s: 5, x: `${a} + ${b} = ${a + b}` }; },
+      () => { const x1 = R(-5, 5), y1 = R(-5, 5), m = R(-4, 5) || 2, dx = R(1, 4); const x2 = x1 + dx, y2 = y1 + m * dx; return { q: [`Inklinasaun (m) liña ne'ebé liu pontu (${x1}, ${y1}) no (${x2}, ${y2}) mak?`, `What is the slope (m) of the line through (${x1}, ${y1}) and (${x2}, ${y2})?`, `Qual é o declive (m) da reta que passa por (${x1}, ${y1}) e (${x2}, ${y2})?`], a: m, s: 3, x: `(${y2} − ${pn(y1)}) ÷ (${x2} − ${pn(x1)}) = ${m * dx} ÷ ${dx} = ${m}` }; },
+      () => { const r = R(2, 10); return { q: [`Área sírkulu ho raiu ${r} cm, ho π ≈ 3,14 (cm²)?`, `Area of a circle with radius ${r} cm, using π ≈ 3.14 (cm²)?`, `Área de um círculo de raio ${r} cm, com π ≈ 3,14 (cm²)?`], a: Math.round(3.14 * r * r * 100) / 100, s: 9, dec: true, x: `3,14 × ${r}² = ${fmt(3.14 * r * r)}` }; }
+    ]
+  };
+  function mathQ(lv) {
+    const g = pick(M[lv])(), opts = [g.a].concat(near(g.a, g.s, !g.dec));
+    const show = v => (g.pre || '') + fmt(v) + (g.u || '');
+    return { kind: 'mat', q: g.q, o: opts.map(show), ok: show(g.a), x: g.xt ? [L(g.xt) + ' ' + g.x] : [g.x] };
+  }
+  function sciQ(it) { const o = it.o.map(L); return { kind: 'sie', q: it.q, o, ok: o[0], x: it.x }; }
+
+  // ───── Son (WebAudio, la presiza fail) ─────
+  let SND = true; try { SND = localStorage.getItem('lmsm_kuisSnd') !== '0'; } catch (e) { }
+  let ac = null;
+  function beep(f, d, type, when) {
+    if (!SND) return;
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + (when || 0);
+      o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.15, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d); } catch (e) { }
+  }
+  const sOk = () => { beep(660, .12); beep(880, .18, 'sine', .1); }, sNo = () => beep(180, .3, 'square'), sWin = () => [523, 659, 784, 1047].forEach((f, i) => beep(f, .2, 'triangle', i * .12));
+
+  // ───── Konfete ─────
+  function confetti() {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const c = $('#conf'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+    const cols = ['#0b5d55', '#c99a2e', '#1f7a3d', '#e3f1ee', '#b3261e', '#0a5ea8'];
+    const P = Array.from({ length: 140 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * .5, v: 2 + Math.random() * 4, w: 6 + Math.random() * 6, r: Math.random() * 6, s: (Math.random() - .5) * .2, c: pick(cols) }));
+    const t0 = performance.now();
+    (function f(t) { x.clearRect(0, 0, c.width, c.height); P.forEach(p => { p.y += p.v; p.x += Math.sin((t + p.r * 100) / 300); p.r += p.s; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.w / 4, p.w, p.w / 2); x.restore(); });
+      if (t - t0 < 3500) requestAnimationFrame(f); else x.clearRect(0, 0, c.width, c.height); })(t0);
+  }
+
+  // ───── Estadu jogu ─────
+  const N = 10, SEC = 20;
+  const G = { subj: 'mix', lv: 'b', qs: [], i: 0, score: 0, right: 0, streak: 0, bestStreak: 0, wrong: [], t0: 0, timer: null, left: SEC, locked: false };
+  try { const p = JSON.parse(localStorage.getItem('lmsm_kuisCfg') || 'null'); if (p) { G.subj = p.subj || G.subj; G.lv = p.lv || G.lv; } } catch (e) { }
+  const bestKey = () => 'lmsm_kuisBest_' + G.subj + '_' + G.lv;
+  const getBest = () => { try { return +localStorage.getItem(bestKey()) || 0; } catch (e) { return 0; } };
+
+  function build() {
+    const sci = shuffle(SCI.filter(s => s.lv === G.lv)), qs = [];
+    let si = 0;
+    const seen = new Set();
+    for (let k = 0; k < N; k++) {
+      const useSci = G.subj === 'sie' || (G.subj === 'mix' && k % 2 === 1);
+      if (useSci && si < sci.length) { qs.push(sciQ(sci[si++])); continue; }
+      let m, tries = 0;   // pergunta matemátika la repete iha ronda ida
+      do { m = mathQ(G.lv); } while (seen.has(m.q[0]) && ++tries < 30);
+      seen.add(m.q[0]); qs.push(m);
+    }
+    return shuffle(qs).map(q => Object.assign(q, { o: shuffle(q.o) }));
+  }
+
+  function menu() {
+    stopTimer(); G.scr = 'menu';
+    const best = getBest();
+    $('#app').innerHTML = `<section class="card">
+      <h1>${esc(T('hi'))}</h1><p class="muted" style="margin:0">${esc(T('intro'))}</p>
+      <div class="grp"><b>${esc(T('subj'))}</b><div class="seg" id="sSubj">
+        <button type="button" data-v="mat">${esc(T('mat'))}</button><button type="button" data-v="sie">${esc(T('sie'))}</button><button type="button" data-v="mix">${esc(T('mix'))}</button></div></div>
+      <div class="grp"><b>${esc(T('lvl'))}</b><div class="seg two" id="sLv">
+        <button type="button" data-v="b">${esc(T('bas'))}<small>${esc(T('basS'))}</small></button><button type="button" data-v="s">${esc(T('sek'))}<small>${esc(T('sekS'))}</small></button></div></div>
+      <div class="best">${esc(T('best'))} <b>${best ? best + ' ' + esc(T('pts')) : esc(T('none'))}</b></div>
+      <button class="btn" id="go" type="button">${esc(T('start'))}</button>
+      <a class="btn ghost" href="istoria.html">${esc(T('hist'))}</a>
+    </section>`;
+    const mark = () => {
+      $('#sSubj').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.v === G.subj); b.setAttribute('aria-pressed', b.dataset.v === G.subj); });
+      $('#sLv').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.v === G.lv); b.setAttribute('aria-pressed', b.dataset.v === G.lv); });
+    };
+    const saveCfg = () => { try { localStorage.setItem('lmsm_kuisCfg', JSON.stringify({ subj: G.subj, lv: G.lv })); } catch (e) { } };
+    $('#sSubj').querySelectorAll('button').forEach(b => b.onclick = () => { G.subj = b.dataset.v; saveCfg(); menu(); });
+    $('#sLv').querySelectorAll('button').forEach(b => b.onclick = () => { G.lv = b.dataset.v; saveCfg(); menu(); });
+    mark();
+    $('#go').onclick = start;
+  }
+
+  function start() {
+    Object.assign(G, { qs: build(), i: 0, score: 0, right: 0, streak: 0, bestStreak: 0, wrong: [], t0: Date.now() });
+    ask();
+  }
+  function stopTimer() { if (G.timer) { clearInterval(G.timer); G.timer = null; } }
+
+  function ask() {
+    G.scr = 'q';
+    const q = G.qs[G.i];
+    G.locked = false; G.left = SEC;
+    $('#app').innerHTML = `<section class="card" id="qc">
+      <div class="top"><span>${esc(T('q'))} ${G.i + 1}/${N}</span><span class="sp"></span>
+        ${G.streak >= 2 ? `<span class="pill fire">🔥 ${G.streak}</span>` : ''}<span class="pill">⭐ ${G.score}</span>
+        <button class="snd" id="snd" type="button" aria-label="${esc(T('snd'))}" title="${esc(T('snd'))}">${SND ? '🔊' : '🔇'}</button></div>
+      <div class="tbar" id="tb"><span id="tl" style="width:100%"></span></div>
+      <p class="qtx"><span class="tag">${q.kind === 'mat' ? esc(T('mat')) : esc(T('sie'))}</span><br>${esc(L(q.q))}</p>
+      <div class="opts">${q.o.map((o, k) => `<button class="opt" type="button" data-o="${esc(o)}"><i>${'ABCD'[k]}</i><span>${esc(o)}</span></button>`).join('')}</div>
+      <div id="fb"></div></section>`;
+    $('#snd').onclick = () => { SND = !SND; try { localStorage.setItem('lmsm_kuisSnd', SND ? '1' : '0'); } catch (e) { } $('#snd').textContent = SND ? '🔊' : '🔇'; };
+    document.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(b.dataset.o, b));
+    const t0 = Date.now();
+    stopTimer();
+    G.timer = setInterval(() => {
+      G.left = Math.max(0, SEC - (Date.now() - t0) / 1000);
+      const tl = $('#tl'); if (!tl) return stopTimer();
+      tl.style.width = (G.left / SEC * 100) + '%'; $('#tb').classList.toggle('low', G.left < 5);
+      if (G.left <= 0) answer(null, null);
+    }, 200);
+    const f = document.querySelector('.opt'); f && f.focus({ preventScroll: true });
+  }
+
+  function answer(val, btn) {
+    if (G.locked) return; G.locked = true; stopTimer();
+    const q = G.qs[G.i], ok = val === q.ok;
+    document.querySelectorAll('.opt').forEach(b => { b.disabled = true; if (b.dataset.o === q.ok) b.classList.add('ok'); });
+    if (ok) {
+      G.right++; G.streak++; G.bestStreak = Math.max(G.bestStreak, G.streak);
+      const pts = 10 + Math.round(G.left / 2) + (G.streak >= 3 ? 5 : 0); G.score += pts; sOk();
+      $('#fb').innerHTML = `<div class="fb ok"><b>${esc(T('ok'))}</b> +${pts} ${esc(T('pts'))}<br>${esc(L(q.x))}</div>`;
+    } else {
+      G.streak = 0; sNo(); if (btn) btn.classList.add('no');
+      $('#qc').classList.add('shake'); try { navigator.vibrate && navigator.vibrate(120); } catch (e) { }
+      G.wrong.push({ q: L(q.q), a: q.ok, x: L(q.x) });
+      $('#fb').innerHTML = `<div class="fb no"><b>${esc(val == null ? T('late') : T('no'))}</b> ${esc(T('ans'))} <b>${esc(q.ok)}</b><br>${esc(L(q.x))}</div>`;
+    }
+    const last = G.i === N - 1;
+    const nb = document.createElement('button'); nb.className = 'btn' + (last ? ' gold' : ''); nb.type = 'button'; nb.textContent = last ? T('fin') : T('next');
+    nb.onclick = () => { if (last) result(); else { G.i++; ask(); } };
+    $('#fb').appendChild(nb); nb.focus({ preventScroll: true });
+    nb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function result() {
+    G.scr = 'res';
+    const secs = Math.round((Date.now() - G.t0) / 1000), ratio = G.right / N;
+    const stars = ratio >= .9 ? 3 : ratio >= .7 ? 2 : ratio >= .4 ? 1 : 0;
+    const prev = getBest(), isBest = G.score > prev;
+    if (isBest) try { localStorage.setItem(bestKey(), String(G.score)); } catch (e) { }
+    $('#app').innerHTML = `<section class="card res">
+      <h1>${esc(T('done'))}</h1>
+      <div class="stars" aria-label="${stars}/3">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+      <div class="score">${G.score}</div><div class="muted">${esc(T('pts'))}</div>
+      ${isBest ? `<p style="font-weight:800;color:var(--gold);margin:8px 0 0">${esc(T('newBest'))}</p>` : ''}
+      <div class="grid"><div><b>${G.right}/${N}</b><span class="muted">${esc(T('right'))}</span></div>
+        <div><b>${G.bestStreak}</b><span class="muted">${esc(T('streak'))}</span></div>
+        <div><b>${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</b><span class="muted">${esc(T('time'))}</span></div></div>
+      <p style="font-weight:700">${esc(L(TX.msg[stars]))}</p>
+      <button class="btn" id="again" type="button">${esc(T('again'))}</button>
+      <button class="btn ghost" id="menu" type="button">${esc(T('menu'))}</button>
+      ${G.wrong.length ? `<details class="rev"><summary class="btn ghost" style="list-style:none">${esc(T('review'))} (${G.wrong.length})</summary><ol style="padding-left:20px;margin-top:12px">
+        ${G.wrong.map(w => `<li>${esc(w.q)}<br><span class="a">✓ ${esc(w.a)}</span><br><span class="muted">${esc(w.x)}</span></li>`).join('')}</ol></details>` : ''}
+    </section>`;
+    $('#again').onclick = start; $('#menu').onclick = menu;
+    if (stars >= 2 || isBest) { sWin(); confetti(); }
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('select,input,textarea')) return;
+    const k = '1234'.indexOf(e.key) > -1 ? +e.key - 1 : 'abcd'.indexOf(e.key.toLowerCase());
+    if (k > -1 && !G.locked) { const b = document.querySelectorAll('.opt')[k]; if (b) b.click(); }
+  });
+
+  function texts() { document.title = T('title') + ' – LMSM'; $('#tTitle').textContent = T('title'); }
+  $('#lang').value = LANG;
+  $('#lang').onchange = e => { LANG = e.target.value; try { localStorage.setItem('lmsm_lang', LANG); } catch (x) { } texts(); if (G.scr !== 'q') menu(); };
+  texts(); menu();
+})();
+</script>
+</body>
+</html>
