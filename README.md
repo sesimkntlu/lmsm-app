@@ -82,3 +82,16 @@ To update later: `git add .` → `git commit -m "…"` → `git push`.
 - Files that Sentru Dadus saves to Drive are **private**. "Komisaun" shares them with the Admin and OC accounts listed in the Juri tab, never through a public link.
 - Certificates can be made only by Admin. Use **🔒 Seguransa Drive** to confirm that no certificate or evaluation result is open to the public.
 - `config.js` holds only the Web App link. It is not a secret; the server checks every request.
+
+## 7. Phone app (PWA)
+
+The website can be installed on a phone or PC like an app: **📲 Instala** button (Android/Chrome), or **Share ▸ Add to Home Screen** (iPhone).
+
+| File | What it does |
+|---|---|
+| `docs/manifest.webmanifest` | App name, icons, colours, shortcuts (Sentru Dadus, Rejistu) |
+| `docs/sw.js` | Keeps a copy of the **public screens only**, so they open with a weak or no signal. LMSM data, logins and Drive files are never stored |
+| `docs/js/pwa.js` | Switches the above on and shows the install button (✕ hides it for 30 days) |
+
+Pages load from the internet first and fall back to the saved copy after 6 seconds or when offline. Data still needs internet.
+After a big change to `sw.js`, change `CACHE` (for example `lmsm-shell-v2`) so phones drop the old copy.
