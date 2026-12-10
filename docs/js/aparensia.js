@@ -35,7 +35,7 @@
   function lang() { try { var l = localStorage.getItem('lmsm_lang'); return l === 'en' ? 1 : l === 'pt' ? 2 : 0; } catch (e) { return 0; } }
   var T = {
     tab: ['Aparénsia', 'Display', 'Aparência'],
-    mode: ['Kór ekran', 'Screen colour', 'Cor do ecrã'],
+    mode: ['Ekrán nia Kór', 'Screen colour', 'Cor do ecrã'],
     day: ['☀️ Loron', '☀️ Light', '☀️ Claro'],
     night: ['🌙 Kalan', '🌙 Dark', '🌙 Escuro'],
     size: ['Tamañu letra', 'Text size', 'Tamanho do texto'],
