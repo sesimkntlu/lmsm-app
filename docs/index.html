@@ -10,9 +10,9 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="google" content="notranslate">
 <meta name="theme-color" content="#0b5d55">
-<script src="js/aparensia.js?v=20261210s" defer></script>
+<script src="js/aparensia.js?v=20261210u" defer></script>
 <script src="js/l3.js?v=20261210t" defer></script>
-<script src="js/login-links.js?v=20261210s" defer></script>
+<script src="js/login-links.js?v=20261210u" defer></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -184,17 +184,17 @@ const D={
   refresh:['Atualiza','Refresh','Atualizar'],
   refreshed:['Dadus atualiza ona','Data refreshed','Dados atualizados'],
   loginTitle:['Tama ba aplikasaun','Log in to the app','Entrar na aplicação'],
-  loginHelp:['Hakerek Ita-nia email no Kódigu Asesu ne\'ebé organizadór fó ba Ita.','Type your email and the access code the organizer gave you.','Escreva o seu email e o código de acesso que o organizador lhe deu.'],
+  loginHelp:['Hakerek Ita-nia email no Kódigu Asesu ne\'ebé organizadór fó ba Ita.','Enter your email and the access code the organizer gave you.','Introduza o seu email e o código de acesso que o organizador lhe deu.'],
   email:['Email','Email','Email'],
   code:['Kódigu Asesu','Access code','Código de acesso'],
   enter:['Tama','Log in','Entrar'],
   wait:['Hein…','Please wait…','Aguarde…'],
-  errNotReg:['Email ne\'e la rejistu ka la ativu. Kontaktu Admin.','This email is not registered or not active. Contact the organizer.','Este email não está registado ou ativo. Contacte o organizador.'],
-  errNoRole:['Email ne\'e seidauk iha dixiplina. Kontaktu Admin.','This email has no discipline yet. Contact the organizer.','Este email ainda não tem disciplina. Contacte o organizador.'],
+  errNotReg:['Email ne\'e la rejistu ka la ativu. Kontaktu Admin.','This email is not registered or is not active. Contact the Admin.','Este email não está registado ou não está ativo. Contacte o Admin.'],
+  errNoRole:['Email ne\'e seidauk iha dixiplina. Kontaktu Admin.','No discipline has been assigned to this email yet. Contact the Admin.','Este email ainda não tem uma disciplina atribuída. Contacte o Admin.'],
   errBad:['Kódigu la loos. Koko dala hira tan:','Wrong code. Tries left:','Código errado. Tentativas restantes:'],
-  errLocked:['🔒 Kódigu blokeia ona tanba koko sala dala 3. Kontaktu Admin hodi halo kódigu foun.','🔒 The code is locked after 3 wrong tries. Contact the organizer for a new code.','🔒 O código foi bloqueado após 3 tentativas erradas. Contacte o organizador para obter um novo código.'],
+  errLocked:['🔒 Kódigu blokeia ona tanba koko sala dala 3. Kontaktu Admin hodi halo kódigu foun.','🔒 The code has been locked after 3 incorrect attempts. Contact the Admin to get a new code.','🔒 O código foi bloqueado após 3 tentativas erradas. Contacte o Admin para obter um novo código.'],
   errEmpty:['Favór hakerek email no Kódigu Asesu.','Please type your email and access code.','Escreva o seu email e o código de acesso.'],
-  forgot:['Haluha kódigu? Kontaktu Admin.','Forgot your code? Contact the organizer.','Esqueceu o código? Contacte o organizador.'],
+  forgot:['Haluha kódigu? Kontaktu Admin.','Forgot your code? Contact the Admin.','Esqueceu-se do código? Contacte o Admin.'],
   sessionEnd:['Sesaun remata tanba Ita la uza aplikasaun durante tempu naruk. Resposta ne\'ebé Ita hakerek ona rai hela – tama fali atu kontinua.','Session ended because the app was not used for a while. Your answers are saved – log in again to continue.','A sessão terminou por inatividade. As suas respostas estão guardadas – entre de novo para continuar.'],
   loggedOut:['Ita sai ona. Obrigadu!','You are logged out. Thank you!','Saiu da aplicação. Obrigado!'],
   idleTxt:['Ita la uza aplikasaun ne\'e durante tempu naruk. Ita nia Resposta hotu asegura ona. Aplikasaun sei sai iha','You have been inactive. Your answers are saved. The app will log out in','Está inativo. As respostas estão guardadas. A aplicação vai sair em'],
@@ -2447,34 +2447,34 @@ table.pt tbody tr:hover td{background:#fff8e0}
   // ───── 1. Rejistu iha ekran login ─────
   // Testu hotu iha lian 3: [Tetun, English, Português] – tuir lian ne'ebé ema hili.
   const RJ = {
-    pend: ['⏳ Ita-nia pedidu asesu sei hein aprovasaun husi Admin. Bainhira aprova, Ita sei simu email ho Kódigu Asesu.', '⏳ Your access request is waiting for Admin approval. Once approved, you will receive an email with your access code.', '⏳ O seu pedido de acesso aguarda aprovação do Admin. Depois de aprovado, receberá um email com o código de acesso.'],
+    pend: ['⏳ Ita-nia pedidu asesu sei hein aprovasaun husi Admin. Bainhira aprova, Ita sei simu email ho Kódigu Asesu.', '⏳ Your access request is waiting for Admin approval. Once it is approved, you will receive an email with your access code.', '⏳ O seu pedido de acesso aguarda a aprovação do Admin. Após a aprovação, receberá um email com o código de acesso.'],
     rej: ['⛔ Pedidu asesu ba email ne\'e la aprova. Kontaktu Admin.', '⛔ The access request for this email was not approved. Contact the Admin.', '⛔ O pedido de acesso deste email não foi aprovado. Contacte o Admin.'],
     notReg: ['👉 Email ne\'e seidauk rejistu. Klik "Husu asesu (Rejistu)" iha okos.', '👉 This email is not registered yet. Tap "Request access (Registration)" below.', '👉 Este email ainda não está registado. Toque em "Pedir acesso (Registo)" abaixo.'],
     link: ['📝 La iha asesu? Husu asesu (Rejistu)', '📝 No access? Request access (Registration)', '📝 Sem acesso? Pedir acesso (Registo)'],
     title: ['📝 Husu asesu – LMSM', '📝 Request access – LMSM', '📝 Pedir acesso – LMSM'],
-    intro: ['Prienxe formuláriu. Admin sei verifika no aprova. Bainhira aprova, Ita sei simu <b>Kódigu Asesu</b> iha Ita nia email.', 'Fill in the form. The Admin will check and approve it. Once approved, you will receive your <b>access code</b> by email.', 'Preencha o formulário. O Admin vai verificar e aprovar. Depois de aprovado, receberá o <b>código de acesso</b> no seu email.'],
+    intro: ['Prienxe formuláriu. Admin sei verifika no aprova. Bainhira aprova, Ita sei simu <b>Kódigu Asesu</b> iha Ita nia email.', 'Fill in the form. The Admin will review and approve your request. Once it is approved, you will receive your <b>access code</b> by email.', 'Preencha o formulário. O Admin vai verificar e aprovar o seu pedido. Após a aprovação, receberá o <b>código de acesso</b> no seu email.'],
     email: ['Email (ne\'ebé Ita uza beibeik) *', 'Email (the one you use regularly) *', 'Email (o que usa habitualmente) *'],
     name: ['Naran Kompletu *', 'Full name *', 'Nome completo *'],
     prof: ['Profisaun *', 'Profession *', 'Profissão *'],
     profPh: ['ezemplu: Dosente, Profesór, Inspetór', 'example: Lecturer, Teacher, Inspector', 'exemplo: Docente, Professor, Inspetor'],
     inst: ['Instituisaun / Fatin serbisu *', 'Institution / Workplace *', 'Instituição / Local de trabalho *'],
     phone: ['Númeru Kontaktu (WhatsApp) *', 'Contact number (WhatsApp) *', 'Número de contacto (WhatsApp) *'],
-    role: ['Papél ne\'ebé Ita husu *', 'Role you are requesting *', 'Função que pede *'],
+    role: ['Papél ne\'ebé Ita husu *', 'Requested role *', 'Função pretendida *'],
     roleJ: ['Júri (avalia tópiku)', 'Jury (evaluates topics)', 'Júri (avalia tópicos)'],
-    roleO: ['Komisaun Organizadór (haree de\'it)', 'Organizing Committee (view only)', 'Comissão Organizadora (só visualizar)'],
+    roleO: ['Komisaun Organizadór (haree de\'it)', 'Organizing Committee (view only)', 'Comissão Organizadora (apenas visualização)'],
     disc: ['Dixiplina *', 'Discipline *', 'Disciplina *'],
-    grp: ['Parte ne\'ebé Ita avalia *', 'Part you will evaluate *', 'Parte que vai avaliar *'],
+    grp: ['Parte ne\'ebé Ita avalia *', 'Category you will evaluate *', 'Categoria que vai avaliar *'],
     esk: ['Eskola (Ensinu Báziku + Ensinu Sekundáriu)', 'School (Basic + Secondary education)', 'Escola (Ensino Básico + Ensino Secundário)'],
-    uni: ['Universitáriu', 'University', 'Universitário'],
-    why: ['Razaun / Se mak konvida Ita? *', 'Reason / Who invited you? *', 'Motivo / Quem o convidou? *'],
-    whyPh: ['ezemplu: Konvida husi Komisaun LMSM liu husi karta nú. ...', 'example: Invited by the LMSM Committee through letter no. ...', 'exemplo: Convidado pela Comissão LMSM através da carta n.º ...'],
+    uni: ['Universitáriu', 'University', 'Ensino Universitário'],
+    why: ['Razaun / Se mak konvida Ita? *', 'Reason / Who invited you? *', 'Motivo / Quem fez o convite? *'],
+    whyPh: ['ezemplu: Konvida husi Komisaun LMSM liu husi karta nú. ...', 'example: Invited by the LMSM Committee in letter no. ...', 'exemplo: Convite da Comissão LMSM através da carta n.º ...'],
     req: ['Prienxe informasaun hotu ho marka *.', 'Fill in all fields marked *.', 'Preencha todos os campos marcados com *.'],
     cancel: ['Kansela', 'Cancel', 'Cancelar'],
     send: ['📨 Haruka pedidu', '📨 Send request', '📨 Enviar pedido'],
     sending: ['Prosesa hela…', 'Sending…', 'A enviar…'],
     thanks: ['Obrigadu!', 'Thank you!', 'Obrigado!'],
     already: ['✅ Email ne\'e rejistu ona. Uza Kódigu Asesu ne\'ebé Ita simu iha email. Haluha kódigu? Kontaktu Admin.', '✅ This email is already registered. Use the access code you received by email. Forgot it? Contact the Admin.', '✅ Este email já está registado. Use o código de acesso que recebeu por email. Esqueceu-o? Contacte o Admin.'],
-    sent: ['✅ Pedidu haruka ona. Admin sei verifika. Bainhira aprova, Ita simu email ho Kódigu Asesu (haree mós folder Spam).', '✅ Request sent. The Admin will check it. Once approved, you will receive an email with your access code (also check the Spam folder).', '✅ Pedido enviado. O Admin vai verificar. Depois de aprovado, receberá um email com o código de acesso (veja também a pasta Spam).']
+    sent: ['✅ Pedidu haruka ona. Admin sei verifika. Bainhira aprova, Ita simu email ho Kódigu Asesu (haree mós folder Spam).', '✅ Request sent. The Admin will review it. Once it is approved, you will receive an email with your access code (please also check your Spam folder).', '✅ Pedido enviado. O Admin vai analisá-lo. Após a aprovação, receberá um email com o código de acesso (verifique também a pasta de Spam).']
   };
   const DISC_L = { 'Biolojia': ['Biolojia', 'Biology', 'Biologia'], 'Fízika': ['Fízika', 'Physics', 'Física'], 'Kímika': ['Kímika', 'Chemistry', 'Química'], 'Matemátika': ['Matemátika', 'Mathematics', 'Matemática'] };
   const li = () => (typeof LANG !== 'undefined' && LANG === 'en') ? 1 : (typeof LANG !== 'undefined' && LANG === 'pt') ? 2 : 0;
@@ -8672,7 +8672,7 @@ body.lmWide .pt td,body.lmWide .pt th{white-space:normal}
   </div>
   <div id="lmsmVer" style="margin-top:6px;font-size:12px"></div>
 </footer>
-<script src="js/versaun.js?v=20261210t"></script>
+<script src="js/versaun.js?v=20261210u"></script>
 <a id="lmsmDadusLink" href="dadus.html" style="display:none;position:fixed;left:12px;bottom:12px;z-index:9999;background:#0b5d55;color:#fff;padding:8px 12px;border-radius:20px;font:600 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)">📊 Sentru Dadus</a>
 <script>setInterval(function(){try{var r=(typeof S!=='undefined'&&S.boot&&S.boot.role)||'';document.getElementById('lmsmDadusLink').style.display=(r==='ADMIN'||r==='OC')?'block':'none';}catch(e){}},1500);</script>
 </body>

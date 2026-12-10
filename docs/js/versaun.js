@@ -3,7 +3,7 @@
   'use strict';
   var cur = null;
   function li() { try { var l = localStorage.getItem('lmsm_lang'); return l === 'en' ? 1 : l === 'pt' ? 2 : 0; } catch (e) { return 0; } }
-  var TX = { bar: ['🔄 Versaun foun website prontu ona', '🔄 A new version of the website is ready', '🔄 Há uma nova versão do website'],
+  var TX = { bar: ['🔄 Versaun foun website prontu ona', '🔄 A new version of the website is available', '🔄 Está disponível uma nova versão do website'],
     btn: ['Atualiza agora', 'Update now', 'Atualizar agora'], lbl: ['Versaun website: ', 'Website version: ', 'Versão do website: '] };
   function T(k) { return TX[k][li()] || TX[k][0]; }
   function get() { return fetch('version.txt?nc=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { return t.trim(); }).catch(function () { return ''; }); }
