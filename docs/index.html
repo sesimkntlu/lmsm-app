@@ -5227,6 +5227,7 @@ table.pt.pkT tr.pkG td{background:#E9EEDD!important;font-weight:700;color:#2B361
     pvPrep: ['Prepara file…', 'Preparing file…', 'A preparar…'],
     pvMissing: ['Karakter balu la iha iha font PDF, la tama iha file:', 'Some characters are not in the PDF font and were left out:', 'Alguns caracteres não existem na fonte PDF e foram omitidos:'],
     pvPrint: ['🖨 Imprime', '🖨 Print', '🖨 Imprimir'],
+    pvOcNo: ['🔒 Haree de\'it – download no imprime la permite ba Komisaun Organizadora.', '🔒 View only – downloading and printing are not allowed for the Organizing Committee.', '🔒 Só visualização – transferir e imprimir não é permitido para a Comissão Organizadora.'],
     pvPrinting: ['Prepara imprime…', 'Preparing to print…', 'A preparar impressão…'],
     pvNoPrint: ['Tipu file ne\'e la bele imprime direta – download uluk.', 'This file type cannot be printed directly – download it first.', 'Este tipo de ficheiro não pode ser impresso diretamente – transfira primeiro.'],
     pvMore: ['Hatudu liña # de\'it.', 'Showing # rows only.', 'Mostra só # linhas.']
@@ -5292,7 +5293,7 @@ table.pt.pkT tr.pkG td{background:#E9EEDD!important;font-weight:700;color:#2B361
   function grab(a) {
     const href = a.href, name = a.getAttribute('download') || 'dokumentu';
     fetch(href).then(r => r.blob()).then(async b => add({ name, mime: b.type, u8: new Uint8Array(await b.arrayBuffer()) }))
-      .catch(() => { a.dataset.pvOk = '1'; nativeClick.call(a); });       // la konsege kapta → download normál
+      .catch(() => { if (window.lmsmIsOC && window.lmsmIsOC()) return; a.dataset.pvOk = '1'; nativeClick.call(a); });       // la konsege kapta → download normál (OC: la permite)
   }
   HTMLAnchorElement.prototype.click = function () { if (wants(this)) { grab(this); return; } return nativeClick.apply(this, arguments); };
   document.addEventListener('click', e => {
@@ -5310,6 +5311,7 @@ table.pt.pkT tr.pkG td{background:#E9EEDD!important;font-weight:700;color:#2B361
   } catch (e) { console.warn('LMSM Preview: showFiles', e); }
 
   function realDownload(u8, mime, name) {
+    if (window.lmsmIsOC && window.lmsmIsOC()) { say(T('pvOcNo')); return; }   // OC: haree de'it
     const a = document.createElement('a');
     a.dataset.pvOk = '1'; a.href = URL.createObjectURL(new Blob([u8], { type: mime || 'application/octet-stream' })); a.download = name;
     document.body.appendChild(a); nativeClick.call(a);
@@ -5412,6 +5414,7 @@ table.pt.pkT tr.pkG td{background:#E9EEDD!important;font-weight:700;color:#2B361
     foot();
   }
   async function dlFile(i) {
+    if (window.lmsmIsOC && window.lmsmIsOC()) { say(T('pvOcNo')); return; }
     const f = PV.files[i]; if (!f) return;
     const btn = q('#pvDl'), old = btn.textContent; btn.disabled = true; btn.textContent = T('pvPrep');
     try {
@@ -5423,6 +5426,7 @@ table.pt.pkT tr.pkG td{background:#E9EEDD!important;font-weight:700;color:#2B361
   }
   /** 🖨 Imprime: PDF no imajen direta; Word → PDF (servidór, watermark hanesan) → imprime. */
   async function printCur() {
+    if (window.lmsmIsOC && window.lmsmIsOC()) { say(T('pvOcNo')); return; }
     const f = PV.files[PV.cur]; if (!f) return;
     const btn = q('#pvPr'), old = btn.textContent; btn.disabled = true; btn.textContent = T('pvPrinting');
     try {
@@ -8734,6 +8738,7 @@ body.lmWide .pt td,body.lmWide .pt th{white-space:normal}
   <div id="lmsmVer" style="margin-top:6px;font-size:12px"></div>
 </footer>
 <script src="js/versaun.js?v=20261210u"></script>
+<script src="js/oc-haree-deit.js?v=20261210a"></script>
 <a id="lmsmDadusLink" href="dadus.html" style="display:none;position:fixed;left:12px;bottom:12px;z-index:9999;background:#0b5d55;color:#fff;padding:8px 12px;border-radius:20px;font:600 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)">📊 Sentru Dadus</a>
 <script>setInterval(function(){try{var r=(typeof S!=='undefined'&&S.boot&&S.boot.role)||'';document.getElementById('lmsmDadusLink').style.display=(r==='ADMIN'||r==='OC')?'block':'none';}catch(e){}},1500);</script>
 </body>
