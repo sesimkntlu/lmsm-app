@@ -110,7 +110,7 @@
         ok++;
       } catch (e) { toast(f.name + ': ' + (e.message || e), true); }
     }
-    toast(ok + ' file upload ona ba "' + G.album.name + '" (privadu – Admin + OC).'); G.albums = null; await galLoad(true); await galOpen(G.album.id, 0);
+    toast(ok + ' file upload ona ba "' + G.album.name + '" (privadu – Admin + KO).'); G.albums = null; await galLoad(true); await galOpen(G.album.id, 0);
   }
   // Vídeo
   async function vidLoad(force) {
@@ -391,7 +391,7 @@
   async function vidDrive() {
     if (!V.blob) return;
     await busy($('#vDrive'), async () => { await upBig(V.blob, 'Video LMSM ' + jT() + ' (automátiku).' + V.ext, 'video', p => jStatus('Rai iha Drive… ' + Math.round(p * 100) + '%')); jStatus(''); G.vids = null;
-      toast('Vídeo rai ona iha Drive ▸ "Video LMSM" (privadu – Admin + OC).'); });
+      toast('Vídeo rai ona iha Drive ▸ "Video LMSM" (privadu – Admin + KO).'); });
   }
 
   // 6: lista tópiku / booklet (PDF)
