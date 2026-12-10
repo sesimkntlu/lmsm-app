@@ -7,7 +7,9 @@
   if (!secure) return;
 
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () { /* la iha problema: website la'o hanesan uluk */ });
+    navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' })
+      .then(function (reg) { reg.update().catch(function () { }); })   // kada loke: haree se iha versaun foun
+      .catch(function () { /* la iha problema: website la'o hanesan uluk */ });
   });
 
   var KEY = 'lmsm_pwaLaOs', DAYS = 30;

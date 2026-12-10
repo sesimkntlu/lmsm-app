@@ -3,14 +3,14 @@
  * Dadus LMSM, login no dokumentu (Apps Script / Google Drive) NUNKA rai iha ne'e –
  * pedidu hotu ba servidór la liu husi service worker ne'e. */
 'use strict';
-const CACHE = 'lmsm-shell-v2';
+const CACHE = 'lmsm-shell-v3';
 const PAGES = ['index.html', 'dadus.html', 'rejistu.html', 'istoria.html', 'kuis.html'];
 const PRECACHE = PAGES.concat([
   'manifest.webmanifest',
   'img/icon-192.png', 'img/icon-512.png', 'img/apple-touch-icon.png', 'img/favicon-32.png',
   'img/lmsm.png', 'img/moe.png', 'img/tlncu.png'
 ]);
-const NET_TIMEOUT_MS = 6000;   // internet fraku: hein to'o segundu 6, depois loke kópia ikus
+const NET_TIMEOUT_MS = 10000;  // internet fraku: hein to'o segundu 10, depois loke kópia ikus
 const BASE = new URL('./', self.location).pathname;   // ex. /lmsm-app/
 
 self.addEventListener('install', event => {
@@ -37,7 +37,8 @@ function okToStore(res) { return res && res.ok && res.type === 'basic'; }
 // Pájina: internet uluk (atu hetan versaun foun), kópia ikus bainhira internet la iha ka naruk liu
 async function page(event) {
   const req = event.request, key = pageKey(new URL(req.url)), cache = await caches.open(CACHE);
-  const net = fetch(req).then(res => {
+  // cache: 'no-cache' → browser sempre husu GitHub se pájina foun ona (la uza kópia HTTP tuan)
+  const net = fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => {
     if (okToStore(res)) cache.put(key, res.clone());
     return res;
   });
@@ -62,7 +63,8 @@ async function page(event) {
 async function asset(event) {
   const req = event.request, cache = await caches.open(CACHE);
   const cached = await cache.match(req);
-  const net = fetch(req).then(res => { if (okToStore(res)) cache.put(req, res.clone()); return res; });
+  const versioned = new URL(req.url).search !== '';
+  const net = fetch(req, versioned ? {} : { cache: 'no-cache' }).then(res => { if (okToStore(res)) cache.put(req, res.clone()); return res; });
   if (cached) { event.waitUntil(net.catch(() => null)); return cached; }
   return net;
 }
