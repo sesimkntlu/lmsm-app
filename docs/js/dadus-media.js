@@ -55,7 +55,7 @@
     $('#gGrid').innerHTML = G.data.items.map(f => '<figure class="ph' + (G.sel.has(f.id) ? ' on' : '') + '" data-id="' + esc(f.id) + '">' +
       (f.thumb ? '<img src="' + esc(f.thumb) + '" alt="' + esc(f.name) + '" loading="lazy">' : '<span class="noimg">🖼</span>') +
       '<label class="pk"><input type="checkbox"' + (G.sel.has(f.id) ? ' checked' : '') + '> Hili</label>' +
-      (D.isAdmin() && G.album && G.album.up ? '<button class="del" title="Hasai foto">✖</button>' : '') + '</figure>').join('') || '<p class="muted">Album mamuk. Klik "⬆ Upload".</p>';
+      (D.isAdmin() && G.album && G.album.up ? '<button class="del" title="Hasai foto" aria-label="Hasai foto">✖</button>' : '') + '</figure>').join('') || '<p class="muted">Album mamuk. Klik "⬆ Upload".</p>';
     $('#gPg').innerHTML = G.data.pages > 1 ? Array.from({ length: G.data.pages }, (_, i) => '<button data-p="' + i + '"' + (i === G.data.page ? ' class="on"' : '') + '>' + (i + 1) + '</button>').join('') : '';
     $$('#gPg button').forEach(b => b.onclick = () => busy(null, () => galOpen(G.album.id, +b.dataset.p)));
     $$('#gGrid .ph').forEach(fg => {
@@ -119,7 +119,7 @@
     $('#gVidAdm').hidden = !D.isAdmin();
     $('#gVidL').innerHTML = V.length ? V.map(v => '<div class="vid" data-id="' + esc(v.id) + '">' +
       (v.thumb ? '<img src="' + esc(v.thumb) + '" alt="">' : '<span class="noimg">🎬</span>') + '<b>' + esc(v.name) + '</b><small>' + (v.kind === 'yt' ? 'YouTube' : (v.mb || 0) + ' MB · Drive (privadu)') + '</small>' +
-      '<div><button class="vplay">▶ Haree</button>' + (D.isAdmin() ? ' <button class="vdel danger">✖</button>' : '') + '</div></div>').join('') : '<p class="muted">Seidauk iha vídeo.</p>';
+      '<div><button class="vplay">▶ Haree</button>' + (D.isAdmin() ? ' <button class="vdel danger" title="Hasai vídeo" aria-label="Hasai vídeo">✖</button>' : '') + '</div></div>').join('') : '<p class="muted">Seidauk iha vídeo.</p>';
     $$('#gVidL .vid').forEach(el => { const v = V.find(x => x.id === el.dataset.id);
       el.querySelector('.vplay').onclick = () => { $('#vfFrame').src = v.src; $('#vfCap').textContent = v.name; $('#dlgVid').showModal(); };
       const d = el.querySelector('.vdel'); if (d) d.onclick = () => { if (confirm('Hasai vídeo "' + v.name + '"?')) busy(null, async () => { G.vids = await api('vidHamoos', v.id); vidLoad(); }); };

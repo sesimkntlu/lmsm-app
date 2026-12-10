@@ -8,7 +8,7 @@
 <link rel="icon" href="img/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="theme-color" content="#0b5d55">
-<link rel="stylesheet" href="css/dadus.css?v=20261210h">
+<link rel="stylesheet" href="css/dadus.css?v=20261210i">
 <!-- Velosidade: script hotu "defer" (pájina hatudu kedas, script roda tuir orden bainhira pájina prontu).
      Biblioteka esporta (CSV, imajen, PowerPoint, Word, PDF, Excel) "async": karrega iha kotuk, la hein. -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
@@ -26,8 +26,8 @@
   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button onclick="this.closest('dialog').close()">Taka</button><button id="rzHaree">👁 Haree uluk</button><button id="rzGo" class="pri" hidden>✔ Aplika</button></div></dialog>
 <dialog id="dlgDup" class="dlg"><h3>🧹 Projetu duplikadu</h3><div id="dupBody" class="dupBody"></div>
   <div class="nav" style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button onclick="this.closest('dialog').close()">Taka</button><button id="dupGo" class="danger">🗑 Hamoos ne'ebé marka</button></div></dialog>
-<script src="config.js?v=20261210h" defer></script>
-<script src="js/bridge.js?v=20261210h" defer></script>
+<script src="config.js?v=20261210i" defer></script>
+<script src="js/bridge.js?v=20261210i" defer></script>
 </head>
 <body>
 <header class="top">
@@ -93,7 +93,7 @@
       <div class="card ana"><h3>📝 Análize dadus automátiku</h3><small class="hint" id="dAnaSub"></small><div id="dAna"></div></div>
       <div class="card ana"><h3>💡 Rekomendasaun</h3><small class="hint">Kalkula husi dadus filtru agora</small><div id="dRec"></div></div>
     </div>
-    <div class="card"><div class="bar"><h3>🔎 Lista projetu (tuir filtru)</h3><input id="dLBusk" placeholder="🔎 Buka títulu, eskola…"><span class="muted" id="dLInfo"></span><span class="sp"></span><button id="dLXls" class="pri">⬇ Excel</button></div><div id="dList" class="tblwrap"></div></div>
+    <div class="card"><div class="bar"><h3>🔎 Lista projetu (tuir filtru)</h3><input id="dLBusk" aria-label="Buka projetu" placeholder="🔎 Buka títulu, eskola…"><span class="muted" id="dLInfo"></span><span class="sp"></span><button id="dLXls" class="pri">⬇ Excel</button></div><div id="dList" class="tblwrap"></div></div>
     <div class="card"><div class="bar"><h3>Edisaun LMSM hotu</h3><input id="dBusk" placeholder="🔎 Filtra (tinan, fatin, tema…)"><label class="verbox"><input type="checkbox" id="dVazio"> Hatudu tinan laiha dadus</label><span class="muted">Klik títulu kolúna atu hatama tuir orden · klik liña atu filtra tinan</span></div><div id="dIst" class="tblwrap"></div></div>
   </section>
 
@@ -101,7 +101,7 @@
   <section id="v-lis" hidden>
     <div class="bar"><h2>👥 Lista Partisipante</h2>
       <label>Tinan <select id="lsTinan"></select></label>
-      <input id="lsBusk" placeholder="🔎 Buka naran, eskola, títulu…">
+      <input id="lsBusk" aria-label="Buka iha lista" placeholder="🔎 Buka naran, eskola, títulu…">
       <span class="sp"></span>
       <button id="lsFoun" class="pri" data-admin>＋ Aumenta</button>
       <button id="lsSink" data-admin title="Foti lista husi aplikasaun LMSM (formuláriu rejistu)">⟳ Foti husi aplikasaun</button>
@@ -118,7 +118,7 @@
     <div class="bar"><h2>Dadus</h2>
       <label>Kolesaun <select id="kCol"></select></label>
       <label>Tinan <select id="kTinan"><option value="">Hotu</option></select></label>
-      <input id="kBusk" placeholder="🔎 Buka…">
+      <input id="kBusk" aria-label="Buka dadus" placeholder="🔎 Buka…">
       <label class="verbox" id="kVerBox"><input type="checkbox" id="kVer"> ⚠ Atu prienxe de'it <b id="kVerN"></b></label>
       <span class="sp"></span>
       <button id="kFoun" class="pri" data-admin>＋ Aumenta</button>
@@ -177,7 +177,7 @@
     <div class="bar"><h2>Galeria</h2>
       <span class="seg" id="gTabs"><button data-t="foto" class="on">📷 Foto</button><button data-t="vid">🎬 Vídeo</button></span>
       <label>Tinan <select id="gTinan"><option value="">Hotu</option></select></label>
-      <button id="gRef">↻</button><button id="gNovu" class="pri">＋ Album foun</button>
+      <button id="gRef" aria-label="Atualiza" title="Atualiza">↻</button><button id="gNovu" class="pri">＋ Album foun</button>
       <button id="gUp" class="pri" hidden>⬆ Upload foto / vídeo</button><input type="file" id="gFile" accept="image/*,video/*" multiple hidden>
       <span class="sp"></span><span class="muted" id="gSel"></span> <button id="gSelClr" title="Hamoos hili">✖ Hili</button></div>
     <p class="muted">Foto no vídeo rai iha Google Drive ▸ LMSM ▸ "Galeria LMSM" – <b>privadu</b>, Admin no Komisaun Organizadora de'it mak bele haree. Album ida ba kada eventu / atividade (ex. "LMSM 2026 – Ekspozisaun"). Hili foto (☑) atu uza iha aprezentasaun no vídeo automátiku.</p>
@@ -281,14 +281,14 @@
 <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js" async></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" async></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" async></script>
-<script src="js/analiza.js?v=20261210h" defer></script>
-<script src="js/eksporta.js?v=20261210h" defer></script>
-<script src="js/grafiku3d.js?v=20261210h" defer></script>
-<script src="js/dadus.js?v=20261210h" defer></script>
-<script src="js/dadus-media.js?v=20261210h" defer></script>
-<script src="js/aprezenta.js?v=20261210h" defer></script>
-<script src="js/rejistu-admin.js?v=20261210h" defer></script>
-<script src="js/dadus-lista.js?v=20261210h" defer></script>
-<script src="js/versaun.js?v=20261210h" defer></script>
+<script src="js/analiza.js?v=20261210i" defer></script>
+<script src="js/eksporta.js?v=20261210i" defer></script>
+<script src="js/grafiku3d.js?v=20261210i" defer></script>
+<script src="js/dadus.js?v=20261210i" defer></script>
+<script src="js/dadus-media.js?v=20261210i" defer></script>
+<script src="js/aprezenta.js?v=20261210i" defer></script>
+<script src="js/rejistu-admin.js?v=20261210i" defer></script>
+<script src="js/dadus-lista.js?v=20261210i" defer></script>
+<script src="js/versaun.js?v=20261210i" defer></script>
 </body>
 </html>
