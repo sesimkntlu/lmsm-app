@@ -81,7 +81,7 @@
     const data = await build(t, lang === 'en' ? 'en' : 'tet');
     const el = document.createElement('div'); el.className = 'ap-wrap';
     el.innerHTML = `<div class="ap-stage"><div class="ap-slide"></div></div><div class="ap-prog"><i></i></div>
-      <div class="ap-ctl"><button class="ap-prev" title="←">◀</button><span class="ap-n"></span><button class="ap-next" title="→">▶</button><button class="ap-fs" title="F">⛶</button><button class="ap-x" title="Esc">✖</button></div>`;
+      <div class="ap-ctl"><button class="ap-prev" title="←" aria-label="Slide anterior">◀</button><span class="ap-n"></span><button class="ap-next" title="→" aria-label="Slide tuir mai">▶</button><button class="ap-fs" title="F" aria-label="Ekran tomak">⛶</button><button class="ap-x" title="Esc" aria-label="Taka">✖</button></div>`;
     document.body.appendChild(el); document.body.style.overflow = 'hidden';
     st = { el, slides: data.slides, i: 0, charts: [] };
     el.querySelector('.ap-prev').onclick = e => { e.stopPropagation(); go(st.i - 1); }; el.querySelector('.ap-next').onclick = e => { e.stopPropagation(); go(st.i + 1); };
