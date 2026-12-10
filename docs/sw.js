@@ -3,10 +3,11 @@
  * Dadus LMSM, login no dokumentu (Apps Script / Google Drive) NUNKA rai iha ne'e –
  * pedidu hotu ba servidór la liu husi service worker ne'e. */
 'use strict';
-const CACHE = 'lmsm-shell-v4';
+const CACHE = 'lmsm-shell-v5';
 const PAGES = ['index.html', 'dadus.html', 'rejistu.html', 'istoria.html', 'kuis.html'];
 const PRECACHE = PAGES.concat([
   'manifest.webmanifest',
+  'dadus.webmanifest',
   'img/icon-192.png', 'img/icon-512.png', 'img/apple-touch-icon.png', 'img/favicon-32.png',
   'img/lmsm.png', 'img/moe.png', 'img/tlncu.png'
 ]);
