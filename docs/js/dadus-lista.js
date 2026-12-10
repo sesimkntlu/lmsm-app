@@ -30,7 +30,7 @@
   }
   window.LMSM_L = { rows };
 
-  const CATS = [['', 'Lista hotu', '📋'], ['manan', "Manán Na'in", '🏆'], ['Kanorin', 'Kanorin hotu', '🎓'], ['Manorin', 'Manorin Akompañante', '👩‍🏫'], ['OC', 'OC', '🗂️'],
+  const CATS = [['', 'Lista hotu', '📋'], ['manan', "Manán Na'in", '🏆'], ['Kanorin', 'Kanorin hotu', '🎓'], ['Manorin', 'Manorin Akompañante', '👩‍🏫'], ['OC', 'KO', '🗂️'],
     ['Staff TLNCU', 'Staff TLNCU', '🏛️'], ['Júri', 'Júri', '⚖️'], ['Voluntáriu', 'Voluntáriu', '🤝'], ['Konvidadu', 'Konvidadu', '🎟️']];
   const inCat = (r, c) => !c || (c === 'manan' ? r.kategoria === 'Kanorin' && OK.test(r.rezultadu) : r.kategoria === c);
   const priv = () => isAdmin() && L.priv;

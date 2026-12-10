@@ -45,7 +45,7 @@
     await busy($('#lBtn'), async () => {
       try {
         const r = await window.LMSM_API.call('login', [email, code]);
-        if (!r || !r.boot || ['ADMIN', 'OC'].indexOf(r.boot.role) < 0) { $('#lMsg').textContent = 'Sentru Dadus ba Admin no OC de\'it.'; return; }
+        if (!r || !r.boot || ['ADMIN', 'OC'].indexOf(r.boot.role) < 0) { $('#lMsg').textContent = 'Sentru Dadus ba Admin no KO de\'it.'; return; }
         S.token = r.token; S.role = r.boot.role; S.email = r.boot.email;
         try { sessionStorage.setItem('lmsmDadus', JSON.stringify({ t: S.token, r: S.role, e: S.email })); } catch (e) { }
         await start();
@@ -78,7 +78,7 @@
   }
   async function start() {
     $('#nav').hidden = false; $('#sai').hidden = false;
-    $('#who').textContent = S.email + ' · ' + (isAdmin() ? 'Admin' : 'OC (haree de\'it)');
+    $('#who').textContent = S.email + ' · ' + (isAdmin() ? 'Admin' : 'KO (haree de\'it)');
     $$('[data-admin]').forEach(b => { b.hidden = !isAdmin(); });
     const snap = snapGet();
     if (snap && snap.sk) {          // hatudu kedas ho kópia lokál; skema atualiza iha kotuk
@@ -430,7 +430,7 @@
   function expCsv() { download('LMSM_' + S.col + ($('#kTinan').value ? '_' + $('#kTinan').value : '') + '.csv', '﻿' + csvOf(S.col, S.rows), 'text/csv'); }
   async function toDrive() {
     await busy($('#kDrive'), async () => {
-      const priv = confirm('Partilla ho Komisaun Organizadora (OC)?\nOK = Admin + OC · Kansela = Ita de\'it (privadu)') ? 'Komisaun' : 'Privadu';
+      const priv = confirm('Partilla ho Komisaun Organizadora (KO)?\nOK = Admin + KO · Kansela = Ita de\'it (privadu)') ? 'Komisaun' : 'Privadu';
       const r = await api('dadusRaiDrive', { nome: 'LMSM ' + S.skema[S.col].label + ($('#kTinan').value ? ' ' + $('#kTinan').value : ' (hotu)'), tipu: 'csv', konteudu: csvOf(S.col, S.rows), privasidade: priv });
       toast('Rai ona iha Drive: ' + r.nome); window.open(r.url, '_blank', 'noopener');
     });
@@ -541,7 +541,7 @@
     await busy($('#rDrive'), async () => {
       const css = '<style>body{font:11pt/1.5 "Times New Roman",serif;color:#111}h1{font-size:17pt;text-align:center;color:#0b5d55;margin:0}.sub{text-align:center;color:#555;margin-bottom:14px}h2{font-size:12.5pt;color:#0b5d55;border-bottom:2px solid #0b5d55}table{border-collapse:collapse;width:100%;margin:6px 0 10px;font-size:10pt}th,td{border:1px solid #999;padding:4px 6px;text-align:left}th{background:#e3f1ee}</style>';
       const r = await api('dadusRaiDrive', { nome: 'Relatoriu LMSM ' + $('#rTinan').value, tipu: 'pdf', konteudu: '<html><head><meta charset="utf-8">' + css + '</head><body>' + $('#rDoc').innerHTML + '</body></html>', privasidade: 'Komisaun' });
-      toast('PDF rai ona (Admin + OC de\'it).'); window.open(r.url, '_blank', 'noopener');
+      toast('PDF rai ona (Admin + KO de\'it).'); window.open(r.url, '_blank', 'noopener');
     });
   }
 
