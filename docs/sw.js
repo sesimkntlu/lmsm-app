@@ -3,7 +3,7 @@
  * Dadus LMSM, login no dokumentu (Apps Script / Google Drive) NUNKA rai iha ne'e –
  * pedidu hotu ba servidór la liu husi service worker ne'e. */
 'use strict';
-const CACHE = 'lmsm-shell-v3';
+const CACHE = 'lmsm-shell-v4';
 const PAGES = ['index.html', 'dadus.html', 'rejistu.html', 'istoria.html', 'kuis.html'];
 const PRECACHE = PAGES.concat([
   'manifest.webmanifest',
@@ -54,7 +54,8 @@ async function page(event) {
     if (cached) return cached;
     return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
       '<title>LMSM – offline</title><body style="font:16px system-ui;padding:24px;color:#0b5d55">' +
-      '<h2>📶 Internet la iha</h2><p>Liga ba internet, depois koko fali.</p></body>',
+      '<h2>📶 Internet la iha · No internet · Sem internet</h2>' +
+      '<p>Liga ba internet, depois koko fali.<br>Connect to the internet, then try again.<br>Ligue-se à internet e tente outra vez.</p></body>',
       { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
   }
 }

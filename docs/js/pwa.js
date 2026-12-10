@@ -13,6 +13,13 @@
   });
 
   var KEY = 'lmsm_pwaLaOs', DAYS = 30;
+  function li() { try { var l = localStorage.getItem('lmsm_lang'); return l === 'en' ? 1 : l === 'pt' ? 2 : 0; } catch (e) { return 0; } }
+  var TX = {
+    and: ['📲 Instala aplikasaun LMSM iha ita-nia telefone', '📲 Install the LMSM app on your phone', '📲 Instale a aplicação LMSM no seu telemóvel'],
+    ios: ['📲 Atu instala: klik <b>Share ⬆️</b>, depois <b>Add to Home Screen</b>.', '📲 To install: tap <b>Share ⬆️</b>, then <b>Add to Home Screen</b>.', '📲 Para instalar: toque em <b>Partilhar ⬆️</b> e depois em <b>Adicionar ao ecrã principal</b>.'],
+    yes: ['Instala', 'Install', 'Instalar'], close: ['Taka', 'Close', 'Fechar'], aria: ['Instala aplikasaun LMSM', 'Install the LMSM app', 'Instalar a aplicação LMSM']
+  };
+  function T(k) { return TX[k][li()] || TX[k][0]; }
   function standalone() {
     return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   }
@@ -25,19 +32,19 @@
   }
   function pill(html, onYes) {
     if (document.getElementById('lmsmPwa') || standalone() || hidden()) return;
-    var d = document.createElement('div'); d.id = 'lmsmPwa'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Instala aplikasaun LMSM');
+    var d = document.createElement('div'); d.id = 'lmsmPwa'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', T('aria'));
     d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:max(14px,env(safe-area-inset-bottom));margin:0 auto;max-width:420px;z-index:99998;' +
       'background:#0b5d55;color:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);padding:10px 12px;' +
       'display:flex;gap:10px;align-items:center;font:600 14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
     d.innerHTML = '<img src="img/icon-192.png" alt="" width="36" height="36" style="border-radius:8px;background:#fff;flex:none">' +
       '<span style="flex:1">' + html + '</span>';
     if (onYes) {
-      var y = document.createElement('button'); y.type = 'button'; y.textContent = 'Instala';
+      var y = document.createElement('button'); y.type = 'button'; y.textContent = T('yes');
       y.style.cssText = 'background:#c99a2e;color:#fff;border:0;border-radius:9px;padding:8px 12px;font:700 14px system-ui;cursor:pointer;flex:none';
       y.onclick = function () { onYes(d); };
       d.appendChild(y);
     }
-    var x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.title = 'Taka'; x.setAttribute('aria-label', 'Taka');
+    var x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.title = T('close'); x.setAttribute('aria-label', T('close'));
     x.style.cssText = 'background:transparent;color:#fff;border:0;font:700 18px system-ui;cursor:pointer;padding:4px 6px;flex:none';
     x.onclick = function () { hide(d); };
     d.appendChild(x);
@@ -48,7 +55,7 @@
   var deferred = null;
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault(); deferred = e;
-    pill('📲 Instala aplikasaun LMSM iha ita-nia telefone', function (box) {
+    pill(T('and'), function (box) {
       if (!deferred) return;
       deferred.prompt();
       deferred.userChoice.finally(function () { deferred = null; box.remove(); });
@@ -60,7 +67,7 @@
   var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (ios) {
     window.addEventListener('load', function () {
-      setTimeout(function () { pill('📲 Atu instala: klik <b>Share ⬆️</b>, depois <b>Add to Home Screen</b>.', null); }, 4000);
+      setTimeout(function () { pill(T('ios'), null); }, 4000);
     });
   }
 })();

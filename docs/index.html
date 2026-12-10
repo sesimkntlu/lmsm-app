@@ -11,13 +11,14 @@
 <meta name="google" content="notranslate">
 <meta name="theme-color" content="#0b5d55">
 <script src="js/aparensia.js?v=20261210s" defer></script>
+<script src="js/l3.js?v=20261210t" defer></script>
 <script src="js/login-links.js?v=20261210s" defer></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="LMSM">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="js/pwa.js?v=20261210r" defer></script>
+<script src="js/pwa.js?v=20261210t" defer></script>
 <style>
   :root{--bg:#eef3f1;--card:#fff;--ink:#17201e;--muted:#56645f;--line:#d9e1de;--brand:#0b5d55;--brand-d:#07443e;--brand-2:#e3f1ee;
     --blue:#0a5ea8;--good:#1f7a3d;--good-2:#e3f4e8;--bad:#b3261e;--bad-2:#fdeeee;--warn:#fff4d6;--sh:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(11,93,85,.07)}
@@ -2444,14 +2445,49 @@ table.pt tbody tr:hover td{background:#fff8e0}
   const A = { d: null, timer: null, seg: 'all', npend: 0 };
 
   // ───── 1. Rejistu iha ekran login ─────
+  // Testu hotu iha lian 3: [Tetun, English, Português] – tuir lian ne'ebé ema hili.
+  const RJ = {
+    pend: ['⏳ Ita-nia pedidu asesu sei hein aprovasaun husi Admin. Bainhira aprova, Ita sei simu email ho Kódigu Asesu.', '⏳ Your access request is waiting for Admin approval. Once approved, you will receive an email with your access code.', '⏳ O seu pedido de acesso aguarda aprovação do Admin. Depois de aprovado, receberá um email com o código de acesso.'],
+    rej: ['⛔ Pedidu asesu ba email ne\'e la aprova. Kontaktu Admin.', '⛔ The access request for this email was not approved. Contact the Admin.', '⛔ O pedido de acesso deste email não foi aprovado. Contacte o Admin.'],
+    notReg: ['👉 Email ne\'e seidauk rejistu. Klik "Husu asesu (Rejistu)" iha okos.', '👉 This email is not registered yet. Tap "Request access (Registration)" below.', '👉 Este email ainda não está registado. Toque em "Pedir acesso (Registo)" abaixo.'],
+    link: ['📝 La iha asesu? Husu asesu (Rejistu)', '📝 No access? Request access (Registration)', '📝 Sem acesso? Pedir acesso (Registo)'],
+    title: ['📝 Husu asesu – LMSM', '📝 Request access – LMSM', '📝 Pedir acesso – LMSM'],
+    intro: ['Prienxe formuláriu. Admin sei verifika no aprova. Bainhira aprova, Ita sei simu <b>Kódigu Asesu</b> iha Ita nia email.', 'Fill in the form. The Admin will check and approve it. Once approved, you will receive your <b>access code</b> by email.', 'Preencha o formulário. O Admin vai verificar e aprovar. Depois de aprovado, receberá o <b>código de acesso</b> no seu email.'],
+    email: ['Email (ne\'ebé Ita uza beibeik) *', 'Email (the one you use regularly) *', 'Email (o que usa habitualmente) *'],
+    name: ['Naran Kompletu *', 'Full name *', 'Nome completo *'],
+    prof: ['Profisaun *', 'Profession *', 'Profissão *'],
+    profPh: ['ezemplu: Dosente, Profesór, Inspetór', 'example: Lecturer, Teacher, Inspector', 'exemplo: Docente, Professor, Inspetor'],
+    inst: ['Instituisaun / Fatin serbisu *', 'Institution / Workplace *', 'Instituição / Local de trabalho *'],
+    phone: ['Númeru Kontaktu (WhatsApp) *', 'Contact number (WhatsApp) *', 'Número de contacto (WhatsApp) *'],
+    role: ['Papél ne\'ebé Ita husu *', 'Role you are requesting *', 'Função que pede *'],
+    roleJ: ['Júri (avalia tópiku)', 'Jury (evaluates topics)', 'Júri (avalia tópicos)'],
+    roleO: ['Komisaun Organizadór (haree de\'it)', 'Organizing Committee (view only)', 'Comissão Organizadora (só visualizar)'],
+    disc: ['Dixiplina *', 'Discipline *', 'Disciplina *'],
+    grp: ['Parte ne\'ebé Ita avalia *', 'Part you will evaluate *', 'Parte que vai avaliar *'],
+    esk: ['Eskola (Ensinu Báziku + Ensinu Sekundáriu)', 'School (Basic + Secondary education)', 'Escola (Ensino Básico + Ensino Secundário)'],
+    uni: ['Universitáriu', 'University', 'Universitário'],
+    why: ['Razaun / Se mak konvida Ita? *', 'Reason / Who invited you? *', 'Motivo / Quem o convidou? *'],
+    whyPh: ['ezemplu: Konvida husi Komisaun LMSM liu husi karta nú. ...', 'example: Invited by the LMSM Committee through letter no. ...', 'exemplo: Convidado pela Comissão LMSM através da carta n.º ...'],
+    req: ['Prienxe informasaun hotu ho marka *.', 'Fill in all fields marked *.', 'Preencha todos os campos marcados com *.'],
+    cancel: ['Kansela', 'Cancel', 'Cancelar'],
+    send: ['📨 Haruka pedidu', '📨 Send request', '📨 Enviar pedido'],
+    sending: ['Prosesa hela…', 'Sending…', 'A enviar…'],
+    thanks: ['Obrigadu!', 'Thank you!', 'Obrigado!'],
+    already: ['✅ Email ne\'e rejistu ona. Uza Kódigu Asesu ne\'ebé Ita simu iha email. Haluha kódigu? Kontaktu Admin.', '✅ This email is already registered. Use the access code you received by email. Forgot it? Contact the Admin.', '✅ Este email já está registado. Use o código de acesso que recebeu por email. Esqueceu-o? Contacte o Admin.'],
+    sent: ['✅ Pedidu haruka ona. Admin sei verifika. Bainhira aprova, Ita simu email ho Kódigu Asesu (haree mós folder Spam).', '✅ Request sent. The Admin will check it. Once approved, you will receive an email with your access code (also check the Spam folder).', '✅ Pedido enviado. O Admin vai verificar. Depois de aprovado, receberá um email com o código de acesso (veja também a pasta Spam).']
+  };
+  const DISC_L = { 'Biolojia': ['Biolojia', 'Biology', 'Biologia'], 'Fízika': ['Fízika', 'Physics', 'Física'], 'Kímika': ['Kímika', 'Chemistry', 'Química'], 'Matemátika': ['Matemátika', 'Mathematics', 'Matemática'] };
+  const li = () => (typeof LANG !== 'undefined' && LANG === 'en') ? 1 : (typeof LANG !== 'undefined' && LANG === 'pt') ? 2 : 0;
+  const R = k => RJ[k][li()] || RJ[k][0];
   function loginHook() {
     if (S.view !== 'login') return;
     const go = document.getElementById('lGo');
-    if (go && !document.getElementById('rjLink')) {
-      const b = document.createElement('button'); b.id = 'rjLink'; b.className = 'rjLink'; b.type = 'button';
-      b.textContent = '📝 La iha asesu? Husu asesu (Rejistu)'; b.onclick = signup;
-      go.parentNode.appendChild(b);
+    let b = document.getElementById('rjLink');
+    if (go && !b) {
+      b = document.createElement('button'); b.id = 'rjLink'; b.className = 'rjLink'; b.type = 'button';
+      b.onclick = signup; go.parentNode.appendChild(b);
     }
+    if (b && b.textContent !== R('link')) b.textContent = R('link');
     const le = document.getElementById('lErr');
     if (le && !le.dataset.rj) {
       le.dataset.rj = '1';
@@ -2461,10 +2497,7 @@ table.pt tbody tr:hover td{background:#fff8e0}
         le.dataset.busy = '1';
         try {
           const r = await call('rejistuStatus', em.trim().toLowerCase());
-          const msg = r.status === 'PENDENTE' ? '⏳ Ita-nia pedidu asesu sei hein aprovasaun husi Admin. Bainhira aprova, Ita sei simu email ho Kódigu Asesu.'
-            : r.status === 'REJEITA' ? '⛔ Pedidu asesu ba email ne\'e la aprova. Kontaktu Admin.'
-            : '👉 Email ne\'e seidauk rejistu. Klik "Husu asesu (Rejistu)" iha okos.';
-          le.textContent = msg;
+          le.textContent = R(r.status === 'PENDENTE' ? 'pend' : r.status === 'REJEITA' ? 'rej' : 'notReg');
         } catch (e) { } finally { setTimeout(() => { delete le.dataset.busy; }, 50); }
       }).observe(le, { childList: true, characterData: true, subtree: true });
     }
@@ -2472,20 +2505,21 @@ table.pt tbody tr:hover td{background:#fff8e0}
   function signup() {
     const em = ((document.getElementById('lEmail') || {}).value || '').trim();
     const chk = (n, arr, vals) => `<div class="rjChk">${arr.map((x, i) => `<label><input type="checkbox" name="${n}" value="${E(vals ? vals[i] : x)}"> ${E(x)}</label>`).join('')}</div>`;
-    document.getElementById('modal').innerHTML = `<div class="modal"><div class="box rjBox"><h2>📝 Husu asesu – LMSM</h2>
-      <p class="muted" style="margin-top:0">Prienxe formuláriu. Admin sei verifika no aprova. Bainhira aprova, Ita sei simu <b>Kódigu Asesu</b> iha Ita nia email.</p>
-      <div class="q"><label>Email (ne'ebé Ita uza beibeik) *</label><input id="rjEmail" type="email" autocapitalize="off" value="${E(em)}"></div>
-      <div class="q"><label>Naran Kompletu *</label><input id="rjName" maxlength="80"></div>
-      <div class="q"><label>Profisaun *</label><input id="rjProf" maxlength="80" placeholder="ezemplu: Dosente, Profesór, Inspetór"></div>
-      <div class="q"><label>Instituisaun / Fatin serbisu *</label><input id="rjInst" maxlength="120"></div>
-      <div class="q"><label>Númeru Kontaktu (WhatsApp) *</label><input id="rjPhone" inputmode="tel" maxlength="30" placeholder="+670 7..."></div>
-      <div class="q"><label>Papél ne'ebé Ita husu *</label><select id="rjRole"><option value="JURI">Júri (avalia tópiku)</option><option value="OC">Komisaun Organizadór (haree de'it)</option></select></div>
-      <div id="rjJ"><div class="q"><label>Dixiplina *</label>${chk('rjDisc', DISC)}</div>
-      <div class="q"><label>Parte ne'ebé Ita avalia *</label>${chk('rjGrp', ['Eskola (Ensinu Báziku + Ensinu Sekundáriu)', 'Universitáriu'], ['ESK', 'UNI'])}</div></div>
-      <div class="q"><label>Razaun / Se mak konvida Ita? *</label><textarea id="rjWhy" rows="3" maxlength="400" placeholder="ezemplu: Konvida husi Komisaun LMSM liu husi karta nú. ..."></textarea></div>
+    const discLbl = DISC.map(d => (DISC_L[d] || [d])[li()] || d);
+    document.getElementById('modal').innerHTML = `<div class="modal"><div class="box rjBox"><h2>${E(R('title'))}</h2>
+      <p class="muted" style="margin-top:0">${R('intro')}</p>
+      <div class="q"><label>${E(R('email'))}</label><input id="rjEmail" type="email" autocapitalize="off" value="${E(em)}"></div>
+      <div class="q"><label>${E(R('name'))}</label><input id="rjName" maxlength="80"></div>
+      <div class="q"><label>${E(R('prof'))}</label><input id="rjProf" maxlength="80" placeholder="${E(R('profPh'))}"></div>
+      <div class="q"><label>${E(R('inst'))}</label><input id="rjInst" maxlength="120"></div>
+      <div class="q"><label>${E(R('phone'))}</label><input id="rjPhone" inputmode="tel" maxlength="30" placeholder="+670 7..."></div>
+      <div class="q"><label>${E(R('role'))}</label><select id="rjRole"><option value="JURI">${E(R('roleJ'))}</option><option value="OC">${E(R('roleO'))}</option></select></div>
+      <div id="rjJ"><div class="q"><label>${E(R('disc'))}</label>${chk('rjDisc', discLbl, DISC)}</div>
+      <div class="q"><label>${E(R('grp'))}</label>${chk('rjGrp', [R('esk'), R('uni')], ['ESK', 'UNI'])}</div></div>
+      <div class="q"><label>${E(R('why'))}</label><textarea id="rjWhy" rows="3" maxlength="400" placeholder="${E(R('whyPh'))}"></textarea></div>
       <input class="rjHp" id="rjWeb" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div id="rjErr" class="hint"></div>
-      <div class="row2"><button class="btn ghost" id="rjNo">Kansela</button><button class="btn" id="rjOk">📨 Haruka pedidu</button></div></div></div>`;
+      <div class="row2"><button class="btn ghost" id="rjNo">${E(R('cancel'))}</button><button class="btn" id="rjOk">${E(R('send'))}</button></div></div></div>`;
     const $m = s => document.querySelector(s);
     $m('#rjRole').onchange = e => { $m('#rjJ').style.display = e.target.value === 'OC' ? 'none' : ''; };
     $m('#rjNo').onclick = () => document.getElementById('modal').innerHTML = '';
@@ -2493,15 +2527,14 @@ table.pt tbody tr:hover td{background:#fff8e0}
       const vals = n => Array.from(document.querySelectorAll('input[name="' + n + '"]:checked')).map(x => x.value);
       const d = { email: $m('#rjEmail').value, name: $m('#rjName').value, profession: $m('#rjProf').value, institution: $m('#rjInst').value,
         phone: $m('#rjPhone').value, role: $m('#rjRole').value, discipline: vals('rjDisc'), groups: vals('rjGrp'), reason: $m('#rjWhy').value, website: $m('#rjWeb').value };
-      if (!d.email || !d.name || !d.profession || !d.institution || !d.phone || !d.reason) { $m('#rjErr').textContent = 'Prienxe informasaun hotu ho marka *.'; return; }
-      $m('#rjOk').disabled = true; $m('#rjOk').textContent = 'Prosesa hela…';
+      if (!d.email || !d.name || !d.profession || !d.institution || !d.phone || !d.reason) { $m('#rjErr').textContent = R('req'); return; }
+      $m('#rjOk').disabled = true; $m('#rjOk').textContent = R('sending');
       try {
         const r = await call('rejistuPedidu', d);
-        const msg = r.status === 'REJISTU_ONA' ? '✅ Email ne\'e rejistu ona. Uza Kódigu Asesu ne\'ebé Ita simu iha email. Haluha kódigu? Kontaktu Admin.'
-          : '✅ Pedidu haruka ona. Admin sei verifika. Bainhira aprova, Ita simu email ho Kódigu Asesu (haree mós folder Spam).';
-        document.querySelector('#modal .box').innerHTML = `<h2>Obrigadu!</h2><p style="font-size:16px">${msg}</p><button class="btn full" id="rjClose">OK</button>`;
+        const msg = R(r.status === 'REJISTU_ONA' ? 'already' : 'sent');
+        document.querySelector('#modal .box').innerHTML = `<h2>${E(R('thanks'))}</h2><p style="font-size:16px">${E(msg)}</p><button class="btn full" id="rjClose">OK</button>`;
         document.getElementById('rjClose').onclick = () => document.getElementById('modal').innerHTML = '';
-      } catch (e) { $m('#rjErr').textContent = (e && e.message) || String(e); $m('#rjOk').disabled = false; $m('#rjOk').textContent = '📨 Haruka pedidu'; }
+      } catch (e) { $m('#rjErr').textContent = (e && e.message) || String(e); $m('#rjOk').disabled = false; $m('#rjOk').textContent = R('send'); }
     };
   }
 
@@ -8632,14 +8665,14 @@ body.lmWide .pt td,body.lmWide .pt th{white-space:normal}
 
 <footer id="lmsmParseiru" style="max-width:860px;margin:24px auto 70px;padding:14px;text-align:center;font:13px system-ui,sans-serif;color:#56645f;border-top:1px solid #d9e1de">
   <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px 22px">
-    <span>Organiza husi</span><img src="img/moe.png" alt="Ministériu Edukasaun" style="height:44px"><img src="img/tlncu.png" alt="KNTLU" style="height:40px">
-    <span style="margin-left:10px">Ho apoiu husi</span>
+    <span data-l3="Organiza husi|Organized by|Organizado por">Organiza husi</span><img src="img/moe.png" alt="Ministériu Edukasaun" style="height:44px"><img src="img/tlncu.png" alt="KNTLU" style="height:40px">
+    <span style="margin-left:10px" data-l3="Ho apoiu husi|Supported by|Com o apoio de">Ho apoiu husi</span>
     <img src="img/santos.png" alt="SANTOS" style="height:38px" onerror="this.outerHTML='&lt;b style=&quot;color:#0b5d55&quot;&gt;SANTOS&lt;/b&gt;'">
     <img src="img/bayu-undan.png" alt="Bayu-Undan" style="height:38px" onerror="this.outerHTML='&lt;b style=&quot;color:#0b5d55&quot;&gt;Bayu-Undan&lt;/b&gt;'">
   </div>
   <div id="lmsmVer" style="margin-top:6px;font-size:12px"></div>
 </footer>
-<script src="js/versaun.js?v=20261210a"></script>
+<script src="js/versaun.js?v=20261210t"></script>
 <a id="lmsmDadusLink" href="dadus.html" style="display:none;position:fixed;left:12px;bottom:12px;z-index:9999;background:#0b5d55;color:#fff;padding:8px 12px;border-radius:20px;font:600 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)">📊 Sentru Dadus</a>
 <script>setInterval(function(){try{var r=(typeof S!=='undefined'&&S.boot&&S.boot.role)||'';document.getElementById('lmsmDadusLink').style.display=(r==='ADMIN'||r==='OC')?'block':'none';}catch(e){}},1500);</script>
 </body>
