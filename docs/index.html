@@ -299,6 +299,10 @@ const D={
   updated:['Atualiza ona – tópiku:','Updated – topics:','Atualizado – tópicos:'],
   evalForm:['Formuláriu avaliasaun','Evaluation form','Formulário de avaliação'],
   topic1:['tópiku','topic','tópico'],
+  offQueued:['📶 Internet la iha. Ita-nia avaliasaun rai ona iha telefone ne\'e no sei haruka automatikamente bainhira internet fila (mós se Ita tama fali depois).','📶 No internet. Your evaluation is saved on this phone and will be sent automatically when the connection returns (also if you log in again later).','📶 Sem internet. A sua avaliação ficou guardada neste telemóvel e será enviada automaticamente quando a ligação voltar (também se entrar de novo mais tarde).'],
+  offSent:['✅ Avaliasaun ne\'ebé hein internet haruka ona:','✅ Evaluations waiting for internet have been sent:','✅ Avaliações em espera foram enviadas:'],
+  offPending:['avaliasaun hein internet','evaluation(s) waiting for internet','avaliação(ões) à espera de internet'],
+  offWaiting:['⏳ Avaliasaun ba tópiku ne\'e rai iha telefone no hein internet atu haruka.','⏳ The evaluation of this topic is saved on this phone and waiting for internet to be sent.','⏳ A avaliação deste tópico está guardada neste telemóvel e aguarda internet para ser enviada.'],
   justif:['Justifikasaun','Justification','Justificação'],
   pasaWord:['Pasa','Pass','Aprovado'], lapasaWord:['La pasa','Fail','Não aprovado'],
 
@@ -606,7 +610,9 @@ async function openTopic(){
     let ev=null;try{ev=await api('getMyEvaluation',p.id,p.level);}catch(e){}
     return renderSubmitted(p,ev,docCard);
   }
+  if(outboxMine().some(x=>x.d.projectId===p.id)){$('#formArea').innerHTML=docCard+`<div class="card" style="margin-top:14px;background:#fff4d6;border-color:#e6c36a"><b>${t('offWaiting')}</b></div>`;return;}
   let draft=null;try{draft=await api('getDraft',p.id);}catch(e){}
+  if(!draft) draft=lsGet(localDraftK(p.id));
   if(draft){
     renderForm(p,draft,docCard);
     const m=document.createElement('div');m.className='card';m.style.cssText='background:var(--good-2);border-color:#b9e0c4;margin-top:14px';
@@ -672,9 +678,46 @@ function renderForm(p,prev,docCard){
   $('#bSubmit').textContent=t('submitShort');
   $('#bar').classList.remove('hide');$('#prog').classList.remove('hide');updateProgress();
 }
+// ───── Offline (10-12-2026): rascunho iha telefone + fila avaliasaun ne'ebé hein internet ─────
+const OUTBOX_K='lmsm_outbox';
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};
+const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+const myEmail=()=>(S.boot&&S.boot.email)||'';
+const localDraftK=id=>'lmsm_draft_'+myEmail()+'_'+id;
+const netErr=e=>!navigator.onLine||/La konsege liga|Servidór naruk|Failed to fetch|NetworkError|Load failed/i.test(msgOf(e));
+const outbox=()=>lsGet(OUTBOX_K)||[];
+const outboxMine=()=>outbox().filter(x=>x.email===myEmail());
+function outboxPill(){
+  let b=document.getElementById('lmOut');const n=S.token?outboxMine().length:0;
+  if(!n){if(b)b.remove();return;}
+  if(!b){b=document.createElement('button');b.id='lmOut';b.type='button';
+    b.style.cssText='position:fixed;right:10px;top:96px;z-index:60;background:#b26b00;color:#fff;border:0;border-radius:999px;padding:8px 12px;font:700 13px system-ui;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer';
+    b.onclick=()=>flushOutbox();document.body.appendChild(b);}
+  b.textContent='⏳ '+n+' '+t('offPending');
+}
+async function flushOutbox(){
+  if(flushOutbox.busy||!S.token||!navigator.onLine) return outboxPill();
+  const q=outbox();if(!q.some(x=>x.email===myEmail())) return outboxPill();
+  flushOutbox.busy=true;let sent=0;const keep=[];
+  for(let i=0;i<q.length;i++){
+    const it=q[i];
+    if(it.email!==myEmail()){keep.push(it);continue;}
+    try{await api('submitEvaluation',it.d);sent++;lsSet(localDraftK(it.d.projectId),null);}
+    catch(e){
+      if(/submete ona|already submitted/i.test(msgOf(e))){sent++;continue;}   // servidór iha ona → la duplika
+      keep.push(it);if(netErr(e)){keep.push(...q.slice(i+1));break;}
+    }
+  }
+  lsSet(OUTBOX_K,keep.length?keep:null);flushOutbox.busy=false;
+  if(sent){toast(t('offSent')+' '+sent);try{S.projects=await api('getProjects');}catch(e){}if(S.view==='home'||S.view==='start')rerender();}
+  outboxPill();
+}
+window.addEventListener('online',()=>setTimeout(flushOutbox,1500));
+setInterval(()=>{if(S.token&&outboxMine().length)flushOutbox();else outboxPill();},30000);
 function saveDraftNow(){
   clearTimeout(draftT);
   if(!curP||!S.token||!$('#fFinal')) return;
+  lsSet(localDraftK(curP.id),collect(curP));   // kópia iha telefone (internet fraku)
   call('saveDraft',S.token,curP.id,collect(curP),{group:S.group,level:curP.level}).catch(()=>{});
 }
 function requiredFields(){
@@ -706,13 +749,24 @@ async function doSubmit(p,d){
   const btns=[$('#bSubmit'),$('#bSubmit2')];btns.forEach(b=>b.disabled=true);$('#bSubmit').textContent=t('sending');clearTimeout(draftT);
   try{
     await api('submitEvaluation',d);
+    lsSet(localDraftK(p.id),null);
     p.evaluated=true;curP=null;hideBar();S.view='done';
     $('#app').innerHTML=`<div class="card top center"><div style="font-size:54px">✅</div><h1>${t('thanks')}</h1>
       <p>${t('evaluation')} “<b>${esc(p.title)}</b>” (${esc(p.school)}) <b>${t('submittedOk')}</b></p>
       <p class="muted">${t('result')}: ${esc(ratingT(d.final))} · ${esc(d.date)}</p>
       <div class="row2"><button class="btn" id="bNext">${t('next')}</button><button class="btn ghost" id="bOut">⏻ ${t('logout')}</button></div></div>`;
     $('#bNext').onclick=()=>{S.projectId='';renderHome();scrollTo(0,0);};$('#bOut').onclick=()=>logout(false);scrollTo(0,0);
-  }catch(e){if(S.loggedOut)return;$('#fErr').textContent=msgOf(e);btns.forEach(b=>b.disabled=false);$('#bSubmit').textContent=t('submitShort');}
+  }catch(e){
+    if(S.loggedOut)return;
+    if(netErr(e)){   // internet la iha → rai iha telefone, haruka depois
+      const q=outbox().filter(x=>!(x.email===myEmail()&&x.d.projectId===p.id));q.push({email:myEmail(),d,at:Date.now()});lsSet(OUTBOX_K,q);
+      p.evaluated=true;curP=null;hideBar();S.view='done';
+      $('#app').innerHTML=`<div class="card top center"><div style="font-size:54px">📶</div><h1>${t('thanks')}</h1>
+        <p><b>${esc(p.title)}</b> (${esc(p.school)})</p><p style="background:#fff4d6;border-radius:12px;padding:12px">${t('offQueued')}</p>
+        <div class="row2"><button class="btn" id="bNext">${t('next')}</button></div></div>`;
+      $('#bNext').onclick=()=>{S.projectId='';renderHome();scrollTo(0,0);};scrollTo(0,0);outboxPill();return;
+    }
+    $('#fErr').textContent=msgOf(e);btns.forEach(b=>b.disabled=false);$('#bSubmit').textContent=t('submitShort');}
 }
 
 const OC={rows:[],disc:'',level:'',mun:'',status:'',q:'',juri:'',result:'',progOpen:false};
