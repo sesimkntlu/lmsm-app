@@ -7709,8 +7709,12 @@ body.lmWide .pt td,body.lmWide .pt th{white-space:normal}
     w.querySelector('#t10Next').onclick = () => save(true);
   }
 
+  // Selesaun Top 10 remata ona (LMSM 2026): butaun login selesionadór no link ?top10 la hatudu.
+  // Atu loke fali ba edisaun foun: troka ba true.
+  const T10_LOGIN_LOKE = false;
   // butaun iha ekran login
   function addLoginBtn() {
+    if (!T10_LOGIN_LOKE) { const o = document.getElementById('t10LoginBtn'); if (o) o.remove(); return; }
     if (S.view !== 'login' || document.getElementById('t10LoginBtn')) return;
     const card = document.querySelector('#app .card'); if (!card) return;
     const b = document.createElement('button'); b.id = 't10LoginBtn'; b.className = 'btn full'; b.textContent = L3(TX.btn); b.onclick = open;
@@ -7729,7 +7733,7 @@ body.lmWide .pt td,body.lmWide .pt th{white-space:normal}
         b.innerHTML = '👁 <b>Modu HAREE DE’IT</b> – Ita bele haree dadus hotu, maibé la bele hadia, aumenta ka hamoos buat ida.'; document.body.appendChild(b); }
     }).catch(() => { });
   }, 1500);
-  try { if (window.google && google.script && google.script.url) google.script.url.getLocation(loc => { if (loc && loc.parameter && loc.parameter.t10view) { openView(String(loc.parameter.t10view)); return; } if (loc && loc.parameter && ('top10' in loc.parameter)) setTimeout(open, 400); }); } catch (e) { }
+  try { if (window.google && google.script && google.script.url) google.script.url.getLocation(loc => { if (loc && loc.parameter && loc.parameter.t10view) { openView(String(loc.parameter.t10view)); return; } if (T10_LOGIN_LOKE && loc && loc.parameter && ('top10' in loc.parameter)) setTimeout(open, 400); }); } catch (e) { }
 
   // ───────── tab "🏆 Top 10" (Admin + Komisaun) ─────────
   const A = { d: null, at: 0, q: '', lv: '' };
