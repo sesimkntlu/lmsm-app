@@ -95,3 +95,15 @@ The website can be installed on a phone or PC like an app: **📲 Instala** butt
 
 Pages load from the internet first and fall back to the saved copy after 6 seconds or when offline. Data still needs internet.
 After a big change to `sw.js`, change `CACHE` (for example `lmsm-shell-v2`) so phones drop the old copy.
+
+## 8. Public pages and display settings
+
+| Page / file | What it does |
+|---|---|
+| `docs/istoria.html` | **LMSM history map**: every edition 2014–2026 on a map of Timor-Leste, with a timeline, ▶️ play, venue, municipality, dates and UNESCO theme. Edit the `ED` list at the top of the script to add a year |
+| `docs/kuis.html` | **Science & maths quiz**: Ensinu Báziku or Sekundáriu, maths (new questions every round), science, or mixed; 20-second timer, streaks, best score per phone. Add science questions to the `SCI` list |
+| `docs/js/aparensia.js` | **Aa** tab on every page: light/dark screen and three text sizes, remembered on each phone |
+| `docs/js/login-links.js` | Links to the two public pages on the login screen |
+
+All pages carry `translate="no"`, so Chrome no longer offers to translate Tetun as if it were Portuguese.
+

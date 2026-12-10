@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="tet" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Istória LMSM 2014–2026 – Mapa no Liña Tempu</title>
+<meta name="description" content="Istória LMSM: fatin, tema no edisaun hotu husi 2014 to'o 2026 iha mapa Timor-Leste.">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#0b5d55">
+<link rel="manifest" href="manifest.webmanifest">
+<script src="js/aparensia.js?v=20261210q" defer></script>
+<script src="js/pwa.js?v=20261210p" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" defer></script>
+<style>
+  :root{--bg:#eef3f1;--card:#fff;--ink:#17201e;--muted:#56645f;--line:#d9e1de;--brand:#0b5d55;--brand-d:#07443e;--brand-2:#e3f1ee;--gold:#c99a2e;--gold-2:#fdf3dc}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  a{color:var(--brand)}
+  header{position:sticky;top:0;z-index:1000;background:var(--brand);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+  header .row{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:8px 14px}
+  header .ttl{flex:1;min-width:0}
+  header .ttl b{display:block;font-size:17px;line-height:1.2}
+  header .ttl span{font-size:12.5px;opacity:.9}
+  .hb{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:9px;padding:7px 10px;font:600 13.5px system-ui;cursor:pointer;text-decoration:none;white-space:nowrap}
+  select.hb option{color:#17201e}
+  main{max-width:960px;margin:0 auto;padding:14px 14px 90px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(11,93,85,.07)}
+  h1{font-size:22px;margin:0 0 4px;color:var(--brand)} h2{font-size:18px;margin:0 0 8px;color:var(--brand)}
+  .muted{color:var(--muted);font-size:14px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+  .stats div{background:linear-gradient(180deg,#f4fbf9,#dbeee9);border:1px solid #cbe1db;border-radius:12px;padding:10px 6px;text-align:center}
+  .stats b{display:block;font-size:26px;color:var(--brand);line-height:1.1}
+  .stats small{font-size:12.5px;color:var(--muted)}
+  @media(max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}}
+  #map{height:min(58vh,440px);border-radius:14px;border:1px solid var(--line);background:#dfeae7}
+  .mapWrap{position:relative}
+  .mapNote{font-size:12px;color:var(--muted);margin:6px 2px 0}
+  .ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0 8px}
+  .btn{border:0;border-radius:11px;padding:10px 14px;font:700 15px system-ui;cursor:pointer;background:var(--brand);color:#fff;box-shadow:0 3px 0 var(--brand-d)}
+  .btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--brand-d)}
+  .btn.ghost{background:#fff;color:var(--brand);border:1.5px solid #9fc2b9;box-shadow:0 3px 0 #b7d1cb}
+  .btn:focus-visible,.yr:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .years{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+  .yr{flex:none;scroll-snap-align:center;border:1.5px solid #9fc2b9;background:#fff;color:var(--brand);border-radius:999px;padding:8px 14px;font:700 15px system-ui;cursor:pointer;transition:transform .15s}
+  .yr.on{background:var(--brand);color:#fff;border-color:var(--brand);transform:scale(1.08)}
+  .yr.now{border-color:var(--gold)}
+  .prog{height:6px;background:#dbe7e4;border-radius:9px;overflow:hidden}
+  .prog span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--gold));transition:width .4s}
+  #det{position:relative;overflow:hidden;touch-action:pan-y}
+  #det .big{font-size:44px;font-weight:800;color:var(--brand);line-height:1}
+  #det .tag{display:inline-block;background:var(--gold-2);color:#7a5a12;border:1px solid #ecd39b;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;margin:6px 6px 0 0}
+  #det dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:12px 0 0}
+  #det dt{color:var(--muted);font-size:14px}
+  #det dd{margin:0;font-weight:600}
+  #det .theme{font-style:italic}
+  #det .note{margin:12px 0 0;padding:10px 12px;background:var(--brand-2);border-radius:10px;font-size:15px}
+  .anim{animation:sl .35s ease}
+  @keyframes sl{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+  .list{list-style:none;margin:0;padding:0}
+  .list li{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-top:1px solid var(--line);cursor:pointer}
+  .list li:first-child{border-top:0}
+  .list li b.y{flex:none;width:54px;color:var(--brand);font-size:18px}
+  .list li.on{background:var(--brand-2);border-radius:10px}
+  .pin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--brand);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
+  .pin i{transform:rotate(45deg);color:#fff;font:800 11px system-ui;font-style:normal}
+  .pin.on{background:var(--gold);width:38px;height:38px}
+  .pin.on i{font-size:12px}
+  .leaflet-popup-content{font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .cta{display:flex;gap:10px;flex-wrap:wrap}
+  .cta a{flex:1;min-width:200px;text-align:center;text-decoration:none}
+  footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 14px 30px}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="row">
+  <a class="hb" href="./" id="back">← App</a>
+  <div class="ttl"><b id="tTitle">Istória LMSM</b><span id="tSub">2014 – 2026</span></div>
+  <select class="hb" id="lang" aria-label="Lian / Language / Língua"><option value="tet">Tetun</option><option value="en">English</option><option value="pt">Português</option></select>
+</div></header>
+
+<main>
+  <section class="card">
+    <h1 id="hHead"></h1>
+    <p class="muted" id="hIntro" style="margin:0"></p>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="card">
+    <div class="mapWrap"><div id="map" role="region" aria-label="Mapa"></div></div>
+    <p class="mapNote" id="mapNote"></p>
+    <div class="ctl">
+      <button class="btn" id="play" type="button"></button>
+      <button class="btn ghost" id="prev" type="button" aria-label="◀">◀</button>
+      <button class="btn ghost" id="next" type="button" aria-label="▶">▶</button>
+      <button class="btn ghost" id="all" type="button"></button>
+    </div>
+    <div class="prog" aria-hidden="true"><span id="prog"></span></div>
+    <div class="years" id="years" role="tablist"></div>
+  </section>
+
+  <section class="card" id="det" aria-live="polite"></section>
+
+  <section class="card">
+    <h2 id="lHead"></h2>
+    <ul class="list" id="list"></ul>
+  </section>
+
+  <section class="card">
+    <h2 id="cHead"></h2>
+    <div class="cta">
+      <a class="btn" href="kuis.html" id="cQuiz"></a>
+      <a class="btn ghost" href="./" id="cApp"></a>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+
+<script>
+(function () {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // ───── Dadus edisaun LMSM (troka iha ne'e se presiza) ─────
+  // Tema = tema UNESCO Loron Mundiál Siénsia ba Pás no Dezenvolvimentu (hanesan lista iha Sentru Dadus).
+  // Koordenada: fatin aproximadu (sidade/postu) – la'ós pontu eskola ezatu.
+  const ED = [
+    { y: 2014, venue: 'Lecidere (Xanana Reading Room)', place: 'Dili', mun: 'Dili', ll: [-8.5555, 125.5795],
+      theme: 'Quality Science Education: Ensuring a Sustainable Future for All',
+      note: ['Edisaun dahuluk LMSM.', 'The first LMSM edition.', 'A primeira edição do LMSM.'] },
+    { y: 2015, venue: 'Lecidere (Xanana Reading Room)', place: 'Dili', mun: 'Dili', ll: [-8.5555, 125.5795],
+      theme: 'Science for a Sustainable Future' },
+    { y: 2016, venue: 'EBF Buklelo', place: 'Aileu', mun: 'Aileu', ll: [-8.7286, 125.5680],
+      theme: 'Celebrating Science Centres and Science Museums',
+      note: ['Dala uluk LMSM sai husi Dili.', 'The first time LMSM left Dili.', 'A primeira vez que o LMSM saiu de Díli.'] },
+    { y: 2017, venue: 'EBC Senofa', place: 'Ermera', mun: 'Ermera', ll: [-8.7517, 125.3977],
+      theme: 'Science for Global Understanding' },
+    { y: 2018, venue: 'ES Katólika 4 de Setembru, Liceu Venilale', place: 'Venilale', mun: 'Baucau', ll: [-8.6440, 126.3790],
+      theme: 'Science, a Human Right' },
+    { y: 2019, venue: 'Colégio São Miguel Arcanjo', place: 'Same Vila', mun: 'Manufahi', ll: [-9.0003, 125.6497],
+      theme: 'Open Science, Leaving No One Behind' },
+    { y: 2020, venue: 'EBC 30 de Agosto Comoro', place: 'Comoro, Dili', mun: 'Dili', ll: [-8.5480, 125.5250],
+      theme: 'Science for and with Society' },
+    { y: 2021, venue: 'Salaun INFORDEPE', place: 'Dili', mun: 'Dili', ll: [-8.5620, 125.5850],
+      theme: 'Building Climate-Ready Communities' },
+    { y: 2022, venue: 'Ofisina KNTLU', place: 'Bairro Pite, Dili', mun: 'Dili', ll: [-8.5660, 125.5470],
+      theme: 'Basic Sciences for Sustainable Development' },
+    { y: 2023, venue: 'ESGP Kay Rala', place: 'Manatuto', mun: 'Manatuto', ll: [-8.5110, 126.0110],
+      theme: 'Building Trust in Science' },
+    { y: 2024, venue: 'EBC Rimori', place: 'Maubisse', mun: 'Ainaro', ll: [-8.8420, 125.5990],
+      theme: 'Why Science Matters: Engaging Minds and Empowering Futures' },
+    { y: 2025, venue: 'ESGP Nú. 1 Liquiçá', place: 'Liquiçá', mun: 'Liquiçá', ll: [-8.5870, 125.3410], date: ['24–27 Novembru 2025', '24–27 November 2025', '24–27 de novembro de 2025'],
+      theme: 'Trust, Transformation, and Tomorrow: The Science We Need for 2050',
+      note: ['Delegasaun Timor-Leste kualifika liuhusi LMSM 2025 ba ICIA 2026 (International Creativity & Innovation Award).',
+        'Through LMSM 2025, a Timor-Leste delegation qualified for ICIA 2026 (International Creativity & Innovation Award).',
+        'Através do LMSM 2025, uma delegação de Timor-Leste qualificou-se para o ICIA 2026 (International Creativity & Innovation Award).'] },
+    { y: 2026, venue: 'Lospalos', place: 'Lospalos', mun: 'Lautém', ll: [-8.5180, 127.0040], date: ['2–5 Dezembru 2026', '2–5 December 2026', '2–5 de dezembro de 2026'],
+      theme: 'Common Ground through Science Diplomacy',
+      note: ['Akampamentu no esplorasaun iha terrenu iha Parke Nasionál Nino Konis Santana (MAB). Selesaun ba ICIA 2027.',
+        'Camp and field exploration in Nino Konis Santana National Park (MAB). Selection for ICIA 2027.',
+        'Acampamento e exploração de campo no Parque Nacional Nino Konis Santana (MAB). Seleção para o ICIA 2027.'] }
+  ];
+
+  const TX = {
+    title: ['Istória LMSM', 'LMSM History', 'História do LMSM'],
+    head: ['LMSM iha mapa: 2014 – 2026', 'LMSM on the map: 2014 – 2026', 'O LMSM no mapa: 2014 – 2026'],
+    intro: ['Selebrasaun Loron Mundiál Siénsia no Matemátika (LMSM) la\'o husi munisípiu ida ba munisípiu seluk. Klik tinan ida ka ▶️ atu haree istória.',
+      'The World Science and Mathematics Day celebration (LMSM) travels from municipality to municipality. Tap a year or ▶️ to follow the story.',
+      'A celebração do Dia Mundial da Ciência e da Matemática (LMSM) percorre os municípios. Toque num ano ou em ▶️ para seguir a história.'],
+    st: [['Edisaun', 'Editions', 'Edições'], ['Munisípiu', 'Municipalities', 'Municípios'], ['Fatin', 'Venues', 'Locais'], ['Tinan', 'Years', 'Anos']],
+    play: ['▶️ Halimar istória', '▶️ Play the story', '▶️ Reproduzir'],
+    stop: ['⏸ Para', '⏸ Pause', '⏸ Pausa'],
+    all: ['🗺️ Haree hotu', '🗺️ Show all', '🗺️ Ver tudo'],
+    venue: ['Fatin', 'Venue', 'Local'], mun: ['Munisípiu', 'Municipality', 'Município'], date: ['Data', 'Dates', 'Datas'],
+    theme: ['Tema UNESCO', 'UNESCO theme', 'Tema da UNESCO'],
+    ed: ['Edisaun', 'Edition', 'Edição'],
+    list: ['📜 Edisaun hotu', '📜 All editions', '📜 Todas as edições'],
+    cta: ['Koko ita-nia matenek!', 'Test your knowledge!', 'Teste os seus conhecimentos!'],
+    quiz: ['🧠 Kuis Siénsia & Matemátika', '🧠 Science & Maths Quiz', '🧠 Quiz de Ciência e Matemática'],
+    app: ['← Fila ba aplikasaun', '← Back to the app', '← Voltar à aplicação'],
+    mapNote: ['Fatin iha mapa aproximadu (sidade ka postu). Mapa presiza internet; lista iha okos la presiza.',
+      'Map positions are approximate (town or post). The map needs internet; the list below does not.',
+      'As posições no mapa são aproximadas (cidade ou posto). O mapa precisa de internet; a lista abaixo não.'],
+    mapOff: ['📶 Mapa la karrega (internet la iha). Uza lista iha okos.', '📶 The map could not load (no internet). Use the list below.', '📶 O mapa não carregou (sem internet). Use a lista abaixo.'],
+    foot: ['Komisaun Nasionál Timor-Leste ba UNESCO – Divizaun Siénsia (SESIM) · "SESIM — Kaer rasik, Koko rasik mak foin hatene!"',
+      'Timor-Leste National Commission for UNESCO – Science Division (SESIM) · "SESIM — Kaer rasik, Koko rasik mak foin hatene!"',
+      'Comissão Nacional de Timor-Leste para a UNESCO – Divisão de Ciência (SESIM) · "SESIM — Kaer rasik, Koko rasik mak foin hatene!"']
+  };
+
+  let LANG = 'tet';
+  try { LANG = localStorage.getItem('lmsm_lang') || 'tet'; } catch (e) { }
+  const LI = () => LANG === 'en' ? 1 : LANG === 'pt' ? 2 : 0;
+  const L = a => (a && (a[LI()] || a[0])) || '';
+  const T = k => L(TX[k]);
+
+  const pm = e => e.place === e.mun ? e.mun : e.place + ' · ' + e.mun;   // la hakerek "Dili · Dili"
+  const S = { i: ED.length - 1, play: null, map: null, marks: [], pins: [] };
+  const munN = new Set(ED.map(e => e.mun)).size, venN = new Set(ED.map(e => e.venue)).size;
+
+  function count(el, to) {
+    const t0 = performance.now(), d = 900;
+    (function f(t) { const p = Math.min(1, (t - t0) / d); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); })(t0);
+  }
+  function texts() {
+    document.title = T('title') + ' 2014–2026';
+    $('#tTitle').textContent = T('title'); $('#hHead').textContent = T('head'); $('#hIntro').textContent = T('intro');
+    $('#mapNote').textContent = T('mapNote'); $('#all').textContent = T('all'); $('#lHead').textContent = T('list');
+    $('#cHead').textContent = T('cta'); $('#cQuiz').textContent = T('quiz'); $('#cApp').textContent = T('app'); $('#foot').textContent = T('foot');
+    $('#play').textContent = S.play ? T('stop') : T('play');
+    const nums = [ED.length, munN, venN, ED[ED.length - 1].y - ED[0].y + 1];
+    $('#stats').innerHTML = TX.st.map((l, k) => `<div><b data-n="${nums[k]}">0</b><small>${esc(L(l))}</small></div>`).join('');
+    $('#stats').querySelectorAll('b').forEach(b => count(b, +b.dataset.n));
+    $('#years').innerHTML = ED.map((e, k) => `<button class="yr${k === ED.length - 1 ? ' now' : ''}" role="tab" type="button" data-k="${k}">${e.y}</button>`).join('');
+    $('#years').querySelectorAll('.yr').forEach(b => b.onclick = () => { stop(); show(+b.dataset.k, true); });
+    $('#list').innerHTML = ED.map((e, k) => `<li data-k="${k}" tabindex="0"><b class="y">${e.y}</b><div><b>${esc(e.venue)}</b><br><span class="muted">${esc(pm(e))}</span></div></li>`).join('');
+    $('#list').querySelectorAll('li').forEach(li => {
+      const go = () => { stop(); show(+li.dataset.k, true); $('#map').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+      li.onclick = go; li.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+    });
+    S.marks.forEach((m, k) => m.setPopupContent(popup(k)));
+    show(S.i, false);
+  }
+  function popup(k) {
+    const yrs = ED.filter(e => e.venue === ED[k].venue).map(e => e.y).join(', ');
+    return `<b>LMSM ${esc(yrs)}</b><br>${esc(ED[k].venue)}<br><span style="color:#56645f">${esc(pm(ED[k]))}</span>`;
+  }
+  function show(k, fly) {
+    S.i = (k + ED.length) % ED.length;
+    const e = ED[S.i], n = S.i + 1;
+    const det = $('#det');
+    det.innerHTML = `<div class="anim"><div class="big">${e.y}</div>
+      <span class="tag">${esc(T('ed'))} ${n} / ${ED.length}</span><span class="tag">📍 ${esc(e.mun)}</span>
+      <dl><dt>${esc(T('venue'))}</dt><dd>${esc(e.venue)}${e.place && e.place !== e.venue ? ' – ' + esc(e.place) : ''}</dd>
+      <dt>${esc(T('mun'))}</dt><dd>${esc(e.mun)}</dd>
+      ${e.date ? `<dt>${esc(T('date'))}</dt><dd>${esc(L(e.date))}</dd>` : ''}
+      <dt>${esc(T('theme'))}</dt><dd class="theme">“${esc(e.theme)}”</dd></dl>
+      ${e.note ? `<p class="note">${esc(L(e.note))}</p>` : ''}</div>`;
+    $('#prog').style.width = (n / ED.length * 100) + '%';
+    $('#years').querySelectorAll('.yr').forEach(b => { const on = +b.dataset.k === S.i; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); if (on && fly) b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); });
+    $('#list').querySelectorAll('li').forEach(li => li.classList.toggle('on', +li.dataset.k === S.i));
+    if (S.map) {
+      S.pins.forEach((p, j) => { const el = p.getElement && p.getElement(); if (el) el.querySelector('.pin').classList.toggle('on', ED[j].venue === e.venue); });
+      if (fly) { S.map.flyTo(e.ll, e.mun === 'Dili' ? 12 : 10, { duration: 1.2 }); S.marks[S.i].openPopup(); }
+    }
+  }
+  function stop() { if (S.play) { clearInterval(S.play); S.play = null; $('#play').textContent = T('play'); } }
+  function play() {
+    if (S.play) { stop(); return; }
+    show(S.i >= ED.length - 1 ? 0 : S.i + 1, true);   // iha ikus: hahú husi 2014
+    $('#play').textContent = T('stop');
+    S.play = setInterval(() => { if (S.i >= ED.length - 1) { stop(); return; } show(S.i + 1, true); }, 3800);
+  }
+  function fitAll() { if (S.map) S.map.flyToBounds(L_bounds(), { padding: [30, 30], duration: 1 }); }
+  function L_bounds() { return window.L.latLngBounds(ED.map(e => e.ll)); }
+
+  function initMap() {
+    if (!window.L) { $('#map').innerHTML = `<p style="padding:20px;text-align:center">${esc(T('mapOff'))}</p>`; return; }
+    const Lf = window.L;
+    S.map = Lf.map('map', { scrollWheelZoom: false, tap: true }).fitBounds(L_bounds(), { padding: [30, 30] });
+    Lf.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(S.map);
+    // laran ida ho tinan barak (Lecidere 2014+2015): marka ida de'it ho tinan rua
+    const seen = {};
+    ED.forEach((e, k) => {
+      const yrs = ED.filter(x => x.venue === e.venue).map(x => String(x.y).slice(2));
+      const icon = Lf.divIcon({ className: '', html: `<div class="pin"><i>${yrs.join('·')}</i></div>`, iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -28] });
+      const m = Lf.marker(e.ll, { icon, title: 'LMSM ' + e.y, keyboard: true }).bindPopup(popup(k));
+      m.on('click', () => { stop(); show(k, false); });
+      if (!seen[e.venue]) { m.addTo(S.map); seen[e.venue] = m; S.pins.push(m); } else { S.pins.push(seen[e.venue]); }
+      S.marks.push(seen[e.venue]);
+    });
+    // liña tempu iha mapa: rota husi 2014 to'o 2026
+    Lf.polyline(ED.map(e => e.ll), { color: '#0b5d55', weight: 2.5, opacity: .55, dashArray: '6 7' }).addTo(S.map);
+    show(S.i, false);
+  }
+
+  // swipe iha kartaun detalle
+  let sx = null;
+  $('#det').addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+  $('#det').addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 50) { stop(); show(S.i + (dx < 0 ? 1 : -1), true); } });
+  document.addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,select,textarea')) return; if (e.key === 'ArrowRight') { stop(); show(S.i + 1, true); } if (e.key === 'ArrowLeft') { stop(); show(S.i - 1, true); } });
+
+  $('#play').onclick = play;
+  $('#prev').onclick = () => { stop(); show(S.i - 1, true); };
+  $('#next').onclick = () => { stop(); show(S.i + 1, true); };
+  $('#all').onclick = () => { stop(); fitAll(); };
+  $('#lang').value = LANG;
+  $('#lang').onchange = e => { LANG = e.target.value; try { localStorage.setItem('lmsm_lang', LANG); } catch (x) { } texts(); };
+
+  texts();
+  if (document.readyState === 'complete') initMap(); else window.addEventListener('load', initMap);
+})();
+</script>
+</body>
+</html>
