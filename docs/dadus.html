@@ -8,13 +8,15 @@
 <link rel="icon" href="img/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="theme-color" content="#0b5d55">
-<link rel="stylesheet" href="css/dadus.css?v=20261210g">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/echarts-gl@2.0.9/dist/echarts-gl.min.js"></script>
+<link rel="stylesheet" href="css/dadus.css?v=20261210h">
+<!-- Velosidade: script hotu "defer" (pájina hatudu kedas, script roda tuir orden bainhira pájina prontu).
+     Biblioteka esporta (CSV, imajen, PowerPoint, Word, PDF, Excel) "async": karrega iha kotuk, la hein. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js" async></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts-gl@2.0.9/dist/echarts-gl.min.js" defer></script>
 <dialog id="dlgRez" class="dlg"><h3>✅ Atualiza rezultadu husi lista PASA</h3>
   <p class="muted">Kopia tabela / lista projetu ne'ebé <b>PASA</b> (husi Excel, Word ka WhatsApp) no cola iha kraik. Se tabela iha koluna "Tópiku" ka "Títulu", aplikasaun foti koluna ne'e rasik; se lae, liña ida = títulu ida.</p>
   <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><label>Tinan <input id="rzTinan" type="number" style="width:90px"></label>
@@ -24,8 +26,8 @@
   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button onclick="this.closest('dialog').close()">Taka</button><button id="rzHaree">👁 Haree uluk</button><button id="rzGo" class="pri" hidden>✔ Aplika</button></div></dialog>
 <dialog id="dlgDup" class="dlg"><h3>🧹 Projetu duplikadu</h3><div id="dupBody" class="dupBody"></div>
   <div class="nav" style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button onclick="this.closest('dialog').close()">Taka</button><button id="dupGo" class="danger">🗑 Hamoos ne'ebé marka</button></div></dialog>
-<script src="config.js?v=20261210g"></script>
-<script src="js/bridge.js?v=20261210g"></script>
+<script src="config.js?v=20261210h" defer></script>
+<script src="js/bridge.js?v=20261210h" defer></script>
 </head>
 <body>
 <header class="top">
@@ -276,17 +278,17 @@
 </form></dialog>
 
 <div id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
-<script src="js/analiza.js?v=20261210g"></script>
-<script src="js/eksporta.js?v=20261210g"></script>
-<script src="js/grafiku3d.js?v=20261210g"></script>
-<script src="js/dadus.js?v=20261210g"></script>
-<script src="js/dadus-media.js?v=20261210g"></script>
-<script src="js/aprezenta.js?v=20261210g"></script>
-<script src="js/rejistu-admin.js?v=20261210g"></script>
-<script src="js/dadus-lista.js?v=20261210g"></script>
-<script src="js/versaun.js?v=20261210g"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js" async></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" async></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" async></script>
+<script src="js/analiza.js?v=20261210h" defer></script>
+<script src="js/eksporta.js?v=20261210h" defer></script>
+<script src="js/grafiku3d.js?v=20261210h" defer></script>
+<script src="js/dadus.js?v=20261210h" defer></script>
+<script src="js/dadus-media.js?v=20261210h" defer></script>
+<script src="js/aprezenta.js?v=20261210h" defer></script>
+<script src="js/rejistu-admin.js?v=20261210h" defer></script>
+<script src="js/dadus-lista.js?v=20261210h" defer></script>
+<script src="js/versaun.js?v=20261210h" defer></script>
 </body>
 </html>

@@ -58,15 +58,35 @@
   }
   function logout() {
     if (S.token) window.LMSM_API.call('logoutSession', [S.token]).catch(() => { });
-    S.token = ''; try { sessionStorage.removeItem('lmsmDadus'); } catch (e) { }
+    S.token = ''; S.raw = null; try { sessionStorage.removeItem('lmsmDadus'); sessionStorage.removeItem(SNAP); } catch (e) { }
     $('#nav').hidden = true; $('#sai').hidden = true; $('#who').textContent = ''; show('login');
+  }
+  // ───────── kópia lokál (velosidade) ─────────
+  // Dadus ikus rai iha sessionStorage (tab ne'e de'it; lakon bainhira taka tab ka sai). Pájina hatudu kópia ne'e kedas,
+  // depois atualiza husi servidór iha kotuk. Telefone / email kanorin la mai website, entaun la rai iha ne'e.
+  const SNAP = 'lmsmDadusSnap';
+  function snapGet() { try { const s = JSON.parse(sessionStorage.getItem(SNAP) || 'null'); return s && s.e === S.email ? s : null; } catch (e) { return null; } }
+  function snapPut(k, v) {
+    try { const s = snapGet() || { e: S.email }; s[k] = v; sessionStorage.setItem(SNAP, JSON.stringify(s)); }
+    catch (e) { try { sessionStorage.removeItem(SNAP); } catch (e2) { } }   // boot liu ba browser: la rai
+  }
+  function useSkema(sk) {
+    S.skema = sk.skema; S.lixuLoron = sk.lixuLoron;
+    const cur = $('#kCol').value;
+    $('#kCol').innerHTML = Object.keys(S.skema).map(k => '<option value="' + esc(k) + '">' + esc(S.skema[k].label) + '</option>').join('');
+    if (cur && S.skema[cur]) $('#kCol').value = cur;
   }
   async function start() {
     $('#nav').hidden = false; $('#sai').hidden = false;
     $('#who').textContent = S.email + ' · ' + (isAdmin() ? 'Admin' : 'OC (haree de\'it)');
     $$('[data-admin]').forEach(b => { b.hidden = !isAdmin(); });
-    const sk = await api('dadusSkema'); S.skema = sk.skema; S.lixuLoron = sk.lixuLoron;
-    $('#kCol').innerHTML = Object.keys(S.skema).map(k => '<option value="' + esc(k) + '">' + esc(S.skema[k].label) + '</option>').join('');
+    const snap = snapGet();
+    if (snap && snap.sk) {          // hatudu kedas ho kópia lokál; skema atualiza iha kotuk
+      useSkema(snap.sk); show('dash');
+      api('dadusSkema').then(sk => { useSkema(sk); snapPut('sk', sk); }).catch(() => { });
+      return;
+    }
+    const sk = await api('dadusSkema'); useSkema(sk); snapPut('sk', sk);
     show('dash');
   }
   function show(v) {
@@ -102,16 +122,35 @@
     fillSelects(S.dashAll || d);
     return d;
   }
+  function useDash(all, raw) {
+    all.istoria.forEach(r => { if (!r.tema) r.tema = TEMA_UNESCO[r.tinan] || ''; });
+    S.dashAll = all; S.raw = raw;
+    if (!S.dash) S.dash = all;
+    if (S.f.tinan === undefined) S.f.tinan = String(all.tinan || '');
+    fillSelects(all);
+  }
   async function loadDashView(force) {
-    if (!S.raw || force) {
-      const [all, P, A] = await Promise.all([api('dadusDashboard', {}), api('dadusLista', 'Projetu', {}), api('dadusLista', 'Partisipante', {})]);
-      all.istoria.forEach(r => { if (!r.tema) r.tema = TEMA_UNESCO[r.tinan] || ''; });
-      S.dashAll = all; S.raw = { P: P.rows, A: A.rows };
-      if (!S.dash) S.dash = all;
-      if (S.f.tinan === undefined) S.f.tinan = String(all.tinan || '');
-      fillSelects(all);
+    const fresh = force || !S.raw;
+    if (!S.raw && !force) {          // kópia lokál → hatudu kedas, depois atualiza
+      const s = snapGet();
+      if (s && s.dash) { useDash(s.dash.all, s.dash.raw); renderDash(); dashNota(true); }
+    }
+    if (fresh) {
+      try {
+        const [all, P, A] = await Promise.all([api('dadusDashboard', {}), api('dadusLista', 'Projetu', {}), api('dadusLista', 'Partisipante', {})]);
+        useDash(all, { P: P.rows, A: A.rows }); snapPut('dash', { all, raw: S.raw });
+      } finally { dashNota(false); }
     }
     renderDash();
+  }
+  /** Avizu kiik "atualiza hela…" bainhira dashboard hatudu kópia lokál. */
+  function dashNota(on) {
+    let n = $('#dNota');
+    if (!n && on) {
+      n = document.createElement('div'); n.id = 'dNota'; n.setAttribute('role', 'status'); n.className = 'muted'; n.style.cssText = 'font-size:14px;margin:4px 0';
+      const v = $('#v-dash'); if (v) v.insertBefore(n, v.firstChild);
+    }
+    if (n) { n.textContent = on ? '⟳ Hatudu dadus ikus · atualiza hela husi servidór…' : ''; n.hidden = !on; }
   }
   function pick(k, v) { setTimeout(() => pick_(k, v), 0); }   // keta destroi gráfiku durante ninia eventu
   function pick_(k, v) { if (v == null || v === '') return; S.f[k] = String(S.f[k]) === String(v) ? '' : String(v); if (k === 'tinan') $('#dTinan').value = S.f.tinan; renderDash(); }
