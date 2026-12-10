@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="google" content="notranslate">
 <meta name="theme-color" content="#0b5d55">
-<script src="js/aparensia.js?v=20261210q" defer></script>
-<script src="js/login-links.js?v=20261210q" defer></script>
+<script src="js/aparensia.js?v=20261210s" defer></script>
+<script src="js/login-links.js?v=20261210s" defer></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -188,15 +188,15 @@ const D={
   code:['Kódigu Asesu','Access code','Código de acesso'],
   enter:['Tama','Log in','Entrar'],
   wait:['Hein…','Please wait…','Aguarde…'],
-  errNotReg:['Email ne\'e la rejistu ka la ativu. Kontaktu organizadór.','This email is not registered or not active. Contact the organizer.','Este email não está registado ou ativo. Contacte o organizador.'],
-  errNoRole:['Email ne\'e seidauk iha dixiplina. Kontaktu organizadór.','This email has no discipline yet. Contact the organizer.','Este email ainda não tem disciplina. Contacte o organizador.'],
+  errNotReg:['Email ne\'e la rejistu ka la ativu. Kontaktu Admin.','This email is not registered or not active. Contact the organizer.','Este email não está registado ou ativo. Contacte o organizador.'],
+  errNoRole:['Email ne\'e seidauk iha dixiplina. Kontaktu Admin.','This email has no discipline yet. Contact the organizer.','Este email ainda não tem disciplina. Contacte o organizador.'],
   errBad:['Kódigu la loos. Koko dala hira tan:','Wrong code. Tries left:','Código errado. Tentativas restantes:'],
-  errLocked:['🔒 Kódigu blokeia ona tanba koko sala dala 3. Kontaktu organizadór atu simu kódigu foun.','🔒 The code is locked after 3 wrong tries. Contact the organizer for a new code.','🔒 O código foi bloqueado após 3 tentativas erradas. Contacte o organizador para obter um novo código.'],
+  errLocked:['🔒 Kódigu blokeia ona tanba koko sala dala 3. Kontaktu Admin hodi halo kódigu foun.','🔒 The code is locked after 3 wrong tries. Contact the organizer for a new code.','🔒 O código foi bloqueado após 3 tentativas erradas. Contacte o organizador para obter um novo código.'],
   errEmpty:['Favór hakerek email no Kódigu Asesu.','Please type your email and access code.','Escreva o seu email e o código de acesso.'],
-  forgot:['Haluha kódigu? Kontaktu organizadór.','Forgot your code? Contact the organizer.','Esqueceu o código? Contacte o organizador.'],
+  forgot:['Haluha kódigu? Kontaktu Admin.','Forgot your code? Contact the organizer.','Esqueceu o código? Contacte o organizador.'],
   sessionEnd:['Sesaun remata tanba Ita la uza aplikasaun durante tempu naruk. Resposta ne\'ebé Ita hakerek ona rai hela – tama fali atu kontinua.','Session ended because the app was not used for a while. Your answers are saved – log in again to continue.','A sessão terminou por inatividade. As suas respostas estão guardadas – entre de novo para continuar.'],
   loggedOut:['Ita sai ona. Obrigadu!','You are logged out. Thank you!','Saiu da aplicação. Obrigado!'],
-  idleTxt:['Ita la uza aplikasaun durante tempu naruk. Resposta rai hela. Aplikasaun sei sai iha','You have been inactive. Your answers are saved. The app will log out in','Está inativo. As respostas estão guardadas. A aplicação vai sair em'],
+  idleTxt:['Ita la uza aplikasaun ne\'e durante tempu naruk. Ita nia Resposta hotu asegura ona. Aplikasaun sei sai iha','You have been inactive. Your answers are saved. The app will log out in','Está inativo. As respostas estão guardadas. A aplicação vai sair em'],
   idleStay:['Kontinua','Continue','Continuar'],
   logoutQ:['Sai husi aplikasaun?','Log out of the app?','Sair da aplicação?'],
   logoutBody:['Resposta ne\'ebé seidauk submete rai hela. Tama fali atu kontinua.','Unsubmitted answers are saved. Log in again to continue.','As respostas não submetidas ficam guardadas. Entre de novo para continuar.'],
@@ -2461,8 +2461,8 @@ table.pt tbody tr:hover td{background:#fff8e0}
         le.dataset.busy = '1';
         try {
           const r = await call('rejistuStatus', em.trim().toLowerCase());
-          const msg = r.status === 'PENDENTE' ? '⏳ Ita-nia pedidu asesu sei hein aprovasaun husi Admin. Bainhira aprova, Ita simu email ho Kódigu Asesu.'
-            : r.status === 'REJEITA' ? '⛔ Pedidu asesu ba email ne\'e la aprova. Kontaktu organizadór.'
+          const msg = r.status === 'PENDENTE' ? '⏳ Ita-nia pedidu asesu sei hein aprovasaun husi Admin. Bainhira aprova, Ita sei simu email ho Kódigu Asesu.'
+            : r.status === 'REJEITA' ? '⛔ Pedidu asesu ba email ne\'e la aprova. Kontaktu Admin.'
             : '👉 Email ne\'e seidauk rejistu. Klik "Husu asesu (Rejistu)" iha okos.';
           le.textContent = msg;
         } catch (e) { } finally { setTimeout(() => { delete le.dataset.busy; }, 50); }
@@ -2473,7 +2473,7 @@ table.pt tbody tr:hover td{background:#fff8e0}
     const em = ((document.getElementById('lEmail') || {}).value || '').trim();
     const chk = (n, arr, vals) => `<div class="rjChk">${arr.map((x, i) => `<label><input type="checkbox" name="${n}" value="${E(vals ? vals[i] : x)}"> ${E(x)}</label>`).join('')}</div>`;
     document.getElementById('modal').innerHTML = `<div class="modal"><div class="box rjBox"><h2>📝 Husu asesu – LMSM</h2>
-      <p class="muted" style="margin-top:0">Prense formuláriu. Admin sei verifika no aprova. Bainhira aprova, Ita simu <b>Kódigu Asesu</b> iha email.</p>
+      <p class="muted" style="margin-top:0">Prienxe formuláriu. Admin sei verifika no aprova. Bainhira aprova, Ita sei simu <b>Kódigu Asesu</b> iha Ita nia email.</p>
       <div class="q"><label>Email (ne'ebé Ita uza beibeik) *</label><input id="rjEmail" type="email" autocapitalize="off" value="${E(em)}"></div>
       <div class="q"><label>Naran Kompletu *</label><input id="rjName" maxlength="80"></div>
       <div class="q"><label>Profisaun *</label><input id="rjProf" maxlength="80" placeholder="ezemplu: Dosente, Profesór, Inspetór"></div>
@@ -2481,7 +2481,7 @@ table.pt tbody tr:hover td{background:#fff8e0}
       <div class="q"><label>Númeru Kontaktu (WhatsApp) *</label><input id="rjPhone" inputmode="tel" maxlength="30" placeholder="+670 7..."></div>
       <div class="q"><label>Papél ne'ebé Ita husu *</label><select id="rjRole"><option value="JURI">Júri (avalia tópiku)</option><option value="OC">Komisaun Organizadór (haree de'it)</option></select></div>
       <div id="rjJ"><div class="q"><label>Dixiplina *</label>${chk('rjDisc', DISC)}</div>
-      <div class="q"><label>Parte ne'ebé Ita avalia *</label>${chk('rjGrp', ['Eskola (Báziku + Sekundáriu)', 'Universitáriu'], ['ESK', 'UNI'])}</div></div>
+      <div class="q"><label>Parte ne'ebé Ita avalia *</label>${chk('rjGrp', ['Eskola (Ensinu Báziku + Ensinu Sekundáriu)', 'Universitáriu'], ['ESK', 'UNI'])}</div></div>
       <div class="q"><label>Razaun / Se mak konvida Ita? *</label><textarea id="rjWhy" rows="3" maxlength="400" placeholder="ezemplu: Konvida husi Komisaun LMSM liu husi karta nú. ..."></textarea></div>
       <input class="rjHp" id="rjWeb" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div id="rjErr" class="hint"></div>
@@ -2493,11 +2493,11 @@ table.pt tbody tr:hover td{background:#fff8e0}
       const vals = n => Array.from(document.querySelectorAll('input[name="' + n + '"]:checked')).map(x => x.value);
       const d = { email: $m('#rjEmail').value, name: $m('#rjName').value, profession: $m('#rjProf').value, institution: $m('#rjInst').value,
         phone: $m('#rjPhone').value, role: $m('#rjRole').value, discipline: vals('rjDisc'), groups: vals('rjGrp'), reason: $m('#rjWhy').value, website: $m('#rjWeb').value };
-      if (!d.email || !d.name || !d.profession || !d.institution || !d.phone || !d.reason) { $m('#rjErr').textContent = 'Prense kampu hotu ho *.'; return; }
-      $m('#rjOk').disabled = true; $m('#rjOk').textContent = 'Haruka hela…';
+      if (!d.email || !d.name || !d.profession || !d.institution || !d.phone || !d.reason) { $m('#rjErr').textContent = 'Prienxe informasaun hotu ho marka *.'; return; }
+      $m('#rjOk').disabled = true; $m('#rjOk').textContent = 'Prosesa hela…';
       try {
         const r = await call('rejistuPedidu', d);
-        const msg = r.status === 'REJISTU_ONA' ? '✅ Email ne\'e rejistu ona. Uza Kódigu Asesu ne\'ebé Ita simu ona. Haluha kódigu? Kontaktu organizadór.'
+        const msg = r.status === 'REJISTU_ONA' ? '✅ Email ne\'e rejistu ona. Uza Kódigu Asesu ne\'ebé Ita simu iha email. Haluha kódigu? Kontaktu Admin.'
           : '✅ Pedidu haruka ona. Admin sei verifika. Bainhira aprova, Ita simu email ho Kódigu Asesu (haree mós folder Spam).';
         document.querySelector('#modal .box').innerHTML = `<h2>Obrigadu!</h2><p style="font-size:16px">${msg}</p><button class="btn full" id="rjClose">OK</button>`;
         document.getElementById('rjClose').onclick = () => document.getElementById('modal').innerHTML = '';
