@@ -12,8 +12,8 @@
   // ── poster finál ofisiál (imajen fixu) ──
   const FINAL = {
     2026: { data: '23 Novembru 2026', img: [1, 2, 3, 4, 5].map(i => 'img/rezultadu-2026/anunsiu-rezultadu-2026-' + i + '.jpg'),
-      // poster ofisiál (rekapitulasaun eventu, A3) – Tetun / English / Português
-      ofisial: ['tet', 'en', 'pt'].map(l => ({ l, img: 'img/poster-ofisial-2026/poster-ofisial-lmsm-2026-' + l + '.jpg', pdf: 'img/poster-ofisial-2026/poster-ofisial-lmsm-2026-' + l + '.pdf' })) }
+      // poster ofisiál (rekapitulasaun eventu, A3) – iha naran no foto kanorin → servidór fó de'it ba Admin / KO (getPosterOfisial)
+      ofisial: ['tet', 'en', 'pt'] }
   };
   const LOGOS = ['img/moe.png', 'img/tlncu.png', 'img/santos.png', 'img/bayu-undan.png'], WM = 'img/lmsm.png';
   const W = 1080, H = 1350, K = 2;                       // unidade dezeñu 1080 × 1350 (4:5); rai ho rezolusaun dala 2
@@ -35,7 +35,8 @@
     png: ['⬇ PNG', '⬇ PNG', '⬇ PNG'], loading: ['Foti dadus…', 'Loading data…', 'A carregar dados…'], making: ['Kria poster…', 'Creating posters…', 'A criar cartazes…'],
     none: ['Laiha tópiku avalia ona ba tinan ne\'e iha Sentru Dadus.', 'There are no evaluated topics for this year in the Data Centre.', 'Não há tópicos avaliados para este ano no Centro de Dados.'],
     page: ['Pájina', 'Page', 'Página'], ofH: ['🏅 Poster ofisiál LMSM', '🏅 Official LMSM poster', '🏅 Cartaz oficial do LMSM'], anH: ['📢 Anúnsiu rezultadu', '📢 Results announcement', '📢 Anúncio de resultados'],
-    ofHint: ['Poster rekapitulasaun eventu (A3) ba parseiru no públiku. PDF ba imprime.', 'Event recap poster (A3) for partners and the public. PDF for printing.', 'Cartaz de resumo do evento (A3) para parceiros e público. PDF para imprimir.'],
+    ofHint: ['Poster rekapitulasaun eventu (A3). 🔒 Iha naran no foto kanorin – Admin no KO de\'it mak haree. PDF ba imprime (Admin).', 'Event recap poster (A3). 🔒 It shows students\' names and photos – visible to Admins and the OC only. PDF for printing (Admin).', 'Cartaz de resumo do evento (A3). 🔒 Mostra nomes e fotos de alunos – visível só para Administradores e CO. PDF para imprimir (Admin).'],
+    ofLock: ['🔒 Poster ofisiál iha naran no foto kanorin, ne\'e duni hatudu de\'it ba Admin no Komisaun Organizadora. Tama ho login atu haree.', '🔒 The official poster shows students\' names and photos, so it is shown only to Admins and the Organizing Committee. Log in to view it.', '🔒 O cartaz oficial mostra nomes e fotos de alunos, por isso só é mostrado a Administradores e à Comissão Organizadora. Inicie sessão para o ver.'],
     LN: ['Tetun|English|Português', 'Tetun|English|Portuguese', 'Tétum|Inglês|Português'], pub: ['📢 Rezultadu LMSM', '📢 LMSM results', '📢 Resultados do LMSM']
   };
   let LI = 0; const t = k => (TX[k] || [k])[LI] || TX[k][0];
@@ -297,12 +298,14 @@
       years(Object.keys(FINAL).concat(st.years || []).filter((v, i, a) => a.indexOf(v) === i).sort().reverse());
       const F = FINAL[st.year];
       if (!F) { B.innerHTML = '<p class="msg">' + esc(t('noFinal')) + '</p>'; return; }
-      const O = F.ofisial || [], ln = t('LN').split('|'), lnOf = l => ln[['tet', 'en', 'pt'].indexOf(l)] || l;
-      B.innerHTML = (O.length ? '<h3 style="margin:6px 0 2px;color:#0b5d55">' + esc(t('ofH') + ' ' + st.year) + '</h3><p class="hint">' + esc(t('ofHint')) + '</p>' +
-          gallery(O.map(o => o.img), true, O.map(o => lnOf(o.l)), O.map(o => o.pdf)) + '<h3 style="margin:18px 0 2px;color:#0b5d55">' + esc(t('anH') + ' ' + st.year) + '</h3>' : '') +
+      const O = F.ofisial || [];
+      B.innerHTML = (O.length ? '<h3 style="margin:6px 0 2px;color:#0b5d55">' + esc(t('ofH') + ' ' + st.year) + '</h3>' +
+          (st.api ? '<p class="hint">' + esc(t('ofHint')) + '</p><div id="prOf"><p class="msg">' + esc(t('loading')) + '</p></div>' : '<p class="hint" style="background:#fff8e1;border:1px solid #ecd49a;border-radius:10px;padding:10px 12px">' + esc(t('ofLock')) + '</p>') +
+          '<h3 style="margin:18px 0 2px;color:#0b5d55">' + esc(t('anH') + ' ' + st.year) + '</h3>' : '') +
         '<p class="hint">' + esc(t('finalHint')) + ' · ' + esc(F.data) + '</p>' +
         '<div class="act"><button class="pri" id="prPrint">' + esc(t('print')) + '</button></div>' + gallery(F.img, true);
       bindGallery(B); B.querySelector('#prPrint').onclick = () => printImgs(F.img);
+      if (O.length && st.api) loadOfisial(O);
       return;
     }
     // jera automátiku
@@ -336,6 +339,26 @@
       await go();
     } catch (e) { B.innerHTML = '<p class="msg">⚠ ' + esc((e && e.message) || e) + '</p>'; }
   }
+  // poster ofisiál husi servidór (Admin / KO). PDF: Admin de'it.
+  async function loadOfisial(O) {
+    const box = document.getElementById('prOf'); if (!box) return;
+    const ln = t('LN').split('|'), lnOf = l => ln[['tet', 'en', 'pt'].indexOf(l)] || l;
+    try {
+      st.of = st.of || {};
+      for (const l of O) if (!st.of[l]) st.of[l] = (await st.api('getPosterOfisial', l)).img;
+      if (!box.isConnected) return;
+      box.innerHTML = '<div class="grid">' + O.map(l => '<figure><img src="' + st.of[l] + '" alt="' + esc(lnOf(l)) + '" data-big="' + esc(st.of[l]) + '"><figcaption><span>' + esc(lnOf(l)) + '</span>' +
+        (blocked() ? '' : '<span><button data-ofpdf="' + l + '">⬇ PDF</button></span>') + '</figcaption></figure>').join('') + '</div>';
+      bindGallery(box);
+      box.querySelectorAll('[data-ofpdf]').forEach(b => b.onclick = async () => {
+        if (blocked()) return; const old = b.textContent; b.disabled = true; b.textContent = '…';
+        try { const r = await st.api('getPosterOfisialPdf', b.dataset.ofpdf), bin = atob(r.data), u8 = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+          const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u8], { type: 'application/pdf' })); a.download = r.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+        } catch (e) { alert((e && e.message) || e); } finally { b.disabled = false; b.textContent = old; }
+      });
+    } catch (e) { if (box.isConnected) box.innerHTML = '<p class="msg">⚠ ' + esc((e && e.message) || e) + '</p>'; }
+  }
   function blocked() { return typeof window.lmsmIsOC === 'function' && window.lmsmIsOC(); }
   function printImgs(srcs) {
     if (blocked() || !srcs.length) return; const w = window.open('', '_blank'); if (!w) return;
@@ -361,7 +384,7 @@
     st = { api: o.api || null, year: String(o.year || Object.keys(FINAL).sort().pop()), tab: o.tab || (o.api ? 'gen' : 'fin'), years: null, d: null };
     shell(); tab(st.tab);
   }
-  function openFinal(year, lang) { open({ year: year || Object.keys(FINAL).sort().pop(), lang, tab: 'fin' }); }
+  function openFinal(year, lang, api) { open({ year: year || Object.keys(FINAL).sort().pop(), lang, tab: 'fin', api }); }
   window.LMSM_PR = { open, openFinal, compute, render, FINAL };
 
   // ── integrasaun ──
@@ -378,7 +401,7 @@
     if (j && !j.dataset.ok && window.LMSM_D) {
       j.dataset.ok = '1';
       j.querySelector('[data-pr="gen"]').onclick = () => open({ api: window.LMSM_D.api, lang: (document.getElementById('jLang') || {}).value || 'tet', year: (document.getElementById('jTinan') || {}).value });
-      j.querySelector('[data-pr="fin"]').onclick = () => openFinal((document.getElementById('jTinan') || {}).value in FINAL ? document.getElementById('jTinan').value : undefined, (document.getElementById('jLang') || {}).value);
+      j.querySelector('[data-pr="fin"]').onclick = () => openFinal((document.getElementById('jTinan') || {}).value in FINAL ? document.getElementById('jTinan').value : undefined, (document.getElementById('jLang') || {}).value, window.LMSM_D.api);
     }
     // ekran login (públiku): link ba poster finál
     const box = document.getElementById('lmLinks');
