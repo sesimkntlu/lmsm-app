@@ -17,7 +17,7 @@
 <meta name="apple-mobile-web-app-title" content="Sentru Dadus">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script src="js/pwa.js?v=20261210t" defer></script>
-<link rel="stylesheet" href="css/dadus.css?v=20261210i">
+<link rel="stylesheet" href="css/dadus.css?v=20261211d">
 <!-- Velosidade: script hotu "defer" (pájina hatudu kedas, script roda tuir orden bainhira pájina prontu).
      Biblioteka esporta (CSV, imajen, PowerPoint, Word, PDF, Excel) "async": karrega iha kotuk, la hein. -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
@@ -89,14 +89,15 @@
   <section id="v-dash" hidden>
     <div class="bar"><h2>Dashboard LMSM</h2><label>Tinan <select id="dTinan"></select></label><label>Lian <select id="dLang"><option value="tet">Tetun</option><option value="en">English</option></select></label><button id="dReload">↻ Atualiza</button><span class="sp"></span><span class="dl"><button data-dd="word">⬇ Word</button><button data-dd="pdf">⬇ PDF</button><button data-dd="ppt">⬇ PPT</button><button data-dd="print">🖨 Imprime</button></span><button id="dShow" class="pri" title="Aprezentasaun ekran tomak">▶ Aprezenta</button><button id="d3d" class="tog" title="Troka 3D / 2D">🧊 3D</button></div>
     <div id="dKpi" class="kpis"></div>
+    <details id="dDef" class="kdefs"></details>
     <div id="dChips" class="chips"></div>
     <div class="grid2">
-      <div class="card ch"><h3>Istória LMSM – projetu no partisipante kada tinan</h3><small class="hint">Klik atu filtra · dada atu roda</small><canvas id="cIst" height="220"></canvas><p class="interp" data-k="ist"></p></div>
-      <div class="card ch"><h3>Projetu tuir rezultadu</h3><small class="hint">Klik atu filtra · dada atu roda</small><canvas id="cRez" height="220"></canvas><p class="interp" data-k="rez"></p></div>
-      <div class="card ch"><h3>Projetu tuir dixiplina</h3><small class="hint">Klik atu filtra · dada atu roda</small><canvas id="cDix" height="220"></canvas><p class="interp" data-k="dix"></p></div>
-      <div class="card ch"><h3>Partisipante tuir kategoria</h3><small class="hint">Klik atu filtra · dada atu roda</small><canvas id="cKat" height="220"></canvas><p class="interp" data-k="kat"></p></div>
-      <div class="card ch"><h3>Kanorin tuir seksu</h3><small class="hint">Klik atu filtra · dada atu roda</small><canvas id="cSex" height="220"></canvas><p class="interp" data-k="sex"></p></div>
-      <div class="card ch"><h3>Projetu tuir munisípiu</h3><small class="hint">Klik atu filtra · dada atu roda</small><canvas id="cMun" height="220"></canvas><p class="interp" data-k="mun"></p></div>
+      <div class="card ch"><h3>Istória LMSM – projetu no partisipante kada tinan</h3><small class="hint">Projetu: eixu karuk · Partisipante: eixu loos · Klik atu filtra</small><canvas id="cIst" height="220"></canvas><p class="interp" data-k="ist"></p></div>
+      <div class="card ch"><h3>Projetu tuir rezultadu</h3><small class="hint">Klik atu filtra</small><canvas id="cRez" height="220"></canvas><p class="interp" data-k="rez"></p></div>
+      <div class="card ch"><h3>Projetu tuir dixiplina</h3><small class="hint">Klik atu filtra</small><canvas id="cDix" height="220"></canvas><p class="interp" data-k="dix"></p></div>
+      <div class="card ch"><h3>Partisipante tuir kategoria</h3><small class="hint">Klik atu filtra</small><canvas id="cKat" height="220"></canvas><p class="interp" data-k="kat"></p></div>
+      <div class="card ch"><h3>Partisipante tuir seksu (kanorin no manorin)</h3><small class="hint">Klik atu filtra</small><canvas id="cSex" height="220"></canvas><p class="interp" data-k="sex"></p></div>
+      <div class="card ch"><h3>Projetu tuir munisípiu</h3><small class="hint">Klik atu filtra</small><canvas id="cMun" height="220"></canvas><p class="interp" data-k="mun"></p></div>
     </div>
     <div class="grid2 two">
       <div class="card ana"><h3>📝 Análize dadus automátiku</h3><small class="hint" id="dAnaSub"></small><div id="dAna"></div></div>
@@ -290,14 +291,14 @@
 <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js" async></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" async></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" async></script>
-<script src="js/analiza.js?v=20261210i" defer></script>
+<script src="js/analiza.js?v=20261211d" defer></script>
 <script src="js/eksporta.js?v=20261210i" defer></script>
-<script src="js/grafiku3d.js?v=20261210i" defer></script>
-<script src="js/dadus.js?v=20261210i" defer></script>
+<script src="js/grafiku3d.js?v=20261211d" defer></script>
+<script src="js/dadus.js?v=20261211d" defer></script>
 <script src="js/dadus-media.js?v=20261210i" defer></script>
-<script src="js/aprezenta.js?v=20261210i" defer></script>
+<script src="js/aprezenta.js?v=20261211d" defer></script>
 <script src="js/rejistu-admin.js?v=20261210i" defer></script>
-<script src="js/dadus-lista.js?v=20261210i" defer></script>
+<script src="js/dadus-lista.js?v=20261211d" defer></script>
 <script src="js/versaun.js?v=20261210u" defer></script>
 <script src="js/oc-haree-deit.js?v=20261210a"></script>
 </body>

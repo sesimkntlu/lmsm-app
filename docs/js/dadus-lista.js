@@ -177,9 +177,9 @@
 
   // ───────── Dashboard → Word / PDF / PowerPoint (tuir filtru agora) ─────────
   const DT = { ist: ['Istória LMSM – projetu no partisipante kada tinan', 'LMSM history – projects and participants per year'], rez: ['Projetu tuir rezultadu', 'Projects by result'],
-    dix: ['Projetu tuir dixiplina', 'Projects by discipline'], kat: ['Partisipante tuir kategoria', 'Participants by category'], sex: ['Kanorin tuir seksu', 'Students by sex'], mun: ['Projetu tuir munisípiu', 'Projects by municipality'] };
-  const KEN = [[/^Edisaun ho dadus/, 'Editions with data'], [/^Projetu PASA/, 'Passed projects'], [/^Projetu/, 'Projects'], [/^Partisipante/, 'Participants'], [/^Kanorin/, 'Students'],
-    [/^Eskola/, 'Schools'], [/^Munisípiu/, 'Municipalities'], [/^Suksesu internasionál/, 'International achievements'], [/^Tópiku avalia ona/, 'Topics evaluated']];
+    dix: ['Projetu tuir dixiplina', 'Projects by discipline'], kat: ['Partisipante tuir kategoria', 'Participants by category'], sex: ['Partisipante tuir seksu (kanorin no manorin)', 'Participants by sex (students and teachers)'], mun: ['Projetu tuir munisípiu', 'Projects by municipality'] };
+  const KEN = [[/^Edisaun ho dadus/, 'Editions with data'], [/^Projetu PASA/, 'Passed projects'], [/^Projetu pasa \(PASA \+ TOP 10\)/, 'Passed projects (PASA + TOP 10)'], [/^Projetu avalia husi júri/, 'Projects evaluated by the jury'], [/^Projetu/, 'Projects'], [/^Partisipante/, 'Participants'], [/^Kanorin/, 'Students'],
+    [/^Eskola no universidade/, 'Schools and universities'], [/^Eskola/, 'Schools'], [/^Munisípiu/, 'Municipalities'], [/^Suksesu internasionál/, 'International achievements'], [/^Tópiku avalia ona/, 'Topics evaluated']];
   function dashModel() {
     const V = S.dashView, An = S.dashAna; if (!V || !An) throw new Error('Karrega dashboard uluk.');
     const en = An.lang === 'en', Lg = (t, e) => en ? e : t, tr = v => en && window.LMSM_A ? window.LMSM_A.tr(v, 'en') : v, X = window.LMSM_X;

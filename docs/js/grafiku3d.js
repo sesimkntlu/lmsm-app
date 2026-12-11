@@ -104,11 +104,12 @@
     c.setOption({
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
       legend: { bottom: 0, data: series.map(s => s.name), textStyle: { color: '#1d2b28', fontSize: 12 } },
-      grid: { left: 8, right: 12, top: 16, bottom: 36, containLabel: true },
-      xAxis: { type: 'category', data: labels.map(String), axisTick: { show: false }, axisLabel: { color: '#2b3a36', fontSize: 13, fontWeight: 600 } },
-      yAxis: { type: 'value', splitLine: { lineStyle: { color: '#eef2f0' } }, axisLabel: { color: '#7a8a86', fontSize: 10 } },
-      series: series.map(sr => ({ type: 'bar', name: sr.name, barGap: '18%', barMaxWidth: 46, itemStyle: { color: sr.color },
-        data: sr.values.map((v, i) => { const dim = sel && sel !== String(labels[i]), inside = v >= mx * 0.14;
+      grid: { left: 8, right: 12, top: o.dual ? 30 : 16, bottom: 36, containLabel: true },
+      xAxis: { type: 'category', data: labels.map(String), axisTick: { show: false }, axisLabel: { color: '#2b3a36', fontSize: 13, fontWeight: 600, interval: 0, lineHeight: 15 } },
+      yAxis: o.dual ? series.slice(0, 2).map((sr, i) => ({ type: 'value', name: sr.name, position: i ? 'right' : 'left', nameTextStyle: { color: sr.color, fontWeight: 600 }, splitLine: { show: !i, lineStyle: { color: '#eef2f0' } }, axisLabel: { color: sr.color, fontSize: 10 } }))
+        : { type: 'value', splitLine: { lineStyle: { color: '#eef2f0' } }, axisLabel: { color: '#7a8a86', fontSize: 10 } },
+      series: series.map((sr, si) => ({ type: 'bar', name: sr.name, yAxisIndex: o.dual ? Math.min(si, 1) : 0, barGap: '18%', barMaxWidth: 46, itemStyle: { color: sr.color },
+        data: sr.values.map((v, i) => { const dim = sel && sel !== String(labels[i]).slice(0, 4), inside = v >= (o.dual ? Math.max(1, ...sr.values) : mx) * 0.14;
           return { value: v, cat: labels[i], itemStyle: { opacity: dim ? 0.6 : 1, borderRadius: [6, 6, 0, 0], shadowBlur: 8, shadowOffsetX: 4, shadowOffsetY: 2, shadowColor: 'rgba(0,0,0,.25)',
             color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: shade(sr.color, 0.3) }, { offset: 0.55, color: sr.color }, { offset: 1, color: sr.color }]) },
             label: { show: v > 0, position: inside ? 'insideTop' : 'top', distance: 6, color: inside && !dim ? '#fff' : '#1d2b28', fontWeight: 700, fontSize: 12, formatter: p => fmt(p.value) } }; }),

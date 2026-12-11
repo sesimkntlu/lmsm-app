@@ -329,3 +329,11 @@ button.tog.on { background: #0b5d55; color: #fff; }
 @media (pointer: coarse) { button, select, input:not([type=checkbox]):not([type=radio]) { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* Definisaun indikadór (dashboard) */
+.kpi .kdef { color: var(--brand); font-size: 12px; cursor: help; }
+.kdefs { margin: 6px 0 10px; font-size: 14px; }
+.kdefs summary { cursor: pointer; color: var(--brand); font-weight: 600; }
+.kdefs dl { display: grid; grid-template-columns: minmax(140px, max-content) 1fr; gap: 4px 14px; margin: 8px 0 0; padding: 10px 12px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+.kdefs dt { font-weight: 600; color: #2b3a36; }
+.kdefs dd { margin: 0; color: #3b4a46; }
+@media (max-width: 600px) { .kdefs dl { grid-template-columns: 1fr; } .kdefs dd { margin-bottom: 6px; } }

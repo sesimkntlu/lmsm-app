@@ -12,12 +12,17 @@
   const pc = (a, b) => b ? Math.round(1000 * a / b) / 10 : 0;
   const isEval = p => PASA.indexOf(String(p.rezultadu)) > -1 || (String(p.rezultadu) === 'LA PASA' && !/la.?kualifika|rejistu de.it/i.test(String(p.nota || '')));
   const isPasa = p => PASA.indexOf(String(p.rezultadu)) > -1;
+  /** Kategoria rezultadu ba gráfiku (ketak malu): La avalia · La pasa · PASA · TOP 10. PASA = Manán Na'in (valór tuan MANÁN-NA'IN = PASA). */
+  const RZ = { no: 'La avalia', ev: 'La pasa', pa: 'PASA (la inklui TOP 10)', t10: 'TOP 10' }, RZ_ORD = [RZ.no, RZ.ev, RZ.pa, RZ.t10];
+  const RZ_COR = { [RZ.no]: '#9aa5a2', [RZ.ev]: '#b3261e', [RZ.pa]: '#2f8f6b', [RZ.t10]: '#c99a2e' };
+  const rzK = p => { const r = String(p.rezultadu || ''); return r === 'TOP 10' ? RZ.t10 : (r === 'PASA' || /^MAN/i.test(r)) ? RZ.pa : isEval(p) ? RZ.ev : RZ.no; };
   const nf = (n, lang) => (Number(n) || 0).toLocaleString(lang === 'en' ? 'en-US' : 'pt-PT');
   const list = (arr, lang) => arr.length <= 1 ? arr.join('') : arr.slice(0, -1).join(', ') + (lang === 'en' ? ' and ' : ' no ') + arr[arr.length - 1];
 
   const EN = { 'Fízika': 'Physics', 'Matemátika': 'Mathematics', 'Kímika': 'Chemistry', 'Biolojia': 'Biology', 'Jeolojia': 'Geology', 'Teknolojia': 'Technology', 'Seluk': 'Other',
     'Ensinu Báziku': 'Basic Education', 'Ensinu Sekundáriu': 'Secondary Education', 'Universitáriu': 'University', 'Kanorin': 'Students', 'Manorin': 'Teachers', 'Júri': 'Jury',
-    'OC': 'Organizing Committee', 'Konvidadu': 'Guests', 'Voluntáriu': 'Volunteers', 'Staff TLNCU': 'TLNCU staff', 'PASA': 'Passed', 'LA PASA': 'Not passed', 'TOP 10': 'TOP 10', "MANÁN-NA'IN": 'Winner', 'Feto': 'Female', 'Mane': 'Male' };
+    'OC': 'Organizing Committee', 'Konvidadu': 'Guests', 'Voluntáriu': 'Volunteers', 'Staff TLNCU': 'TLNCU staff', 'PASA': 'Passed', 'LA PASA': 'Not passed', 'TOP 10': 'TOP 10', "MANÁN-NA'IN": 'Passed', 'Feto': 'Female', 'Mane': 'Male',
+    'La avalia': 'Not evaluated', 'La pasa': 'Did not pass', 'PASA (la inklui TOP 10)': 'Passed (excluding TOP 10)' };
   const tr = (v, lang) => lang === 'en' && EN[v] ? EN[v] : v;
   function analyze(o) {
     const lang = o.lang === 'en' ? 'en' : 'tet', T = (tet, en) => lang === 'en' ? en : tet, N = n => nf(n, lang), W = v => tr(v, lang);
@@ -25,18 +30,20 @@
     const P = t ? P0.filter(p => String(p.tinan) === t) : P0, A = t ? A0.filter(a => String(a.tinan) === t) : A0;
     const Ev = P.filter(isEval), Pa = P.filter(isPasa), kan = A.filter(a => a.kategoria === 'Kanorin'), man = A.filter(a => a.kategoria === 'Manorin');
     const fem = kan.filter(a => a.seksu === 'Feto').length, mal = kan.filter(a => a.seksu === 'Mane').length;
+    const mFem = man.filter(a => a.seksu === 'Feto').length, mMal = man.filter(a => a.seksu === 'Mane').length;
+    const inkompletu = A.filter(a => String(a.verifika || '').trim()).length;
     const esk = new Set(P.map(p => nk(p.eskola)).filter(String)), muns = new Set(P.map(p => munN(p.munisipiu)).filter(m => m !== '–'));
-    const K = { tinan: t, projetu: P.length, avalia: Ev.length, pasa: Pa.length, top10: P.filter(p => p.rezultadu === 'TOP 10' || p.rezultadu === "MANÁN-NA'IN").length,
+    const K = { tinan: t, projetu: P.length, avalia: Ev.length, pasa: Pa.length, top10: P.filter(p => p.rezultadu === 'TOP 10').length,
       laKualifika: P.length - Ev.length, partisipante: A.length, kanorin: kan.length, manorin: man.length, feto: fem, mane: mal, eskola: esk.size, munisipiu: muns.size,
-      taxaPasa: pc(Pa.length, Ev.length), fetoPc: pc(fem, fem + mal) };
+      taxaPasa: pc(Pa.length, Ev.length), fetoPc: pc(fem, fem + mal), inkompletu };
     const notes = {}, F = [], R = [];
     // ── Rezultadu ──
     if (P.length) {
-      notes.rez = Ev.length < P.length
-        ? T(`Husi projetu ${N(P.length)} ne'ebé rejistu, ${N(Ev.length)} (${pc(Ev.length, P.length)}%) tama avaliasaun júri. Husi sira ne'e, ${N(Pa.length)} pasa (${K.taxaPasa}%), inklui ${N(K.top10)} TOP 10. Projetu ${N(K.laKualifika)} la kualifika ba avaliasaun.`,
-          `Of the ${N(P.length)} registered projects, ${N(Ev.length)} (${pc(Ev.length, P.length)}%) were evaluated by the jury. Of these, ${N(Pa.length)} passed (${K.taxaPasa}%), including ${N(K.top10)} in the TOP 10. ${N(K.laKualifika)} projects did not qualify for evaluation.`)
-        : T(`Husi projetu ${N(P.length)} ne'ebé avalia, ${N(Pa.length)} pasa (${K.taxaPasa}%), inklui ${N(K.top10)} TOP 10; ${N(P.length - Pa.length)} la pasa.`,
-          `Of the ${N(P.length)} evaluated projects, ${N(Pa.length)} passed (${K.taxaPasa}%), including ${N(K.top10)} in the TOP 10; ${N(P.length - Pa.length)} did not pass.`);
+      const laP = Ev.length - Pa.length, paS = Pa.length - K.top10;
+      notes.rez = T(`Husi projetu ${N(P.length)} ne'ebé rejistu, ${N(Ev.length)} (${pc(Ev.length, P.length)}%) mak júri avalia` + (K.laKualifika ? ` no ${N(K.laKualifika)} (${pc(K.laKualifika, P.length)}%) la avalia (ex. la kualifika).` : '.') +
+          (Ev.length ? ` Husi projetu ${N(Ev.length)} ne'ebé avalia: ${N(Pa.length)} pasa (${K.taxaPasa}%) – PASA ${N(paS)} no TOP 10 ${N(K.top10)} – no ${N(laP)} la pasa (${pc(laP, Ev.length)}%). Taxa pasa kalkula husi projetu ne'ebé avalia de'it.` : ''),
+        `Of the ${N(P.length)} registered projects, ${N(Ev.length)} (${pc(Ev.length, P.length)}%) were evaluated by the jury` + (K.laKualifika ? ` and ${N(K.laKualifika)} (${pc(K.laKualifika, P.length)}%) were not evaluated (e.g. did not qualify).` : '.') +
+          (Ev.length ? ` Of the ${N(Ev.length)} evaluated projects, ${N(Pa.length)} passed (${K.taxaPasa}%) – ${N(paS)} PASA and ${N(K.top10)} TOP 10 – and ${N(laP)} did not pass (${pc(laP, Ev.length)}%). The pass rate is calculated from evaluated projects only.` : ''));
       F.push(notes.rez);
     }
     // ── Dixiplina ──
@@ -68,13 +75,16 @@
         (man.length && kan.length ? T(` Ratio kanorin ba manorin mak ${(kan.length / man.length).toFixed(1)} : 1.`, ` The student-to-teacher ratio is ${(kan.length / man.length).toFixed(1)} : 1.`) : '');
       F.push(notes.kat);
     }
-    if (fem + mal) {
-      notes.sex = T(`Kanorin feto ${N(fem)} (${K.fetoPc}%) no mane ${N(mal)} (${pc(mal, fem + mal)}%).`, `Female students: ${N(fem)} (${K.fetoPc}%); male students: ${N(mal)} (${pc(mal, fem + mal)}%).`) +
-        (K.fetoPc >= 50 ? T(' Partisipasaun feto boot liu mane – sinál pozitivu ba igualdade jéneru iha siénsia.', ' Female participation exceeds male – a positive sign for gender equality in science.')
-          : T(' Partisipasaun feto sei ki\'ik liu mane.', ' Female participation is still lower than male.'));
+    if (fem + mal + mFem + mMal) {
+      const sx = (f, m, tet, en) => f + m ? T(`${tet}: feto ${N(f)} (${pc(f, f + m)}%), mane ${N(m)} (${pc(m, f + m)}%).`, `${en}: ${N(f)} female (${pc(f, f + m)}%), ${N(m)} male (${pc(m, f + m)}%).`) : '';
+      const semSx = kan.length + man.length - (fem + mal + mFem + mMal);
+      notes.sex = [sx(fem, mal, 'Kanorin', 'Students'), sx(mFem, mMal, 'Manorin', 'Teachers'),
+        semSx ? T(`Rekord ${N(semSx)} laiha seksu.`, `${N(semSx)} records have no sex recorded.`) : ''].filter(String).join(' ');
       F.push(notes.sex);
-      if (K.fetoPc < 45) R.push(T('Halo kampaña espesífiku ba kanorin feto (ex. mentora feto, kategoria espesiál).', 'Run targeted outreach for female students (e.g. women mentors, a special category).'));
+      if (fem + mal && K.fetoPc < 45) R.push(T('Halo kampaña espesífiku ba kanorin feto (ex. mentora feto, kategoria espesiál).', 'Run targeted outreach for female students (e.g. women mentors, a special category).'));
     }
+    if (inkompletu) notes.aviz = T(`⚠ Rekord partisipante ${N(inkompletu)} husi ${N(A.length)} (${pc(inkompletu, A.length)}%) seidauk kompletu ka konfirma. Númeru iha gráfiku ne'e bele muda bainhira rekord sira kompletu.`,
+      `⚠ ${N(inkompletu)} of ${N(A.length)} participant records (${pc(inkompletu, A.length)}%) are not yet complete or confirmed. The figures in this chart may change once they are completed.`);
     // ── Munisípiu ──
     const mn = top(cnt(P, p => munN(p.munisipiu)));
     if (mn.length) {
@@ -100,6 +110,13 @@
       const cur = H.find(r => String(r.tinan) === t) || H[H.length - 1], prev = H.filter(r => r.tinan < cur.tinan).pop();
       const ch = (a, b) => b ? Math.round(100 * (a - b) / b) : null, fmtCh = c => (c > 0 ? '+' : '') + c + '%';
       notes.ist = T(`Iha dadus ba tinan ${list(H.map(r => String(r.tinan)), lang)}.`, `Data are available for ${list(H.map(r => String(r.tinan)), lang)}.`);
+      const has = new Set(H.map(r => Number(r.tinan))), gap = [];
+      for (let y = Number(H[0].tinan) + 1; y < Number(H[H.length - 1].tinan); y++) if (!has.has(y)) gap.push(String(y));
+      if (gap.length) notes.ist += T(` ⚠ Laiha dadus ba ${list(gap, lang)}: favor konfirma se edisaun la akontese ka dadus seidauk tama.`, ` ⚠ No data for ${list(gap, lang)}: please confirm whether there was no edition or the data are missing.`);
+      const rt = H.filter(r => r.projetu && r.partisipante).map(r => [String(r.tinan), r.partisipante / r.projetu]), med = rt.map(x => x[1]).sort((a, b) => a - b)[Math.floor(rt.length / 2)];
+      const odd = rt.filter(x => med && x[1] > Math.max(10, med * 4));
+      if (odd.length) notes.ist += T(` ⚠ Verifika dadus: ${odd.map(x => `${x[0]} iha partisipante ${x[1].toFixed(0)} kada projetu`).join('; ')} (tinan seluk ~${med.toFixed(1)}). Karik dadus sala ka métodu kontajen diferente (ex. inklui vizitante).`,
+        ` ⚠ Check data: ${odd.map(x => `${x[0]} has ${x[1].toFixed(0)} participants per project`).join('; ')} (other years ~${med.toFixed(1)}). This may be a data entry error or a different counting method (e.g. visitors included).`);
       if (prev) {
         const cp = ch(cur.projetu, prev.projetu), ca = ch(cur.partisipante, prev.partisipante);
         if (cp !== null && cur.projetu && prev.projetu) notes.ist += T(` Kompara ho ${prev.tinan}, projetu ${fmtCh(cp)} (${N(prev.projetu)} → ${N(cur.projetu)})`, ` Compared with ${prev.tinan}, projects changed ${fmtCh(cp)} (${N(prev.projetu)} → ${N(cur.projetu)})`);
@@ -113,6 +130,6 @@
       `LMSM ${t} received ${N(P.length)} projects from ${N(esk.size)} schools in ${N(muns.size)} municipalities, with ${N(A.length)} participants. The jury pass rate was ${K.taxaPasa}% and ${K.fetoPc}% of students were female.`) : '';
     return { lang, kpi: K, notes, findings: F, recs: R, conclusion: concl };
   }
-  const api = { analyze, tr, isEval, isPasa, dixN, munN, MUN14 };
+  const api = { analyze, tr, isEval, isPasa, rzK, RZ, RZ_ORD, RZ_COR, dixN, munN, MUN14 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LMSM_A = api;
 })(typeof window !== 'undefined' ? window : this);

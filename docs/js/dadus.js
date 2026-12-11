@@ -106,6 +106,8 @@
   /** PASA = Manán Na'in (valór rai: PASA; hatudu: "PASA (Manán Na'in)"). */
   const dShort = v => { const d = new Date(v); if (!v || isNaN(d)) return v || ''; const z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); };
   const rzL = v => (v === 'PASA' || /^MAN/i.test(String(v || ''))) ? "PASA (Manán Na'in)" : v;
+  /** Kategoria dashboard: La avalia · La pasa · PASA (la inklui TOP 10) · TOP 10 (haree analiza.js). */
+  const rzC = p => window.LMSM_A ? window.LMSM_A.rzK(p) : rzL(p.rezultadu || '–');
   const FLBL = { tinan: 'Tinan', rezultadu: 'Rezultadu', dixiplina: 'Dixiplina', munisipiu: 'Munisípiu', kategoria: 'Kategoria', seksu: 'Seksu', nivel: 'Nivel' };
   S.f = {}; S.raw = null; S.sort = {};
   const anosDadus = d => (d.istoria || []).filter(r => r.projetu || r.partisipante).map(r => r.tinan);
@@ -156,7 +158,7 @@
   function pick_(k, v) { if (v == null || v === '') return; S.f[k] = String(S.f[k]) === String(v) ? '' : String(v); if (k === 'tinan') $('#dTinan').value = S.f.tinan; renderDash(); }
   function dashData() {
     const f = S.f, P0 = S.raw.P, A0 = S.raw.A, has = k => f[k] !== undefined && f[k] !== '';
-    const mP = (p, skipT) => (skipT || !has('tinan') || String(p.tinan) === f.tinan) && (!has('rezultadu') || rzL(p.rezultadu || '–') === f.rezultadu) &&
+    const mP = (p, skipT) => (skipT || !has('tinan') || String(p.tinan) === f.tinan) && (!has('rezultadu') || rzC(p) === f.rezultadu) &&
       (!has('dixiplina') || dixN(p.dixiplina) === f.dixiplina) && (!has('munisipiu') || (p.munisipiu || '–') === f.munisipiu) && (!has('nivel') || (p.nivel || '–') === f.nivel);
     const mA = (a, skipT) => (skipT || !has('tinan') || String(a.tinan) === f.tinan) && (!has('kategoria') || (a.kategoria || '–') === f.kategoria) &&
       (!has('seksu') || (a.seksu || '–') === f.seksu) && (!has('munisipiu') || (a.munisipiu || '–') === f.munisipiu) && (!has('nivel') || (a.nivel || '–') === f.nivel);
@@ -176,15 +178,30 @@
     const kan = A.filter(a => a.kategoria === 'Kanorin');
     const anos = Array.from(new Set(P.map(p => p.tinan).concat(A.map(a => a.tinan)).map(String))).sort();
     const suk = (d.suksesu || []).filter(s => !yr || String(s.tinan) === yr).length;
-    const kpi = [['Edisaun ho dadus', anos.length], ['Projetu' + lab, P.length], ['Projetu PASA' + lab, P.filter(p => isPasa(p.rezultadu)).length],
-      ['Partisipante' + lab, A.length], ['Kanorin' + lab, kan.length], ['Eskola' + lab, new Set(P.map(p => nk(p.eskola)).filter(String)).size],
-      ['Munisípiu' + lab, new Set(P.map(p => p.munisipiu).filter(Boolean)).size], ['Suksesu internasionál' + lab, suk]];
-    if (d.avaliasaun && String(d.tinan) === yr) kpi.push(['Tópiku avalia ona ' + yr, d.avaliasaun.avalia + ' / ' + d.avaliasaun.topiku]);
+    const AN = window.LMSM_A, en = $('#dLang').value === 'en', Tt = (t, e) => en ? e : t;
+    const nEv = AN ? P.filter(AN.isEval).length : 0;
+    const jur = d.avaliasaun && String(d.tinan) === yr ? Tt(' Formuláriu júri remata: ' + d.avaliasaun.avalia + ' / ' + d.avaliasaun.topiku + '.', ' Jury forms completed: ' + d.avaliasaun.avalia + ' / ' + d.avaliasaun.topiku + '.') : '';
+    // [label, valór, definisaun]
+    const kpi = [];
+    if (!yr) kpi.push(['Edisaun ho dadus', anos.length, Tt("Tinan LMSM ne'ebé iha dadus projetu ka partisipante iha Sentru Dadus, tuir filtru agora.", 'LMSM years that have project or participant data in the Data Centre, for the current filter.')]);
+    kpi.push(['Projetu' + lab, P.length, Tt("Projetu hotu ne'ebé rejistu.", 'All registered projects.')],
+      ['Projetu avalia husi júri' + lab, fmt(nEv) + ' / ' + fmt(P.length), Tt("Projetu ne'ebé júri avalia (PASA, TOP 10 ka La pasa) kompara ho projetu rejistu hotu. Projetu 'La avalia' la tama avaliasaun (ex. la kualifika).", "Projects evaluated by the jury (PASA, TOP 10 or Did not pass) out of all registered projects. 'Not evaluated' projects did not enter the evaluation (e.g. did not qualify).") + jur],
+      ['Projetu pasa (PASA + TOP 10)' + lab, P.filter(p => isPasa(p.rezultadu)).length, Tt('Projetu pasa hotu: PASA (Manán Na\'in) no TOP 10.', 'All passed projects: PASA (winners) and TOP 10.')],
+      ['Partisipante' + lab, A.length, Tt('Ema hotu iha lista partisipante: kanorin, manorin, júri, KO, konvidadu, voluntáriu no seluk.', 'Everyone on the participant list: students, teachers, jury, OC, guests, volunteers and others.')],
+      ['Kanorin' + lab, kan.length, Tt('Partisipante ho kategoria Kanorin.', 'Participants in the Students category.')],
+      ['Eskola no universidade' + lab, new Set(P.map(p => nk(p.eskola)).filter(String)).size, Tt("Instituisaun (eskola ka universidade) ne'ebé haruka projetu. Kada instituisaun konta dala ida, maski haruka projetu barak.", 'Institutions (schools or universities) that submitted projects. Each institution is counted once, even if it submitted several projects.')],
+      ['Munisípiu' + lab, new Set(P.map(p => p.munisipiu).filter(Boolean)).size, Tt("Munisípiu ne'ebé projetu mai husi.", 'Municipalities the projects came from.')],
+      ['Suksesu internasionál' + lab, suk, Tt("Rekord iha lista Suksesu internasionál (Dadus ▸ Suksesu): partisipasaun LMSM nian iha kompetisaun ka konferénsia internasionál, ho prémiu ka la ho prémiu.", 'Records in the International achievements list (Data ▸ Suksesu): LMSM participation in an international competition or conference, with or without an award.')]);
     const nv = d.verifika ? (d.verifika.Projetu || 0) + (d.verifika.Partisipante || 0) : 0;
-    const ICO = [['Edisaun', '🗓️'], ['PASA', '🏅'], ['Projetu', '🔬'], ['Kanorin', '🎓'], ['Partisipante', '👥'], ['Eskola', '🏫'], ['Munisípiu', '📍'], ['Suksesu', '🌏'], ['Tópiku', '⚖️']];
+    const ICO = [['Edisaun', '🗓️'], ['avalia', '⚖️'], ['PASA', '🏅'], ['Projetu', '🔬'], ['Kanorin', '🎓'], ['Partisipante', '👥'], ['Eskola', '🏫'], ['Munisípiu', '📍'], ['Suksesu', '🌏'], ['Tópiku', '⚖️']];
     const ico = l => (ICO.find(x => l.indexOf(x[0]) > -1) || ['', '📊'])[1];
-    $('#dKpi').innerHTML = kpi.map(k => '<div class="kpi"><i>' + ico(k[0]) + '</i><b>' + esc(typeof k[1] === 'number' ? fmt(k[1]) : k[1]) + '</b><span>' + esc(k[0]) + '</span></div>').join('') +
+    $('#dKpi').innerHTML = kpi.map(k => '<div class="kpi" title="' + esc(k[2] || '') + '"><i>' + ico(k[0]) + '</i><b>' + esc(typeof k[1] === 'number' ? fmt(k[1]) : k[1]) + '</b><span>' + esc(k[0]) + (k[2] ? ' <small class="kdef" aria-hidden="true">ⓘ</small>' : '') + '</span></div>').join('') +
       (nv ? '<div class="kpi warn" id="kpiVer" title="Klik atu prienxe"><b>⚠ ' + fmt(nv) + '</b><span>Grava atu prienxe / konfirma (Projetu ' + fmt(d.verifika.Projetu || 0) + ' · Partisipante ' + fmt(d.verifika.Partisipante || 0) + ')</span></div>' : '');
+    const RZd = AN ? [[AN.RZ.no, Tt("Projetu rejistu ne'ebé la tama avaliasaun júri (ex. la kualifika ka rejistu de'it).", 'Registered projects that did not enter the jury evaluation (e.g. did not qualify or registration only).')],
+      [AN.RZ.ev, Tt("Projetu ne'ebé júri avalia no la pasa.", 'Projects evaluated by the jury that did not pass.')], [AN.RZ.pa, Tt("Projetu pasa (Manán Na'in) ne'ebé la tama TOP 10.", 'Passed projects (winners) not in the TOP 10.')],
+      [AN.RZ.t10, Tt('Projetu pasa ho pontu aas liu. PASA + TOP 10 = projetu pasa hotu.', 'Passed projects with the highest scores. PASA + TOP 10 = all passed projects.')]] : [];
+    if ($('#dDef')) $('#dDef').innerHTML = '<summary>' + esc(Tt('ℹ️ Definisaun indikadór no rezultadu', 'ℹ️ Indicator and result definitions')) + '</summary><dl>' +
+      kpi.concat(RZd).map(k => '<dt>' + esc(k[0].replace(lab, '')) + '</dt><dd>' + esc(k[2] || k[1]) + '</dd>').join('') + '</dl>';
     const kv = $('#kpiVer'); if (kv) kv.onclick = () => { $('#kCol').value = d.verifika.Projetu ? 'Projetu' : 'Partisipante'; $('#kTinan').value = ''; $('#kVer').checked = true; show('dadus'); };
     // filtru ativu
     const act = Object.keys(f).filter(k => f[k]);
@@ -194,24 +211,42 @@
     // gráfiku
     const ys = Array.from(new Set(hist.P.map(p => String(p.tinan)).concat(hist.A.map(a => String(a.tinan))))).sort();
     const cp = cnt(hist.P, r => String(r.tinan)), ca = cnt(hist.A, r => String(r.tinan)), dim = (c, y) => !yr || y === yr ? c : c + '55';
+    // tinan hotu husi primeiru to'o ikus – tinan laiha dadus hatudu mamuk (la subar)
+    const yF = []; if (ys.length) for (let y = +ys[0]; y <= +ys[ys.length - 1]; y++) yF.push(String(y));
+    const okY = y => !!(cp[y] || ca[y]), NOD = en ? 'no data' : 'laiha dadus';
+    const pickY = y => { if (okY(String(y))) pick('tinan', String(y)); };
+    const rzE = () => { const c = cnt(P, rzC); return (AN ? AN.RZ_ORD.filter(k => c[k]) : Object.keys(c)).map(k => [k, c[k]]); }, rzCor = k => (AN && AN.RZ_COR[k]) || PALETTE[0];
+    const SXK = ['Kanorin', 'Manorin'], SXC = { Feto: PALETTE[9], Mane: PALETTE[3] };
+    const sxS = ['Feto', 'Mane'].map(s => ({ name: s, values: SXK.map(k => A.filter(a => a.kategoria === k && a.seksu === s).length), color: SXC[s] }));
+    const dixE = sorted(cnt(P, r => dixN(r.dixiplina))).slice(0, 15);
     if (use3d()) {
       const T = window.LMSM_3D;
-      T.cols(box3('cIst'), ys, [{ name: 'Projetu', values: ys.map(y => cp[y] || 0), color: PALETTE[0] }, { name: 'Partisipante', values: ys.map(y => ca[y] || 0), color: PALETTE[2] }], { sel: yr, onClick: v => pick('tinan', v) });
+      T.cols(box3('cIst'), yF.map(y => okY(y) ? y : y + '\n(' + NOD + ')'), [{ name: 'Projetu', values: yF.map(y => cp[y] || 0), color: PALETTE[0] }, { name: 'Partisipante', values: yF.map(y => ca[y] || 0), color: PALETTE[2] }], { sel: yr, dual: true, onClick: v => pickY(String(v).slice(0, 4)) });
       const p3 = (id, o, k) => T.pie(box3(id), sorted(o), PALETTE, { sel: f[k], onClick: v => pick(k, v) });
       const b3 = (id, o, k) => { const e = sorted(o).slice(0, 15); if (e.length > 6) T.hbars(box3(id), e.map(x => x[0]), e.map(x => x[1]), PALETTE, { sel: f[k], onClick: v => pick(k, v) }); else T.bars(box3(id), e.map(x => x[0]), [{ name: 'Totál', values: e.map(x => x[1]), colors: PALETTE }], { sel: f[k], onClick: v => pick(k, v) }); };
-      p3('cRez', cnt(P, r => rzL(r.rezultadu || '–')), 'rezultadu'); b3('cDix', cnt(P, r => dixN(r.dixiplina)), 'dixiplina');
-      p3('cKat', cnt(A, r => r.kategoria || '–'), 'kategoria'); p3('cSex', cnt(kan, r => r.seksu || '–'), 'seksu'); b3('cMun', cnt(P, r => r.munisipiu || '–'), 'munisipiu');
+      const rz = rzE(); T.pie(box3('cRez'), rz, rz.map(x => rzCor(x[0])), { sel: f.rezultadu, onClick: v => pick('rezultadu', v) });
+      T.hbars(box3('cDix'), dixE.map(x => x[0]), dixE.map(x => x[1]), PALETTE, { sel: f.dixiplina, onClick: v => pick('dixiplina', v) });
+      p3('cKat', cnt(A, r => r.kategoria || '–'), 'kategoria'); T.bars(box3('cSex'), SXK, sxS, { sel: f.kategoria, onClick: v => pick('kategoria', v) }); b3('cMun', cnt(P, r => r.munisipiu || '–'), 'munisipiu');
     } else {
       ['cIst', 'cRez', 'cDix', 'cKat', 'cSex', 'cMun'].forEach(box2);
-      chart('cIst', 'bar', ys, [{ label: 'Projetu', data: ys.map(y => cp[y] || 0), backgroundColor: ys.map(y => dim(PALETTE[0], y)) },
-        { label: 'Partisipante', data: ys.map(y => ca[y] || 0), backgroundColor: ys.map(y => dim(PALETTE[2], y)) }], { onClick: (e, el, c) => { if (el.length) pick('tinan', c.data.labels[el[0].index]); } });
-      pie('cRez', cnt(P, r => rzL(r.rezultadu || '–')), 'rezultadu'); bars('cDix', cnt(P, r => dixN(r.dixiplina)), 'dixiplina');
-      pie('cKat', cnt(A, r => r.kategoria || '–'), 'kategoria'); pie('cSex', cnt(kan, r => r.seksu || '–'), 'seksu'); bars('cMun', cnt(P, r => r.munisipiu || '–'), 'munisipiu');
+      chart('cIst', 'bar', yF.map(y => okY(y) ? y : [y, '(' + NOD + ')']), [
+        { label: 'Projetu', data: yF.map(y => cp[y] || null), backgroundColor: yF.map(y => dim(PALETTE[0], y)), yAxisID: 'y', order: 2 },
+        { type: 'line', label: 'Partisipante', data: yF.map(y => ca[y] || null), borderColor: PALETTE[2], backgroundColor: PALETTE[2], pointBackgroundColor: yF.map(y => dim(PALETTE[2], y)), pointRadius: 5, borderWidth: 2, spanGaps: false, yAxisID: 'y1', order: 1 }],
+        { onClick: (e, el) => { if (el.length) pickY(yF[el[0].index]); },
+          scales: { x: { ticks: { autoSkip: false, maxRotation: 0 } }, y: { beginAtZero: true, grace: '12%', position: 'left', title: { display: true, text: Tt('Projetu', 'Projects'), color: PALETTE[0] }, ticks: { color: PALETTE[0] } },
+            y1: { beginAtZero: true, grace: '12%', position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: Tt('Partisipante', 'Participants'), color: '#8a6a1f' }, ticks: { color: '#8a6a1f' } } } });
+      const rz = rzE();
+      chart('cRez', 'doughnut', rz.map(x => x[0]), [{ data: rz.map(x => x[1]), backgroundColor: rz.map(x => f.rezultadu && f.rezultadu !== x[0] ? rzCor(x[0]) + '55' : rzCor(x[0])) }], clickF('rezultadu'));
+      bars('cDix', cnt(P, r => dixN(r.dixiplina)), 'dixiplina');
+      pie('cKat', cnt(A, r => r.kategoria || '–'), 'kategoria');
+      chart('cSex', 'bar', SXK, sxS.map(s => ({ label: s.name, data: s.values, backgroundColor: f.seksu && f.seksu !== s.name ? s.color + '55' : s.color })),
+        { onClick: (e, el, c) => { if (el.length) pick('seksu', c.data.datasets[el[0].datasetIndex].label); }, onHover: (e, el) => { e.native.target.style.cursor = el.length ? 'pointer' : 'default'; } });
+      bars('cMun', cnt(P, r => r.munisipiu || '–'), 'munisipiu');
     }
     S.dashView = { yr, kpi, filtru: act.map(k => [FLBL[k] || k, f[k]]), ch: {
-      ist: { kind: 'bar', e: ys.map(y => [y, cp[y] || 0]), series: [{ name: 'Projetu', values: ys.map(y => cp[y] || 0), color: PALETTE[0] }, { name: 'Partisipante', values: ys.map(y => ca[y] || 0), color: PALETTE[2] }] },
-      rez: { kind: 'pie', e: sorted(cnt(P, r => rzL(r.rezultadu || '–'))) }, dix: { kind: 'hbar', e: sorted(cnt(P, r => dixN(r.dixiplina))).slice(0, 15) },
-      kat: { kind: 'pie', e: sorted(cnt(A, r => r.kategoria || '–')) }, sex: { kind: 'pie', e: sorted(cnt(kan, r => r.seksu || '–')) },
+      ist: { kind: 'bar', e: yF.map(y => [y, cp[y] || 0]), series: [{ name: 'Projetu', values: yF.map(y => cp[y] || 0), color: PALETTE[0] }, { name: 'Partisipante', values: yF.map(y => ca[y] || 0), color: PALETTE[2] }] },
+      rez: { kind: 'pie', e: rzE() }, dix: { kind: 'hbar', e: sorted(cnt(P, r => dixN(r.dixiplina))).slice(0, 15) },
+      kat: { kind: 'pie', e: sorted(cnt(A, r => r.kategoria || '–')) }, sex: { kind: 'bar', e: SXK.map((k, i) => [k, sxS[0].values[i] + sxS[1].values[i]]), series: sxS },
       mun: { kind: 'hbar', e: sorted(cnt(P, r => r.munisipiu || '–')).slice(0, 15) } } };
     countUp(); renderAna(P, A, yr);
     // tabela edisaun
@@ -224,7 +259,7 @@
   function renderAna(P, A, yr) {
     const AN = window.LMSM_A; if (!AN) return;
     const lang = $('#dLang').value || 'tet', r = AN.analyze({ P, A, E: S.dashAll.istoria, t: yr || '', lang });
-    const map = { ist: r.notes.ist, rez: r.notes.rez, dix: [r.notes.dix, r.notes.niv].filter(Boolean).join(' '), kat: r.notes.kat, sex: r.notes.sex, mun: r.notes.mun };
+    const map = { ist: r.notes.ist, rez: r.notes.rez, dix: [r.notes.dix, r.notes.niv].filter(Boolean).join(' '), kat: [r.notes.kat, r.notes.aviz].filter(Boolean).join(' '), sex: [r.notes.sex, r.notes.aviz].filter(Boolean).join(' '), mun: r.notes.mun };
     $$('.interp').forEach(el => { el.textContent = map[el.dataset.k] ? '📝 ' + map[el.dataset.k] : ''; });
     const act = Object.keys(S.f).filter(k => S.f[k]).map(k => (FLBL[k] || k) + ': ' + S.f[k]);
     $('#dAnaSub').textContent = (lang === 'en' ? 'Based on: ' : 'Baze: ') + (act.length ? act.join(' · ') : (lang === 'en' ? 'all data' : 'dadus hotu'));
@@ -236,7 +271,7 @@
   function renderList() {
     const q = nk($('#dLBusk').value), P = (S.listP || []).filter(p => !q || nk([p.titulu, p.eskola, p.munisipiu, p.dixiplina].join(' ')).indexOf(q) > -1);
     $('#dLInfo').textContent = P.length + ' projetu';
-    S.listRows = P.map(p => [p.tinan, p.titulu || '', p.eskola || '', p.munisipiu || '', p.nivel || '', dixN(p.dixiplina), rzL(p.rezultadu || '')]);
+    S.listRows = P.map(p => [p.tinan, p.titulu || '', p.eskola || '', p.munisipiu || '', p.nivel || '', dixN(p.dixiplina), rzC(p)]);
     tableS('#dList', ['Tinan', 'Títulu', 'Eskola', 'Munisípiu', 'Nivel', 'Dixiplina', 'Rezultadu'], S.listRows, { k: 6, dir: 1 });
   }
   function listXls() {
@@ -246,7 +281,7 @@
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Projetu'); XLSX.writeFile(wb, 'Lista_Projetu_LMSM' + (S.f.tinan ? '_' + S.f.tinan : '') + '.xlsx');
   }
   // 3D / 2D
-  function use3d() { if (S.m3 === undefined) { try { S.m3 = localStorage.getItem('lmsm3d') !== '0'; } catch (e) { S.m3 = true; } } $('#d3d').textContent = S.m3 ? '🧊 3D' : '📊 2D'; $('#d3d').classList.toggle('on', S.m3); return S.m3 && window.LMSM_3D && window.LMSM_3D.ok(); }
+  function use3d() { if (S.m3 === undefined) { try { S.m3 = localStorage.getItem('lmsm3d') === '1'; } catch (e) { S.m3 = false; } } $('#d3d').textContent = S.m3 ? '🧊 3D' : '📊 2D'; $('#d3d').classList.toggle('on', S.m3); return S.m3 && window.LMSM_3D && window.LMSM_3D.ok(); }
   function box3(id) {
     const cv = document.getElementById(id); let d = document.getElementById(id + '_3');
     if (!d) { d = document.createElement('div'); d.id = id + '_3'; d.className = 'e3'; cv.parentNode.insertBefore(d, cv.nextSibling); }
@@ -284,6 +319,10 @@
             const pct = tot ? v / tot * 100 : 0; if (pct < 4) return;
             const p = el.tooltipPosition(); x.fillStyle = '#fff'; x.textAlign = 'center';
             x.fillText(fmt(v), p.x, p.y - 7); x.fillText(pct.toFixed(pct < 10 ? 1 : 0) + '%', p.x, p.y + 7);
+          } else if (ds.type === 'line') {   // liña (eixu loos): label iha pontu leten
+            x.fillStyle = '#8a6a1f'; x.textAlign = 'center'; x.fillText(fmt(v), el.x, el.y - 11);
+          } else if (!horiz && c.data.datasets.some(d => d.type === 'line') && el.base - el.y > 18) {   // bar ho liña: label iha bar okos (la kona pontu liña)
+            x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(fmt(v), el.x, el.base - 9);
           } else {
             x.fillStyle = '#1d2b28';
             if (horiz) { x.textAlign = 'left'; x.fillText(fmt(v), el.x + 4, el.y); }
