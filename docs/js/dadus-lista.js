@@ -157,9 +157,11 @@
   async function dupOpen() {
     const G = await api('dadusDuplikaduHaree');
     const dlg = $('#dlgDup');
-    $('#dupBody').innerHTML = G.length ? '<p class="muted">Projetu ' + G.length + ' iha duplikadu (tinan + eskola hanesan, títulu hanesan ka besik). <b>✔ Mantein</b> = rezultadu di\'ak liu (MANÁN-NA\'IN › TOP 10 › PASA › LA PASA). Ida ne\'ebé marka sei tama Lixu (bele restaura). Hasai marka se la\'ós duplikadu.</p>' +
+    $('#dupBody').innerHTML = G.length ? '<p class="muted">Projetu ' + G.length + ' iha duplikadu (tinan + eskola hanesan, títulu hanesan ka besik). <b>✔ Mantein</b> = rezultadu di\'ak liu (MANÁN-NA\'IN › TOP 10 › PASA › LA PASA). Ida ne\'ebé marka sei tama Lixu (bele restaura). Hasai marka se la\'ós duplikadu. <b>Besik (la\'ós hanesan 100%) la marka automátiku</b> – haree no marka rasik.</p>' +
       G.map(g => '<div class="dupG"><div class="dupK">✔ <b>' + esc(g.keep.titulu) + '</b> <span class="lsR ' + (OK.test(g.keep.rezultadu) ? 'ok' : 'no') + '">' + esc(g.keep.rezultadu || '–') + '</span><br><small class="muted">' + esc(g.keep.tinan + ' · ' + g.keep.eskola) + '</small></div>' +
-        g.remove.map(r => '<label class="dupR"><input type="checkbox" class="dupSel" value="' + esc(r.id) + '" checked> 🗑 ' + esc(r.titulu) + ' <span class="lsR ' + (OK.test(r.rezultadu) ? 'ok' : 'no') + '">' + esc(r.rezultadu || '–') + '</span><br><small class="muted">' + esc(r.eskola) + '</small></label>').join('') + '</div>').join('')
+        g.remove.map(r => { const ig = r.tituluPc == null || (r.tituluPc >= 100 && r.eskolaPc >= 100);
+          return '<label class="dupR"><input type="checkbox" class="dupSel" value="' + esc(r.id) + '"' + (ig ? ' checked' : '') + '> 🗑 ' + esc(r.titulu) + ' <span class="lsR ' + (OK.test(r.rezultadu) ? 'ok' : 'no') + '">' + esc(r.rezultadu || '–') + '</span><br><small class="muted">' + esc(r.eskola) +
+            (r.tituluPc == null ? '' : ' · <b' + (ig ? '' : ' style="color:#b3261e"') + '>Títulu ' + r.tituluPc + '% · Eskola ' + r.eskolaPc + '% hanesan</b>') + '</small></label>'; }).join('') + '</div>').join('')
       : '<p>✔ Laiha projetu duplikadu.</p>';
     $('#dupGo').hidden = !G.length; dlg.showModal();
   }
