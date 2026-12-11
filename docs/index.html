@@ -2988,8 +2988,37 @@ body.ocLock #partBox,body.ocLock a[download],body.ocLock #modal details,body.ocL
     draw();
   }
   const bars = (rows, mx) => rows.map(r => `<div class="rfBar"><span>${E(r[0])}</span><div class="rfTr"><i class="e" style="width:${r[2] / mx * 100}%"></i><i class="p" style="width:${r[3] / mx * 100}%"></i></div><span>${r[3]} pasa husi ${r[2]}</span></div>`).join('');
+  /* Júri: perfil + servisu + agradesimentu (3 lian) */
+  const LIX = () => { try { return typeof LI === 'function' ? LI() : 0; } catch (e) { return 0; } };
+  const JW = [[/Treinadór/g, 'Trainer', 'Formador'], [/Fízika no Siénsia/g, 'Physics and Science', 'Física e Ciências'], [/Siénsia/g, 'Science', 'Ciências'],
+    [/Biolojia/g, 'Biology', 'Biologia'], [/Jeolojia/g, 'Geology', 'Geologia'], [/Kímika/g, 'Chemistry', 'Química'], [/Fízika/g, 'Physics', 'Física'],
+    [/Matemátika/g, 'Mathematics', 'Matemática'], [/ no /g, ' and ', ' e ']];
+  const jtr = t => { const l = LIX(); if (!l) return t; let x = String(t || ''); JW.forEach(w => { x = x.replace(w[0], w[l]); });
+    return l === 1 ? x.replace(/Trainer ((?:[A-Z][a-z]+)(?: and [A-Z][a-z]+)?)/g, '$1 Trainer') : x.replace(/Formador (?=[A-ZÁ-Ú])/g, 'Formador de '); };
+  function juryCard(d) {
+    const J = d.jury || []; if (!J.length) return '';
+    const l = LIX(), L = (a, b, c) => [a, b, c][l] || a;
+    const parte = p => p === 'UNI' ? L('Universidade', 'University', 'Universidade') : p === 'ESK' ? L('Eskola', 'School', 'Escola') : '';
+    const tot = J.reduce((s, j) => [s[0] + j.n, s[1] + j.pasa, s[2] + j.lapasa], [0, 0, 0]);
+    const names = J.map(j => j.name), nm = names.length > 1 ? names.slice(0, -1).join(', ') + L(' no ', ' and ', ' e ') + names[names.length - 1] : names[0];
+    const thanks = L(`Komisaun Organizadora (KO) LMSM ${E(d.tin || '')} hato’o agradesimentu barak ba júri sira – ${E(nm)} – ba sira-nia tempu, dedikasaun no profisionalizmu iha avaliasaun ${tot[0]}. Sira-nia avaliasaun tuir kritériu ho justifikasaun klaru mak baze ba rezultadu ne’ebé justu no transparente, no feedback ne’ebé sira fó sei ajuda kanorin, manorin no eskola sira atu hadi’a kualidade tópiku prátika iha LMSM tinan oin.`,
+      `The LMSM Organizing Committee (OC) sincerely thanks the jurors – ${E(nm)} – for their time, dedication and professionalism in carrying out ${tot[0]} evaluations. Their criteria-based assessments with clear justifications are the basis of fair and transparent results, and their feedback will help students, teachers and schools improve the quality of practical topics at future LMSM editions.`,
+      `A Comissão Organizadora (CO) do LMSM agradece sinceramente aos júris – ${E(nm)} – pelo seu tempo, dedicação e profissionalismo na realização de ${tot[0]} avaliações. As suas avaliações, baseadas em critérios e com justificações claras, são a base de resultados justos e transparentes, e o seu feedback ajudará estudantes, professores e escolas a melhorar a qualidade dos tópicos práticos nas próximas edições do LMSM.`);
+    const rows = J.map(j => `<tr><td><b>${E(j.name)}</b></td><td>${E(jtr(j.prof))}</td><td>${E(jtr(j.disc))}</td><td>${E(parte(j.parte))}</td>
+      <td class="c">${j.n}</td><td class="c">${j.pasa}</td><td class="c">${j.lapasa}</td><td class="c">${f1(j.rate)}%</td></tr>`).join('');
+    return `<div class="card rfJuri" translate="no" style="margin:14px 0 0;position:relative"><h3>⚖️ ${L('Júri LMSM – perfil no servisu', 'LMSM jury – profile and work', 'Júri do LMSM – perfil e trabalho')}</h3>
+      <p class="muted" style="margin:0 0 8px">${L(`Júri na’in ${J.length} halo avaliasaun ${tot[0]}.`, `${J.length} jurors carried out ${tot[0]} evaluations.`, `${J.length} júris realizaram ${tot[0]} avaliações.`)}
+        ${L('Eskola = Ensinu Báziku Siklu 3 no Ensinu Sekundáriu · Universidade = Ensinu Superiór.', 'School = Basic Education Cycle 3 and Secondary Education · University = Higher Education.', 'Escola = Ensino Básico 3.º Ciclo e Ensino Secundário · Universidade = Ensino Superior.')}</p>
+      <div style="overflow-x:auto"><table class="rfJt"><thead><tr><th>${L('Júri', 'Juror', 'Júri')}</th><th>${L('Profisaun', 'Profession', 'Profissão')}</th><th>${L('Dixiplina', 'Discipline', 'Disciplina')}</th>
+        <th>${L('Parte', 'Part', 'Parte')}</th><th class="c">${L('Avaliasaun', 'Evaluations', 'Avaliações')}</th><th class="c">${L('Pasa', 'Passed', 'Aprovados')}</th>
+        <th class="c">${L('La pasa', 'Not passed', 'Não aprovados')}</th><th class="c">${L('Taxa pasa', 'Pass rate', 'Taxa de aprovação')}</th></tr></thead>
+        <tbody>${rows}<tr class="tot"><td colspan="4"><b>${L('Totál', 'Total', 'Total')}</b></td><td class="c">${tot[0]}</td><td class="c">${tot[1]}</td><td class="c">${tot[2]}</td>
+        <td class="c">${f1(tot[0] ? tot[1] / tot[0] * 100 : 0)}%</td></tr></tbody></table></div>
+      <div class="rfThanks"><b>🙏 ${L('Agradesimentu ba júri', 'Thanks to the jury', 'Agradecimento ao júri')}</b><p>${thanks}</p></div></div>`;
+  }
   function draw() {
     const d = R.d, app = document.getElementById('app'), TIN = (((S.boot && S.boot.cfg) || {}).tinan || '2026');
+    d.tin = TIN;
     const wm = R.wm ? `<img class="wm" src="${R.wm}" alt="">` : '', wmBg = R.wm ? `<img class="wmBg" src="${R.wm}" alt="">` : '';
     const pr = d.eval ? d.pasa / d.eval * 100 : 0, mxL = Math.max(1, ...d.level.map(r => r[2])), mxD = Math.max(1, ...d.disc.map(r => r[2])), mxM = Math.max(1, ...d.mun.map(r => r[2]));
     const files = d.files.map(f => `<div class="rfFile ${f.ext}"><span class="ic">${ICON[f.ext] || '📄'}</span><b>${E(f.label)}</b><small>${E(f.name)}</small>
@@ -3017,6 +3046,7 @@ body.ocLock #partBox,body.ocLock a[download],body.ocLock #modal details,body.ocL
           <div class="card" style="margin:0"><h3>Tópiku PASA tuir dixiplina</h3>${bars(d.disc, mxD)}<div class="rfInt">${E(d.texts.disc)}</div></div>
           <div class="card" style="margin:0"><h3>Tópiku PASA tuir munisípiu</h3>${bars(d.mun, mxM)}<div class="rfInt">${E(d.texts.mun)}</div></div>
         </div>
+        ${juryCard(d)}
         <div class="card" style="margin:14px 0 0;position:relative"><h3>Konkluzaun</h3><ol class="rfCon">${(d.concl || []).map(c => `<li>${E(c)}</li>`).join('')}</ol></div>
         <div class="chLg" style="margin-top:10px"><span><i style="background:#C9A227"></i>Pasa</span><span><i style="background:#bdb79f"></i>Avalia ona</span></div>
       </div>`;
@@ -3040,6 +3070,12 @@ body.ocLock #partBox,body.ocLock a[download],body.ocLock #modal details,body.ocL
   run();
 })();
 </script>
+<style id="lmsmRelJuri">
+.rfJt{width:100%;border-collapse:collapse;font-size:13.5px}.rfJt th{background:#556B2F;color:#FFF8E7;text-align:left;padding:6px 8px}
+.rfJt td{padding:6px 8px;border-bottom:1px solid #e6eadb;vertical-align:top}.rfJt .c{text-align:center}.rfJt tbody tr:nth-child(even) td{background:#f5f7ef}
+.rfJt tr.tot td{background:#DCE5C8;font-weight:700;color:#2B3612}
+.rfThanks{margin-top:12px;background:#fff8e1;border-left:5px solid #C9A227;border-radius:10px;padding:10px 12px}.rfThanks p{margin:6px 0 0;line-height:1.5}
+</style>
 <style id="lmsmKarta">
 /* ═════════ LMSM – Tambahan: tab "✉️ Karta" – KARTA HUB (karta hotu iha fatin ida) ═════════ */
 .kaHead{background:linear-gradient(135deg,#1F3864 0%,#2c4a80 100%)!important;color:#fff;border:1px solid #C9A227!important}
