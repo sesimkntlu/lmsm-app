@@ -63,6 +63,8 @@
     '#lmLinks{margin-top:16px;padding-top:14px;border-top:1px solid var(--line,#d9e1de);text-align:left}',
     '#lmLinks h4{margin:14px 0 8px;font:800 13px system-ui,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#56645f}',
     '#lmLinks h4:first-child{margin-top:0}',
+    '#lpTop{margin:0 0 14px}#lpTop h4{margin:0 0 8px;font:800 13px system-ui,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#56645f}',
+    '#v-login #lpTop{position:relative;z-index:1;flex:1 1 100%;max-width:1050px;margin:0 auto 18px}#v-login #lpTop h4{color:#e8f3ef}',
     '.lpStats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}',
     '.lpStats div{background:linear-gradient(160deg,#0b5d55,#2b3612);color:#fff;border-radius:12px;padding:10px 6px;text-align:center;box-shadow:0 3px 0 #07443e}',
     '.lpStats b{display:block;font:800 22px Georgia,serif;color:#f3dc8c}',
@@ -116,7 +118,6 @@
     box.setAttribute('data-l', k);
     const cards = isDadus ? ['app', 'ist', 'kuis', 'rez'] : ['ist', 'kuis', 'rez', 'dad'];
     box.innerHTML =
-      '<h4>' + T.num[i] + '</h4><div class="lpStats">' + STATS.map((s, n) => '<div><b data-to="' + s[0] + '" data-suf="' + s[1] + '">0</b><small>' + T.s[n][i] + '</small></div>').join('') + '</div>' +
       '<h4>' + T.exp[i] + ' · <span style="text-transform:none;letter-spacing:0;font-weight:600">' + T.pub[i] + '</span></h4><div class="lpCards">' +
       cards.map(c => { const d = T.c[c]; return '<a href="' + d[3] + '"' + (c === 'rez' ? ' data-prf="1"' : '') + '><i>' + d[0] + '</i><span><b>' + d[1][i] + '</b><small>' + d[2][i] + '</small></span></a>'; }).join('') + '</div>' +
       '<h4>' + T.fact[i] + '</h4><div class="lpFact"><p data-fact></p><button type="button" data-fn>' + T.next[i] + '</button></div>' +
@@ -124,9 +125,14 @@
     const rz = box.querySelector('[data-prf]');
     if (rz) rz.onclick = e => { e.preventDefault(); if (window.LMSM_PR) window.LMSM_PR.openFinal(undefined, ['tet', 'en', 'pt'][li()]); };
     box.querySelector('[data-fn]').onclick = () => fact(box, 1);
-    fact(box, 0); box.removeAttribute('data-ran'); delete box.dataset.ran;
-    if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { countUp(box); io.disconnect(); } }); io.observe(box.querySelector('.lpStats')); }
-    else countUp(box);
+    fact(box, 0);
+  }
+  // LMSM 2026 iha númeru – iha leten ekran login
+  function top(el) {
+    const i = li(), k = String(i); if (el.getAttribute('data-l') === k) return;
+    el.setAttribute('data-l', k); delete el.dataset.ran;
+    el.innerHTML = '<h4>' + T.num[i] + '</h4><div class="lpStats">' + STATS.map((s, n) => '<div><b data-to="' + s[0] + '" data-suf="' + s[1] + '">0</b><small>' + T.s[n][i] + '</small></div>').join('') + '</div>';
+    setTimeout(() => countUp(el), 250);
   }
   function fact(box, step) {
     const p = box.querySelector('[data-fact]'); if (!p) return;
@@ -155,10 +161,20 @@
       const v = document.getElementById('v-login'); if (!v || v.hidden) return;
       let box = document.getElementById('lmLinks');
       if (!box) { box = document.createElement('div'); box.id = 'lmLinks'; (v.querySelector('.lg-wrap') || v).after(box); }
-      paint(box); form(); return;
+      let tp = document.getElementById('lpTop');
+      if (!tp) { tp = document.createElement('div'); tp.id = 'lpTop'; const w = v.querySelector('.lg-wrap'); if (w) w.before(tp); else v.prepend(tp); }
+      top(tp); paint(box); form(); return;
     }
     const go = document.getElementById('lGo'), box0 = document.getElementById('lmLinks');
-    if (!go) { if (box0) box0.remove(); return; }
+    if (!go) { if (box0) box0.remove(); const t0 = document.getElementById('lpTop'); if (t0) t0.remove(); return; }
+    const card = go.closest('.card');
+    if (card) {
+      let tp = document.getElementById('lpTop');
+      const ref = card.querySelector('#lgHero'), want = ref ? ref.nextSibling : card.firstChild;
+      if (!tp) { tp = document.createElement('div'); tp.id = 'lpTop'; }
+      if (tp.parentNode !== card || tp.previousSibling !== (ref || null)) card.insertBefore(tp, ref ? ref.nextSibling : card.firstChild);
+      top(tp);
+    }
     let box = box0;
     if (!box) { const card = go.closest('.card') || go.parentNode; if (!card) return; box = document.createElement('div'); box.id = 'lmLinks'; card.appendChild(box); }
     paint(box); form();
