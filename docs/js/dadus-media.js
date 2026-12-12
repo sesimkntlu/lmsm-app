@@ -362,7 +362,16 @@
     }
     // rekorda
     const stream = cv.captureStream(30); let ac = null;
-    if (V.music) { try { ac = new AudioContext(); const buf = await ac.decodeAudioData(await V.music.arrayBuffer()); const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+    const mood = ($('#vMood') || {}).value || (V.music ? 'file' : 'auto');
+    if (mood !== 'off') { try { ac = new AudioContext(); let buf = null;
+      if (mood === 'file') { if (V.music) buf = await ac.decodeAudioData(await V.music.arrayBuffer()); }
+      else if (window.LMSM_ST) {   // soundtrack foun tuir foto no sena
+        jStatus('Kria soundtrack tuir foto…'); const cuts = []; let acc = 0; scenes.forEach(s => { cuts.push(acc); acc += s.d; });
+        const r = await window.LMSM_ST.render({ style: mood, images: imgs.concat(loc.filter(x => x.k === 'img').map(x => x.el)), cuts, total, seed: t, outro: scenes[scenes.length - 1].d });
+        buf = r.buffer; V.track = r; trackInfo(r.info);
+      }
+      if (!buf) throw new Error('laiha múzika');
+      const src = ac.createBufferSource(); src.buffer = buf; src.loop = mood === 'file';
       const gn = ac.createGain(); gn.gain.value = 0.8; const dst = ac.createMediaStreamDestination(); src.connect(gn).connect(dst); dst.stream.getAudioTracks().forEach(tr => stream.addTrack(tr)); src.start();
       gn.gain.setValueAtTime(0.8, ac.currentTime + total - 2); gn.gain.linearRampToValueAtTime(0, ac.currentTime + total); } catch (e) { toast('Múzika la bele uza: ' + e.message, true); } }
     const mime = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
@@ -387,6 +396,22 @@
     $('#vPlayer').src = URL.createObjectURL(V.blob); $('#vOut').hidden = false; cv.hidden = true;
     jStatus(''); toast('Vídeo prontu (' + Math.round(V.blob.size / 1048576 * 10) / 10 + ' MB, ' + Math.round(total) + ' s).');
   }
+  // soundtrack: informasaun, ezemplu no download
+  function trackInfo(i) { const el = $('#vTrack'); if (!el || !i) return; const S = window.LMSM_ST.STYLES[i.style] || {};
+    el.textContent = '🎵 ' + (i.auto ? 'Automátiku → ' : '') + ((S.lbl || [i.style])[0]) + ' · ' + i.bpm + ' BPM · ' + i.key +
+      (i.auto && i.mood && i.mood.n ? ' (foto ' + (i.mood.L > 0.55 ? 'naroman' : 'kalan-kalan') + ', kór ' + (i.mood.warm > 0.04 ? 'manas' : 'malirin') + (i.mood.green > 0.05 ? ', natureza' : '') + ')' : '');
+    const w = $('#vWav'); if (w) w.hidden = false; }
+  let prevAc = null;
+  async function trackPrev() {
+    if (prevAc) { prevAc.close(); prevAc = null; $('#vPrev').textContent = '▶ Rona ezemplu (15 s)'; return; }
+    const mood = $('#vMood').value; if (mood === 'off' || mood === 'file' || !window.LMSM_ST) return toast('Hili estilu soundtrack uluk.', true);
+    $('#vPrev').textContent = '⏳ …';
+    const im = []; for (const f of V.files) if (/^image\//.test(f.type)) { const i = await loadImg(URL.createObjectURL(f)); if (i) im.push(i); }
+    const r = await window.LMSM_ST.render({ style: mood, images: im, cuts: [0, 4, 8, 11], total: 15, seed: jT(), outro: 3 }); V.track = r; trackInfo(r.info);
+    prevAc = new AudioContext(); const s = prevAc.createBufferSource(); s.buffer = r.buffer; s.connect(prevAc.destination); s.start(); $('#vPrev').textContent = '⏹ Para';
+    s.onended = () => { if (prevAc) { prevAc.close(); prevAc = null; } $('#vPrev').textContent = '▶ Rona ezemplu (15 s)'; };
+  }
+  function trackWav() { if (!V.track || !window.LMSM_ST) return; const a = document.createElement('a'); a.href = URL.createObjectURL(window.LMSM_ST.wav(V.track.buffer)); a.download = 'Soundtrack_LMSM_' + jT() + '_' + V.track.info.style + '.wav'; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 3000); }
   function vidDown() { if (!V.blob) return; const a = document.createElement('a'); a.href = URL.createObjectURL(V.blob); a.download = 'Video_LMSM_' + jT() + '.' + V.ext; a.click(); }
   async function vidDrive() {
     if (!V.blob) return;
@@ -468,5 +493,7 @@
   $$('#v-jera [data-j]').forEach(b => b.onclick = e => busy(e.target, J[b.dataset.j]).finally(() => jStatus('')));
   $('#vFiles').onchange = e => { V.files = Array.from(e.target.files || []); $('#vFilesN').textContent = V.files.length ? V.files.length + ' file' : ''; };
   $('#vMusic').onchange = e => { V.music = e.target.files[0] || null; };
+  if ($('#vMood')) { $('#vMood').onchange = () => { $('#vMusicL').hidden = $('#vMood').value !== 'file'; $('#vTrackBox').hidden = /^(file|off)$/.test($('#vMood').value); };
+    $('#vPrev').onclick = () => trackPrev().catch(e => { toast('Soundtrack: ' + e.message, true); $('#vPrev').textContent = '▶ Rona ezemplu (15 s)'; }); $('#vWav').onclick = trackWav; }
   $('#vGo').onclick = e => busy(e.target, jVideo).finally(() => jStatus('')); $('#vDown').onclick = vidDown; $('#vDrive').onclick = vidDrive;
 })();

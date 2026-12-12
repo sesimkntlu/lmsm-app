@@ -221,11 +221,17 @@
         <div><b>Foto husi Galeria:</b> <span id="jSelN" class="muted"></span></div>
         <label>Foto maksimu husi Galeria <input id="vMax" type="number" min="0" max="40" value="12"></label>
         <label>Foto / vídeo husi komputadór <input id="vFiles" type="file" accept="image/*,video/*" multiple> <span id="vFilesN" class="muted"></span></label>
-        <label>Múzika (opsionál, mp3) <input id="vMusic" type="file" accept="audio/*"></label>
+        <label>Soundtrack <select id="vMood">
+          <option value="auto" selected>🎵 Automátiku – tuir foto no eventu</option>
+          <option value="selebrasaun">🎉 Selebrasaun alegre</option><option value="esplora">🔬 Esplora siénsia</option><option value="inspira">✨ Inspira</option>
+          <option value="pop">🔥 Trend: pop alegre</option><option value="lofi">☕ Trend: lo-fi chill</option><option value="sinema">🎬 Trend: sinematiku épiku</option><option value="tropical">🌴 Trend: tropical</option>
+          <option value="file">📁 Múzika husi komputadór (mp3)</option><option value="off">🔇 Laiha múzika</option></select></label>
+        <label id="vMusicL" hidden>Múzika husi komputadór (mp3) <input id="vMusic" type="file" accept="audio/*"></label>
+        <div id="vTrackBox"><button type="button" id="vPrev">▶ Rona ezemplu (15 s)</button> <button type="button" id="vWav" hidden>⬇ Soundtrack (WAV)</button> <span id="vTrack" class="muted"></span></div>
         <label>Segundu kada foto <input id="vSec" type="number" min="2" max="10" value="3"></label>
         <label>Formatu <select id="vFmt"><option value="h">Orizontál 16:9 (YouTube / ekran)</option><option value="v">Vertikál 9:16 (Facebook / TikTok)</option></select></label>
       </div>
-      <p class="muted">Vídeo kria iha Ita-nia browser (Chrome / Edge). Keta taka ka troka tab durante kria. Vídeo husi komputadór la ho son; múzika bele aumenta.</p>
+      <p class="muted">Vídeo kria iha Ita-nia browser (Chrome / Edge). Keta taka ka troka tab durante kria. Vídeo husi komputadór la ho son. Soundtrack automátiku kria foun ba kada vídeo (laiha problema direitu autór): tuir kór no naroman foto, no muda ho troka foto sira.</p>
       <button id="vGo" class="pri">▶ Kria vídeo</button>
       <div class="vstage"><canvas id="vCanvas" hidden></canvas><div id="vOut" hidden><video id="vPlayer" controls playsinline></video>
         <div><button id="vDown" class="pri">⬇ Download vídeo</button> <button id="vDrive" data-admin>☁ Rai iha Drive (Video LMSM)</button></div></div></div>
@@ -296,7 +302,8 @@
 <script src="js/eksporta.js?v=20261210i" defer></script>
 <script src="js/grafiku3d.js?v=20261211d" defer></script>
 <script src="js/dadus.js?v=20261211d" defer></script>
-<script src="js/dadus-media.js?v=20261210i" defer></script>
+<script src="js/soundtrack.js?v=20261212b" defer></script>
+<script src="js/dadus-media.js?v=20261212a" defer></script>
 <script src="js/aprezenta.js?v=20261211d" defer></script>
 <script src="js/rejistu-admin.js?v=20261210i" defer></script>
 <script src="js/dadus-lista.js?v=20261211e" defer></script>
