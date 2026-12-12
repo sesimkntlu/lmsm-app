@@ -315,6 +315,11 @@
     const logoBar = (y, h) => { const L2 = [LG.moe, LG.tlncu].filter(Boolean); let tw = L2.reduce((a, i) => a + h * i.naturalWidth / i.naturalHeight + 24, -24), x = (Wd - tw) / 2;
       g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.roundRect((Wd - tw) / 2 - 20, y - 12, tw + 40, h + 24, 16); g.fill();
       L2.forEach(i => { const w = h * i.naturalWidth / i.naturalHeight; g.drawImage(i, x, y, w, h); x += w + 24; }); };
+    // logo iha foto no vídeo: ME + TLNCU (karuk leten) · LMSM (loos leten)
+    const badges = () => { const L2 = [LG.moe, LG.tlncu].filter(Boolean), h = 52 * S2, pad = 8 * S2;
+      if (L2.length) { const tw = L2.reduce((a, i) => a + h * i.naturalWidth / i.naturalHeight, 0) + pad * (L2.length - 1); g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.roundRect(18 * S2, 18 * S2, tw + 2 * pad, h + 2 * pad, 10 * S2); g.fill();
+        let x = 18 * S2 + pad; L2.forEach(i => { const w = h * i.naturalWidth / i.naturalHeight; g.drawImage(i, x, 18 * S2 + pad, w, h); x += w + pad; }); }
+      if (LG.lmsm) { const lh = 68 * S2, lw = lh * LG.lmsm.naturalWidth / LG.lmsm.naturalHeight; g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.roundRect(Wd - lw - 18 * S2 - 2 * pad, 18 * S2, lw + 2 * pad, lh + 2 * pad, 10 * S2); g.fill(); g.drawImage(LG.lmsm, Wd - lw - 18 * S2 - pad, 18 * S2 + pad, lw, lh); } };
     const ease = p => p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
     const S2 = Math.min(Wd, Ht) / 720;
     function draw(sc, p) {
@@ -338,9 +343,9 @@
         g.fillStyle = '#000'; g.fillRect(0, 0, Wd, Ht); fit(sc.el, 0, 0, Wd, Ht, true, 1 + 0.08 * p);
         const gb = g.createLinearGradient(0, Ht * 0.75, 0, Ht); gb.addColorStop(0, 'rgba(0,0,0,0)'); gb.addColorStop(1, 'rgba(0,0,0,.65)'); g.fillStyle = gb; g.fillRect(0, Ht * 0.7, Wd, Ht * 0.3);
         txt('LMSM ' + t + ' · ' + ([ist.fatin, ist.munisipiu].filter(Boolean).join(', ')), 30 * S2, Ht - 40 * S2, 24 * S2, '#fff', 'left', 600);
-        if (LG.lmsm) g.drawImage(LG.lmsm, Wd - 80 * S2, 20 * S2, 60 * S2, 60 * S2 * LG.lmsm.naturalHeight / LG.lmsm.naturalWidth);
+        badges();
       } else if (sc.k === 'vid') {
-        g.fillStyle = '#000'; g.fillRect(0, 0, Wd, Ht); fit(sc.el, 0, 0, Wd, Ht, false);
+        g.fillStyle = '#000'; g.fillRect(0, 0, Wd, Ht); fit(sc.el, 0, 0, Wd, Ht, false); badges();
       } else if (sc.k === 'res') {
         txt('Projetu tuir dixiplina', Wd / 2, Ht * 0.13, 42 * S2, '#fff');
         const e = D.sorted(dt.dixiplina).slice(0, 6), mx = Math.max(1, ...e.map(x => x[1])), top = Ht * 0.24, rh = (Ht * 0.66) / Math.max(1, e.length);
