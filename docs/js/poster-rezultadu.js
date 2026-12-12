@@ -388,82 +388,102 @@
     const Hf = cy + 76, out = document.createElement('canvas'); out.width = W * K; out.height = Hf * K; out.getContext('2d').drawImage(cv, 0, 0); return out;
   }
 
-  // ── Opsaun 2: Kalendáriu (data no fatin) ──
+  // ── Opsaun 2: Kalendáriu – dezeñu "Dalan LMSM" (estrada ho paragem kada atividade) ──
   async function drawKal(d, im) {
     const HK = 1528, cv = document.createElement('canvas'); cv.width = W * K; cv.height = HK * K; const c = cv.getContext('2d'); c.scale(K, K);
-    const f = d.f, y = d.year, ph = (st.photos || []).filter(Boolean);
-    const bg = c.createLinearGradient(0, 0, 0, HK); bg.addColorStop(0, '#ffffff'); bg.addColorStop(1, '#e8f0fb'); c.fillStyle = bg; c.fillRect(0, 0, W, HK);
-    // dekorasaun: área títulu ho gradiente mamar, pontu-pontu, arku osan-mean no símbolu siénsia
-    const tg = c.createLinearGradient(0, 115, 0, 350); tg.addColorStop(0, '#eaf1fb'); tg.addColorStop(1, 'rgba(234,241,251,0)'); c.fillStyle = tg; c.fillRect(0, 115, W, 235);
-    c.fillStyle = 'rgba(19,41,75,.07)'; for (let gx = 0; gx < 9; gx++) for (let gy = 0; gy < 6; gy++) { c.beginPath(); c.arc(W - 210 + gx * 20, 140 + gy * 20, 2.2, 0, 2 * Math.PI); c.fill(); c.beginPath(); c.arc(30 + gx * 20, 150 + gy * 20, 2.2, 0, 2 * Math.PI); c.fill(); }
-    c.strokeStyle = 'rgba(242,180,49,.85)'; c.lineWidth = 10; c.beginPath(); c.arc(W + 40, 170, 150, Math.PI * 0.55, Math.PI * 1.05); c.stroke();
-    c.strokeStyle = 'rgba(21,101,192,.35)'; c.lineWidth = 4; c.beginPath(); c.arc(W + 40, 170, 178, Math.PI * 0.58, Math.PI * 1.0); c.stroke();
-    c.strokeStyle = 'rgba(242,180,49,.6)'; c.lineWidth = 6; c.beginPath(); c.arc(-50, 330, 120, -Math.PI * 0.45, Math.PI * 0.05); c.stroke();
-    [['π', 70, 300, 34], ['√x', 975, 330, 26], ['∑', 150, 175, 28], ['⚛', 905, 165, 30], ['e=mc²', 40, 240, 20], ['∞', 1000, 245, 30]].forEach(q => txt(c, q[0], q[1], q[2], 'italic 700 ' + q[3] + 'px Georgia, serif', 'rgba(19,41,75,.13)', 'left'));
-    wmark(c, im, 470, 760, 0.07);
+    const f = d.f, y = d.year, ph = (st.photos || []).filter(Boolean), EMO = '"Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    const bg = c.createLinearGradient(0, 0, 0, HK); bg.addColorStop(0, '#fbfcfe'); bg.addColorStop(1, '#eef3fa'); c.fillStyle = bg; c.fillRect(0, 0, W, HK);
+    c.fillStyle = 'rgba(19,41,75,.05)'; for (let gx = 0; gx < 54; gx++) for (let gy = 0; gy < 30; gy++) if ((gx + gy) % 2 === 0) { c.beginPath(); c.arc(gx * 20 + 10, 420 + gy * 20, 1.6, 0, 2 * Math.PI); c.fill(); }
+    wmark(c, im, 520, 700, 0.06);
     header2(c, im, 110);
-    // títulu
-    const kk = 'SELEBRASAUN 2014 – ' + y + (f.ed ? '  ·  EDISAUN BA-' + f.ed : ''); c.font = MO(800, 14); const kw = c.measureText(kk).width + 3 * kk.length;
-    txt(c, kk, W / 2, 152, MO(800, 14), '#b07d0a', 'center', 3); c.fillStyle = NV.gold; c.fillRect(W / 2 - kw / 2 - 70, 147, 50, 3); c.fillRect(W / 2 + kw / 2 + 20, 147, 50, 3);
-    const t1 = (f.titulu || 'KALENDÁRIU ATIVIDADE').toUpperCase(), z1 = fit(c, t1, q => MO(800, q), 58, W - 140, 30);
-    c.save(); c.shadowColor = 'rgba(19,41,75,.18)'; c.shadowOffsetY = 3; c.shadowBlur = 6; txt(c, t1, W / 2, 212, MO(800, z1), NV.navy, 'center', 1); c.restore();
-    const lt = 'LMSM ' + y; c.font = MO(800, 76); const lw2 = c.measureText(lt).width;
-    const lg = c.createLinearGradient(0, 228, 0, 292); lg.addColorStop(0, '#ffd56a'); lg.addColorStop(0.55, '#f2b431'); lg.addColorStop(1, '#d48a06');
-    c.save(); c.shadowColor = 'rgba(19,41,75,.45)'; c.shadowOffsetY = 5; c.shadowBlur = 0; txt(c, lt, W / 2, 292, MO(800, 76), '#13294b', 'center'); c.restore();
-    c.save(); c.lineWidth = 3; c.strokeStyle = '#fff'; c.font = MO(800, 76); c.textAlign = 'center'; c.strokeText(lt, W / 2, 288); c.restore(); txt(c, lt, W / 2, 288, MO(800, 76), lg, 'center');
-    c.fillStyle = NV.gold; [-1, 1].forEach(sg => { const sx = W / 2 + sg * (lw2 / 2 + 34); c.save(); c.translate(sx, 262); c.rotate(Math.PI / 4); c.fillRect(-7, -7, 14, 14); c.restore(); });
-    const sub = 'Komemorasaun Loron Mundiál Siénsia no Matemátika' + (f.lugar ? '  ·  ' + f.lugar : ''); c.font = MO(700, 18); const sw = Math.min(W - 120, c.measureText(sub).width + 70);
-    c.save(); c.shadowColor = 'rgba(19,41,75,.25)'; c.shadowOffsetY = 3; c.shadowBlur = 8; box(c, (W - sw) / 2, 306, sw, 40, 20, NV.navy, NV.gold, 2); c.restore();
-    const sz = fit(c, sub, q => MO(700, q), 18, sw - 60, 12); txt(c, '◆', (W - sw) / 2 + 22, 331, MO(700, 12), NV.gold, 'center'); txt(c, '◆', (W + sw) / 2 - 22, 331, MO(700, 12), NV.gold, 'center'); txt(c, sub, W / 2, 332, MO(700, sz), '#fff', 'center');
-    // liña tempu
-    const it = tlItems(f.tl).slice(0, 6), top = 372, bot = 940, rh = Math.min(114, (bot - top) / Math.max(1, it.length)), COL = ['#1565c0', '#f2b431', '#2e9d57', '#1565c0', '#7b4bb7', '#d8343f'];
-    const ICO = ['📢', '🚌', '🔭', '🏆', '🏠', '⭐'], rx = 720;
-    c.strokeStyle = NV.navy; c.lineWidth = 2; c.setLineDash([6, 6]); c.beginPath(); c.moveTo(262, top + rh / 2); c.lineTo(262, top + rh * (it.length - 0.5)); c.stroke(); c.setLineDash([]);
-    it.forEach((e, i) => { const yy = top + i * rh, cy0 = yy + rh / 2, col = COL[i % COL.length];
-      c.save(); c.shadowColor = 'rgba(19,41,75,.12)'; c.shadowBlur = 10; c.shadowOffsetY = 3; box(c, 44, cy0 - 44, 196, 88, 14, '#fff'); c.restore(); box(c, 44, cy0 - 44, 196, 88, 14, null, col, 3); box(c, 44, cy0 - 44, 8, 88, 4, col); c.font = MO(800, 21); const dl = wrap(c, e.d, 170).slice(0, 2); dl.forEach((l, k) => txt(c, l, 142, cy0 - (dl.length - 1) * 12 + k * 24 + 7, MO(800, 21), NV.navy, 'center'));
-      c.beginPath(); c.arc(262, cy0, 9, 0, 2 * Math.PI); c.fillStyle = col; c.fill();
-      c.beginPath(); c.arc(318, cy0, 36, 0, 2 * Math.PI); c.fillStyle = NV.navy; c.fill(); txt(c, ICO[i % ICO.length], 318, cy0 + 11, '30px "Segoe UI Emoji","Noto Color Emoji",sans-serif', '#fff', 'center');
-      c.save(); c.shadowColor = 'rgba(19,41,75,.10)'; c.shadowBlur = 10; c.shadowOffsetY = 3; box(c, 366, cy0 - 44, rx - 366 - 24, 88, 14, '#fff'); c.restore(); box(c, 366, cy0 - 44, rx - 366 - 24, 88, 14, null, 'rgba(19,41,75,.12)');
-      const n = lines(c, e.t, 388, cy0 - (e.x ? 12 : -8), rx - 366 - 66, MO(800, 21), NV.navy, 24, 1); if (e.x) lines(c, e.x, 388, cy0 + 14, rx - 366 - 66, MO(500, 15), NV.grey, 18, 2); });
-    // koluna loos: foto ka kartaun
-    const slots = [ph[0], ph[1]], sh = (bot - top - 24) / 2;
-    slots.forEach((p, i) => { const yy = top + i * (sh + 24);
-      if (p) { c.save(); c.shadowColor = 'rgba(0,0,0,.2)'; c.shadowBlur = 14; c.shadowOffsetY = 4; box(c, rx, yy, W - 44 - rx, sh, 22, '#fff'); c.restore(); cover(c, p, rx + 6, yy + 6, W - 44 - rx - 12, sh - 12, 18); return; }
-      const g = c.createLinearGradient(0, yy, 0, yy + sh); g.addColorStop(0, i ? '#1565c0' : NV.navy); g.addColorStop(1, i ? '#0d4a91' : NV.navy2); box(c, rx, yy, W - 44 - rx, sh, 22, g);
-      const cx = rx + 24, cw = W - 44 - rx - 48;
-      if (!i) { txt(c, 'TEMA ' + y, cx, yy + 50, MO(800, 15), NV.gold, 'left', 3); lines(c, '"' + (f.tema || '').replace(/^["“”]+|["“”]+$/g, '') + '"', cx, yy + 92, cw, 'italic ' + MO(800, 24), '#fff', 30, 6);
-        lines(c, 'Loron Mundiál Siénsia ba Pás no Dezenvolvimentu (UNESCO)', cx, yy + sh - 40, cw, MO(500, 12.5), '#c9d3e3', 16, 2); }
-      else { txt(c, 'FATIN', cx, yy + 50, MO(800, 15), NV.gold, 'left', 3); const n = lines(c, '📍 ' + (f.fatin || ''), cx, yy + 88, cw, MO(700, 19), '#fff', 25, 5);
-        if (f.kampo) { txt(c, 'ESTUDU KAMPU', cx, yy + 112 + n * 25, MO(800, 15), NV.gold, 'left', 3); lines(c, '🔭 ' + f.kampo, cx, yy + 146 + n * 25, cw, MO(700, 18), '#fff', 23, 3); } }
+
+    // ── HERO: navy ho faixa diagonál osan-mean ──
+    const hy = 115, hh = 300, hg = c.createLinearGradient(0, hy, W, hy + hh); hg.addColorStop(0, '#0f2240'); hg.addColorStop(1, '#1d3d6e'); c.fillStyle = hg; c.fillRect(0, hy, W, hh);
+    c.save(); c.beginPath(); c.rect(0, hy, W, hh); c.clip();
+    c.fillStyle = 'rgba(242,180,49,.95)'; c.beginPath(); c.moveTo(W - 470, hy + hh); c.lineTo(W - 360, hy); c.lineTo(W - 330, hy); c.lineTo(W - 440, hy + hh); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.08)'; c.beginPath(); c.moveTo(W - 420, hy + hh); c.lineTo(W - 310, hy); c.lineTo(W - 250, hy); c.lineTo(W - 360, hy + hh); c.closePath(); c.fill();
+    [['π', 60, hy + 270, 60], ['∑', 470, hy + 80, 44], ['√x', 520, hy + 270, 36], ['⚛', 380, hy + 290, 40]].forEach(q => txt(c, q[0], q[1], q[2], 'italic 700 ' + q[3] + 'px Georgia, serif', 'rgba(255,255,255,.07)'));
+    c.restore();
+    txt(c, ((f.titulu || 'KALENDÁRIU ATIVIDADE') + (f.ed ? '  ·  EDISAUN BA-' + f.ed : '')).toUpperCase(), 44, hy + 52, MO(800, 16), NV.gold, 'left', 4);
+    c.font = MO(800, 104); const lw = c.measureText('LMSM ').width; txt(c, 'LMSM ', 40, hy + 152, MO(800, 104), '#fff');
+    const lg = c.createLinearGradient(0, hy + 70, 0, hy + 155); lg.addColorStop(0, '#ffd977'); lg.addColorStop(1, '#e79a0c'); txt(c, y, 40 + lw, hy + 152, MO(800, 104), lg);
+    const st1 = 'Komemorasaun Loron Mundiál Siénsia no Matemátika', sz1 = fit(c, st1, q => MO(700, q), 23, 600, 14); txt(c, st1, 44, hy + 190, MO(700, sz1), '#fff');
+    // chips
+    let cx = 44; [['🗓️', f.data], ['📍', f.lugar], ['🔭', f.kampo]].filter(x => String(x[1] || '').trim()).forEach(x => {
+      const s = x[1]; c.font = MO(700, 15); const w = Math.min(c.measureText(s).width + 58, 600 - (cx - 44)); if (w < 90) return;
+      box(c, cx, hy + 212, w, 36, 18, 'rgba(255,255,255,.12)', 'rgba(255,255,255,.35)'); txt(c, x[0], cx + 20, hy + 236, '16px ' + EMO, '#fff', 'center');
+      const z = fit(c, s, q => MO(700, q), 15, w - 50, 10); txt(c, s, cx + 36, hy + 236, MO(700, z), '#fff'); cx += w + 10; });
+    if (f.banner) { const bz = fit(c, f.banner, q => 'italic ' + MO(600, q), 16, 610, 11); txt(c, f.banner, 44, hy + 278, 'italic ' + MO(600, bz), '#c9d6ea'); }
+    // sírkulu: foto ka logo LMSM
+    const ox = W - 175, oy = hy + hh / 2, R = 118;
+    c.beginPath(); c.arc(ox, oy, R + 14, 0, 2 * Math.PI); c.fillStyle = NV.gold; c.fill(); c.beginPath(); c.arc(ox, oy, R + 6, 0, 2 * Math.PI); c.fillStyle = '#fff'; c.fill();
+    c.save(); c.beginPath(); c.arc(ox, oy, R, 0, 2 * Math.PI); c.clip();
+    if (ph[0]) { const s = Math.max(2 * R / ph[0].width, 2 * R / ph[0].height); c.drawImage(ph[0], ox - ph[0].width * s / 2, oy - ph[0].height * s * 0.4, ph[0].width * s, ph[0].height * s); }
+    else { c.fillStyle = '#fff'; c.fillRect(ox - R, oy - R, 2 * R, 2 * R); if (im.wm) { const h = 170, w = h * im.wm.width / im.wm.height; c.drawImage(im.wm, ox - w / 2, oy - h / 2, w, h); } }
+    c.restore();
+    c.fillStyle = NV.gold; c.fillRect(0, hy + hh, W, 6);
+
+    // ── DALAN LMSM: estrada ho paragem ──
+    const it = tlItems(f.tl).slice(0, 6), top = 470, bot = 1000, n = Math.max(1, it.length), step = (bot - top) / n;
+    txt(c, 'DALAN LMSM ' + y, W / 2, 452, MO(800, 18), NV.navy, 'center', 6);
+    const COL = ['#1565c0', '#f2b431', '#169b8f', '#d8343f', '#7b4bb7', '#ef8a2e'], ICO = ['📢', '🚌', '🔭', '🏆', '🏠', '⭐'];
+    const pts = it.map((e, i) => ({ x: W / 2 + (i % 2 ? 70 : -70), y: top + step * (i + 0.5) }));
+    const road = w => { c.beginPath(); c.moveTo(W / 2, top - 6); pts.forEach((q, i) => { const pv = i ? pts[i - 1] : { x: W / 2, y: top - 6 }; c.bezierCurveTo(pv.x, (pv.y + q.y) / 2, q.x, (pv.y + q.y) / 2, q.x, q.y); });
+      const l = pts[pts.length - 1]; if (l) c.bezierCurveTo(l.x, bot, W / 2, bot - 10, W / 2, bot + 6); c.lineWidth = w; c.lineCap = 'round'; c.stroke(); };
+    c.strokeStyle = '#c9d3e1'; road(34); c.strokeStyle = '#dfe6f0'; road(26); c.strokeStyle = '#fff'; c.setLineDash([12, 12]); road(3); c.setLineDash([]);
+    const MON = { jan: 'JAN', fev: 'FEV', feb: 'FEV', mar: 'MAR', abr: 'ABR', apr: 'ABR', mai: 'MAI', may: 'MAI', jun: 'JUN', jul: 'JUL', ago: 'AGO', aug: 'AGO', set: 'SET', sep: 'SET', out: 'OUT', oct: 'OUT', nov: 'NOV', dez: 'DEZ', dec: 'DEZ' };
+    it.forEach((e, i) => {
+      const q = pts[i], col = COL[i % COL.length], left = i % 2 === 0, m = String(e.d).match(/(\d{1,2})\s*([A-Za-zÀ-ÿ]+)?/);
+      // marka data
+      c.save(); c.shadowColor = 'rgba(19,41,75,.3)'; c.shadowBlur = 10; c.shadowOffsetY = 4; c.beginPath(); c.arc(q.x, q.y, 44, 0, 2 * Math.PI); c.fillStyle = col; c.fill(); c.restore();
+      c.beginPath(); c.arc(q.x, q.y, 44, 0, 2 * Math.PI); c.strokeStyle = '#fff'; c.lineWidth = 4; c.stroke();
+      if (m) { txt(c, m[1], q.x, q.y + 6, MO(800, 34), '#fff', 'center'); txt(c, (MON[String(m[2] || '').slice(0, 3).toLowerCase()] || String(m[2] || '').slice(0, 3).toUpperCase()), q.x, q.y + 28, MO(800, 13), '#fff', 'center', 2); }
+      else lines(c, e.d, q.x, q.y - 4, 76, MO(800, 13), '#fff', 15, 2, 'center');
+      // kartaun
+      const cxx2 = left ? q.x + 62 : 44, cw = left ? W - 44 - cxx2 : q.x - 62 - 44, ch = Math.min(96, step - 12), cy = q.y - ch / 2;
+      c.save(); c.shadowColor = 'rgba(19,41,75,.13)'; c.shadowBlur = 14; c.shadowOffsetY = 4; box(c, cxx2, cy, cw, ch, 16, '#fff'); c.restore();
+      box(c, left ? cxx2 : cxx2 + cw - 7, cy, 7, ch, 3, col);
+      const ix = left ? cxx2 + 34 : cxx2 + 26; txt(c, ICO[i % ICO.length], ix, cy + 38, '24px ' + EMO, NV.navy, 'center');
+      const tx = ix + 26, tw = cw - (tx - cxx2) - 18;
+      const tn = lines(c, e.t, tx, cy + (e.x ? 32 : ch / 2 + 7), tw, MO(800, 19), NV.navy, 22, 1);
+      if (e.x) lines(c, e.x, tx, cy + 56, tw, MO(500, 14.5), NV.grey, 18, ch > 84 ? 2 : 1);
     });
-    // LMSM iha númeru
-    const S5 = [[d.reg, 'Tópiku rejistu', NV.navy], [d.ev, 'Tópiku avalia', '#1565c0'], [d.pa, 'Tópiku pasa', '#169b8f'], [d.t10.length, 'Projetu Top 10', '#ef8a2e'], [d.munAll, 'Munisípiu', '#dc4450']];
-    const sy = 962, sw5 = (W - 88 - 12 * 4) / 5;
-    S5.forEach((v, i) => { const x = 44 + i * (sw5 + 12); c.save(); c.shadowColor = 'rgba(0,0,0,.15)'; c.shadowBlur = 8; c.shadowOffsetY = 3; box(c, x, sy, sw5, 84, 14, v[2]); c.restore();
-      txt(c, String(v[0]), x + sw5 / 2, sy + 46, MO(800, 36), '#fff', 'center'); txt(c, v[1], x + sw5 / 2, sy + 70, MO(700, 14), 'rgba(255,255,255,.92)', 'center'); });
-    // manán-na'in tuir dixiplina (pill)
-    if (d.dixs.length) { let px = 0; const pills = d.dixs.map(x => x.l + '  ' + x.n), lbl = 'Tópiku pasa tuir dixiplina:'; c.font = MO(700, 14);
-      const pw = pills.map(t2 => c.measureText(t2).width + 28), lw = c.measureText(lbl).width + 12, tot = lw + pw.reduce((a2, b2) => a2 + b2 + 8, 0) - 8;
-      px = Math.max(44, (W - tot) / 2); txt(c, lbl, px, sy + 122, MO(700, 14), NV.grey); px += lw;
-      pills.forEach((t2, k) => { box(c, px, sy + 102, pw[k], 30, 15, '#fff', 'rgba(19,41,75,.25)'); txt(c, t2, px + pw[k] / 2, sy + 122, MO(700, 14), NV.navy, 'center'); px += pw[k] + 8; }); }
-    // banner
-    const by = 1112; box(c, 44, by, W - 88, 80, 40, NV.navy); c.beginPath(); c.arc(92, by + 40, 30, 0, 2 * Math.PI); c.fillStyle = NV.gold; c.fill();
-    txt(c, '🏆', 92, by + 51, '28px "Segoe UI Emoji","Noto Color Emoji",sans-serif', NV.navy, 'center');
-    const bn = 'LMSM ' + y + ' — ' + (f.banner || ''); lines(c, bn, 140, by + 34, W - 88 - 130, MO(700, 20), '#fff', 25, 2);
-    // data | fatin
-    const inf = '🗓️  ' + (f.data || '') + (f.lugar ? '   |   📍 ' + f.lugar : '') + (f.kampo ? '   |   🔭 ' + f.kampo : ''); const iz = fit(c, inf, q => MO(700, q), 20, W - 100, 12); txt(c, inf, W / 2, 1236, MO(700, iz), NV.navy, 'center');
-    // slogan SESIM
-    c.fillStyle = NV.gold; c.fillRect(W / 2 - 60, 1262, 120, 4);
-    const s1 = 'SESIM - Kaer rasik, Koko rasik, Buka rasik ', s2 = 'mak foin hatene LOOS!'; let zz = 30; c.font = 'italic ' + MO(800, zz);
+
+    // ── númeru ──
+    const sy = 1030; box(c, 44, sy, W - 88, 104, 22, NV.navy);
+    const S5 = [[d.reg, 'Tópiku rejistu'], [d.ev, 'Tópiku avalia'], [d.pa, 'Tópiku pasa'], [d.t10.length, 'Projetu Top 10'], [d.munAll, 'Munisípiu']], sw = (W - 88) / S5.length;
+    S5.forEach((v, i) => { const x = 44 + i * sw; if (i) { c.fillStyle = 'rgba(255,255,255,.15)'; c.fillRect(x, sy + 20, 1.5, 64); }
+      txt(c, String(v[0]), x + sw / 2, sy + 56, MO(800, 40), NV.gold, 'center'); txt(c, v[1].toUpperCase(), x + sw / 2, sy + 82, MO(700, 12), '#dfe6f1', 'center', 1.5); });
+    if (d.dixs.length) { const pills = d.dixs.map(x => x.l + ' ' + x.n); c.font = MO(700, 13); const pw = pills.map(t2 => c.measureText(t2).width + 24), tot = pw.reduce((a, b) => a + b + 8, 0) - 8; let px = (W - tot) / 2;
+      pills.forEach((t2, k) => { box(c, px, sy + 116, pw[k], 26, 13, '#fff', 'rgba(19,41,75,.25)'); txt(c, t2, px + pw[k] / 2, sy + 134, MO(700, 13), NV.navy, 'center'); px += pw[k] + 8; }); }
+
+    // ── kartaun informasaun: tema · fatin · foto ka Top 10 ──
+    const iy = 1186, ih = 140, gap = 16, w3 = (W - 88 - 2 * gap) / 3;
+    const tg = c.createLinearGradient(44, iy, 44 + w3, iy + ih); tg.addColorStop(0, '#1565c0'); tg.addColorStop(1, '#0f2240'); box(c, 44, iy, w3, ih, 18, tg);
+    txt(c, 'TEMA ' + y + ' · UNESCO', 64, iy + 30, MO(800, 12), NV.gold, 'left', 2); txt(c, '“', 58, iy + 96, FR(800, 60), 'rgba(242,180,49,.55)');
+    lines(c, (f.tema || '').replace(/^["“”]+|["“”]+$/g, ''), 92, iy + 64, w3 - 64, 'italic ' + MO(800, 19), '#fff', 23, 3);
+    const x2 = 44 + w3 + gap; c.save(); c.shadowColor = 'rgba(19,41,75,.13)'; c.shadowBlur = 12; c.shadowOffsetY = 4; box(c, x2, iy, w3, ih, 18, '#fff'); c.restore(); box(c, x2, iy, w3, 6, 3, NV.gold);
+    txt(c, '📍', x2 + 26, iy + 44, '22px ' + EMO, NV.navy, 'center'); txt(c, 'FATIN', x2 + 46, iy + 40, MO(800, 12), '#b07d0a', 'left', 2);
+    lines(c, f.fatin || '', x2 + 22, iy + 66, w3 - 40, MO(700, 14.5), NV.navy, 18, 4);
+    const x3 = x2 + w3 + gap;
+    if (ph[1]) { c.save(); c.translate(x3 + w3 / 2, iy + ih / 2); c.rotate(-0.04); c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 14; c.shadowOffsetY = 5; box(c, -w3 / 2, -ih / 2 - 6, w3, ih + 12, 6, '#fff'); c.restore();
+      c.save(); c.translate(x3 + w3 / 2, iy + ih / 2); c.rotate(-0.04); cover(c, ph[1], -w3 / 2 + 8, -ih / 2 + 2, w3 - 16, ih - 4, 4); c.restore(); }
+    else { const gg = c.createLinearGradient(x3, iy, x3, iy + ih); gg.addColorStop(0, '#ffd977'); gg.addColorStop(1, '#f2b431'); box(c, x3, iy, w3, ih, 18, gg);
+      txt(c, '🏆', x3 + 44, iy + 62, '40px ' + EMO, NV.navy, 'center'); txt(c, String(d.t10.length), x3 + 84, iy + 66, MO(800, 46), NV.navy); txt(c, 'Projetu Top 10', x3 + 84, iy + 90, MO(800, 14), NV.navy);
+      lines(c, d.win + ' kanorin manán-na\'in husi munisípiu ' + d.munWin, x3 + 22, iy + 122, w3 - 40, MO(600, 13.5), '#3b2a00', 17, 2); }
+
+    // ── slogan SESIM ──
+    const s1 = 'SESIM - Kaer rasik, Koko rasik, Buka rasik ', s2 = 'mak foin hatene LOOS!'; let zz = 28; c.font = 'italic ' + MO(800, zz);
     while (zz > 16 && c.measureText(s1 + s2).width > W - 100) { zz--; c.font = 'italic ' + MO(800, zz); }
-    const w1 = c.measureText(s1).width, w2 = c.measureText(s2).width; txt(c, s1, (W - w1 - w2) / 2, 1318, 'italic ' + MO(800, zz), NV.navy); txt(c, s2, (W - w1 - w2) / 2 + w1, 1318, 'italic ' + MO(800, zz), '#d8343f');
-    // rodapé
-    const fy = 1368; c.fillStyle = NV.navy; c.fillRect(0, fy, W, HK - fy); c.fillStyle = NV.gold; c.fillRect(0, fy, W, 5);
-    txt(c, 'Organiza:', 44, fy + 58, MO(600, 14), '#c9d3e3'); txt(c, 'Divizaun Siénsia (SESIM)', 44, fy + 80, MO(800, 17), '#fff'); txt(c, 'KNTLU · Ministériu Edukasaun', 44, fy + 100, MO(500, 13), '#c9d3e3');
+    const w1 = c.measureText(s1).width, w2 = c.measureText(s2).width; txt(c, s1, (W - w1 - w2) / 2, 1366, 'italic ' + MO(800, zz), NV.navy); txt(c, s2, (W - w1 - w2) / 2 + w1, 1366, 'italic ' + MO(800, zz), '#d8343f');
+
+    // ── rodapé ──
+    const fy = 1392; c.fillStyle = NV.navy; c.fillRect(0, fy, W, HK - fy); c.fillStyle = NV.gold; c.fillRect(0, fy, W, 5);
+    txt(c, 'Organiza', 44, fy + 40, MO(600, 13), '#c9d3e3'); txt(c, 'Divizaun Siénsia (SESIM)', 44, fy + 62, MO(800, 17), '#fff'); txt(c, 'KNTLU · Ministériu Edukasaun', 44, fy + 82, MO(500, 13), '#c9d3e3');
     const k = String(f.kontaktu || '').split('·').map(s => s.trim()).filter(String), web = k.find(s => /\.(tl|org|com|net)\b/.test(s) && !/@/.test(s)) || '', mail = k.find(s => /@/.test(s)) || '', tel = k.find(s => /\+?\d[\d\s]{6,}/.test(s)) || '';
-    if (web) { c.font = MO(800, 17); const ww = c.measureText('🌐 ' + web).width + 36; box(c, (W - ww) / 2, fy + 46, ww, 50, 12, NV.gold); txt(c, '🌐 ' + web, W / 2, fy + 78, MO(800, 17), NV.navy, 'center'); }
-    if (mail) txt(c, '✉ ' + mail, W - 44, fy + 64, MO(600, 15), '#fff', 'right'); if (tel) txt(c, '☎ ' + tel, W - 44, fy + 90, MO(600, 15), '#fff', 'right');
-    txt(c, 'Organiza: Divizaun Siénsia (SESIM) · Doadór prinsipál: SANTOS no Bayu-Undan', W / 2, HK - 18, MO(500, 12.5), '#c9d3e3', 'center');
+    if (web) { c.font = MO(800, 16); const ww = c.measureText(web).width + 60; box(c, (W - ww) / 2, fy + 30, ww, 46, 23, NV.gold); txt(c, '🌐', (W - ww) / 2 + 24, fy + 59, '17px ' + EMO, NV.navy, 'center'); txt(c, web, (W - ww) / 2 + 42, fy + 59, MO(800, 16), NV.navy); }
+    if (mail) txt(c, '✉  ' + mail, W - 44, fy + 48, MO(600, 14), '#fff', 'right'); if (tel) txt(c, '☎  ' + tel, W - 44, fy + 72, MO(600, 14), '#fff', 'right');
+    txt(c, 'Doadór prinsipál: SANTOS no Bayu-Undan  ·  Ho apoiu husi Ministériu Edukasaun Timor-Leste', W / 2, HK - 20, MO(500, 12), '#9fb0c8', 'center');
     return cv;
   }
 
