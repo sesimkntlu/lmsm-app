@@ -95,11 +95,49 @@
     box.querySelector('#pbSave').onclick = () => save(false);
     box.querySelector('#pbSavePub').onclick = () => save(true);
   }
+
+  // ───── 🔐 Asesu download (lista permite · pedidu · log) ─────
+  const G = { d: null, busy: false };
+  async function gLoad() { try { G.d = await api('wlLista'); } catch (e) { G.d = { wl: [], pedidu: [], log: [], posts: [], err: msgOf(e) }; } gDraw(); }
+  function gDraw() {
+    if (!box || !box.isConnected || S.view !== 'gate') return;
+    const d = G.d; if (!d) { box.innerHTML = '<div class="card top"><h1>🔐 Asesu download</h1><p class="muted">Karrega…</p></div>'; return; }
+    const pt = id => { if (id === '*') return 'Hotu (post "rekere" hotu)'; const p = d.posts.find(x => x.id === id); return p ? p.titulu : id; };
+    const pend = d.pedidu.filter(x => x.status === 'pendente');
+    box.innerHTML = `<div class="card top"><h1>🔐 Asesu download</h1>
+      <p class="muted" style="margin:0">Post ho vizibilidade <b>🔐 Download ho pedidu</b>: ema iha lista ne'e simu kódigu iha email no bele download. Ema seluk haruka pedidu, Ita aprova iha ne'e.</p>
+      ${d.err ? `<p class="hint">⚠️ ${E(d.err)}</p>` : ''}${d.posts.length ? '' : '<p class="hint">Seidauk iha post "🔐 Download ho pedidu". Halo ida iha 🌐 Publika ba web.</p>'}
+      ${d.posts.some(p => !p.ficheiru) ? '<p class="hint">⚠️ Post balu seidauk iha ficheiru (link Drive) – ema la bele download.</p>' : ''}</div>
+    <div class="card"><h2 style="margin-top:0">📨 Pedidu foun (${pend.length})</h2>
+      ${pend.length ? pend.map(x => `<div class="pbItem" style="border-top:1px solid #eef1f0;padding:8px 0"><div class="tx"><b>${E(x.husi)}</b><div class="muted" style="font-size:13px">${E(pt(x.ref_id))} · ${E(dt(x.data))}</div></div>
+        ${adm() ? `<div class="ac"><button class="btn sm" data-ok="${E(x.id)}">✅ Aprova (loron 30)</button><button class="btn ghost sm" data-no="${E(x.id)}">✖ Rejeita</button></div>` : ''}</div>`).join('') : '<p class="muted">La iha pedidu.</p>'}</div>
+    <div class="card"><h2 style="margin-top:0">✅ Lista permite (${d.wl.length})</h2>
+      ${adm() ? `<div class="pbGrid"><div class="q"><label for="gEm">Email</label><input id="gEm" type="email" autocapitalize="off" placeholder="naran@eskola.tl"></div>
+        <div class="q"><label for="gSc">Post</label><select id="gSc"><option value="*">Hotu</option>${d.posts.map(p => `<option value="${E(p.id)}">${E(p.titulu)}</option>`).join('')}</select></div>
+        <div class="q"><label for="gDy">Válidu (loron, 0 = la remata)</label><input id="gDy" type="text" inputmode="numeric" value="30"></div></div>
+        <button class="btn" id="gAdd">＋ Aumenta</button><div id="gMsg" class="hint"></div>` : ''}
+      <table class="pbHist" style="margin-top:8px">${d.wl.map(w => `<tr><td><b>${E(w.email)}</b></td><td>${E(pt(String(w.scope)))}</td><td class="muted">${w.remata_iha ? 'to\'o ' + E(dt(w.remata_iha).slice(0, 10)) : 'la remata'}</td>
+        <td>${adm() ? `<button class="btn ghost sm" data-rm="${E(w.email)}|${E(w.scope)}">Hasai</button>` : ''}</td></tr>`).join('') || '<tr><td class="muted">Mamuk.</td></tr>'}</table></div>
+    <details class="card"><summary style="cursor:pointer;font-weight:700">📥 Log download (${d.log.length})</summary><table class="pbHist">${d.log.slice(0, 100).map(l => `<tr><td>${E(dt(l.data))}</td><td>${E(l.email)}</td><td>${E(pt(String(l.publikasaun_id)))}</td><td class="muted">${E(l.verifika_via)}</td></tr>`).join('') || '<tr><td class="muted">Mamuk.</td></tr>'}</table></details>
+    ${d.pedidu.length > pend.length ? `<details class="card"><summary style="cursor:pointer;font-weight:700">🗂️ Pedidu tuan (${d.pedidu.length - pend.length})</summary><table class="pbHist">${d.pedidu.filter(x => x.status !== 'pendente').map(x => `<tr><td>${E(dt(x.data))}</td><td>${E(x.husi)}</td><td>${E(pt(String(x.ref_id)))}</td><td>${x.status === 'aprova' ? '✅' : '✖'} ${E(x.status)}</td></tr>`).join('')}</table></details>` : ''}`;
+    const run = async (fn, args, ok) => { if (G.busy) return; G.busy = true; try { const r = await api(fn, ...args); toast(r && r.avizu ? r.avizu : ok); await gLoad(); } catch (e) { toast(msgOf(e)); } finally { G.busy = false; } };
+    box.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => run('wlPedidu', [b.dataset.ok, true], 'Aprova ona – email haruka ✅'));
+    box.querySelectorAll('[data-no]').forEach(b => b.onclick = () => run('wlPedidu', [b.dataset.no, false], 'Rejeita ona'));
+    box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const p = b.dataset.rm.split('|'); confirmBox('Hasai husi lista?', `<p>${E(p[0])}</p>`, 'Hasai', () => run('wlHasai', [p[0], p[1]], 'Hasai ona')); });
+    const ad = box.querySelector('#gAdd');
+    if (ad) ad.onclick = () => { const em = box.querySelector('#gEm').value.trim(); if (!/^\S+@\S+\.\S+$/.test(em)) { box.querySelector('#gMsg').textContent = 'Email la loos.'; return; }
+      run('wlAumenta', [em, box.querySelector('#gSc').value, Number(box.querySelector('#gDy').value) || 0], 'Aumenta ona ✅'); };
+  }
   window.lmsmPublika = {
     render(el) {
       box = el; S.view = 'publika'; P.edit = null;
       if (typeof hideBar === 'function') try { hideBar(); } catch (e) { }
       el.innerHTML = ''; draw(); load(); scrollTo(0, 0);
+    },
+    renderGate(el) {
+      box = el; S.view = 'gate'; G.d = null;
+      if (typeof hideBar === 'function') try { hideBar(); } catch (e) { }
+      gDraw(); gLoad(); scrollTo(0, 0);
     }
   };
 })();

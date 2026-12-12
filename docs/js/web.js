@@ -4,11 +4,11 @@
   const $ = s => document.querySelector(s);
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const T = {
-    tet: { sub: 'Siénsia no Matemátika · Timor-Leste', all: 'Hotu', games: '🎮 Jogu no esplora', quiz: 'Kuis Siénsia', quizS: 'Koko Ita-nia matenek', map: 'Istória LMSM', mapS: 'Mapa 2014 – 2026', more: 'Lee tan', less: 'Badak', share: 'Fahe', copied: 'Link kopia ona', empty: 'Seidauk iha post. Fila mai fali lalais!', err: 'La konsege karrega. Haree internet no koko fali.', retry: '↻ Koko fali', req: '🔐 Download ho pedidu', reqSoon: 'Pedidu download sei loke lalais', ft: 'Organiza husi Ministériu Edukasaun no KNTLU', app: '🔑 Aplikasaun LMSM (Júri / Komisaun)',
+    tet: { sub: 'Siénsia no Matemátika · Timor-Leste', all: 'Hotu', games: '🎮 Jogu no esplora', quiz: 'Kuis Siénsia', quizS: 'Koko Ita-nia matenek', map: 'Istória LMSM', mapS: 'Mapa 2014 – 2026', more: 'Lee tan', less: 'Badak', share: 'Fahe', copied: 'Link kopia ona', empty: 'Seidauk iha post. Fila mai fali lalais!', err: 'La konsege karrega. Haree internet no koko fali.', retry: '↻ Koko fali', req: '🔐 Download', ft: 'Organiza husi Ministériu Edukasaun no KNTLU', app: '🔑 Aplikasaun LMSM (Júri / Komisaun)',
       tipu: { anunsiu: '📢 Anúnsiu', relatoriu: '📑 Relatóriu', atividade: '🔬 Atividade', jogu: '🎮 Jogu', story: '📱 Story', reel: '🎬 Reel' } },
-    en: { sub: 'Science and Mathematics · Timor-Leste', all: 'All', games: '🎮 Games and explore', quiz: 'Science Quiz', quizS: 'Test what you know', map: 'LMSM History', mapS: 'Map 2014 – 2026', more: 'Read more', less: 'Show less', share: 'Share', copied: 'Link copied', empty: 'No posts yet. Come back soon!', err: 'Could not load. Check your internet and try again.', retry: '↻ Try again', req: '🔐 Download on request', reqSoon: 'Download requests open soon', ft: 'Organised by the Ministry of Education and KNTLU', app: '🔑 LMSM app (Jury / Committee)',
+    en: { sub: 'Science and Mathematics · Timor-Leste', all: 'All', games: '🎮 Games and explore', quiz: 'Science Quiz', quizS: 'Test what you know', map: 'LMSM History', mapS: 'Map 2014 – 2026', more: 'Read more', less: 'Show less', share: 'Share', copied: 'Link copied', empty: 'No posts yet. Come back soon!', err: 'Could not load. Check your internet and try again.', retry: '↻ Try again', req: '🔐 Download', ft: 'Organised by the Ministry of Education and KNTLU', app: '🔑 LMSM app (Jury / Committee)',
       tipu: { anunsiu: '📢 Announcement', relatoriu: '📑 Report', atividade: '🔬 Activity', jogu: '🎮 Game', story: '📱 Story', reel: '🎬 Reel' } },
-    pt: { sub: 'Ciência e Matemática · Timor-Leste', all: 'Tudo', games: '🎮 Jogos e explorar', quiz: 'Quiz de Ciência', quizS: 'Teste o que sabe', map: 'História LMSM', mapS: 'Mapa 2014 – 2026', more: 'Ler mais', less: 'Mostrar menos', share: 'Partilhar', copied: 'Link copiado', empty: 'Ainda não há publicações. Volte em breve!', err: 'Não foi possível carregar. Verifique a internet e tente outra vez.', retry: '↻ Tentar outra vez', req: '🔐 Download a pedido', reqSoon: 'Pedidos de download em breve', ft: 'Organizado pelo Ministério da Educação e KNTLU', app: '🔑 App LMSM (Júri / Comissão)',
+    pt: { sub: 'Ciência e Matemática · Timor-Leste', all: 'Tudo', games: '🎮 Jogos e explorar', quiz: 'Quiz de Ciência', quizS: 'Teste o que sabe', map: 'História LMSM', mapS: 'Mapa 2014 – 2026', more: 'Ler mais', less: 'Mostrar menos', share: 'Partilhar', copied: 'Link copiado', empty: 'Ainda não há publicações. Volte em breve!', err: 'Não foi possível carregar. Verifique a internet e tente outra vez.', retry: '↻ Tentar outra vez', req: '🔐 Download', ft: 'Organizado pelo Ministério da Educação e KNTLU', app: '🔑 App LMSM (Júri / Comissão)',
       tipu: { anunsiu: '📢 Anúncio', relatoriu: '📑 Relatório', atividade: '🔬 Atividade', jogu: '🎮 Jogo', story: '📱 Story', reel: '🎬 Reel' } }
   };
   let LANG = 'tet'; try { LANG = localStorage.getItem('lmsm_lang') || 'tet'; } catch (e) { }
@@ -51,10 +51,52 @@
       ${x.img ? `<div class="img" role="img" aria-label="${E(x.titulu)}" style="background-image:url('${E(x.img)}')"></div>` : ''}
       <div class="bd"><div class="meta"><span class="chip">${E(T[LANG].tipu[x.tipu] || x.tipu)}</span><span>${E(dt(x.data))}</span>${x.lian && x.lian !== LANG ? `<span>· ${E({ en: 'English', tet: 'Tetun', pt: 'Português' }[x.lian] || '')}</span>` : ''}</div>
         <h2>${E(x.titulu)}</h2>${x.testu ? `<div class="tx">${E(x.testu)}</div><button class="more" hidden>${t('more')}</button>` : ''}
-        <div class="ac"><button class="btn" data-sh="${E(x.slug || x.id)}">🔗 ${t('share')}</button>${x.vis === 'rekere' ? `<button class="btn" disabled title="${E(t('reqSoon'))}">${t('req')}</button>` : ''}</div></div></article>`).join('')
+        <div class="ac"><button class="btn" data-sh="${E(x.slug || x.id)}">🔗 ${t('share')}</button>${x.vis === 'rekere' ? `<button class="btn pri" data-rq="${E(x.id)}">${t('req')}</button>` : ''}</div></div></article>`).join('')
       : `<div class="empty">${E(t('empty'))}</div>`) + (W.f ? '' : games);
     $('#feed').querySelectorAll('.tx').forEach(tx => { const m = tx.nextElementSibling; if (tx.scrollHeight > tx.clientHeight + 4) { m.hidden = false; m.onclick = () => { tx.classList.toggle('open'); m.textContent = tx.classList.contains('open') ? t('less') : t('more'); }; } });
     $('#feed').querySelectorAll('[data-sh]').forEach(b => b.onclick = () => share(b.dataset.sh));
+    $('#feed').querySelectorAll('[data-rq]').forEach(b => b.onclick = () => gate((W.items || []).find(x => x.id === b.dataset.rq)));
+  }
+  // ───── download ho pedidu email ─────
+  const GT = {
+    tet: { h: '🔐 Download', em: 'Ita-nia email', go: 'Kontinua', code: 'Kódigu 6 númeru husi email', ok: 'Download', sent: 'Ami haruka ona kódigu ba Ita-nia email (válidu minutu 15). Haree mós Spam.', pend: 'Obrigadu! Ita-nia pedidu to\'o ona Admin. Bainhira aprova, Ita simu email no bele fila mai download.', done: 'Download hahú ona ✅', drive: 'Ficheiru boot: fahe ona ho Ita-nia email iha Google Drive. Loke link:', close: 'Taka',
+      e: { EMAIL_LA_LOOS: 'Email la loos.', BARAK_LIU: 'Pedidu barak liu. Koko fali iha oras ida.', KUOTA_EMAIL: 'Ohin la bele haruka email tan. Koko fali aban.', KODIGU_REMATA: 'Kódigu remata ka uza ona. Husu kódigu foun.', KODIGU_BLOKE: 'Kódigu sala dala barak. Husu kódigu foun.', KODIGU_SALA: 'Kódigu sala. Tentativa hela:', TOKEN_REMATA: 'Tempu remata. Koko fali.', POST_LA_IHA: 'Ficheiru ne\'e la disponivel.' } },
+    en: { h: '🔐 Download', em: 'Your email', go: 'Continue', code: '6-digit code from the email', ok: 'Download', sent: 'We sent a code to your email (valid for 15 minutes). Check Spam too.', pend: 'Thank you! Your request has reached the Admin. Once approved, you will get an email and can come back to download.', done: 'Download started ✅', drive: 'Large file: shared with your email in Google Drive. Open the link:', close: 'Close',
+      e: { EMAIL_LA_LOOS: 'Invalid email.', BARAK_LIU: 'Too many requests. Try again in an hour.', KUOTA_EMAIL: 'No more emails can be sent today. Try again tomorrow.', KODIGU_REMATA: 'Code expired or already used. Ask for a new code.', KODIGU_BLOKE: 'Too many wrong codes. Ask for a new code.', KODIGU_SALA: 'Wrong code. Tries left:', TOKEN_REMATA: 'Time ran out. Try again.', POST_LA_IHA: 'This file is not available.' } },
+    pt: { h: '🔐 Download', em: 'O seu email', go: 'Continuar', code: 'Código de 6 dígitos do email', ok: 'Descarregar', sent: 'Enviámos um código para o seu email (válido 15 minutos). Veja também o Spam.', pend: 'Obrigado! O seu pedido chegou ao Admin. Quando for aprovado, receberá um email e poderá voltar para descarregar.', done: 'Download iniciado ✅', drive: 'Ficheiro grande: partilhado com o seu email no Google Drive. Abra o link:', close: 'Fechar',
+      e: { EMAIL_LA_LOOS: 'Email inválido.', BARAK_LIU: 'Demasiados pedidos. Tente daqui a uma hora.', KUOTA_EMAIL: 'Hoje não é possível enviar mais emails. Tente amanhã.', KODIGU_REMATA: 'Código expirado ou já usado. Peça um novo código.', KODIGU_BLOKE: 'Demasiados códigos errados. Peça um novo código.', KODIGU_SALA: 'Código errado. Tentativas restantes:', TOKEN_REMATA: 'O tempo acabou. Tente outra vez.', POST_LA_IHA: 'Este ficheiro não está disponível.' } }
+  };
+  function gErr(e) { const m = String((e && e.message) || e), g = GT[LANG].e, k = Object.keys(g).find(x => m.indexOf(x) === 0); if (!k) return m; return g[k] + (k === 'KODIGU_SALA' ? ' ' + (m.split(':')[1] || '') : ''); }
+  function gate(x) {
+    if (!x) return; const g = GT[LANG];
+    let v = document.getElementById('gt'); if (!v) { v = document.createElement('div'); v.id = 'gt'; document.body.appendChild(v); }
+    const em0 = (() => { try { return localStorage.getItem('lmsmGateEm') || ''; } catch (e) { return ''; } })();
+    v.innerHTML = `<div class="gtBox" role="dialog" aria-modal="true"><div class="gtHd"><b>${g.h}</b><button data-x aria-label="${g.close}">✕</button></div><p class="gtT">${E(x.titulu)}</p>
+      <div id="gtS1"><label>${g.em}<input id="gtEm" type="email" autocomplete="email" autocapitalize="off" value="${E(em0)}"></label><button class="btn pri" id="gtGo">${g.go}</button></div>
+      <div id="gtS2" hidden><p class="gtI">${g.sent}</p><label>${g.code}<input id="gtCd" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label><button class="btn pri" id="gtOk">⬇️ ${g.ok}</button></div>
+      <p id="gtMsg" class="gtI"></p></div>`;
+    const msg = m => { v.querySelector('#gtMsg').textContent = m; }, busy = (b, on) => { b.disabled = on; };
+    v.onclick = e => { if (e.target === v || e.target.hasAttribute('data-x')) v.remove(); };
+    v.querySelector('#gtGo').onclick = async ev => {
+      const em = v.querySelector('#gtEm').value.trim(); msg(''); busy(ev.target, true);
+      try { try { localStorage.setItem('lmsmGateEm', em); } catch (e) { }
+        const r = await window.LMSM_API.call('gateRequest', [em, x.id]);
+        if (r.status === 'kodigu') { v.querySelector('#gtS1').hidden = true; v.querySelector('#gtS2').hidden = false; v.querySelector('#gtCd').focus(); }
+        else { v.querySelector('#gtS1').hidden = true; msg(g.pend); }
+      } catch (e) { msg(gErr(e)); } finally { busy(ev.target, false); }
+    };
+    v.querySelector('#gtOk').onclick = async ev => {
+      const em = v.querySelector('#gtEm').value.trim(), cd = v.querySelector('#gtCd').value.trim(); msg(''); busy(ev.target, true);
+      try {
+        const k = await window.LMSM_API.call('gateVerify', [em, x.id, cd]), f = await window.LMSM_API.call('gateDownload', [k.token]);
+        if (f.b64) {
+          const bin = atob(f.b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+          const url = URL.createObjectURL(new Blob([u8], { type: f.mime || 'application/octet-stream' })), a = document.createElement('a');
+          a.href = url; a.download = f.naran || 'LMSM'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+          v.querySelector('#gtS2').hidden = true; msg(g.done);
+        } else if (f.url) { v.querySelector('#gtS2').hidden = true; v.querySelector('#gtMsg').innerHTML = E(g.drive) + ` <a href="${E(f.url)}" target="_blank" rel="noopener">${E(f.naran)}</a>`; }
+      } catch (e) { msg(gErr(e)); } finally { busy(ev.target, false); }
+    };
   }
   async function share(slug) {
     const it = (W.items || []).find(x => (x.slug || x.id) === slug), url = location.href.split('#')[0] + '#' + encodeURIComponent(slug);
