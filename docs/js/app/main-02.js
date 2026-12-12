@@ -277,6 +277,7 @@ function renderLogin(msg){
     <div class="q"><label for="lCode">${t('code')}</label><input id="lCode" type="password" autocomplete="current-password" autocapitalize="off" maxlength="20" placeholder="••••••" style="letter-spacing:4px"></div>
     <div id="lErr" class="hint"></div>
     <button class="btn full" id="lGo" style="margin-top:10px">🔑 ${t('enter')}</button>
+    <div id="lGoogle" hidden style="margin-top:12px;justify-content:center"></div>
     <p class="muted" style="margin-top:14px;text-align:center">${t('forgot')}</p></div>`;
   $$('[data-l]').forEach(b=>b.onclick=()=>{$('#langSel').value=b.dataset.l;$('#langSel').onchange({target:{value:b.dataset.l}});});
   const go=async()=>{
@@ -284,16 +285,22 @@ function renderLogin(msg){
     if(!email||!code){$('#lErr').textContent=t('errEmpty');return;}
     S.lastEmail=email;$('#lGo').disabled=true;$('#lGo').textContent=t('wait');
     try{
-      const r=await call('login',email,code);
-      S.token=r.token;S.boot=r.boot;S.loggedOut=false;S.group='';S.level='';S.projectId='';S.resumeChecked=false;
-      window.__logos=r.boot.logos;$('header').classList.remove('hide');setLogos();showWho();
-      $('#btnLogout').classList.remove('hide');$('#btnRefresh').classList.remove('hide');
-      startIdleTimer();reloadData();
+      loginOk(await call('login',email,code));
     }catch(e){$('#lErr').textContent=errT(e);$('#lGo').disabled=false;$('#lGo').textContent='🔑 '+t('enter');$('#lCode').value='';}
   };
   $('#lGo').onclick=go;
+  if(window.lmsmGoogleBtn)lmsmGoogleBtn($('#lGoogle'),async cred=>{
+    $('#lErr').textContent=t('wait');
+    try{loginOk(await call('adminGoogleLogin',cred));}catch(e){$('#lErr').textContent=window.lmsmGoogleErr(e);}
+  });
   $('#lCode').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
   $('#lEmail').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lCode').focus();});
+}
+function loginOk(r){
+  S.token=r.token;S.boot=r.boot;S.loggedOut=false;S.group='';S.level='';S.projectId='';S.resumeChecked=false;
+  window.__logos=r.boot.logos;$('header').classList.remove('hide');setLogos();showWho();
+  $('#btnLogout').classList.remove('hide');$('#btnRefresh').classList.remove('hide');
+  startIdleTimer();reloadData();
 }
 function setLogos(){const L=window.__logos||[];if(L[0]){$('#logo1').src=L[0];$('#logo2').src=L[1];}const b=S.boot||{};$('#eventName').textContent=(b.eventName||window.__eventName||'')+' · '+(b.eventPlace||window.__eventPlace||'');}
 function roleName(){return S.boot.role==='ADMIN'?t('ownerNote'):S.boot.role==='OC'?(LANG==='tet'?'Komisaun Organizadór':LANG==='en'?'Organizing Committee':'Comissão Organizadora'):discT(S.boot.juror.discipline);}

@@ -35,7 +35,7 @@
   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button onclick="this.closest('dialog').close()">Taka</button><button id="rzHaree">👁 Haree uluk</button><button id="rzGo" class="pri" hidden>✔ Aplika</button></div></dialog>
 <dialog id="dlgDup" class="dlg"><h3>🧹 Projetu duplikadu</h3><div id="dupBody" class="dupBody"></div>
   <div class="nav" style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button onclick="this.closest('dialog').close()">Taka</button><button id="dupGo" class="danger">🗑 Hamoos ne'ebé marka</button></div></dialog>
-<script src="config.js?v=20261210i" defer></script>
+<script src="config.js?v=20261212a" defer></script>
 <script src="js/bridge.js?v=20261213s" defer></script>
 </head>
 <body>
@@ -79,6 +79,7 @@
         <label>Email <input id="lEmail" type="email" autocomplete="username" placeholder="naran@email.com"></label>
         <label>Kódigu Asesu <input id="lCode" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="current-password" placeholder="••••••"></label>
         <button id="lBtn" class="pri big">Tama →</button>
+        <div id="lGoogle" hidden style="margin-top:12px;justify-content:center"></div>
         <p id="lMsg" class="err"></p>
         <p class="muted sm">🔒 Dadus privadu – Admin no KO de'it.</p>
       </div>
@@ -306,7 +307,8 @@
 <script src="js/analiza.js?v=20261211d" defer></script>
 <script src="js/eksporta.js?v=20261210i" defer></script>
 <script src="js/grafiku3d.js?v=20261211d" defer></script>
-<script src="js/dadus.js?v=20261211d" defer></script>
+<script src="js/google-login.js?v=20261212a" defer></script>
+<script src="js/dadus.js?v=20261212a" defer></script>
 <script src="js/soundtrack.js?v=20261212b" defer></script>
 <script src="js/dadus-media.js?v=20261212c" defer></script>
 <script src="js/aprezenta.js?v=20261211d" defer></script>
