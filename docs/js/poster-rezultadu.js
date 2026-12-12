@@ -35,7 +35,7 @@
     pdf: ['⬇ PDF (pájina hotu)', '⬇ PDF (all pages)', '⬇ PDF (todas as páginas)'], print: ['🖨 Imprime', '🖨 Print', '🖨 Imprimir'],
     png: ['⬇ PNG', '⬇ PNG', '⬇ PNG'], loading: ['Foti dadus…', 'Loading data…', 'A carregar dados…'], making: ['Kria poster…', 'Creating posters…', 'A criar cartazes…'],
     none: ['Laiha tópiku avalia ona ba tinan ne\'e iha Sentru Dadus.', 'There are no evaluated topics for this year in the Data Centre.', 'Não há tópicos avaliados para este ano no Centro de Dados.'],
-    page: ['Pájina', 'Page', 'Página'],
+    page: ['Pájina', 'Page', 'Página'], icia: ['Hatudu logo ICIA (parseiru internasionál)', 'Show the ICIA logo (international partner)', 'Mostrar o logótipo ICIA (parceiro internacional)'],
     src: ['Fonte dadus', 'Data source', 'Fonte dos dados'], srcOf: ['✅ Ofisiál finál', '✅ Official final', '✅ Oficial final'], srcDb: ['🗂️ Sentru Dadus agora', '🗂️ Data Centre now', '🗂️ Centro de Dados agora'],
     cmpT: ['🔍 Kompara Sentru Dadus ho dadus ofisiál', '🔍 Compare the Data Centre with official data', '🔍 Comparar o Centro de Dados com os dados oficiais'],
     cmpOk: ['✅ Sentru Dadus hanesan ho dadus ofisiál.', '✅ The Data Centre matches the official data.', '✅ O Centro de Dados coincide com os dados oficiais.'],
@@ -314,7 +314,7 @@
   // ═════════ Poster finál: opsaun 2 – Rekapitulasaun (hanesan poster ofisiál) no Kalendáriu (data no fatin) ═════════
   const NV = { navy: '#13294b', navy2: '#1d3d6e', gold: '#f2b431', cream: '#f6f1e3', ink: '#1d2b3a', grey: '#5d6878' };
   const DEF = {   // dadus padraun ne'ebé Sentru Dadus la rai (bele hadia iha formuláriu)
-    2026: { ed: '15', nota: 'Seleksaun Nasionál ofisiál ba ICIA (International Creativity and Innovation Award)', kampo: 'Parke Nasionál Nino Konis Santana', kampoN: '217',
+    2026: { ed: '15', nota: 'Selesaun Nasionál ofisiál ba ICIA (International Creativity and Innovation Award)', kampo: 'Parke Nasionál Nino Konis Santana', kampoN: '217',
       tl: ['23 Nov 2026 | Anúnsiu rezultadu | Tópiku pasa no lista manán-na\'in publika', '2 Dez 2026 | Viajen ba Fuiloro | Bis husi Dili, Manatuto no Baucau; to\'o iha Lospalos',
         '3 Dez 2026 | Estudu kampu | Parke Nasionál Nino Konis Santana: Lene Cece, Ili Kere-Kere no Lene Hara', '4 Dez 2026 | Eventu prinsipál | Aprezentasaun no esposisaun projetu, prémiu manán-na\'in no Top 10',
         '5 Dez 2026 | Fila ba munisípiu | Partisipante fila ho esperiénsia foun'].join('\n'),
@@ -360,6 +360,11 @@
       return { pid: p ? p.id : 'of:' + nk(o[0]), tit: o[0], esk: o[1], pontu: o[2], naran: regNames(o).slice(), tids: dt ? dt.tids : [], dbNaran: dt ? dt.naran : null, dbPid: p ? p.id : null }; });
     return x;
   }
+  const ICIA_LOGO = 'img/icia.png';
+  // logo ICIA iha kaixa mutin (kór orijinál, la deforma)
+  function iciaBox(c, im, x, y, h, pad, r) { if (!im.icia) return 0; const w = h * im.icia.width / im.icia.height; box(c, x, y, w + 2 * pad, h + 2 * pad, r == null ? 10 : r, '#fff'); c.drawImage(im.icia, x + pad, y + pad, w, h); return w + 2 * pad; }
+  const ICIA_TXT = () => P('Selesaun Nasionál ofisiál ba ICIA 2027', 'Official National Selection for ICIA 2027');
+  const ICIA_PARS = () => P('Parseiru internasionál: ICIA – International Creativity and Innovation Award', 'International partner: ICIA – International Creativity and Innovation Award');
   const KONTAKTU = 'siensia@natcomunesco.gov.tl · natcomunesco.gov.tl · +670 7706 2222';
   const tlItems = s => String(s || '').split('\n').map(l => l.split('|').map(x => x.trim())).filter(x => x[0] || x[1]).map(x => ({ d: x[0] || '', t: x[1] || '', x: x[2] || '' }));
 
@@ -394,7 +399,7 @@
     c.fillStyle = NV.cream; c.fillRect(0, 0, W, HM);
     header2(c, im, 110);
     // hero
-    const hy = 115, hh = 410, g = c.createLinearGradient(0, hy, W, hy + hh); g.addColorStop(0, NV.navy); g.addColorStop(1, NV.navy2); c.fillStyle = g; c.fillRect(0, hy, W, hh);
+    const hy = 115, hh = im.icia ? 470 : 410, g = c.createLinearGradient(0, hy, W, hy + hh); g.addColorStop(0, NV.navy); g.addColorStop(1, NV.navy2); c.fillStyle = g; c.fillRect(0, hy, W, hh);
     if (ph[0]) { cover(c, ph[0], 420, hy, W - 420, hh, 0, 0.25); const gg = c.createLinearGradient(420, 0, 760, 0); gg.addColorStop(0, NV.navy); gg.addColorStop(1, 'rgba(19,41,75,.25)'); c.fillStyle = gg; c.fillRect(420, hy, W - 420, hh); }
     const bd = P('✔ REMATA HO SUSESU', '✔ SUCCESSFULLY CONCLUDED') + (f.data ? ' · ' + f.data.toUpperCase() : ''); c.font = MO(800, 19); const bw = c.measureText(bd).width + 2 * bd.length + 40;
     box(c, 44, hy + 32, bw, 42, 8, NV.gold); txt(c, bd, 64, hy + 60, MO(800, 19), NV.navy, 'left', 2);
@@ -405,7 +410,12 @@
     if (f.tema) { const a = P('Tema Loron Mundiál Siénsia ' + y + ': ', 'World Science Day ' + y + ' theme: '), b = '"' + f.tema.replace(/^["“”]+|["“”]+$/g, '') + '"'; c.font = MO(500, 20); const wa = c.measureText(a).width; const bz = fit(c, b, q => MO(800, q), 20, W - 88 - wa, 12);
       txt(c, a, 44, hy + 314, MO(500, 20), '#dfe6f1'); txt(c, b, 44 + wa, hy + 314, MO(800, bz), '#fff'); }
     txt(c, P('Siénsia no matemátika prátiku ba kanorin husi Timor-Leste tomak', 'Hands-on science and mathematics for students across Timor-Leste'), 44, hy + 344, MO(500, 19), '#dfe6f1');
-    if (f.nota) { const s = '★  ' + f.nota; const nz = fit(c, s, q => MO(700, q), 18, W - 140, 12); c.font = MO(700, nz); const nw = c.measureText(s).width + 44; box(c, 44, hy + 360, nw, 38, 19, '#fff'); txt(c, s, 66, hy + 385, MO(700, nz), NV.navy); }
+    if (f.nota && im.icia) {   // pill ho logo ICIA (troka ★)
+      const lh = 80, lw = lh * im.icia.width / im.icia.height, nz = fit(c, f.nota, q => MO(700, q), 18, W - 88 - lw - 60, 12); c.font = MO(700, nz); const nw = lw + 40 + c.measureText(f.nota).width + 26;
+      c.save(); c.shadowColor = 'rgba(0,0,0,.3)'; c.shadowBlur = 10; c.shadowOffsetY = 3; box(c, 44, hy + 358, nw, lh + 12, 20, '#fff'); c.restore();
+      c.drawImage(im.icia, 44 + 18, hy + 364, lw, lh); c.fillStyle = 'rgba(19,41,75,.18)'; c.fillRect(44 + 18 + lw + 12, hy + 374, 1.5, lh - 20);
+      txt(c, f.nota, 44 + 18 + lw + 26, hy + 364 + lh / 2 + 6, MO(700, nz), NV.navy); }
+    else if (f.nota) { const s = '★  ' + f.nota; const nz = fit(c, s, q => MO(700, q), 18, W - 140, 12); c.font = MO(700, nz); const nw = c.measureText(s).width + 44; box(c, 44, hy + 360, nw, 38, 19, '#fff'); txt(c, s, 66, hy + 385, MO(700, nz), NV.navy); }
     let cy = hy + hh + 50;
     wmark(c, im, 700, 820, 0.05);
     // foto
@@ -456,9 +466,14 @@
       const meas = T.map(p => { c.font = MO(700, 14); const tl = wrap(c, p.tit, tw2).slice(0, 3); c.font = MO(500, 12); const el = wrap(c, p.esk, tw2).slice(0, 1); c.font = MO(600, 11.5); const nl = wrap(c, p.naran.join(' · '), tw2).slice(0, 4);
         return { tl, el, nl, h: Math.max(64, tl.length * 17 + el.length * 15 + nl.length * 14 + 18) }; });
       const rowH = Array.from({ length: rows }, (_, r) => Math.max(meas[r].h, meas[r + rows] ? meas[r + rows].h : 0));
-      const th = 70 + rowH.reduce((a, b) => a + b, 0) + 34; box(c, 44, cy, W - 88, th, 20, NV.navy);
-      txt(c, '★  TOP 10 LMSM ' + y, 74, cy + 46, MO(800, 26), '#fff'); c.font = MO(800, 26); const tw = c.measureText('★  TOP 10 LMSM ' + y).width; c.fillStyle = NV.gold; c.fillRect(74 + tw + 16, cy + 37, W - 88 - 60 - tw - 16, 2);
-      T.forEach((p, i) => { const col = i < rows ? 0 : 1, row = i < rows ? i : i - rows, x = 74 + col * (colW + 30), yy = cy + 72 + rowH.slice(0, row).reduce((a, b) => a + b, 0), rhh = rowH[row], m = meas[i];
+      const hdr = im.icia ? 128 : 72, th = hdr - 2 + rowH.reduce((a, b) => a + b, 0) + 34; box(c, 44, cy, W - 88, th, 20, NV.navy);
+      txt(c, '★  TOP 10 LMSM ' + y, 74, cy + 46, MO(800, 26), '#fff'); c.font = MO(800, 26); const tw = c.measureText('★  TOP 10 LMSM ' + y).width;
+      if (im.icia) {   // logo ICIA iha sorin loos títulu Top 10
+        const lh = 92, lw = lh * im.icia.width / im.icia.height, bx = W - 44 - 30 - lw - 16; iciaBox(c, im, bx, cy + 14, lh, 8, 12);
+        c.font = MO(800, 14); const cap = ICIA_TXT(), cw2 = c.measureText(cap).width; txt(c, cap, bx - 18, cy + 74, MO(800, 14), NV.gold, 'right');
+        c.fillStyle = NV.gold; c.fillRect(74 + tw + 16, cy + 37, Math.max(10, bx - 18 - (74 + tw + 16)), 2); void cw2;
+      } else { c.fillStyle = NV.gold; c.fillRect(74 + tw + 16, cy + 37, W - 88 - 60 - tw - 16, 2); }
+      T.forEach((p, i) => { const col = i < rows ? 0 : 1, row = i < rows ? i : i - rows, x = 74 + col * (colW + 30), yy = cy + hdr + rowH.slice(0, row).reduce((a, b) => a + b, 0), rhh = rowH[row], m = meas[i];
         if (row) { c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(x, yy - 6, colW, 1); }
         const rc = ['#f2b431', '#c9ced6', '#d08a4e'][i] || '#2c4a78', my = yy + rhh / 2 - 6; c.beginPath(); c.arc(x + 18, my, 18, 0, 2 * Math.PI); c.fillStyle = rc; c.fill(); txt(c, String(i + 1), x + 18, my + 7, MO(800, 17), i < 3 ? NV.navy : '#fff', 'center');
         const tx = x + 48; let ly = yy + 14;
@@ -476,7 +491,8 @@
     c.fillStyle = NV.navy; c.fillRect(0, cy, W, 4);
     txt(c, P('Divizaun Siénsia (SESIM) · ho apoiu husi Ministériu Edukasaun Timor-Leste, SANTOS (doadór prinsipál) no Bayu-Undan', 'Science Division (SESIM) · with support from the Ministry of Education of Timor-Leste, SANTOS (principal donor) and Bayu-Undan'), W / 2, cy + 30, MO(500, 13.5), NV.grey, 'center');
     txt(c, f.kontaktu || '', W / 2, cy + 54, MO(700, 14), NV.navy, 'center');
-    const Hf = cy + 76, out = document.createElement('canvas'); out.width = W * K; out.height = Hf * K; out.getContext('2d').drawImage(cv, 0, 0); return out;
+    if (im.icia) txt(c, ICIA_PARS(), W / 2, cy + 76, MO(500, 12.5), NV.grey, 'center');
+    const Hf = cy + (im.icia ? 96 : 76), out = document.createElement('canvas'); out.width = W * K; out.height = Hf * K; out.getContext('2d').drawImage(cv, 0, 0); return out;
   }
 
   // ── Opsaun 2: Kalendáriu – dezeñu "Dalan LMSM" (estrada ho paragem kada atividade) ──
@@ -504,18 +520,36 @@
       const s = x[1]; c.font = MO(700, 15); const w = Math.min(c.measureText(s).width + 58, 600 - (cx - 44)); if (w < 90) return;
       box(c, cx, hy + 212, w, 36, 18, 'rgba(255,255,255,.12)', 'rgba(255,255,255,.35)'); txt(c, x[0], cx + 20, hy + 236, '16px ' + EMO, '#fff', 'center');
       const z = fit(c, s, q => MO(700, q), 15, w - 50, 10); txt(c, s, cx + 36, hy + 236, MO(700, z), '#fff'); cx += w + 10; });
-    if (f.banner) { const bz = fit(c, f.banner, q => 'italic ' + MO(600, q), 16, 555, 10); txt(c, f.banner, 44, hy + 278, 'italic ' + MO(600, bz), '#c9d6ea'); }
+    if (false) {   // (uluk: pill ho logo ICIA – agora logo iha painél loos)
+      const lh = 58, lw = lh * im.icia.width / im.icia.height, tx0 = ICIA_TXT(), nz = fit(c, tx0, q => MO(800, q), 16, 540 - lw - 50, 11); c.font = MO(800, nz); const nw = Math.min(600, lw + 46 + c.measureText(tx0).width + 24);
+      box(c, 44, hy + 254, nw, lh + 8, 16, '#fff'); c.drawImage(im.icia, 44 + 14, hy + 258, lw, lh); c.fillStyle = 'rgba(19,41,75,.18)'; c.fillRect(44 + 14 + lw + 10, hy + 266, 1.5, lh - 16);
+      txt(c, tx0, 44 + 14 + lw + 22, hy + 258 + lh / 2 + 6, MO(800, nz), NV.navy); }
+    else if (f.banner) { const bz = fit(c, f.banner, q => 'italic ' + MO(600, q), 16, 555, 10); txt(c, f.banner, 44, hy + 278, 'italic ' + MO(600, bz), '#c9d6ea'); }
+    if (im.icia) {   // painél mutin: logo LMSM | logo ICIA + legenda
+      const pw = 300, ph0 = 236, px = W - 40 - pw, py = hy + (hh - ph0) / 2;
+      c.save(); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 18; c.shadowOffsetY = 6; box(c, px, py, pw, ph0, 22, '#fff'); c.restore();
+      box(c, px, py, pw, ph0, 22, null, NV.gold, 4);
+      const lh = 150, ly = py + 18;
+      const lw1 = im.wm ? lh * im.wm.width / im.wm.height : 0, lw2 = lh * 0.98 * im.icia.width / im.icia.height, gapL = 26;
+      const sx = px + (pw - lw1 - lw2 - gapL) / 2;
+      if (im.wm) c.drawImage(im.wm, sx, ly, lw1, lh);
+      c.fillStyle = 'rgba(19,41,75,.2)'; c.fillRect(sx + lw1 + gapL / 2 - 1, ly + 18, 2, lh - 36);
+      c.drawImage(im.icia, sx + lw1 + gapL, ly + lh * 0.01, lw2, lh * 0.98);
+      c.fillStyle = NV.gold; c.fillRect(px + 30, py + ph0 - 56, pw - 60, 2);
+      const cap = ICIA_TXT(), cz = fit(c, cap, q => MO(800, q), 14, pw - 36, 10); txt(c, cap, px + pw / 2, py + ph0 - 26, MO(800, cz), NV.navy, 'center');
+    } else {
     // sírkulu: foto ka logo LMSM
     const ox = W - 175, oy = hy + hh / 2, R = 118;
     c.beginPath(); c.arc(ox, oy, R + 14, 0, 2 * Math.PI); c.fillStyle = NV.gold; c.fill(); c.beginPath(); c.arc(ox, oy, R + 6, 0, 2 * Math.PI); c.fillStyle = '#fff'; c.fill();
     c.save(); c.beginPath(); c.arc(ox, oy, R, 0, 2 * Math.PI); c.clip();
     if (ph[0]) { const s = Math.max(2 * R / ph[0].width, 2 * R / ph[0].height); c.drawImage(ph[0], ox - ph[0].width * s / 2, oy - ph[0].height * s * 0.4, ph[0].width * s, ph[0].height * s); }
     else { c.fillStyle = '#fff'; c.fillRect(ox - R, oy - R, 2 * R, 2 * R); if (im.wm) { const h = 170, w = h * im.wm.width / im.wm.height; c.drawImage(im.wm, ox - w / 2, oy - h / 2, w, h); } }
-    c.restore();
+    c.restore(); }
+    const phs = im.icia ? ph : ph.slice(1);   // foto: logo iha hero → foto hotu ba dalan; la'e → foto 1 iha sírkulu
     c.fillStyle = NV.gold; c.fillRect(0, hy + hh, W, 6);
 
     // ── DALAN LMSM: estrada ho paragem ──
-    const it = tlItems(f.tl).slice(0, 6), top = 470, bot = 1000, n = Math.max(1, it.length), step = (bot - top) / n;
+    const it = tlItems(f.tl).slice(0, 6), top = 470, bot = 1066, n = Math.max(1, it.length), step = (bot - top) / n;
     txt(c, P('DALAN LMSM ' + y, 'THE LMSM ' + y + ' JOURNEY'), W / 2, 452, MO(800, 18), NV.navy, 'center', 6);
     const COL = ['#1565c0', '#f2b431', '#169b8f', '#d8343f', '#7b4bb7', '#ef8a2e'], ICO = ['📢', '🚌', '🔭', '🏆', '🏠', '⭐'];
     const pts = it.map((e, i) => ({ x: W / 2 + (i % 2 ? 70 : -70), y: top + step * (i + 0.5) }));
@@ -537,15 +571,17 @@
       c.save(); c.shadowColor = 'rgba(19,41,75,.13)'; c.shadowBlur = 14; c.shadowOffsetY = 4; box(c, cxx2, cy, cw, ch, 16, '#fff'); c.restore();
       box(c, left ? cxx2 : cxx2 + cw - 7, cy, 7, ch, 3, col);
       const ix = left ? cxx2 + 34 : cxx2 + 26; txt(c, ICO[i % ICO.length], ix, cy + 38, '24px ' + EMO, NV.navy, 'center');
-      const tx = ix + 26, tw = cw - (tx - cxx2) - 18;
+      const lg = 0;   // logo ICIA iha hero (la repete iha kartaun)
+      if (lg) { const lw = lg * im.icia.width / im.icia.height; c.drawImage(im.icia, cxx2 + cw - (left ? 14 : 20) - lw, cy + (ch - lg) / 2, lw, lg); }
+      const tx = ix + 26, tw = cw - (tx - cxx2) - 18 - (lg ? lg + 14 : 0);
       const tn = lines(c, e.t, tx, cy + (e.x ? 32 : ch / 2 + 7), tw, MO(800, 19), NV.navy, 22, 1);
       if (e.x) lines(c, e.x, tx, cy + 56, tw, MO(500, 14.5), NV.grey, 18, ch > 84 ? 2 : 1);
       // sorin seluk: foto (se iha) ka númeru paragem + loron semana
       const ex0 = left ? 44 : q.x + 62, ew = left ? q.x - 62 - 44 : W - 44 - ex0, near = left ? ex0 + ew : ex0, al = left ? 'right' : 'left', sg = left ? -1 : 1;
-      const pic = ph[2 + i];
-      if (pic) { const pw = Math.min(ew - 10, 210), px = left ? near - pw : near;
-        c.save(); c.translate(px + pw / 2, q.y); c.rotate(sg * 0.03); c.shadowColor = 'rgba(0,0,0,.22)'; c.shadowBlur = 12; c.shadowOffsetY = 4; box(c, -pw / 2, -ch / 2 - 4, pw, ch + 8, 6, '#fff'); c.restore();
-        c.save(); c.translate(px + pw / 2, q.y); c.rotate(sg * 0.03); cover(c, pic, -pw / 2 + 6, -ch / 2 + 2, pw - 12, ch - 4, 4); c.restore(); }
+      const pic = phs[1 + i];
+      if (pic) { const fh = step - 8, pw = Math.min(ew - 6, Math.round(fh * 2.15)), px = left ? near - pw : near;   // foto boot: altura kompletu paragem
+        c.save(); c.translate(px + pw / 2, q.y); c.rotate(sg * 0.025); c.shadowColor = 'rgba(0,0,0,.24)'; c.shadowBlur = 14; c.shadowOffsetY = 5; box(c, -pw / 2, -fh / 2, pw, fh, 8, '#fff'); c.restore();
+        c.save(); c.translate(px + pw / 2, q.y); c.rotate(sg * 0.025); cover(c, pic, -pw / 2 + 6, -fh / 2 + 6, pw - 12, fh - 12, 5, 0.3); c.restore(); }
       else {
         const num = String(i + 1).padStart(2, '0'); c.save(); c.globalAlpha = 0.16; txt(c, num, left ? near - 6 : near + 6, q.y + 30, MO(800, 92), col, al); c.restore();
         c.font = MO(800, 92); const nw = c.measureText(num).width, tx2 = left ? near - nw - 22 : near + nw + 22;
@@ -557,27 +593,27 @@
     });
 
     // ── númeru ──
-    const sy = 1030; box(c, 44, sy, W - 88, 104, 22, NV.navy);
+    const sy = 1084; box(c, 44, sy, W - 88, 92, 22, NV.navy);
     const S5 = [[d.reg, P('Tópiku rejistu', 'Topics registered')], [d.ev, P('Tópiku avalia', 'Topics evaluated')], [d.pa, P('Tópiku pasa', 'Topics passed')], [d.t10.length, P('Projetu Top 10', 'Top 10 projects')], [d.munAll, P('Munisípiu', 'Municipalities')]], sw = (W - 88) / S5.length;
     S5.forEach((v, i) => { const x = 44 + i * sw; if (i) { c.fillStyle = 'rgba(255,255,255,.15)'; c.fillRect(x, sy + 20, 1.5, 64); }
-      txt(c, String(v[0]), x + sw / 2, sy + 56, MO(800, 40), NV.gold, 'center'); txt(c, v[1].toUpperCase(), x + sw / 2, sy + 82, MO(700, 12), '#dfe6f1', 'center', 1.5); });
+      txt(c, String(v[0]), x + sw / 2, sy + 50, MO(800, 38), NV.gold, 'center'); txt(c, v[1].toUpperCase(), x + sw / 2, sy + 74, MO(700, 12), '#dfe6f1', 'center', 1.5); });
     if (d.dixs.length) { const pills = d.dixs.map(x => dixL(x.l) + ' ' + x.n); c.font = MO(700, 13); const pw = pills.map(t2 => c.measureText(t2).width + 24), tot = pw.reduce((a, b) => a + b + 8, 0) - 8; let px = (W - tot) / 2;
-      pills.forEach((t2, k) => { box(c, px, sy + 116, pw[k], 26, 13, '#fff', 'rgba(19,41,75,.25)'); txt(c, t2, px + pw[k] / 2, sy + 134, MO(700, 13), NV.navy, 'center'); px += pw[k] + 8; }); }
+      pills.forEach((t2, k) => { box(c, px, sy + 100, pw[k], 26, 13, '#fff', 'rgba(19,41,75,.25)'); txt(c, t2, px + pw[k] / 2, sy + 118, MO(700, 13), NV.navy, 'center'); px += pw[k] + 8; }); }
 
     // ── kartaun informasaun: tema · fatin · foto ka Top 10 ──
-    const iy = 1176, ih = 134, gap = 16, w3 = (W - 88 - 2 * gap) / 3;
+    const iy = 1218, ih = 104, gap = 16, w3 = (W - 88 - 2 * gap) / 3;
     const tg = c.createLinearGradient(44, iy, 44 + w3, iy + ih); tg.addColorStop(0, '#1565c0'); tg.addColorStop(1, '#0f2240'); box(c, 44, iy, w3, ih, 18, tg);
-    txt(c, P('TEMA ', 'THEME ') + y + ' · UNESCO', 64, iy + 30, MO(800, 12), NV.gold, 'left', 2); txt(c, '“', 58, iy + 96, FR(800, 60), 'rgba(242,180,49,.55)');
-    lines(c, (f.tema || '').replace(/^["“”]+|["“”]+$/g, ''), 92, iy + 64, w3 - 64, 'italic ' + MO(800, 19), '#fff', 23, 3);
+    txt(c, P('TEMA ', 'THEME ') + y + ' · UNESCO', 64, iy + 28, MO(800, 12), NV.gold, 'left', 2); txt(c, '“', 58, iy + 90, FR(800, 56), 'rgba(242,180,49,.55)');
+    lines(c, (f.tema || '').replace(/^["“”]+|["“”]+$/g, ''), 92, iy + 56, w3 - 64, 'italic ' + MO(800, 17), '#fff', 21, 3);
     const x2 = 44 + w3 + gap; c.save(); c.shadowColor = 'rgba(19,41,75,.13)'; c.shadowBlur = 12; c.shadowOffsetY = 4; box(c, x2, iy, w3, ih, 18, '#fff'); c.restore(); box(c, x2, iy, w3, 6, 3, NV.gold);
     txt(c, '📍', x2 + 26, iy + 44, '22px ' + EMO, NV.navy, 'center'); txt(c, P('FATIN', 'VENUE'), x2 + 46, iy + 40, MO(800, 12), '#b07d0a', 'left', 2);
-    lines(c, f.fatin || '', x2 + 22, iy + 66, w3 - 40, MO(700, 14.5), NV.navy, 18, 4);
+    lines(c, f.fatin || '', x2 + 22, iy + 60, w3 - 40, MO(700, 14), NV.navy, 17, 3);
     const x3 = x2 + w3 + gap;
-    if (ph[1]) { c.save(); c.translate(x3 + w3 / 2, iy + ih / 2); c.rotate(-0.04); c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 14; c.shadowOffsetY = 5; box(c, -w3 / 2, -ih / 2 - 6, w3, ih + 12, 6, '#fff'); c.restore();
-      c.save(); c.translate(x3 + w3 / 2, iy + ih / 2); c.rotate(-0.04); cover(c, ph[1], -w3 / 2 + 8, -ih / 2 + 2, w3 - 16, ih - 4, 4); c.restore(); }
+    if (phs[0]) { c.save(); c.translate(x3 + w3 / 2, iy + ih / 2); c.rotate(-0.04); c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 14; c.shadowOffsetY = 5; box(c, -w3 / 2, -ih / 2 - 6, w3, ih + 12, 6, '#fff'); c.restore();
+      c.save(); c.translate(x3 + w3 / 2, iy + ih / 2); c.rotate(-0.04); cover(c, phs[0], -w3 / 2 + 8, -ih / 2 + 2, w3 - 16, ih - 4, 4); c.restore(); }
     else { const gg = c.createLinearGradient(x3, iy, x3, iy + ih); gg.addColorStop(0, '#ffd977'); gg.addColorStop(1, '#f2b431'); box(c, x3, iy, w3, ih, 18, gg);
-      txt(c, '🏆', x3 + 44, iy + 56, '40px ' + EMO, NV.navy, 'center'); txt(c, String(d.t10.length), x3 + 84, iy + 60, MO(800, 46), NV.navy); txt(c, P('Projetu Top 10', 'Top 10 projects'), x3 + 84, iy + 82, MO(800, 14), NV.navy);
-      lines(c, P(d.win + ' kanorin manán-na\'in husi munisípiu ' + d.munWin, d.win + ' winning students from ' + d.munWin + ' municipalities'), x3 + 22, iy + 108, w3 - 40, MO(600, 13.5), '#3b2a00', 17, 2); }
+      txt(c, '🏆', x3 + 44, iy + 48, '36px ' + EMO, NV.navy, 'center'); txt(c, String(d.t10.length), x3 + 84, iy + 52, MO(800, 42), NV.navy); txt(c, P('Projetu Top 10', 'Top 10 projects'), x3 + 84, iy + 72, MO(800, 14), NV.navy);
+      lines(c, P(d.win + ' kanorin manán-na\'in husi munisípiu ' + d.munWin, d.win + ' winning students from ' + d.munWin + ' municipalities'), x3 + 22, iy + 90, w3 - 40, MO(600, 13), '#3b2a00', 15, 1); }
 
     // ── slogan SESIM ──
     const s1 = 'SESIM - Kaer rasik, Koko rasik, Buka rasik ', s2 = 'mak foin hatene LOOS!'; let zz = 28; c.font = 'italic ' + MO(800, zz);
@@ -590,12 +626,13 @@
     const k = String(f.kontaktu || '').split('·').map(s => s.trim()).filter(String), web = k.find(s => /\.(tl|org|com|net)\b/.test(s) && !/@/.test(s)) || '', mail = k.find(s => /@/.test(s)) || '', tel = k.find(s => /\+?\d[\d\s]{6,}/.test(s)) || '';
     if (web) { c.font = MO(800, 16); const ww = c.measureText(web).width + 60; box(c, (W - ww) / 2, fy + 30, ww, 46, 23, NV.gold); txt(c, '🌐', (W - ww) / 2 + 24, fy + 59, '17px ' + EMO, NV.navy, 'center'); txt(c, web, (W - ww) / 2 + 42, fy + 59, MO(800, 16), NV.navy); }
     if (mail) txt(c, '✉  ' + mail, W - 44, fy + 48, MO(600, 14), '#fff', 'right'); if (tel) txt(c, '☎  ' + tel, W - 44, fy + 72, MO(600, 14), '#fff', 'right');
-    txt(c, P('Doadór prinsipál: SANTOS no Bayu-Undan  ·  Ho apoiu husi Ministériu Edukasaun Timor-Leste', 'Principal donors: SANTOS and Bayu-Undan  ·  With support from the Ministry of Education of Timor-Leste'), W / 2, HK - 20, MO(500, 12), '#9fb0c8', 'center');
+    txt(c, P('Doadór prinsipál: SANTOS no Bayu-Undan  ·  Ho apoiu husi Ministériu Edukasaun Timor-Leste', 'Principal donors: SANTOS and Bayu-Undan  ·  With support from the Ministry of Education of Timor-Leste'), W / 2, HK - (im.icia ? 34 : 20), MO(500, 12), '#9fb0c8', 'center');
+    if (im.icia) txt(c, ICIA_PARS(), W / 2, HK - 14, MO(500, 12), '#9fb0c8', 'center');
     return cv;
   }
 
   async function render(d) {
-    const im = { logos: await Promise.all(LOGOS.map(img)), wm: await img(WM) }; await fonts();
+    const im = { logos: await Promise.all(LOGOS.map(img)), wm: await img(WM), icia: st.icia === false ? null : await img(ICIA_LOGO) }; await fonts();
     PE = st.plang === 'en';
     if (st.kind === 're') return [await drawRekap(d, im)];
     if (st.kind === 'ka') return [await drawKal(d, im)];
@@ -690,7 +727,7 @@
         const ed = (E.rows || [])[0] || {}, ist = (st.ist || []).find(r => String(r.tinan) === String(y)) || {};
         st.d = compute(y, P.rows || [], A.rows || [], ed); st.raw = { P: P.rows || [], A: A.rows || [] };
         st.ov = (await kvGet('ov:' + y)) || {};
-        st.reg = null;
+        st.reg = null; { const ic0 = await kvGet('icia'); st.icia = ic0 === false ? false : true; }
         if (OF[y]) try { const R = await st.api('posterTimRej', OF[y].t10.map(o => ({ tit: o[0], esk: o[1] }))); st.reg = {}; R.forEach(r => { if (r.found && r.naran.length) st.reg[nk(r.tit)] = r.naran; }); } catch (e) { st.reg = null; }
         const F = FINAL[y];
         st.d.f = { lugar: ed.munisipiu || ist.munisipiu || '', tema: ed.tema || ist.tema || '', data: ed.data_eventu || '', fatin: [ed.fatin, ed.munisipiu ? 'Munisípiu ' + ed.munisipiu : ''].filter(Boolean).join(', '), kampo: '',
@@ -707,7 +744,7 @@
           nota: D0.notaEN || (D0.nota ? 'Official National Selection for ICIA (International Creativity and Innovation Award)' : ''),
           titulu: 'ACTIVITY CALENDAR', banner: 'Students from ' + st.d.munAll + ' municipalities come together through science and mathematics',
           tl: D0.tlEN || ((dEN(ed.data_eventu || '')) + ' | LMSM main event | ' + placeEN(ed.fatin || '')) });
-        const sT = await kvGet('f:' + y + ':tet'), sE = await kvGet('f:' + y + ':en'); if (sT) Object.assign(ft, sT); if (sE) Object.assign(fe, sE);
+        const sT = await kvGet('f:' + y + ':tet'), sE = await kvGet('f:' + y + ':en'); if (sT) { Object.keys(sT).forEach(k => { if (typeof sT[k] === 'string') sT[k] = sT[k].replace(/Seleksaun/g, 'Selesaun').replace(/seleksaun/g, 'selesaun'); }); Object.assign(ft, sT); } if (sE) Object.assign(fe, sE);
         st.d.fl = { tet: ft, en: fe }; st.d.f = st.d.fl[st.plang === 'en' ? 'en' : 'tet'];
       }
       if (!st.d.ev) { B.innerHTML = '<p class="msg">' + esc(t('none')) + '</p>'; return; }
@@ -722,6 +759,7 @@
         '<div class="act" role="radiogroup" aria-label="' + esc(t('plang')) + '"><b style="align-self:center;font-size:13px;color:#56645f">' + esc(t('plang')) + ':</b>' + [['tet', 'Tetun'], ['en', 'English']].map(x => '<button data-pl="' + x[0] + '" class="' + (pl === x[0] ? 'pri' : '') + '" aria-pressed="' + (pl === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' +
         '<div class="act" role="radiogroup" aria-label="' + esc(t('kind')) + '">' + KD.map(k => '<button data-kind="' + k[0] + '" class="' + (ks === k[0] ? 'pri' : '') + '" aria-pressed="' + (ks === k[0]) + '">' + esc(t(k[1])) + '</button>').join('') + '</div>' +
         '<p class="hint">' + esc(ks === 're' ? t('kReH') : ks === 'ka' ? t('kKaH') : t('genHint')) + '</p><div class="frm">' + flds.map(k2 => inp(k2, k2)).join('') + '</div>' +
+        (ks !== 'an' ? '<label style="display:inline-flex;gap:8px;align-items:center;margin:2px 0 8px;font-weight:600;color:#0b5d55"><input type="checkbox" id="prIcia" style="width:20px;height:20px;min-height:0;margin:0"' + (st.icia === false ? '' : ' checked') + '> ' + esc(t('icia')) + '</label>' : '') +
         (ks !== 'an' ? '<div class="frm" style="grid-template-columns:1fr"><label>' + esc(t('tl')) + '<textarea data-f="tl" rows="5" style="font:14px inherit;font-family:inherit;padding:7px 9px;border:1px solid #c9d8d4;border-radius:8px">' + esc(f.tl) + '</textarea></label>' +
           '<label>' + esc(t('fotos')) + '<input type="file" id="prFotos" accept="image/*" multiple><span class="hint" id="prFotosN">' + ((st.photos || []).length ? st.photos.length + ' ' + esc(t('fotosN')) + ' <button type="button" id="prFotosX" style="padding:3px 8px;font-size:12px">' + esc(t('clrPh')) + '</button>' : '') + '</span></label></div>' : '') +
         editorHtml(ks) +
@@ -742,6 +780,7 @@
       B.querySelector('#prPdf').onclick = () => preview('pdf'); B.querySelector('#prPr').onclick = () => preview('print');
       bindEditor(B, go);
       B.querySelectorAll('[data-src]').forEach(b => b.onclick = () => { B.querySelectorAll('[data-f]').forEach(i => { f[i.dataset.f] = i.value.trim(); }); st.src = b.dataset.src; st.ov = {}; kvPut('ov:' + st.year, {}); tab('gen'); });
+      const ic = B.querySelector('#prIcia'); if (ic) ic.onchange = () => { st.icia = ic.checked; kvPut('icia', ic.checked); go(); };
       const fxb = B.querySelector('#ofFix'); if (fxb) fxb.onclick = () => ofFixDb(fxb);
       B.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => { B.querySelectorAll('[data-f]').forEach(i => { f[i.dataset.f] = i.value.trim(); }); st.plang = b.dataset.pl; st.d.f = st.d.fl[st.plang]; tab('gen'); });
       B.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { B.querySelectorAll('[data-f]').forEach(i => { f[i.dataset.f] = i.value.trim(); }); st.kind = b.dataset.kind; tab('gen'); });
@@ -786,7 +825,7 @@
   function idb() { if (dbP) return dbP; dbP = new Promise((ok, no) => { try { const r = indexedDB.open('lmsmPoster', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } }); return dbP; }
   async function kvGet(k) { try { const db = await idb(); return await new Promise(ok => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); }); } catch (e) { return null; } }
   async function kvPut(k, v) { try { const db = await idb(); await new Promise(ok => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = ok; tx.onerror = ok; }); } catch (e) { } }
-  const fpOf = d => { const x = Object.assign({ src: st.src || '', reg: st.reg || null }, d); delete x.f; delete x.fl; delete x.ed; return JSON.stringify(x).length + ':' + JSON.stringify(x).split('').reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7); };
+  const fpOf = d => { const x = Object.assign({ src: st.src || '', reg: st.reg || null, icia: st.icia !== false, ik: st.kind }, d); delete x.f; delete x.fl; delete x.ed; return JSON.stringify(x).length + ':' + JSON.stringify(x).split('').reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7); };
   const NUMK = [['ev', 'Tópiku avalia ona'], ['pa', 'Tópiku pasa'], ['la', 'Tópiku la pasa'], ['esk', 'Eskola / instituisaun'], ['kan', 'Kanorin partisipa'], ['man', 'Manorin akompañante'], ['mun', 'Munisípiu'], ['dix', 'Dixiplina'],
     ['reg', 'Tópiku rejistu'], ['kanReg', 'Kanorin rejistu'], ['femReg', 'Kanorin feto rejistu'], ['munAll', 'Munisípiu (rejistu)'], ['win', 'Kanorin manán-na\'in'], ['winFem', 'Manán-na\'in feto'], ['munWin', 'Munisípiu manán-na\'in']];
   // override ida aplika de'it se dadus orijinál sei hanesan (bainhira Sentru Dadus atualiza, dadus foun mak manán)
