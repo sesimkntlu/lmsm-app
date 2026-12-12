@@ -709,6 +709,7 @@
         st.srcs = last.blobs.map(b => URL.createObjectURL(b)); const out = B.querySelector('#prOut');
         out.innerHTML = '<p class="hint" style="background:#eef7f4;border:1px solid #cfe3dd;border-radius:10px;padding:8px 10px">' + esc(t('savedAt')) + ' · ' + esc(new Date(last.time).toLocaleString()) + '. ' + esc(t('savedHint')) + '</p>' + gallery(st.srcs, true); bindGallery(out);
       } else await go();
+      staleSync().catch(() => { });
     } catch (e) { B.innerHTML = '<p class="msg">⚠ ' + esc((e && e.message) || e) + '</p>'; }
   }
   // poster ofisiál husi servidór (Admin / KO). PDF: Admin de'it.
@@ -790,12 +791,21 @@
       try {
         const P = {}, A = {}; (st.raw.P || []).forEach(r => { P[r.id] = r; }); (st.raw.A || []).forEach(r => { A[r.id] = r; });
         const upP = {}, upA = {}, put = (m, id, k, v) => { if (!id || !m[id]) return; (m === P ? upP : upA)[id] = Object.assign((m === P ? upP : upA)[id] || Object.assign({}, m[id]), { [k]: v }); };
+        const unlink = [], extra = [];
         const NIVK = { 'Ensinu Báziku': 'Ensinu Báziku', 'Ensinu Sekundáriu': 'Ensinu Sekundáriu', 'Universitáriu': 'Universitáriu' };
         Object.keys(st.ov.t10 || {}).forEach(pid => { const o = st.ov.t10[pid], p = st.d.t10.find(z => String(z.pid) === String(pid)); if (!p) return;
           if (o.tit) put(P, pid, 'titulu', o.tit.v); if (o.esk) put(P, pid, 'eskola', o.esk.v); if (o.pontu) put(P, pid, 'pontu', o.pontu.v);
-          if (o.naran) o.naran.v.split('\n').forEach((nm, i) => { const id = p.tids[i]; if (id && A[id] && String(A[id].naran).trim() !== nm) put(A, id, 'naran', nm); }); });
+          if (o.naran) {   // kompara tuir naran: naran foun → troka naran; naran hasai → hasai ligasaun ho projetu ne'e (kanorin ne'e la'ós husi ekipa ne'e)
+            const nv = o.naran.v.split('\n').map(z => z.trim()).filter(Boolean), old = p.tids.map((id, i) => ({ id, nm: p.naran[i] }));
+            const gone = old.filter(x => nv.indexOf(x.nm) < 0), add = nv.filter(n => !old.some(x => x.nm === n));
+            gone.forEach((x, k) => { if (!A[x.id]) return;
+              if (k < add.length) put(A, x.id, 'naran', add[k]);
+              else { const pr = String(A[x.id].projetu || '').split(';').map(z => z.trim()).filter(z => z && nk(z) !== nk(p.tit)).join('; '); unlink.push(x.nm + ' (' + p.tit + ')'); put(A, x.id, 'projetu', pr); } });
+            if (add.length > gone.length) extra.push(p.tit);
+          } });
         Object.keys(st.ov.lista || {}).forEach(pid => { const o = st.ov.lista[pid];
           if (o.tit) put(P, pid, 'titulu', o.tit.v); if (o.esk) put(P, pid, 'eskola', o.esk.v); if (o.mun) put(P, pid, 'munisipiu', o.mun.v); if (o.niv) put(P, pid, 'nivel', NIVK[o.niv.v] || o.niv.v); });
+        if (unlink.length && !confirm((st.lang === 'en' ? 'These students will be removed from the project (their record stays; the old version goes to Lixu):\n\n' : 'Kanorin sira ne\'e sei hasai husi projetu (grava la lakon; versaun tuan ba Lixu):\n\n') + unlink.join('\n'))) return;
         const rp = Object.values(upP), ra = Object.values(upA);
         if (!rp.length && !ra.length) { msg(t('edNone')); return; }
         // kanorin uluk, depois projetu: troka títulu projetu atualiza mós ligasaun kanorin (kaskada iha servidór)
@@ -832,6 +842,32 @@
     const names = st.srcs.map((u, i) => fname(i, st.srcs.length)); if (!names.some(n => L.some(x => x.naran === n))) return;
     for (let i = 0; i < st.srcs.length; i++) { const b = await fetch(st.srcs[i]).then(r => r.blob()); await st.api('posterRai', { naran: names[i], data: await blobB64(b), tinan: st.year, tipu: st.kind, lian: st.plang || 'tet' }); }
     const sv = document.getElementById('prSv'); if (sv) sv.textContent = t('drvAuto');
+  }
+  // ── Poster hotu iha Drive ho dadus foun: kria fali poster ne'ebé uza dadus tuan (tipu / lian seluk mós) no troka file iha Drive ──
+  let staleBusy = false;
+  async function staleSync() {
+    if (staleBusy || blocked() || !st.api || !st.d) return; staleBusy = true;
+    const sv = () => document.getElementById('prSv');
+    try {
+      let todo = [];
+      try { todo = (await st.api('docAutoLista')).filter(x => x.fn === 'posterRai' && !x.atual).map(x => { let m = {}; try { m = JSON.parse(x.par || '{}'); } catch (e) { } return m; })
+        .filter(m => String(m.tinan) === String(st.year)); }
+      catch (e) {   // servidór seidauk iha rejistu dokumentu: poster ne'e de'it, se kópia Drive tuan liu poster agora
+        const L = await st.api('posterLista'), n0 = fname(0, (st.srcs || []).length || 1), f0 = L.find(x => x.naran === n0), last = await kvGet(lastKey());
+        if (f0 && last && new Date(f0.data).getTime() < last.time - 60000) todo = [{ tinan: st.year, tipu: st.kind, lian: st.plang || 'tet' }];
+      }
+      const seen = {}; todo = todo.filter(m => { const k = (m.tipu || 'an') + (m.lian || 'tet'); if (seen[k]) return false; seen[k] = 1; return true; });
+      if (!todo.length) return;
+      const keep = { kind: st.kind, plang: st.plang, f: st.d.f }; let n = 0;
+      for (const m of todo) {
+        st.kind = m.tipu || 'an'; st.plang = m.lian === 'en' ? 'en' : 'tet'; st.d.f = st.d.fl[st.plang];
+        const cvs = await render(applyOv(st.d));
+        for (let i = 0; i < cvs.length; i++) { const b = await new Promise(r => cvs[i].toBlob(r, 'image/png')); await st.api('posterRai', { naran: fname(i, cvs.length), data: await blobB64(b), tinan: st.year, tipu: st.kind, lian: st.plang }); }
+        n++;
+      }
+      st.kind = keep.kind; st.plang = keep.plang; st.d.f = keep.f;
+      if (sv()) sv().textContent = t('drvAuto') + ' (' + n + ')';
+    } finally { staleBusy = false; }
   }
   function blocked() { return typeof window.lmsmIsOC === 'function' && window.lmsmIsOC(); }
   function printImgs(srcs) {
