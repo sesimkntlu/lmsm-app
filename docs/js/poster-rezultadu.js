@@ -35,7 +35,10 @@
     pdf: ['⬇ PDF (pájina hotu)', '⬇ PDF (all pages)', '⬇ PDF (todas as páginas)'], print: ['🖨 Imprime', '🖨 Print', '🖨 Imprimir'],
     png: ['⬇ PNG', '⬇ PNG', '⬇ PNG'], loading: ['Foti dadus…', 'Loading data…', 'A carregar dados…'], making: ['Kria poster…', 'Creating posters…', 'A criar cartazes…'],
     none: ['Laiha tópiku avalia ona ba tinan ne\'e iha Sentru Dadus.', 'There are no evaluated topics for this year in the Data Centre.', 'Não há tópicos avaliados para este ano no Centro de Dados.'],
-    page: ['Pájina', 'Page', 'Página'], icia: ['Hatudu logo ICIA (parseiru internasionál)', 'Show the ICIA logo (international partner)', 'Mostrar o logótipo ICIA (parceiro internacional)'],
+    page: ['Pájina', 'Page', 'Página'],
+    syncT: ['🔄 Sentru Dadus = dadus ofisiál', '🔄 Data Centre = official data', '🔄 Centro de Dados = dados oficiais'],
+    syncH: ['Troka grava tinan ne\'e iha Sentru Dadus tuir lista ofisiál: kanorin no manorin (Lista Partisipante ofisiál husi formuláriu rejistrasaun), rezultadu júri no Top 10. Ema ne\'ebé la iha lista ka rejista dala rua ba Lixu. Haree mudansa hotu uluk molok rai.', 'Replaces this year\'s Data Centre records with the official list: students and teachers (official participant list from the registration form), jury results and the Top 10. People not on the list or registered twice go to Lixu. You see every change before saving.', 'Substitui os registos deste ano pela lista oficial: alunos e professores, resultados do júri e Top 10. Quem não está na lista ou está duplicado vai para o Lixo. Vê todas as alterações antes de guardar.'],
+    syncB: ['🔄 Haree no troka ba dadus ofisiál', '🔄 Preview and replace with official data', '🔄 Pré-visualizar e substituir'], icia: ['Hatudu logo ICIA (parseiru internasionál)', 'Show the ICIA logo (international partner)', 'Mostrar o logótipo ICIA (parceiro internacional)'],
     src: ['Fonte dadus', 'Data source', 'Fonte dos dados'], srcOf: ['✅ Ofisiál finál', '✅ Official final', '✅ Oficial final'], srcDb: ['🗂️ Sentru Dadus agora', '🗂️ Data Centre now', '🗂️ Centro de Dados agora'],
     cmpT: ['🔍 Kompara Sentru Dadus ho dadus ofisiál', '🔍 Compare the Data Centre with official data', '🔍 Comparar o Centro de Dados com os dados oficiais'],
     cmpOk: ['✅ Sentru Dadus hanesan ho dadus ofisiál.', '✅ The Data Centre matches the official data.', '✅ O Centro de Dados coincide com os dados oficiais.'],
@@ -781,6 +784,7 @@
       bindEditor(B, go);
       B.querySelectorAll('[data-src]').forEach(b => b.onclick = () => { B.querySelectorAll('[data-f]').forEach(i => { f[i.dataset.f] = i.value.trim(); }); st.src = b.dataset.src; st.ov = {}; kvPut('ov:' + st.year, {}); tab('gen'); });
       const ic = B.querySelector('#prIcia'); if (ic) ic.onchange = () => { st.icia = ic.checked; kvPut('icia', ic.checked); go(); };
+      const syb = B.querySelector('#ofSync'); if (syb) syb.onclick = () => ofSyncDb(syb);
       const fxb = B.querySelector('#ofFix'); if (fxb) fxb.onclick = () => ofFixDb(fxb);
       B.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => { B.querySelectorAll('[data-f]').forEach(i => { f[i.dataset.f] = i.value.trim(); }); st.plang = b.dataset.pl; st.d.f = st.d.fl[st.plang]; tab('gen'); });
       B.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { B.querySelectorAll('[data-f]').forEach(i => { f[i.dataset.f] = i.value.trim(); }); st.kind = b.dataset.kind; tab('gen'); });
@@ -858,7 +862,8 @@
     const n = D.nums.length + D.teams.length;
     let h = '<details style="margin:0 0 10px;border:1px solid ' + (n ? '#ecd49a' : '#cfe3dd') + ';border-radius:12px;padding:8px 12px;background:' + (n ? '#fffaf0' : '#f2faf7') + '"' + (st.cmpOpen ? ' open' : '') + ' ontoggle="this.dataset.o=this.open"><summary style="cursor:pointer;font-weight:700;color:#0b5d55">' + esc(t('cmpT')) + ' · ' + (n ? '<span style="color:#b26a00">' + n + ' diferensa</span>' : '✅') + '</summary>' +
       '<p class="hint">' + esc(OF[st.year].fonte) + '</p>';
-    if (!n) return h + '<p>' + esc(t('cmpOk')) + '</p></details>';
+    const syncB = blocked() ? '' : '<div style="margin:10px 0 2px;padding:10px;border:1px solid #cfe3dd;border-radius:10px;background:#fff"><b>' + esc(t('syncT')) + '</b><p class="hint" style="margin:4px 0 8px">' + esc(t('syncH')) + '</p><button type="button" id="ofSync" class="pri">' + esc(t('syncB')) + '</button> <span class="hint" id="ofSyncM"></span></div>';
+    if (!n) return h + '<p>' + esc(t('cmpOk')) + '</p>' + syncB + '</details>';
     if (D.nums.length) h += '<table style="border-collapse:collapse;margin:4px 0 8px;font-size:13px"><tr><th style="text-align:left;padding:3px 8px">Dadus</th><th style="padding:3px 8px">Sentru Dadus</th><th style="padding:3px 8px">Ofisiál</th></tr>' +
       D.nums.map(r => '<tr><td style="padding:3px 8px">' + esc(r[0]) + '</td><td style="padding:3px 8px;text-align:center;color:#b3261e"><b>' + esc(r[1]) + '</b></td><td style="padding:3px 8px;text-align:center;color:#1f7a3d"><b>' + esc(r[2]) + '</b></td></tr>').join('') + '</table>';
     if (D.teams.length) h += '<div style="font-size:13px">' + D.teams.map(x => '<div style="padding:6px 0;border-top:1px solid #eee"><b>Top 10 #' + x.i + ' · ' + esc(x.o[0]) + '</b>' +
@@ -867,8 +872,31 @@
       (x.extra.length ? '<br>· <span style="color:#b3261e">' + esc(x.extra.join(', ')) + '</span> – ' + esc(t('cmpExtra')) : '') +
       (x.miss.length ? '<br>· <span style="color:#1f7a3d">' + esc(x.miss.join(', ')) + '</span> – ' + esc(t('cmpMiss')) : '') + '</div>').join('') + '</div>';
     h += '<p class="hint">Númeru seluk (kanorin, feto, manán-na\'in) mai husi lista partisipante: hadia iha Sentru Dadus ▸ Lista (kanorin la iha, rejistu dala rua, ka projetu / eskola la hanesan).</p>';
-    if (D.teams.length && !blocked()) h += '<button type="button" id="ofFix" class="pri">' + esc(t('cmpFix')) + '</button> <span class="hint" id="ofFixM"></span>';
-    return h + '</details>';
+    if (D.teams.length && !blocked()) h += '<button type="button" id="ofFix">' + esc(t('cmpFix')) + '</button> <span class="hint" id="ofFixM"></span>';
+    return h + syncB + '</details>';
+  }
+  // Sentru Dadus tomak = dadus ofisiál (partisipante + rezultadu + Top 10). Haree uluk, depois rai.
+  async function ofSyncDb(btn) {
+    const msg = m => { const e = document.getElementById('ofSyncM'); if (e) e.textContent = m; };
+    const O = OF[st.year], t10 = O ? O.t10.map(o => ({ tit: o[0], esk: o[1], pontu: o[2] })) : [];
+    const o0 = btn.textContent; btn.disabled = true; btn.textContent = '⏳ ' + t('loading');
+    try {
+      const r = await st.api('dadusSinkOfisial', st.year, t10, false);
+      const L = (a, n) => a.slice(0, n).map(x => '  · ' + x).join('\n') + (a.length > n ? '\n  · … (+' + (a.length - n) + ')' : '');
+      const sum = 'Lista ofisiál: ' + r.kanorin + ' kanorin · ' + r.manorin + ' manorin · ' + r.pasa + ' projetu pasa · ' + r.top10 + ' Top 10\n\n' +
+        '➕ Aumenta (' + r.aumenta.length + '):\n' + L(r.aumenta, 12) + '\n\n' +
+        '🗑️ Ba Lixu (' + r.hamoos.length + '):\n' + L(r.hamoos, 12) + '\n\n' +
+        '✏️ Hadia (' + r.hadia + '):\n' + L(r.hadiaEz, 8) + '\n\n' +
+        '📁 Projetu (' + r.projetu.length + '):\n' + L(r.projetu, 12) + '\n\nVersaun tuan hotu ba Lixu (bele restaura loron 30). Kontinua?';
+      if (!r.aumenta.length && !r.hamoos.length && !r.hadia && !r.projetu.length) { msg(t('cmpOk')); return; }
+      if (!confirm(sum)) { msg(''); return; }
+      btn.textContent = '⏳ ' + t('edSaving');
+      const a = await st.api('dadusSinkOfisial', st.year, t10, true);
+      st.d = null; st.cmpOpen = true; st.savedMsg = '';
+      await tab('gen');
+      const m2 = document.getElementById('ofSyncM'); if (m2) m2.textContent = '✅ ' + a.aumenta.length + ' aumenta · ' + a.hamoos.length + ' ba Lixu · ' + a.hadia + ' hadia · ' + a.projetu.length + ' projetu';
+    } catch (e) { msg('⚠ ' + ((e && e.message) || e)); }
+    finally { if (btn.isConnected) { btn.disabled = false; btn.textContent = o0; } }
   }
   async function ofFixDb(btn) {
     const D = ofDiff(); if (!D || !D.teams.length) return;
