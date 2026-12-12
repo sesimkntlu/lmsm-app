@@ -17,6 +17,8 @@
   var TX = {
     and: ['📲 Instala aplikasaun LMSM iha ita-nia telefone', '📲 Install the LMSM app on your phone', '📲 Instale a aplicação LMSM no seu telemóvel'],
     ios: ['📲 Atu instala: klik <b>Share ⬆️</b>, depois <b>Add to Home Screen</b>.', '📲 To install: tap <b>Share ⬆️</b>, then <b>Add to Home Screen</b>.', '📲 Para instalar: toque em <b>Partilhar ⬆️</b> e depois em <b>Adicionar ao ecrã principal</b>.'],
+    inapp: ['📲 Atu instala: loke pájina ne\'e iha <b>Chrome</b> (Android) ka <b>Safari</b> (iPhone). Klik <b>⋮</b> ka <b>•••</b>, depois <b>Open in browser</b>.', '📲 To install: open this page in <b>Chrome</b> (Android) or <b>Safari</b> (iPhone). Tap <b>⋮</b> or <b>•••</b>, then <b>Open in browser</b>.', '📲 Para instalar: abra esta página no <b>Chrome</b> (Android) ou no <b>Safari</b> (iPhone). Toque em <b>⋮</b> ou <b>•••</b> e depois em <b>Abrir no navegador</b>.'],
+    menu: ['📲 Atu instala: klik menu <b>⋮</b> iha browser, depois <b>Install app</b> ka <b>Add to Home screen</b>.', '📲 To install: tap the browser menu <b>⋮</b>, then <b>Install app</b> or <b>Add to Home screen</b>.', '📲 Para instalar: toque no menu <b>⋮</b> do navegador e depois em <b>Instalar aplicação</b> ou <b>Adicionar ao ecrã principal</b>.'],
     yes: ['Instala', 'Install', 'Instalar'], close: ['Taka', 'Close', 'Fechar'], aria: ['Instala aplikasaun LMSM', 'Install the LMSM app', 'Instalar a aplicação LMSM']
   };
   function T(k) { return TX[k][li()] || TX[k][0]; }
@@ -63,6 +65,11 @@
   });
   window.addEventListener('appinstalled', function () { hide(document.getElementById('lmsmPwa')); });
 
+  // Browser iha aplikasaun seluk (Facebook, Instagram, Messenger…): la bele instala – hatudu dalan ba Chrome / Safari
+  var ua = navigator.userAgent, inApp = /FBAN|FBAV|FB_IAB|Instagram|Messenger|MicroMessenger|Line\/|Snapchat|TikTok|; wv\)/i.test(ua);
+  if (inApp) { window.addEventListener('load', function () { setTimeout(function () { pill(T('inapp'), null); }, 3000); }); return; }
+  // Android ho browser ne'ebé la fó botaun automátiku (Samsung Internet, Firefox…): hatudu dalan menu
+  if (/android/i.test(ua)) window.addEventListener('load', function () { setTimeout(function () { if (!deferred) pill(T('menu'), null); }, 9000); });
   // iPhone / iPad (Safari): la iha botaun automátiku – hatudu dalan
   var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (ios) {
