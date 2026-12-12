@@ -329,6 +329,18 @@ button.tog.on { background: #0b5d55; color: #fff; }
 @media (pointer: coarse) { button, select, input:not([type=checkbox]):not([type=radio]) { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* Storyboard vídeo */
+.vboardw { margin: 10px 0; padding: 10px; border: 1px dashed var(--line); border-radius: 12px; background: #fafcfb; }
+.vbbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.vboard { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.vboard:empty::before { content: 'Klik 🔄 atu foti foto.'; color: var(--muted); font-size: 14px; }
+.vt { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 4px; cursor: grab; user-select: none; }
+.vt.drag { opacity: .4 } .vt.over { outline: 3px dashed var(--brand); }
+.vt img { width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: 7px; display: block; pointer-events: none; }
+.vt .n { position: absolute; left: 8px; top: 8px; background: rgba(11,93,85,.9); color: #fff; font: 800 12px system-ui; border-radius: 999px; padding: 1px 7px; }
+.vt .k { position: absolute; right: 8px; top: 8px; background: rgba(0,0,0,.6); color: #fff; font: 700 11px system-ui; border-radius: 6px; padding: 1px 5px; }
+.vt .b { display: flex; justify-content: space-between; gap: 4px; margin-top: 4px; }
+.vt .b button { flex: 1; padding: 2px 0; font-size: 13px; min-height: 28px; }
 /* Definisaun indikadór (dashboard) */
 .kpi .kdef { color: var(--brand); font-size: 12px; cursor: help; }
 .kdefs { margin: 6px 0 10px; font-size: 14px; }

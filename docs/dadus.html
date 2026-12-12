@@ -17,7 +17,7 @@
 <meta name="apple-mobile-web-app-title" content="Sentru Dadus">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script src="js/pwa.js?v=20261212n" defer></script>
-<link rel="stylesheet" href="css/dadus.css?v=20261211d">
+<link rel="stylesheet" href="css/dadus.css?v=20261212c">
 <!-- Velosidade: script hotu "defer" (pájina hatudu kedas, script roda tuir orden bainhira pájina prontu).
      Biblioteka esporta (CSV, imajen, PowerPoint, Word, PDF, Excel) "async": karrega iha kotuk, la hein. -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
@@ -231,6 +231,11 @@
         <label>Segundu kada foto <input id="vSec" type="number" min="2" max="10" value="3"></label>
         <label>Formatu <select id="vFmt"><option value="h">Orizontál 16:9 (YouTube / ekran)</option><option value="v">Vertikál 9:16 (Facebook / TikTok)</option></select></label>
       </div>
+      <div id="vBoardWrap" class="vboardw">
+        <div class="vbbar"><b>🎞️ Orden foto (storyboard)</b> <button type="button" id="vLoad">🔄 Foti / atualiza foto</button> <span id="vBoardN" class="muted"></span></div>
+        <p class="muted" style="margin:4px 0 8px">Foto hanesan (dala rua) hasai automátiku. Dada (drag) foto ka uza ◀ ▶ atu muda orden; ✕ atu hasai. Vídeo sei tuir orden ne'e.</p>
+        <div id="vBoard" class="vboard"></div>
+      </div>
       <p class="muted">Vídeo kria iha Ita-nia browser (Chrome / Edge). Keta taka ka troka tab durante kria. Vídeo husi komputadór la ho son. Soundtrack automátiku kria foun ba kada vídeo (laiha problema direitu autór): tuir kór no naroman foto, no muda ho troka foto sira.</p>
       <button id="vGo" class="pri">▶ Kria vídeo</button>
       <div class="vstage"><canvas id="vCanvas" hidden></canvas><div id="vOut" hidden><video id="vPlayer" controls playsinline></video>
@@ -303,7 +308,7 @@
 <script src="js/grafiku3d.js?v=20261211d" defer></script>
 <script src="js/dadus.js?v=20261211d" defer></script>
 <script src="js/soundtrack.js?v=20261212b" defer></script>
-<script src="js/dadus-media.js?v=20261212b" defer></script>
+<script src="js/dadus-media.js?v=20261212c" defer></script>
 <script src="js/aprezenta.js?v=20261211d" defer></script>
 <script src="js/rejistu-admin.js?v=20261210i" defer></script>
 <script src="js/dadus-lista.js?v=20261211e" defer></script>

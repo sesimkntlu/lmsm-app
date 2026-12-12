@@ -282,26 +282,53 @@
 
   // 5: vídeo husi foto / vídeo (rekorda canvas iha browser)
   const V = { files: [], music: null, blob: null };
-  function vidOpen() { $('#jVid').hidden = false; $('#jVid').scrollIntoView({ behavior: 'smooth' }); selInfo(); }
+  function vidOpen() { $('#jVid').hidden = false; $('#jVid').scrollIntoView({ behavior: 'smooth' }); selInfo(); if (!V.board || V.boardK !== jT() + '|' + G.sel.size) boardLoad().catch(e => toast(e.message, true)); }
+  // "impresaun digitál" foto (dHash 8×8) – foto hanesan ka besik (tamañu / kompresaun diferente) sei hetan valór hanesan
+  function fpHash(im) { try { const c = document.createElement('canvas'); c.width = 9; c.height = 8; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, 9, 8); const d = x.getImageData(0, 0, 9, 8).data; let h = '';
+    for (let y = 0; y < 8; y++) for (let k = 0; k < 8; k++) { const i = (y * 9 + k) * 4, j = i + 4; h += (d[i] + d[i + 1] + d[i + 2]) > (d[j] + d[j + 1] + d[j + 2]) ? '1' : '0'; } return h; } catch (e) { return ''; } }
+  const hamm = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) n++; return n; };
+  async function boardLoad() {
+    const t = jT(); jStatus('Foti foto ba vídeo…'); $('#vBoardN').textContent = '⏳';
+    const fotos = await fotoFor(t, Number($('#vMax').value) || 12, 1600), items = [];
+    for (const f of fotos) { const i = await loadImg(f.src); if (i) items.push({ k: 'img', el: i, src: f.src, name: f.name || '' }); }
+    for (const f of V.files) {
+      if (/^image\//.test(f.type)) { const u = URL.createObjectURL(f), i = await loadImg(u); if (i) items.push({ k: 'img', el: i, src: u, name: f.name }); }
+      else if (/^video\//.test(f.type)) { const v = document.createElement('video'); v.src = URL.createObjectURL(f); v.muted = true; v.playsInline = true; v.preload = 'auto';
+        await new Promise(r => { v.onloadeddata = r; v.onerror = r; });
+        if (v.videoWidth) { let th = ''; try { const c = document.createElement('canvas'); c.width = 240; c.height = Math.round(240 * v.videoHeight / v.videoWidth); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); th = c.toDataURL('image/jpeg', 0.7); } catch (e) { }
+          items.push({ k: 'vid', el: v, dur: Math.min(15, v.duration || 5), src: th, name: f.name }); } }
+    }
+    const out = [], hs = []; let dup = 0;
+    items.forEach(it => { if (it.k !== 'img') return out.push(it); const h = fpHash(it.el); if (h && hs.some(x => hamm(x, h) <= 5)) { dup++; return; } hs.push(h); out.push(it); });
+    V.board = out; V.dup = dup; V.boardK = t + '|' + G.sel.size; jStatus(''); boardRender();
+  }
+  function boardRender() {
+    const B = V.board || [], el = $('#vBoard');
+    $('#vBoardN').textContent = B.length + ' foto / vídeo' + (V.dup ? ' · ' + V.dup + ' duplikadu hasai ona' : '');
+    el.innerHTML = B.map((x, i) => '<div class="vt" draggable="true" data-i="' + i + '"><span class="n">' + (i + 1) + '</span>' + (x.k === 'vid' ? '<span class="k">🎬 vídeo</span>' : '') +
+      '<img alt="" src="' + esc(x.src || '') + '"><div class="b"><button type="button" data-m="-1" title="Uluk">◀</button><button type="button" data-m="1" title="Tuirmai">▶</button><button type="button" data-x title="Hasai">✕</button></div></div>').join('');
+    const mv = (a, b) => { if (b < 0 || b >= B.length || a === b) return; const [it] = B.splice(a, 1); B.splice(b, 0, it); boardRender(); };
+    el.querySelectorAll('.vt').forEach(tile => { const i = +tile.dataset.i;
+      tile.querySelector('[data-m="-1"]').onclick = () => mv(i, i - 1); tile.querySelector('[data-m="1"]').onclick = () => mv(i, i + 1);
+      tile.querySelector('[data-x]').onclick = () => { B.splice(i, 1); boardRender(); };
+      tile.ondragstart = e => { e.dataTransfer.setData('text/plain', String(i)); tile.classList.add('drag'); };
+      tile.ondragend = () => tile.classList.remove('drag');
+      tile.ondragover = e => { e.preventDefault(); tile.classList.add('over'); }; tile.ondragleave = () => tile.classList.remove('over');
+      tile.ondrop = e => { e.preventDefault(); tile.classList.remove('over'); mv(+e.dataTransfer.getData('text/plain'), i); };
+    });
+  }
   async function jVideo() {
     const t = jT(), secs = Math.max(2, Number($('#vSec').value) || 3), fmtV = $('#vFmt').value;
     const Wd = fmtV === 'v' ? 720 : 1280, Ht = fmtV === 'v' ? 1280 : 720;
     jStatus('Prepara dadus no foto…');
     const d = await dashFor(t), ist = istFor(d), dt = d.detallu, L = await logos();
-    const fotos = await fotoFor(t, Number($('#vMax').value) || 12, 1600);
-    const imgs = (await Promise.all(fotos.map(f => loadImg(f.src)))).filter(Boolean);
-    const loc = [];
-    for (const f of V.files) {
-      if (/^image\//.test(f.type)) { const i = await loadImg(URL.createObjectURL(f)); if (i) loc.push({ k: 'img', el: i }); }
-      else if (/^video\//.test(f.type)) { const v = document.createElement('video'); v.src = URL.createObjectURL(f); v.muted = true; v.playsInline = true; v.preload = 'auto';
-        await new Promise(r => { v.onloadeddata = r; v.onerror = r; }); if (v.videoWidth) loc.push({ k: 'vid', el: v, dur: Math.min(15, v.duration || 5) }); }
-    }
+    if (!V.board || V.boardK !== t + '|' + G.sel.size) await boardLoad();
+    const imgs = V.board.filter(x => x.k === 'img').map(x => x.el), loc = [];
     const LG = { moe: await loadImg(L.moe), tlncu: await loadImg(L.tlncu), lmsm: await loadImg(L.lmsm), santos: await loadImg(L.santos), bayu: await loadImg(L.bayu) };
     const cv = $('#vCanvas'); cv.width = Wd; cv.height = Ht; const g = cv.getContext('2d');
     // sena sira
     const scenes = [{ k: 'title', d: 4 }, { k: 'kpi', d: 4 }];
-    imgs.forEach(i => scenes.push({ k: 'img', el: i, d: secs }));
-    loc.forEach(x => scenes.push(x.k === 'img' ? { k: 'img', el: x.el, d: secs } : { k: 'vid', el: x.el, d: x.dur }));
+    V.board.forEach(x => scenes.push(x.k === 'img' ? { k: 'img', el: x.el, d: secs } : { k: 'vid', el: x.el, d: x.dur }));   // tuir orden storyboard
     scenes.push({ k: 'res', d: 4 }, { k: 'end', d: 4 });
     if (scenes.length <= 4) toast('Laiha foto: vídeo sei hatudu dadus de\'it. Hili foto iha Galeria ka aumenta file husi komputadór.');
     const total = scenes.reduce((a, s) => a + s.d, 0);
@@ -340,7 +367,14 @@
           txt(fmt(Math.round((k[1] || 0) * ease(Math.min(1, p * 1.6)))), cx, cy - 18 * S2, 70 * S2, '#f3d68a'); txt(k[0], cx, cy + 50 * S2, 26 * S2, '#fff', 'center', 500); });
         void n;
       } else if (sc.k === 'img') {
-        g.fillStyle = '#000'; g.fillRect(0, 0, Wd, Ht); fit(sc.el, 0, 0, Wd, Ht, true, 1 + 0.08 * p);
+        g.fillStyle = '#000'; g.fillRect(0, 0, Wd, Ht);
+        { const im = sc.el, iw = im.naturalWidth, ih = im.naturalHeight, ra = (iw / ih) / (Wd / Ht);
+          if (ra < 0.82 || ra > 1.25) {   // forma diferente: fundu desfokadu + foto tomak (la koto ulun)
+            g.save(); g.filter = 'blur(' + Math.round(24 * S2) + 'px) brightness(.55)'; fit(im, -40, -40, Wd + 80, Ht + 80, true); g.restore();
+            const k = Math.min(Wd / iw, Ht / ih) * (0.96 + 0.04 * p), w = iw * k, h = ih * k; g.drawImage(im, (Wd - w) / 2, (Ht - h) / 2, w, h);
+          } else {                        // forma besik: enxe ekran, foku iha leten (ulun la koto)
+            const k = Math.max(Wd / iw, Ht / ih) * (1 + 0.06 * p), w = iw * k, h = ih * k; g.drawImage(im, (Wd - w) / 2, (Ht - h) * 0.25, w, h);
+          } }
         const gb = g.createLinearGradient(0, Ht * 0.75, 0, Ht); gb.addColorStop(0, 'rgba(0,0,0,0)'); gb.addColorStop(1, 'rgba(0,0,0,.65)'); g.fillStyle = gb; g.fillRect(0, Ht * 0.7, Wd, Ht * 0.3);
         txt('LMSM ' + t + ' · ' + ([ist.fatin, ist.munisipiu].filter(Boolean).join(', ')), 30 * S2, Ht - 40 * S2, 24 * S2, '#fff', 'left', 600);
         badges();
@@ -496,7 +530,9 @@
     listaword: async () => { await window.LMSM_X.docx(await listaModel(), 'Lista_Topiku_LMSM_' + jT()); toast('Word download ona.'); }, listapdf: async () => { await window.LMSM_X.pdf(await listaModel(), 'Lista_Topiku_LMSM_' + jT()); toast('PDF download ona.'); }, dash: () => { D.show('dash'); $('#dTinan').value = jT(); return D.loadDash(jT()); }, dashpng: jDashPng,
     info: jInfo, pptx: jPptx, show: () => window.LMSM_AP.open(jT(), jL()), vid: async () => vidOpen(), lista: jLista, csv: jCsv };
   $$('#v-jera [data-j]').forEach(b => b.onclick = e => busy(e.target, J[b.dataset.j]).finally(() => jStatus('')));
-  $('#vFiles').onchange = e => { V.files = Array.from(e.target.files || []); $('#vFilesN').textContent = V.files.length ? V.files.length + ' file' : ''; };
+  $('#vFiles').onchange = e => { V.files = Array.from(e.target.files || []); $('#vFilesN').textContent = V.files.length ? V.files.length + ' file' : ''; boardLoad().catch(x => toast(x.message, true)); };
+  if ($('#vLoad')) $('#vLoad').onclick = e => busy(e.target, boardLoad);
+  if ($('#vMax')) $('#vMax').onchange = () => boardLoad().catch(x => toast(x.message, true));
   $('#vMusic').onchange = e => { V.music = e.target.files[0] || null; };
   if ($('#vMood')) { $('#vMood').onchange = () => { $('#vMusicL').hidden = $('#vMood').value !== 'file'; $('#vTrackBox').hidden = /^(file|off)$/.test($('#vMood').value); };
     $('#vPrev').onclick = () => trackPrev().catch(e => { toast('Soundtrack: ' + e.message, true); $('#vPrev').textContent = '▶ Rona ezemplu (15 s)'; }); $('#vWav').onclick = trackWav; }
