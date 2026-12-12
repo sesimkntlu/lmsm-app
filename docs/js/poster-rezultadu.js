@@ -36,6 +36,17 @@
     png: ['⬇ PNG', '⬇ PNG', '⬇ PNG'], loading: ['Foti dadus…', 'Loading data…', 'A carregar dados…'], making: ['Kria poster…', 'Creating posters…', 'A criar cartazes…'],
     none: ['Laiha tópiku avalia ona ba tinan ne\'e iha Sentru Dadus.', 'There are no evaluated topics for this year in the Data Centre.', 'Não há tópicos avaliados para este ano no Centro de Dados.'],
     page: ['Pájina', 'Page', 'Página'],
+    edT: ['✏️ Haree no hadia dadus poster (molok imprime)', '✏️ Review and edit poster data (before printing)', '✏️ Rever e editar os dados do cartaz (antes de imprimir)'],
+    edH: ['Dadus mai husi Sentru Dadus. Se iha buat sala, hadia iha ne\'e → 🔄 Aplika. Mudansa ne\'e ba poster de\'it; atu hadia mós iha dokumentu hotu (aplikasaun, website, Drive), klik 💾 Rai iha Sentru Dadus.', 'Data comes from the Data Centre. If something is wrong, fix it here → 🔄 Apply. These changes affect the poster only; to fix it in every document (app, website, Drive), tap 💾 Save to the Data Centre.', 'Os dados vêm do Centro de Dados. Se algo estiver errado, corrija aqui → 🔄 Aplicar. As alterações afetam só o cartaz; para corrigir em todos os documentos (aplicação, site, Drive), toque em 💾 Guardar no Centro de Dados.'],
+    edNum: ['Númeru', 'Figures', 'Números'], edT10: ['Top 10', 'Top 10', 'Top 10'], edLis: ['Lista tópiku pasa', 'List of passed topics', 'Lista de tópicos aprovados'],
+    edApl: ['🔄 Aplika ba poster', '🔄 Apply to poster', '🔄 Aplicar ao cartaz'], edRes: ['↺ Fila ba dadus Sentru Dadus', '↺ Back to Data Centre data', '↺ Voltar aos dados do Centro'],
+    edSave: ['💾 Rai iha Sentru Dadus (atualiza dokumentu hotu)', '💾 Save to the Data Centre (updates every document)', '💾 Guardar no Centro de Dados (atualiza todos os documentos)'],
+    edSaving: ['💾 Rai hela…', '💾 Saving…', '💾 A guardar…'], edSaved: ['✅ Rai ona iha Sentru Dadus. Poster, lista no dokumentu sira atualiza ona.', '✅ Saved to the Data Centre. Posters, lists and documents are updated.', '✅ Guardado no Centro de Dados. Cartazes, listas e documentos atualizados.'],
+    edNone: ['Laiha mudansa atu rai.', 'No changes to save.', 'Sem alterações para guardar.'], edOv: ['✏️ Poster uza mudansa ne\'ebé seidauk rai iha Sentru Dadus', '✏️ This poster uses changes not yet saved to the Data Centre', '✏️ Este cartaz usa alterações ainda não guardadas no Centro de Dados'],
+    edNm: ['Naran kanorin (ida kada liña)', 'Student names (one per line)', 'Nomes dos alunos (um por linha)'], edPostu: ['Postu: ba poster de\'it', 'Post: poster only', 'Posto: só no cartaz'],
+    pvT: ['👁 Haree uluk molok imprime', '👁 Preview before printing', '👁 Pré-visualizar antes de imprimir'], pvEd: ['✏️ Hadia', '✏️ Edit', '✏️ Editar'],
+    pvOk: ['🖨 Imprime agora', '🖨 Print now', '🖨 Imprimir agora'], pvPdf: ['⬇ Rai PDF agora', '⬇ Save PDF now', '⬇ Guardar PDF agora'],
+    drvAuto: ['☁️ Kópia iha Drive atualiza automátiku', '☁️ Drive copy updated automatically', '☁️ Cópia no Drive atualizada automaticamente'],
     tabSaved: ['🗂️ Poster rai ona', '🗂️ Saved posters', '🗂️ Cartazes guardados'],
     savedAt: ['💾 Poster ikus ne\'ebé jera iha aparellu ne\'e', '💾 Last poster generated on this device', '💾 Último cartaz gerado neste dispositivo'],
     savedHint: ['Klik 🔄 atu kria fali ho dadus foun.', 'Tap 🔄 to regenerate with the latest data.', 'Toque em 🔄 para gerar de novo com os dados mais recentes.'],
@@ -100,7 +111,7 @@
     const postuOf = p => { const m = postu[nk(p.titulu)]; return m ? Object.keys(m).sort((a, b) => m[b] - m[a])[0] : ''; };
     const lv = {}; Ev.forEach(p => { const k = p.nivel || '–'; lv[k] = lv[k] || { e: 0, p: 0 }; lv[k].e++; if (isPasa(p)) lv[k].p++; });
     const dx = {}; Pa.forEach(p => { const d = dixN(p.dixiplina); dx[d] = (dx[d] || 0) + 1; });
-    const lista = Pa.map(p => ({ mun: p.munisipiu || '', postu: postuOf(p), niv: p.nivel || '', nivO: nivO(p.nivel), esk: p.eskola || '', tit: p.titulu || '', rez: String(p.rezultadu) === 'TOP 10' ? 'TOP 10' : 'PASA' }))
+    const lista = Pa.map(p => ({ pid: p.id, mun: p.munisipiu || '', postu: postuOf(p), niv: p.nivel || '', nivO: nivO(p.nivel), esk: p.eskola || '', tit: p.titulu || '', rez: String(p.rezultadu) === 'TOP 10' ? 'TOP 10' : 'PASA' }))
       .sort((a, b) => a.mun.localeCompare(b.mun) || a.postu.localeCompare(b.postu) || a.nivO - b.nivO || a.esk.localeCompare(b.esk) || a.tit.localeCompare(b.tit));
     // kanorin ida = naran ida (hasai liña repete)
     const kanAll = []; { const seen = new Set(); A.filter(a => a.kategoria === 'Kanorin').forEach(a => { const k = nk(a.naran) + '|' + nk(a.eskola); if (!nk(a.naran) || seen.has(k)) return; seen.add(k); kanAll.push(a); }); }
@@ -111,7 +122,7 @@
     const win = []; { const seen = new Set(); Pa.forEach(p => teamOf(p).forEach(a => { const k = nk(a.naran) + '|' + nk(a.eskola); if (!seen.has(k)) { seen.add(k); win.push(a); } })); }
     const nivPass = {}; Pa.forEach(p => { const k = /b[aá]ziku/i.test(p.nivel || '') ? 'B' : /sekund/i.test(p.nivel || '') ? 'S' : /univ/i.test(p.nivel || '') ? 'U' : '?'; nivPass[k] = (nivPass[k] || 0) + 1; });
     const t10 = P.filter(p => String(p.rezultadu) === 'TOP 10').sort((a, b) => (Number(b.pontu) || 0) - (Number(a.pontu) || 0)).slice(0, 10)
-      .map(p => ({ tit: p.titulu || '', esk: p.eskola || '', pontu: p.pontu, naran: teamOf(p).map(a => String(a.naran).trim()).filter(Boolean) }));
+      .map(p => { const tm = teamOf(p); return { pid: p.id, tit: p.titulu || '', esk: p.eskola || '', pontu: p.pontu, naran: tm.map(a => String(a.naran).trim()).filter(Boolean), tids: tm.filter(a => String(a.naran).trim()).map(a => a.id) }; });
     return {
       reg: P.length, kanReg: kanAll.length, femReg: kanAll.filter(a => a.seksu === 'Feto').length, munAll: new Set(P.map(p => nk(p.munisipiu)).filter(String)).size,
       win: win.length, winFem: win.filter(a => a.seksu === 'Feto').length, munWin: new Set(Pa.map(p => nk(p.munisipiu)).filter(String)).size, nivPass, t10,
@@ -371,7 +382,7 @@
     const cw = (W - 88) / ch.length, chh = 118;
     ch.forEach((s, i) => { const x = 44 + i * cw, a = 22; c.beginPath(); c.moveTo(x + (i ? a : 0), cy); c.lineTo(x + cw, cy); c.lineTo(x + cw + (i < ch.length - 1 ? a : 0), cy + chh / 2); c.lineTo(x + cw, cy + chh);
       c.lineTo(x + (i ? a : 0), cy + chh); if (i) c.lineTo(x + a + a, cy + chh / 2); c.closePath(); c.fillStyle = s[3]; c.fill();
-      txt(c, String(s[0]), x + (i ? a + 26 : 22), cy + 52, MO(800, 46), '#fff'); txt(c, s[1], x + (i ? a + 26 : 22), cy + 80, MO(700, 16), '#fff');
+      txt(c, String(s[0]), x + (i ? a + 26 : 22), cy + 52, MO(800, 46), '#fff'); { const lz = fit(c, s[1], q => MO(700, q), 16, cw - 52, 11); txt(c, s[1], x + (i ? a + 26 : 22), cy + 80, MO(700, lz), '#fff'); }
       const sz = fit(c, s[2], q => MO(500, q), 13, cw - 50, 9); txt(c, s[2], x + (i ? a + 26 : 22), cy + 100, MO(500, sz), 'rgba(255,255,255,.88)'); });
     cy += chh + 58;
     // loron
@@ -634,7 +645,8 @@
       if (!st.d) {
         const y = st.year, [E, P, A] = await Promise.all([st.api('dadusLista', 'Edisaun', { tinan: y }), st.api('dadusLista', 'Projetu', { tinan: y }), st.api('dadusLista', 'Partisipante', { tinan: y })]);
         const ed = (E.rows || [])[0] || {}, ist = (st.ist || []).find(r => String(r.tinan) === String(y)) || {};
-        st.d = compute(y, P.rows || [], A.rows || [], ed);
+        st.d = compute(y, P.rows || [], A.rows || [], ed); st.raw = { P: P.rows || [], A: A.rows || [] };
+        st.ov = (await kvGet('ov:' + y)) || {};
         const F = FINAL[y];
         st.d.f = { lugar: ed.munisipiu || ist.munisipiu || '', tema: ed.tema || ist.tema || '', data: ed.data_eventu || '', fatin: [ed.fatin, ed.munisipiu ? 'Munisípiu ' + ed.munisipiu : ''].filter(Boolean).join(', '), kampo: '',
           msg: '', foot: 'Rezultadu finál · Komisaun Organizadór LMSM ' + y + ' · ' + (F ? F.data : new Date().toLocaleDateString('pt-PT')) };
@@ -665,19 +677,23 @@
         '<p class="hint">' + esc(ks === 're' ? t('kReH') : ks === 'ka' ? t('kKaH') : t('genHint')) + '</p><div class="frm">' + flds.map(k2 => inp(k2, k2)).join('') + '</div>' +
         (ks !== 'an' ? '<div class="frm" style="grid-template-columns:1fr"><label>' + esc(t('tl')) + '<textarea data-f="tl" rows="5" style="font:14px inherit;font-family:inherit;padding:7px 9px;border:1px solid #c9d8d4;border-radius:8px">' + esc(f.tl) + '</textarea></label>' +
           '<label>' + esc(t('fotos')) + '<input type="file" id="prFotos" accept="image/*" multiple><span class="hint" id="prFotosN">' + ((st.photos || []).length ? st.photos.length + ' ' + esc(t('fotosN')) + ' <button type="button" id="prFotosX" style="padding:3px 8px;font-size:12px">' + esc(t('clrPh')) + '</button>' : '') + '</span></label></div>' : '') +
+        editorHtml(ks) +
         '<div class="act"><button id="prRe">' + esc(t('regen')) + '</button><button class="pri" id="prPdf">' + esc(t('pdf')) + '</button><button id="prPr">' + esc(t('print')) + '</button>' + (blocked() ? '' : '<button id="prDrive">' + esc(t('drive')) + '</button>') + '<span class="hint" id="prSv" style="align-self:center;margin:0"></span></div><div id="prOut"><p class="msg">' + esc(t('making')) + '</p></div>';
       const go = async () => {
         B.querySelectorAll('[data-f]').forEach(i => { f[i.dataset.f] = i.value.trim(); });
         const out = B.querySelector('#prOut'); out.innerHTML = '<p class="msg">' + esc(t('making')) + '</p>';
-        const cvs = await render(st.d);
+        const cvs = await render(applyOv(st.d));
         // blob: (la'ós data:) – imajen boot ho foto (MB barak) la bele download liuhusi link data: iha Chrome
         (st.srcs || []).forEach(u => { if (/^blob:/.test(u)) { try { URL.revokeObjectURL(u); } catch (e) { } delete imgs[u]; } });
         st.srcs = await Promise.all(cvs.map(cv => new Promise(r => cv.toBlob(b => r(b ? URL.createObjectURL(b) : cv.toDataURL('image/png')), 'image/png'))));
         out.innerHTML = gallery(st.srcs, true); bindGallery(out);
-        try { const blobs = await Promise.all(st.srcs.map(u => fetch(u).then(r => r.blob()))); await kvPut(lastKey(), { blobs, time: Date.now(), fp: fpOf(st.d) }); await kvPut('f:' + st.year + ':' + (st.plang === 'en' ? 'en' : 'tet'), Object.assign({}, f));
+        try { const blobs = await Promise.all(st.srcs.map(u => fetch(u).then(r => r.blob()))); await kvPut(lastKey(), { blobs, time: Date.now(), fp: fpOf(st.d) + '|' + JSON.stringify(st.ov || {}).length + ':' + JSON.stringify(st.ov || {}).split('').reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 3) });
+          driveSync().catch(() => { }); await kvPut('f:' + st.year + ':' + (st.plang === 'en' ? 'en' : 'tet'), Object.assign({}, f));
           const sv = B.querySelector('#prSv'); if (sv) sv.textContent = t('autoSaved'); } catch (e) { }
       };
-      B.querySelector('#prRe').onclick = go; B.querySelector('#prPdf').onclick = async e => { const b = e.currentTarget, o = b.textContent; b.disabled = true; b.textContent = '⏳ PDF…'; try { await pdf(st.srcs || []); } catch (x) { alert('PDF: ' + ((x && x.message) || x)); } finally { b.disabled = false; b.textContent = o; } }; B.querySelector('#prPr').onclick = () => printImgs(st.srcs || []);
+      B.querySelector('#prRe').onclick = go;
+      B.querySelector('#prPdf').onclick = () => preview('pdf'); B.querySelector('#prPr').onclick = () => preview('print');
+      bindEditor(B, go);
       B.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => { B.querySelectorAll('[data-f]').forEach(i => { f[i.dataset.f] = i.value.trim(); }); st.plang = b.dataset.pl; st.d.f = st.d.fl[st.plang]; tab('gen'); });
       B.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { B.querySelectorAll('[data-f]').forEach(i => { f[i.dataset.f] = i.value.trim(); }); st.kind = b.dataset.kind; tab('gen'); });
       const fi = B.querySelector('#prFotos');
@@ -688,7 +704,7 @@
       if (fi) fi.onchange = async () => { kvPut('ph', [...fi.files].slice(0, 8)); st.photos = await Promise.all([...fi.files].slice(0, 8).map(fl => new Promise(r => { const rd = new FileReader(); rd.onload = () => img(rd.result).then(r); rd.onerror = () => r(null); rd.readAsDataURL(fl); })));
         const n = B.querySelector('#prFotosN'); if (n) n.textContent = st.photos.filter(Boolean).length + ' ' + t('fotosN'); go(); };
       const last = await kvGet(lastKey());
-      if (last && last.blobs && last.blobs.length && last.fp === fpOf(st.d)) {   // dadus la muda → hatudu poster rai ona; muda → kria fali
+      if (last && last.blobs && last.blobs.length && last.fp === fpOf(st.d) + '|' + JSON.stringify(st.ov || {}).length + ':' + JSON.stringify(st.ov || {}).split('').reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 3)) {   // dadus la muda → hatudu poster rai ona; muda → kria fali
         (st.srcs || []).forEach(u => { if (/^blob:/.test(u)) { try { URL.revokeObjectURL(u); } catch (e) { } } });
         st.srcs = last.blobs.map(b => URL.createObjectURL(b)); const out = B.querySelector('#prOut');
         out.innerHTML = '<p class="hint" style="background:#eef7f4;border:1px solid #cfe3dd;border-radius:10px;padding:8px 10px">' + esc(t('savedAt')) + ' · ' + esc(new Date(last.time).toLocaleString()) + '. ' + esc(t('savedHint')) + '</p>' + gallery(st.srcs, true); bindGallery(out);
@@ -721,8 +737,102 @@
   async function kvGet(k) { try { const db = await idb(); return await new Promise(ok => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); }); } catch (e) { return null; } }
   async function kvPut(k, v) { try { const db = await idb(); await new Promise(ok => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = ok; tx.onerror = ok; }); } catch (e) { } }
   const fpOf = d => { const x = Object.assign({}, d); delete x.f; delete x.fl; delete x.ed; return JSON.stringify(x).length + ':' + JSON.stringify(x).split('').reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7); };
+  const NUMK = [['ev', 'Tópiku avalia ona'], ['pa', 'Tópiku pasa'], ['la', 'Tópiku la pasa'], ['esk', 'Eskola / instituisaun'], ['kan', 'Kanorin partisipa'], ['man', 'Manorin akompañante'], ['mun', 'Munisípiu'], ['dix', 'Dixiplina'],
+    ['reg', 'Tópiku rejistu'], ['kanReg', 'Kanorin rejistu'], ['femReg', 'Kanorin feto rejistu'], ['munAll', 'Munisípiu (rejistu)'], ['win', 'Kanorin manán-na\'in'], ['winFem', 'Manán-na\'in feto'], ['munWin', 'Munisípiu manán-na\'in']];
+  // override ida aplika de'it se dadus orijinál sei hanesan (bainhira Sentru Dadus atualiza, dadus foun mak manán)
+  function applyOv(d) {
+    const ov = st.ov || {}, x = Object.assign({}, d); let n = 0;
+    Object.keys(ov.num || {}).forEach(k => { const o = ov.num[k]; if (String(d[k]) === String(o.was) && String(o.v) !== '') { x[k] = Number(o.v); n++; } });
+    x.t10 = d.t10.map(p => { const o = (ov.t10 || {})[p.pid]; if (!o) return p; const q = Object.assign({}, p);
+      ['tit', 'esk', 'pontu'].forEach(k => { if (o[k] && String(p[k]) === String(o[k].was)) { q[k] = o[k].v; n++; } });
+      if (o.naran && p.naran.join('\n') === o.naran.was) { q.naran = o.naran.v.split('\n').map(z => z.trim()).filter(Boolean); n++; } return q; });
+    x.lista = d.lista.map(r => { const o = (ov.lista || {})[r.pid]; if (!o) return r; const q = Object.assign({}, r);
+      ['mun', 'postu', 'niv', 'esk', 'tit'].forEach(k => { if (o[k] && String(r[k]) === String(o[k].was)) { q[k] = o[k].v; n++; } }); return q; });
+    x.ovN = n; return x;
+  }
   const lastKey = () => 'last:' + st.year + ':' + (st.kind || 'an') + ':' + (st.plang === 'en' ? 'en' : 'tet');
   const blobB64 = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(b); });
+  // ── editór dadus poster ──
+  const ie = (a, v, w, ph) => '<input ' + a + ' value="' + esc(v == null ? '' : v) + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + ' style="width:' + (w || '100%') + ';font:13px inherit;font-family:inherit;padding:5px 7px;border:1px solid #c9d8d4;border-radius:7px;box-sizing:border-box">';
+  function editorHtml(ks) {
+    const d = st.d, x = applyOv(d), nums = ks === 'an' ? NUMK.slice(0, 8) : ks === 're' ? NUMK.slice(8).concat([['ev', 'Tópiku avalia ona'], ['pa', 'Tópiku pasa']]) : [['reg', 'Tópiku rejistu'], ['ev', 'Tópiku avalia ona'], ['pa', 'Tópiku pasa'], ['munAll', 'Munisípiu (rejistu)'], ['win', 'Kanorin manán-na\'in'], ['munWin', 'Munisípiu manán-na\'in']];
+    const th = 'style="text-align:left;font-size:12px;color:#56645f;padding:4px"', td = 'style="padding:3px;vertical-align:top"';
+    let h = '<details id="prEdW" style="margin:4px 0 10px;border:1px solid #cfe0db;border-radius:12px;padding:8px 12px;background:#fbfdfc"' + (st.edOpen ? ' open' : '') + '><summary style="cursor:pointer;font-weight:700;color:#0b5d55">' + esc(t('edT')) + (x.ovN ? ' · <span style="color:#b26a00">' + esc(t('edOv')) + '</span>' : '') + '</summary>' +
+      '<p class="hint">' + esc(t('edH')) + '</p><h4 style="margin:8px 0 4px">' + esc(t('edNum')) + '</h4><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px">' +
+      nums.map(n => '<label style="font-size:12px;color:#56645f">' + esc(n[1]) + ie('data-num="' + n[0] + '"', x[n[0]], '100%', String(d[n[0]])) + '</label>').join('') + '</div>';
+    if (ks !== 'an' && d.t10.length) h += '<h4 style="margin:12px 0 4px">' + esc(t('edT10')) + '</h4><div style="overflow:auto"><table style="width:100%;border-collapse:collapse;min-width:640px"><tr><th ' + th + '>#</th><th ' + th + '>Títulu</th><th ' + th + '>Eskola</th><th ' + th + '>Pontu</th><th ' + th + '>' + esc(t('edNm')) + '</th></tr>' +
+      x.t10.map((p, i) => '<tr data-t10="' + esc(p.pid) + '"><td ' + td + '><b>' + (i + 1) + '</b></td><td ' + td + '>' + ie('data-k="tit"', p.tit) + '</td><td ' + td + '>' + ie('data-k="esk"', p.esk) + '</td><td ' + td + '>' + ie('data-k="pontu"', p.pontu, '70px') + '</td><td ' + td + '><textarea data-k="naran" rows="' + Math.max(2, p.naran.length) + '" style="width:100%;font:12px inherit;font-family:inherit;padding:5px 7px;border:1px solid #c9d8d4;border-radius:7px;box-sizing:border-box">' + esc(p.naran.join('\n')) + '</textarea></td></tr>').join('') + '</table></div>';
+    if (ks === 'an' && d.lista.length) h += '<h4 style="margin:12px 0 4px">' + esc(t('edLis')) + ' (' + d.lista.length + ')</h4><div style="overflow:auto;max-height:420px"><table style="width:100%;border-collapse:collapse;min-width:760px"><tr><th ' + th + '>#</th><th ' + th + '>Munisípiu</th><th ' + th + '>Postu <small>(' + esc(t('edPostu')) + ')</small></th><th ' + th + '>Nivel</th><th ' + th + '>Eskola</th><th ' + th + '>Títulu</th></tr>' +
+      x.lista.map((r, i) => '<tr data-lis="' + esc(r.pid) + '"><td ' + td + '>' + (i + 1) + '</td><td ' + td + '>' + ie('data-k="mun"', r.mun) + '</td><td ' + td + '>' + ie('data-k="postu"', r.postu) + '</td><td ' + td + '><select data-k="niv" style="font:13px inherit;font-family:inherit;padding:4px;border:1px solid #c9d8d4;border-radius:7px">' + ['Ensinu Báziku', 'Ensinu Sekundáriu', 'Universitáriu'].map(v => '<option' + (v === r.niv ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></td><td ' + td + '>' + ie('data-k="esk"', r.esk) + '</td><td ' + td + '>' + ie('data-k="tit"', r.tit) + '</td></tr>').join('') + '</table></div>';
+    h += '<div class="act" style="margin-top:10px"><button type="button" id="edApl" class="pri">' + esc(t('edApl')) + '</button><button type="button" id="edRes">' + esc(t('edRes')) + '</button>' +
+      (blocked() ? '' : '<button type="button" id="edSave">' + esc(t('edSave')) + '</button>') + '<span class="hint" id="edMsg" style="align-self:center;margin:0"></span></div></details>';
+    return h;
+  }
+  function readEditor(B) {   // lee formuláriu → st.ov (rai valór orijinál atu override la manán dadus foun)
+    const d = st.d, ov = { num: Object.assign({}, (st.ov || {}).num), t10: Object.assign({}, (st.ov || {}).t10), lista: Object.assign({}, (st.ov || {}).lista) };
+    B.querySelectorAll('[data-num]').forEach(i => { const k = i.dataset.num; if (i.value.trim() === '' || String(i.value.trim()) === String(d[k])) delete ov.num[k]; else ov.num[k] = { was: d[k], v: i.value.trim() }; });
+    B.querySelectorAll('[data-t10]').forEach(tr => { const p = d.t10.find(z => String(z.pid) === tr.dataset.t10); if (!p) return; const o = {};
+      ['tit', 'esk', 'pontu'].forEach(k => { const v = tr.querySelector('[data-k="' + k + '"]').value.trim(); if (v !== String(p[k] == null ? '' : p[k])) o[k] = { was: p[k], v }; });
+      const nv = tr.querySelector('[data-k="naran"]').value.split('\n').map(z => z.trim()).filter(Boolean).join('\n'); if (nv !== p.naran.join('\n')) o.naran = { was: p.naran.join('\n'), v: nv };
+      if (Object.keys(o).length) ov.t10[p.pid] = o; else delete ov.t10[p.pid]; });
+    B.querySelectorAll('[data-lis]').forEach(tr => { const r = d.lista.find(z => String(z.pid) === tr.dataset.lis); if (!r) return; const o = {};
+      ['mun', 'postu', 'niv', 'esk', 'tit'].forEach(k => { const v = tr.querySelector('[data-k="' + k + '"]').value.trim(); if (v !== String(r[k] || '')) o[k] = { was: r[k], v }; });
+      if (Object.keys(o).length) ov.lista[r.pid] = o; else delete ov.lista[r.pid]; });
+    st.ov = ov; return kvPut('ov:' + st.year, ov);
+  }
+  function bindEditor(B, go) {
+    const w = B.querySelector('#prEdW'); if (!w) return; w.ontoggle = () => { st.edOpen = w.open; };
+    const msg = m => { const e = B.querySelector('#edMsg'); if (e) e.textContent = m; };
+    B.querySelector('#edApl').onclick = async () => { await readEditor(B); st.edOpen = true; const f = st.d.f; B.querySelectorAll('[data-f]').forEach(i => { f[i.dataset.f] = i.value.trim(); }); tab('gen'); };
+    B.querySelector('#edRes').onclick = async () => { st.ov = {}; await kvPut('ov:' + st.year, {}); st.edOpen = true; tab('gen'); };
+    const sv = B.querySelector('#edSave'); if (sv) sv.onclick = async () => {
+      await readEditor(B); const o = sv.textContent; sv.disabled = true; sv.textContent = t('edSaving');
+      try {
+        const P = {}, A = {}; (st.raw.P || []).forEach(r => { P[r.id] = r; }); (st.raw.A || []).forEach(r => { A[r.id] = r; });
+        const upP = {}, upA = {}, put = (m, id, k, v) => { if (!id || !m[id]) return; (m === P ? upP : upA)[id] = Object.assign((m === P ? upP : upA)[id] || Object.assign({}, m[id]), { [k]: v }); };
+        const NIVK = { 'Ensinu Báziku': 'Ensinu Báziku', 'Ensinu Sekundáriu': 'Ensinu Sekundáriu', 'Universitáriu': 'Universitáriu' };
+        Object.keys(st.ov.t10 || {}).forEach(pid => { const o = st.ov.t10[pid], p = st.d.t10.find(z => String(z.pid) === String(pid)); if (!p) return;
+          if (o.tit) put(P, pid, 'titulu', o.tit.v); if (o.esk) put(P, pid, 'eskola', o.esk.v); if (o.pontu) put(P, pid, 'pontu', o.pontu.v);
+          if (o.naran) o.naran.v.split('\n').forEach((nm, i) => { const id = p.tids[i]; if (id && A[id] && String(A[id].naran).trim() !== nm) put(A, id, 'naran', nm); }); });
+        Object.keys(st.ov.lista || {}).forEach(pid => { const o = st.ov.lista[pid];
+          if (o.tit) put(P, pid, 'titulu', o.tit.v); if (o.esk) put(P, pid, 'eskola', o.esk.v); if (o.mun) put(P, pid, 'munisipiu', o.mun.v); if (o.niv) put(P, pid, 'nivel', NIVK[o.niv.v] || o.niv.v); });
+        const rp = Object.values(upP), ra = Object.values(upA);
+        if (!rp.length && !ra.length) { msg(t('edNone')); return; }
+        // kanorin uluk, depois projetu: troka títulu projetu atualiza mós ligasaun kanorin (kaskada iha servidór)
+        if (ra.length) await st.api('dadusRaiBarak', 'Partisipante', ra);
+        if (rp.length) await st.api('dadusRaiBarak', 'Projetu', rp);
+        // poster-only (postu, númeru) fika; seluk ne'ebé rai ona hasai husi override
+        const keep = { num: st.ov.num || {}, t10: {}, lista: {} }; Object.keys(st.ov.lista || {}).forEach(pid => { if (st.ov.lista[pid].postu) keep.lista[pid] = { postu: st.ov.lista[pid].postu }; });
+        Object.keys(st.ov.t10 || {}).forEach(pid => { const n = st.ov.t10[pid].naran, p = st.d.t10.find(z => String(z.pid) === String(pid)); if (n && p && n.v.split('\n').length !== p.tids.length) keep.t10[pid] = { naran: n }; });
+        st.ov = keep; await kvPut('ov:' + st.year, keep);
+        st.d = null; st.edOpen = true; st.savedMsg = t('edSaved'); await tab('gen');
+      } catch (e) { msg('⚠ ' + ((e && e.message) || e)); } finally { if (sv.isConnected) { sv.disabled = false; sv.textContent = o; } }
+    };
+    if (st.savedMsg) { msg(st.savedMsg); st.savedMsg = ''; }
+  }
+  // ── preview molok imprime / PDF ──
+  function preview(kind) {
+    if (blocked()) return; const srcs = st.srcs || []; if (!srcs.length) return;
+    const b = document.createElement('div'); b.id = 'lmPRpv'; b.style.cssText = 'position:fixed;inset:0;z-index:100002;background:rgba(10,20,15,.9);overflow:auto;padding:14px 10px;font:15px system-ui,sans-serif';
+    b.innerHTML = '<div style="max-width:900px;margin:0 auto"><div style="position:sticky;top:0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.3)"><b style="flex:1 1 200px;color:#0b5d55">' + esc(t('pvT')) + ' · ' + srcs.length + ' ' + esc(t('page').toLowerCase()) + '</b>' +
+      '<button type="button" data-pv="ed" style="padding:8px 12px;border-radius:10px;border:1px solid #c9d8d4;background:#fff;color:#0b5d55;font-weight:700;cursor:pointer">' + esc(t('pvEd')) + '</button>' +
+      '<button type="button" data-pv="go" style="padding:8px 12px;border-radius:10px;border:0;background:#0b5d55;color:#fff;font-weight:700;cursor:pointer">' + esc(kind === 'pdf' ? t('pvPdf') : t('pvOk')) + '</button>' +
+      '<button type="button" data-pv="x" style="padding:8px 12px;border-radius:10px;border:1px solid #c9d8d4;background:#fff;color:#0b5d55;cursor:pointer">' + esc(t('close')) + '</button></div>' +
+      srcs.map((u, i) => '<img src="' + u + '" alt="' + esc(t('page') + ' ' + (i + 1)) + '" style="display:block;width:100%;margin:14px 0;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.4)">').join('') + '</div>';
+    document.body.appendChild(b); const close = () => b.remove();
+    b.querySelector('[data-pv="x"]').onclick = close;
+    b.querySelector('[data-pv="ed"]').onclick = () => { close(); const w = document.getElementById('prEdW'); if (w) { w.open = true; st.edOpen = true; w.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
+    b.querySelector('[data-pv="go"]').onclick = async e => { const x = e.currentTarget; x.disabled = true; x.textContent = '⏳';
+      try { if (kind === 'pdf') await pdf(srcs); else printImgs(srcs); close(); } catch (er) { alert('PDF: ' + ((er && er.message) || er)); x.disabled = false; } };
+  }
+  // ── Drive: se poster ne'e rai ona iha Drive, troka ho versaun foun automátiku (Admin) ──
+  async function driveSync() {
+    if (blocked() || !st.api || !(st.srcs || []).length) return;
+    let L; try { L = await st.api('posterLista'); } catch (e) { return; }
+    const names = st.srcs.map((u, i) => fname(i, st.srcs.length)); if (!names.some(n => L.some(x => x.naran === n))) return;
+    for (let i = 0; i < st.srcs.length; i++) { const b = await fetch(st.srcs[i]).then(r => r.blob()); await st.api('posterRai', { naran: names[i], data: await blobB64(b), tinan: st.year, tipu: st.kind, lian: st.plang || 'tet' }); }
+    const sv = document.getElementById('prSv'); if (sv) sv.textContent = t('drvAuto');
+  }
   function blocked() { return typeof window.lmsmIsOC === 'function' && window.lmsmIsOC(); }
   function printImgs(srcs) {
     if (blocked() || !srcs.length) return; const w = window.open('', '_blank'); if (!w) return;
