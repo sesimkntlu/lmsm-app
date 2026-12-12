@@ -542,10 +542,13 @@
       const go = async () => {
         B.querySelectorAll('[data-f]').forEach(i => { f[i.dataset.f] = i.value.trim(); });
         const out = B.querySelector('#prOut'); out.innerHTML = '<p class="msg">' + esc(t('making')) + '</p>';
-        const cvs = await render(st.d); st.srcs = cvs.map(cv => cv.toDataURL('image/png'));
+        const cvs = await render(st.d);
+        // blob: (la'ós data:) – imajen boot ho foto (MB barak) la bele download liuhusi link data: iha Chrome
+        (st.srcs || []).forEach(u => { if (/^blob:/.test(u)) { try { URL.revokeObjectURL(u); } catch (e) { } delete imgs[u]; } });
+        st.srcs = await Promise.all(cvs.map(cv => new Promise(r => cv.toBlob(b => r(b ? URL.createObjectURL(b) : cv.toDataURL('image/png')), 'image/png'))));
         out.innerHTML = gallery(st.srcs, true); bindGallery(out);
       };
-      B.querySelector('#prRe').onclick = go; B.querySelector('#prPdf').onclick = () => pdf(st.srcs || []); B.querySelector('#prPr').onclick = () => printImgs(st.srcs || []);
+      B.querySelector('#prRe').onclick = go; B.querySelector('#prPdf').onclick = async e => { const b = e.currentTarget, o = b.textContent; b.disabled = true; b.textContent = '⏳ PDF…'; try { await pdf(st.srcs || []); } catch (x) { alert('PDF: ' + ((x && x.message) || x)); } finally { b.disabled = false; b.textContent = o; } }; B.querySelector('#prPr').onclick = () => printImgs(st.srcs || []);
       B.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { B.querySelectorAll('[data-f]').forEach(i => { f[i.dataset.f] = i.value.trim(); }); st.kind = b.dataset.kind; tab('gen'); });
       const fi = B.querySelector('#prFotos');
       if (fi) fi.onchange = async () => { st.photos = await Promise.all([...fi.files].slice(0, 5).map(fl => new Promise(r => { const rd = new FileReader(); rd.onload = () => img(rd.result).then(r); rd.onerror = () => r(null); rd.readAsDataURL(fl); })));
