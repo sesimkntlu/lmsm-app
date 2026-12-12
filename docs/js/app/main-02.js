@@ -297,6 +297,8 @@ function renderLogin(msg){
   $('#lEmail').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lCode').focus();});
 }
 function loginOk(r){
+  // Login ida de'it: Admin / KO bele loke Sentru Dadus la ho tama fali (tab ne'e de'it)
+  try{if(r.boot.role==='ADMIN'||r.boot.role==='OC')sessionStorage.setItem('lmsmDadus',JSON.stringify({t:r.token,r:r.boot.role,e:r.boot.email||''}));}catch(e){}
   S.token=r.token;S.boot=r.boot;S.loggedOut=false;S.group='';S.level='';S.projectId='';S.resumeChecked=false;
   window.__logos=r.boot.logos;$('header').classList.remove('hide');setLogos();showWho();
   $('#btnLogout').classList.remove('hide');$('#btnRefresh').classList.remove('hide');
@@ -344,6 +346,7 @@ $('#idleStay').onclick=e=>{e.preventDefault();window.__resetIdle&&window.__reset
 function logout(auto){
   saveDraftNow();
   if(S.token&&!auto) call('logoutSession',S.token).catch(()=>{});
+  try{sessionStorage.removeItem('lmsmDadus');sessionStorage.removeItem('lmsmDadusSnap');}catch(e){}
   S.token='';S.loggedOut=true;S.projectId='';S.level='';S.group='';curP=null;
   clearTimeout(idleT);clearTimeout(warnT);clearInterval(countT);clearTimeout(draftT);clearInterval(autoT);
   $('#idleWarn').classList.add('hide');$('#modal').innerHTML='';
@@ -1144,4 +1147,6 @@ applyStatic();
 
 call('getPublicInfo').then(r=>{window.__logos=r.logos;window.__eventName=r.eventName;window.__eventPlace=r.eventPlace;setLogos();if(S.view==='login')renderLogin(S.loginMsg);}).catch(()=>{});
 renderLogin();
+// Sesaun husi Sentru Dadus (tab hanesan) → tama kedas
+try{const p=JSON.parse(sessionStorage.getItem('lmsmDadus')||'null');if(p&&p.t)call('sesaunBoot',p.t).then(boot=>{if(S.view==='login'&&!S.token)loginOk({token:p.t,boot:boot});}).catch(()=>{try{sessionStorage.removeItem('lmsmDadus');}catch(e){}});}catch(e){}
 window.__appStarted=true;
