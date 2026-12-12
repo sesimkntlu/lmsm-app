@@ -34,7 +34,7 @@
     pdf: ['⬇ PDF (pájina hotu)', '⬇ PDF (all pages)', '⬇ PDF (todas as páginas)'], print: ['🖨 Imprime', '🖨 Print', '🖨 Imprimir'],
     png: ['⬇ PNG', '⬇ PNG', '⬇ PNG'], loading: ['Foti dadus…', 'Loading data…', 'A carregar dados…'], making: ['Kria poster…', 'Creating posters…', 'A criar cartazes…'],
     none: ['Laiha tópiku avalia ona ba tinan ne\'e iha Sentru Dadus.', 'There are no evaluated topics for this year in the Data Centre.', 'Não há tópicos avaliados para este ano no Centro de Dados.'],
-    page: ['Pájina', 'Page', 'Página'],
+    page: ['Pájina', 'Page', 'Página'], plang: ['Lian poster', 'Poster language', 'Língua do cartaz'],
     kind: ['Tipu poster', 'Poster type', 'Tipo de cartaz'],
     kAn: ['📢 Anúnsiu rezultadu', '📢 Results announcement', '📢 Anúncio de resultados'],
     kRe: ['🏅 Poster finál – rekapitulasaun', '🏅 Final poster – recap', '🏅 Cartaz final – resumo'],
@@ -46,7 +46,7 @@
     kontaktu: ['Kontaktu (email · website · telefone)', 'Contact (email · website · phone)', 'Contacto (email · website · telefone)'],
     titulu: ['Títulu', 'Title', 'Título'], banner: ['Testu banner', 'Banner text', 'Texto da faixa'],
     tl: ['Kalendáriu – liña ida kada atividade: data | títulu | detallu', 'Calendar – one line per activity: date | title | details', 'Calendário – uma linha por atividade: data | título | detalhes'],
-    fotos: ['Foto (opsionál, husi komputadór/telefone; ida uluk = foto boot)', 'Photos (optional, from this device; first = main photo)', 'Fotos (opcional, deste dispositivo; a primeira = foto principal)'],
+    fotos: ['Foto (opsionál, to\'o 8, husi komputadór/telefone; ida uluk = foto boot)', 'Photos (optional, up to 8, from this device; first = main photo)', 'Fotos (opcional, até 8, deste dispositivo; a primeira = foto principal)'],
     fotosN: ['foto hili ona', 'photos selected', 'fotos escolhidas'], ofH: ['🏅 Poster ofisiál LMSM', '🏅 Official LMSM poster', '🏅 Cartaz oficial do LMSM'], anH: ['📢 Anúnsiu rezultadu', '📢 Results announcement', '📢 Anúncio de resultados'],
     ofHint: ['Poster rekapitulasaun eventu (A3). 🔒 Iha naran no foto kanorin – Admin no KO de\'it mak haree. PDF ba imprime (Admin).', 'Event recap poster (A3). 🔒 It shows students\' names and photos – visible to Admins and the OC only. PDF for printing (Admin).', 'Cartaz de resumo do evento (A3). 🔒 Mostra nomes e fotos de alunos – visível só para Administradores e CO. PDF para imprimir (Admin).'],
     ofLock: ['🔒 Poster ofisiál iha naran no foto kanorin, ne\'e duni hatudu de\'it ba Admin no Komisaun Organizadora. Tama ho login atu haree.', '🔒 The official poster shows students\' names and photos, so it is shown only to Admins and the Organizing Committee. Log in to view it.', '🔒 O cartaz oficial mostra nomes e fotos de alunos, por isso só é mostrado a Administradores e à Comissão Organizadora. Inicie sessão para o ver.'],
@@ -63,7 +63,17 @@
   const isEval = p => isPasa(p) || (String(p.rezultadu || '') === 'LA PASA' && !/la.?kualifika|rejistu de.it/i.test(String(p.nota || '')));
   const dixN = v => /fizik|fisic/.test(nk(v)) ? 'Fízika' : (String(v || '').trim() || 'Seluk');
   const NIV = [['Ensinu Báziku', 'Ensinu Báziku'], ['Ensinu Sekundáriu', 'Ensinu Sekundáriu'], ['Universitáriu', 'Ensinu Superiór']];
-  const nivL = v => (NIV.find(x => x[0] === v) || [0, String(v || '–')])[1];
+  // Lian poster (Tetun / English). PE = true bainhira poster iha inglés.
+  let PE = false; const P = (t, e) => PE ? e : t;
+  const NIV_EN = { 'Ensinu Báziku': 'Basic Education', 'Ensinu Sekundáriu': 'Secondary Education', 'Universitáriu': 'Higher Education' };
+  const DIX_EN = { 'Biolojia': 'Biology', 'Fízika': 'Physics', 'Jeolojia': 'Geology', 'Kímika': 'Chemistry', 'Matemátika': 'Mathematics', 'Teknolojia': 'Technology', 'Seluk': 'Other' };
+  const dixL = v => PE ? (DIX_EN[v] || v) : v;
+  const nivL = v => PE && NIV_EN[v] ? NIV_EN[v] : (NIV.find(x => x[0] === v) || [0, String(v || '–')])[1];
+  const ordEN = n => { const k = Number(n); if (!k) return String(n); const t = k % 100, u = k % 10; return k + ((t > 10 && t < 14) ? 'th' : u === 1 ? 'st' : u === 2 ? 'nd' : u === 3 ? 'rd' : 'th'); };
+  const MTE = [['Janeiru', 'January'], ['Fevereiru', 'February'], ['Marsu', 'March'], ['Abríl', 'April'], ['Maiu', 'May'], ['Juñu', 'June'], ['Jullu', 'July'], ['Agostu', 'August'], ['Setembru', 'September'], ['Outubru', 'October'], ['Novembru', 'November'], ['Dezembru', 'December'],
+    ['Fev', 'Feb'], ['Abr', 'Apr'], ['Mai', 'May'], ['Ago', 'Aug'], ['Set', 'Sep'], ['Out', 'Oct'], ['Dez', 'Dec']];
+  const dEN = v => MTE.reduce((a, m) => a.replace(new RegExp('(^|[^A-Za-zÀ-ÿ])' + m[0] + '(?![A-Za-zÀ-ÿ])', 'g'), '$1' + m[1]), String(v || ''));
+  const placeEN = v => dEN(v).replace(/Postu Administrativu ([^,]+)/g, '$1 Administrative Post').replace(/Munisípiu ([^,]+)/g, '$1 Municipality').replace(/Parke Nasionál ([^,:|]+)/g, '$1 National Park');
   const nivO = v => { const i = NIV.findIndex(x => x[0] === v); return i < 0 ? 9 : i; };
   const pc = (a, b) => b ? Math.round(1000 * a / b) / 10 : 0;
 
@@ -79,7 +89,7 @@
     const postuOf = p => { const m = postu[nk(p.titulu)]; return m ? Object.keys(m).sort((a, b) => m[b] - m[a])[0] : ''; };
     const lv = {}; Ev.forEach(p => { const k = p.nivel || '–'; lv[k] = lv[k] || { e: 0, p: 0 }; lv[k].e++; if (isPasa(p)) lv[k].p++; });
     const dx = {}; Pa.forEach(p => { const d = dixN(p.dixiplina); dx[d] = (dx[d] || 0) + 1; });
-    const lista = Pa.map(p => ({ mun: p.munisipiu || '', postu: postuOf(p), niv: nivL(p.nivel), nivO: nivO(p.nivel), esk: p.eskola || '', tit: p.titulu || '', rez: String(p.rezultadu) === 'TOP 10' ? 'TOP 10' : 'PASA' }))
+    const lista = Pa.map(p => ({ mun: p.munisipiu || '', postu: postuOf(p), niv: p.nivel || '', nivO: nivO(p.nivel), esk: p.eskola || '', tit: p.titulu || '', rez: String(p.rezultadu) === 'TOP 10' ? 'TOP 10' : 'PASA' }))
       .sort((a, b) => a.mun.localeCompare(b.mun) || a.postu.localeCompare(b.postu) || a.nivO - b.nivO || a.esk.localeCompare(b.esk) || a.tit.localeCompare(b.tit));
     const kanAll = A.filter(a => a.kategoria === 'Kanorin'), lk = (a, set) => String(a.projetu || '').split(';').some(x => set.has(nk(x)));
     const paKey = new Set(Pa.map(p => nk(p.titulu))), win = kanAll.filter(a => lk(a, paKey));
@@ -94,7 +104,7 @@
       mun: new Set(Ev.map(p => nk(p.munisipiu)).filter(String)).size,
       dix: new Set(Ev.map(p => dixN(p.dixiplina))).size,
       kan: base.filter(a => a.kategoria === 'Kanorin').length, man: base.filter(a => a.kategoria === 'Manorin').length,
-      niveis: Object.keys(lv).sort((a, b) => nivO(a) - nivO(b)).map(k => ({ l: nivL(k), e: lv[k].e, p: lv[k].p })),
+      niveis: Object.keys(lv).sort((a, b) => nivO(a) - nivO(b)).map(k => ({ l: k, e: lv[k].e, p: lv[k].p })),
       dixs: Object.keys(dx).sort((a, b) => a.localeCompare(b)).map(k => ({ l: k, n: dx[k] })),
       lista, ed: ed || {}
     };
@@ -154,7 +164,7 @@
     });
   }
   function headLine(c, d, y, bold) {
-    const a = 'Komemorasaun ', b = 'Loron Mundiál Siénsia no Matemátika (LMSM)', e = ' – ' + (d.f.lugar ? d.f.lugar + ' ' : '') + d.year;
+    const a = P('Komemorasaun ', 'Celebration of '), b = P('Loron Mundiál Siénsia no Matemátika (LMSM)', 'World Science and Mathematics Day (LMSM)'), e = ' – ' + (d.f.lugar ? d.f.lugar + ' ' : '') + d.year;
     const f = MO(bold ? 700 : 500, 20); c.font = f; const wa = c.measureText(a).width, wb = c.measureText(b).width, we = c.measureText(e).width;
     let x = (W - wa - wb - we) / 2;
     txt(c, a, x, y, f, '#fff'); x += wa; txt(c, b, x, y, f, bold ? '#fff' : C.gold); x += wb; txt(c, e, x, y, f, '#fff');
@@ -167,17 +177,17 @@
     await frame(c, im); headLine(c, d, 188, false);
     // tema
     box(c, 58, 210, W - 116, 96, 16, 'rgba(255,255,255,.07)', 'rgba(232,207,124,.55)');
-    const pill = 'TEMA LORON MUNDIÁL SIÉNSIA ' + d.year; c.font = MO(800, 13); const pw = c.measureText(pill).width + 2.5 * pill.length + 44;
+    const pill = P('TEMA LORON MUNDIÁL SIÉNSIA ' + d.year, 'WORLD SCIENCE DAY ' + d.year + ' THEME'); c.font = MO(800, 13); const pw = c.measureText(pill).width + 2.5 * pill.length + 44;
     box(c, (W - pw) / 2, 220, pw, 26, 13, C.gold); txt(c, pill, W / 2, 238, MO(800, 13), '#3a4415', 'center', 2.5);
     const tema = '“' + (d.f.tema || '').replace(/^["“”]+|["“”]+$/g, '') + '”', tz = fit(c, tema, z => FR(700, z, true), 34, W - 180, 18);
     txt(c, tema, W / 2, 286, FR(700, tz, true), C.cream, 'center');
     // títulu
     c.save(); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowOffsetY = 4; c.shadowBlur = 6;
-    txt(c, 'ANÚNSIU REZULTADU', W / 2, 384, FR(800, 66), goldGrad(c, 330, 390), 'center', 1); c.restore();
-    txt(c, 'AVALIASAUN TÓPIKU · LMSM ' + d.year, W / 2, 422, MO(700, 19), C.cream, 'center', 6);
+    txt(c, P('ANÚNSIU REZULTADU', 'RESULTS ANNOUNCEMENT'), W / 2, 384, FR(800, 66), goldGrad(c, 330, 390), 'center', 1); c.restore();
+    txt(c, P('AVALIASAUN TÓPIKU', 'TOPIC EVALUATION') + ' · LMSM ' + d.year, W / 2, 422, MO(700, 19), C.cream, 'center', 6);
     // kartaun númeru
-    const S = [[d.ev, 'Tópiku avalia ona'], [d.la, 'Tópiku la pasa'], [d.esk, 'Eskola / instituisaun'], [d.pa, 'Tópiku PASA', 1],
-      [d.kan, 'Kanorin partisipa'], [d.man, 'Manorin akompañante'], [d.mun, 'Munisípiu'], [d.dix, 'Dixiplina']];
+    const S = [[d.ev, P('Tópiku avalia ona', 'Topics evaluated')], [d.la, P('Tópiku la pasa', 'Topics not passed')], [d.esk, P('Eskola / instituisaun', 'Schools / institutions')], [d.pa, P('Tópiku PASA', 'Topics PASSED'), 1],
+      [d.kan, P('Kanorin partisipa', 'Participating students')], [d.man, P('Manorin akompañante', 'Accompanying teachers')], [d.mun, P('Munisípiu', 'Municipalities')], [d.dix, P('Dixiplina', 'Disciplines')]];
     const cw = (W - 116 - 48) / 4;
     S.forEach((s, i) => {
       const x = 58 + (i % 4) * (cw + 16), y = 444 + Math.floor(i / 4) * 130, h = 106;
@@ -192,34 +202,34 @@
     const py = 712, ph = 282; box(c, 58, py, 330, ph, 16, 'rgba(25,38,8,.32)', 'rgba(232,207,124,.3)');
     const tx = pc(d.pa, d.ev).toFixed(1) + '%'; const tzz = fit(c, tx, z => FR(800, z), 46, 170, 24);
     c.font = FR(800, tzz); const tw = c.measureText(tx).width, gx = 58 + (330 - tw - 14 - 96) / 2;
-    txt(c, tx, gx, py + 50, FR(800, tzz), C.gold); txt(c, 'TAXA PASA', gx + tw + 14, py + 44, MO(800, 13), C.cream, 'left', 3);
+    txt(c, tx, gx, py + 50, FR(800, tzz), C.gold); txt(c, P('TAXA PASA', 'PASS RATE'), gx + tw + 14, py + 44, MO(800, 13), C.cream, 'left', 3);
     const cx = 223, cy = py + 150, R = 84, r0 = 50, fr = d.ev ? d.pa / d.ev : 0;
     const ring = (dy, cp, cl) => { const a0 = -Math.PI / 2, a1 = a0 + 2 * Math.PI * fr;
       [[a0, a1, cp], [a1, a0 + 2 * Math.PI, cl]].forEach(s => { if (s[1] - s[0] < 0.001) return; c.beginPath(); c.arc(cx, cy + dy, R, s[0], s[1]); c.arc(cx, cy + dy, r0, s[1], s[0], true); c.closePath(); c.fillStyle = s[2]; c.fill(); }); };
     ring(12, '#a88a3c', '#7d261c'); ring(0, '#ecd8a0', C.red);
-    const lg = [['#ecd8a0', 'Pasa ' + d.pa], [C.red, 'La pasa ' + d.la]]; c.font = MO(700, 15);
+    const lg = [['#ecd8a0', P('Pasa ', 'Passed ') + d.pa], [C.red, P('La pasa ', 'Not passed ') + d.la]]; c.font = MO(700, 15);
     const lw = lg.reduce((a, x) => a + 22 + c.measureText(x[1]).width + 18, -18); let lx = 223 - lw / 2;
     lg.forEach(x => { c.fillStyle = x[0]; c.fillRect(lx, py + 252, 14, 14); txt(c, x[1], lx + 20, py + 264, MO(700, 15), '#fff'); c.font = MO(700, 15); lx += 22 + c.measureText(x[1]).width + 18; });
     // nivel
     const nx = 406, nw = W - 58 - nx; box(c, nx, py, nw, ph, 16, 'rgba(25,38,8,.32)', 'rgba(232,207,124,.3)');
-    txt(c, 'PASA TUIR NIVEL ENSINU', nx + 24, py + 36, MO(800, 15), C.gold, 'left', 1);
+    txt(c, P('PASA TUIR NIVEL ENSINU', 'PASSED BY EDUCATION LEVEL'), nx + 24, py + 36, MO(800, 15), C.gold, 'left', 1);
     const nv = d.niveis.slice(0, 4), mxE = Math.max(1, ...nv.map(x => x.e)), step = nv.length > 3 ? 48 : 66, bw = nw - 48;
     nv.forEach((x, i) => {
-      const y = py + 74 + i * step; txt(c, x.l, nx + 24, y, MO(700, 17), '#fff');
-      txt(c, x.p + ' pasa husi ' + x.e + ' (' + pc(x.p, x.e).toFixed(1) + '%)', nx + nw - 24, y, MO(700, 16), C.gold, 'right');
+      const y = py + 74 + i * step; txt(c, nivL(x.l), nx + 24, y, MO(700, 17), '#fff');
+      txt(c, P(x.p + ' pasa husi ' + x.e, x.p + ' of ' + x.e + ' passed') + ' (' + pc(x.p, x.e).toFixed(1) + '%)', nx + nw - 24, y, MO(700, 16), C.gold, 'right');
       box(c, nx + 24, y + 10, bw, 20, 10, 'rgba(0,0,0,.28)');
       const we = bw * x.e / mxE; if (we > 2) box(c, nx + 24, y + 10, we, 20, 10, '#e4dfcb');
       const wp = bw * x.p / mxE; if (wp > 2) box(c, nx + 24, y + 10, wp, 20, 10, goldGrad(c, y + 10, y + 30));
     });
-    c.fillStyle = C.gold; c.fillRect(nx + 24, py + 252, 14, 14); txt(c, 'Pasa', nx + 44, py + 264, MO(700, 15), '#fff');
-    c.fillStyle = '#e4dfcb'; c.fillRect(nx + 104, py + 252, 14, 14); txt(c, 'Avalia ona', nx + 124, py + 264, MO(700, 15), '#fff');
+    c.fillStyle = C.gold; c.fillRect(nx + 24, py + 252, 14, 14); txt(c, P('Pasa', 'Passed'), nx + 44, py + 264, MO(700, 15), '#fff');
+    c.fillStyle = '#e4dfcb'; c.fillRect(nx + 104, py + 252, 14, 14); txt(c, P('Avalia ona', 'Evaluated'), nx + 124, py + 264, MO(700, 15), '#fff');
     // dixiplina
-    txt(c, 'TÓPIKU PASA TUIR DIXIPLINA', W / 2, 1024, MO(800, 15), C.gold, 'center', 4);
+    txt(c, P('TÓPIKU PASA TUIR DIXIPLINA', 'PASSED TOPICS BY DISCIPLINE'), W / 2, 1024, MO(800, 15), C.gold, 'center', 4);
     const dl = d.dixs.slice(0, 7), dw = dl.length ? (W - 116 - 14 * (dl.length - 1)) / dl.length : 0;
     dl.forEach((x, i) => { const bx = 58 + i * (dw + 14); box(c, bx, 1038, dw, 74, 14, 'rgba(25,38,8,.38)', 'rgba(232,207,124,.28)');
-      txt(c, String(x.n), bx + dw / 2, 1076, FR(800, 34), C.cream, 'center'); const z = fit(c, x.l, q => MO(700, q), 15, dw - 10, 10); txt(c, x.l, bx + dw / 2, 1101, MO(700, z), '#fff', 'center'); });
+      txt(c, String(x.n), bx + dw / 2, 1076, FR(800, 34), C.cream, 'center'); const xl = dixL(x.l), z = fit(c, xl, q => MO(700, q), 15, dw - 10, 10); txt(c, xl, bx + dw / 2, 1101, MO(700, z), '#fff', 'center'); });
     // info
-    const inf = [['DATA', d.f.data, 1], ['FATIN', d.f.fatin, 2.4], ['ESTUDU KAMPO', d.f.kampo, 1.25]].filter(x => String(x[1] || '').trim());
+    const inf = [[P('DATA', 'DATE'), d.f.data, 1], [P('FATIN', 'VENUE'), d.f.fatin, 2.4], [P('ESTUDU KAMPO', 'FIELD STUDY'), d.f.kampo, 1.25]].filter(x => String(x[1] || '').trim());
     const tw2 = inf.reduce((a, x) => a + x[2], 0), avail = W - 116 - 14 * (inf.length - 1); let ix = 58;
     inf.forEach(x => { const w = avail * x[2] / tw2; box(c, ix, 1126, w, 76, 14, 'rgba(25,38,8,.38)', 'rgba(232,207,124,.28)');
       txt(c, x[0], ix + w / 2, 1146, MO(800, 12), C.gold, 'center', 3); c.font = MO(600, 15);
@@ -235,10 +245,10 @@
   // ── lista tópiku pasa (pájina barak) ──
   function listPages(d, im) {
     const hasPostu = d.lista.some(r => r.postu);
-    const cols = [['No', 40, 'no'], ['Munisípiu', 108, 'mun']].concat(hasPostu ? [['Postu\nAdministrativu', 128, 'postu']] : [])
-      .concat([['Nivel Eskola', 120, 'niv'], ['Naran Eskola', 190, 'esk'], ['Títulu / Tópiku Atividade', hasPostu ? 290 : 418, 'tit'], ['Rezultadu\nAvaliasaun', 88, 'rez']]);
+    const cols = [[P('No', 'No.'), 40, 'no'], [P('Munisípiu', 'Municipality'), 108, 'mun']].concat(hasPostu ? [[P('Postu\nAdministrativu', 'Administrative\nPost'), 128, 'postu']] : [])
+      .concat([[P('Nivel Eskola', 'School Level'), 120, 'niv'], [P('Naran Eskola', 'School Name'), 190, 'esk'], [P('Títulu / Tópiku Atividade', 'Project Title / Topic'), hasPostu ? 290 : 418, 'tit'], [P('Rezultadu\nAvaliasaun', 'Evaluation\nResult'), 88, 'rez']]);
     const m = document.createElement('canvas').getContext('2d'); m.font = MO(700, 14);
-    const rows = d.lista.map((r, i) => { const o = Object.assign({ no: String(i + 1) }, r);
+    const rows = d.lista.map((r, i) => { const o = Object.assign({ no: String(i + 1) }, r, { niv: nivL(r.niv), rez: r.rez === 'TOP 10' ? 'TOP 10' : P('PASA', 'PASSED') });
       const lines = cols.map(cl => cl[2] === 'rez' ? [''] : wrap(m, o[cl[2]], cl[1] - 16)); return { o, lines, h: Math.max(48, Math.max(...lines.map(l => l.length)) * 17 + 22) }; });
     const top = 376, bottom = 1250, pages = []; let cur = [], y = top;
     rows.forEach(r => { if (y + r.h > bottom && cur.length) { pages.push(cur); cur = []; y = top; } cur.push(r); y += r.h; });
@@ -249,8 +259,8 @@
     const cv = document.createElement('canvas'); cv.width = W * K; cv.height = H * K; const c = cv.getContext('2d'); c.scale(K, K);
     await frame(c, im); headLine(c, d, 188, true);
     c.save(); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowOffsetY = 4; c.shadowBlur = 6;
-    txt(c, 'LISTA TÓPIKU PASA', W / 2, 262, FR(800, 60), goldGrad(c, 212, 266), 'center', 1); c.restore();
-    txt(c, 'AVALIASAUN TÓPIKU · LMSM ' + d.year + ' · TÓPIKU PASA ' + d.pa, W / 2, 306, MO(700, 18), C.cream, 'center', 4);
+    txt(c, P('LISTA TÓPIKU PASA', 'LIST OF PASSED TOPICS'), W / 2, 262, FR(800, 60), goldGrad(c, 212, 266), 'center', 1); c.restore();
+    txt(c, P('AVALIASAUN TÓPIKU · LMSM ' + d.year + ' · TÓPIKU PASA ' + d.pa, 'TOPIC EVALUATION · LMSM ' + d.year + ' · ' + d.pa + ' TOPICS PASSED'), W / 2, 306, MO(700, 18), C.cream, 'center', 4);
     // kabesa tabela
     const x0 = 58, tw = W - 116; let y = 330; box(c, x0, y, tw, 46, 12, goldGrad(c, y, y + 46));
     let x = x0; cols.forEach(cl => { const ls = cl[0].split('\n'); ls.forEach((l, k) => txt(c, l, x + 8, y + (ls.length > 1 ? 20 + k * 15 : 28), MO(700, 13), '#3a4415')); x += cl[1]; });
@@ -266,7 +276,7 @@
       y += r.h;
     });
     box(c, x0, 376, tw, y - 376, 0, null, 'rgba(232,207,124,.35)', 1);
-    footer(c, 'Pájina ' + pi + ' / ' + pn + ' · ' + d.f.foot);
+    footer(c, P('Pájina ', 'Page ') + pi + ' / ' + pn + ' · ' + d.f.foot);
     return cv;
   }
   // ═════════ Poster finál: opsaun 2 – Rekapitulasaun (hanesan poster ofisiál) no Kalendáriu (data no fatin) ═════════
@@ -275,7 +285,10 @@
     2026: { ed: '15', nota: 'Seleksaun Nasionál ofisiál ba ICIA (International Creativity and Innovation Award)', kampo: 'Parke Nasionál Nino Konis Santana', kampoN: '217',
       tl: ['23 Nov 2026 | Anúnsiu rezultadu | Tópiku pasa no lista manán-na\'in publika', '2 Dez 2026 | Viajen ba Fuiloro | Bis husi Dili, Manatuto no Baucau; to\'o iha Lospalos',
         '3 Dez 2026 | Estudu kampu | Parke Nasionál Nino Konis Santana: Lene Cece, Ili Kere-Kere no Lene Hara', '4 Dez 2026 | Eventu prinsipál | Aprezentasaun no esposisaun projetu, prémiu manán-na\'in no Top 10',
-        '5 Dez 2026 | Fila ba munisípiu | Partisipante fila ho esperiénsia foun'].join('\n') }
+        '5 Dez 2026 | Fila ba munisípiu | Partisipante fila ho esperiénsia foun'].join('\n'),
+      tlEN: ['23 Nov 2026 | Results announcement | The passed topics and the list of winners were published', '2 Dec 2026 | Journey to Fuiloro | Buses from Dili, Manatuto and Baucau; arrival in Lospalos',
+        '3 Dec 2026 | Field study | Nino Konis Santana National Park: Lene Cece, Ili Kere-Kere and Lene Hara', '4 Dec 2026 | Main event | Project presentations and exhibition; awards for the winners and the Top 10',
+        '5 Dec 2026 | Return home | Participants returned to their municipalities with new experiences'].join('\n') }
   };
   const KONTAKTU = 'siensia@natcomunesco.gov.tl · natcomunesco.gov.tl · +670 7706 2222';
   const tlItems = s => String(s || '').split('\n').map(l => l.split('|').map(x => x.trim())).filter(x => x[0] || x[1]).map(x => ({ d: x[0] || '', t: x[1] || '', x: x[2] || '' }));
@@ -286,10 +299,10 @@
     const [moe, tl, santos, bayu] = im.logos, dr = (i, x, y, hh) => { if (!i) return 0; const w = hh * i.width / i.height; c.drawImage(i, x, y, w, hh); return w; };
     let x = 40; x += dr(moe, x, (h - 74) / 2, 74) + 12; x += dr(tl, x, (h - 70) / 2, 70) + 18;
     c.fillStyle = '#d3d8de'; c.fillRect(x, 26, 2, h - 52); x += 18;
-    txt(c, 'Komisaun Nasionál Timor-Leste ba UNESCO', x, h / 2 - 4, MO(700, 15), NV.navy); txt(c, 'Divizaun Siénsia (SESIM)', x, h / 2 + 18, MO(700, 15), NV.navy);
+    txt(c, P('Komisaun Nasionál Timor-Leste ba UNESCO', 'Timor-Leste National Commission for UNESCO'), x, h / 2 - 4, MO(700, 15), NV.navy); txt(c, P('Divizaun Siénsia (SESIM)', 'Science Division (SESIM)'), x, h / 2 + 18, MO(700, 15), NV.navy);
     let r = W - 40; if (bayu) { const w = 66 * bayu.width / bayu.height; c.drawImage(bayu, r - w, (h - 66) / 2, w, 66); r -= w + 14; }
     if (santos) { const w = 40 * santos.width / santos.height; c.drawImage(santos, r - w, (h - 40) / 2, w, 40); r -= w + 14; }
-    txt(c, 'DOADÓR', r, h / 2 - 3, MO(800, 11), '#7b8594', 'right', 2.5); txt(c, 'PRINSIPÁL', r, h / 2 + 13, MO(800, 11), '#7b8594', 'right', 2.5);
+    txt(c, P('DOADÓR', 'PRINCIPAL'), r, h / 2 - 3, MO(800, 11), '#7b8594', 'right', 2.5); txt(c, P('PRINSIPÁL', 'DONORS'), r, h / 2 + 13, MO(800, 11), '#7b8594', 'right', 2.5);
     c.fillStyle = NV.gold; c.fillRect(0, h, W, 5);
   }
   function wmark(c, im, y, size, a) { if (!im.wm) return; const w = size * im.wm.width / im.wm.height; c.globalAlpha = a || 0.06; c.drawImage(im.wm, (W - w) / 2, y, w, size); c.globalAlpha = 1; }
@@ -313,30 +326,32 @@
     // hero
     const hy = 115, hh = 410, g = c.createLinearGradient(0, hy, W, hy + hh); g.addColorStop(0, NV.navy); g.addColorStop(1, NV.navy2); c.fillStyle = g; c.fillRect(0, hy, W, hh);
     if (ph[0]) { cover(c, ph[0], 420, hy, W - 420, hh, 0, 0.25); const gg = c.createLinearGradient(420, 0, 760, 0); gg.addColorStop(0, NV.navy); gg.addColorStop(1, 'rgba(19,41,75,.25)'); c.fillStyle = gg; c.fillRect(420, hy, W - 420, hh); }
-    const bd = '✔ REMATA HO SUSESU' + (f.data ? ' · ' + f.data.toUpperCase() : ''); c.font = MO(800, 19); const bw = c.measureText(bd).width + 2 * bd.length + 40;
+    const bd = P('✔ REMATA HO SUSESU', '✔ SUCCESSFULLY CONCLUDED') + (f.data ? ' · ' + f.data.toUpperCase() : ''); c.font = MO(800, 19); const bw = c.measureText(bd).width + 2 * bd.length + 40;
     box(c, 44, hy + 32, bw, 42, 8, NV.gold); txt(c, bd, 64, hy + 60, MO(800, 19), NV.navy, 'left', 2);
-    if (f.ed) { const e = 'EDISAUN BA-' + f.ed; c.font = MO(800, 16); const ew = c.measureText(e).width + 2.5 * e.length + 36; box(c, 44 + bw + 16, hy + 34, ew, 38, 19, 'rgba(255,255,255,.08)', 'rgba(255,255,255,.7)', 1.5); txt(c, e, 44 + bw + 34, hy + 59, MO(800, 16), '#fff', 'left', 2.5); }
+    if (f.ed) { const e = P('EDISAUN BA-' + f.ed, ordEN(f.ed).toUpperCase() + ' EDITION'); c.font = MO(800, 16); const ew = c.measureText(e).width + 2.5 * e.length + 36; box(c, 44 + bw + 16, hy + 34, ew, 38, 19, 'rgba(255,255,255,.08)', 'rgba(255,255,255,.7)', 1.5); txt(c, e, 44 + bw + 34, hy + 59, MO(800, 16), '#fff', 'left', 2.5); }
     txt(c, 'LMSM', 44, hy + 190, MO(800, 118), '#fff'); c.font = MO(800, 118); txt(c, ' ' + y, 44 + c.measureText('LMSM').width, hy + 190, MO(800, 118), NV.gold);
-    const z = fit(c, 'Komemorasaun Loron Mundiál Siénsia no Matemátika', q => MO(700, q), 30, W - 88, 18); txt(c, 'Komemorasaun Loron Mundiál Siénsia no Matemátika', 44, hy + 238, MO(700, z), '#fff');
+    const sub0 = P('Komemorasaun Loron Mundiál Siénsia no Matemátika', 'World Science and Mathematics Day Celebration'), z = fit(c, sub0, q => MO(700, q), 30, W - 88, 18); txt(c, sub0, 44, hy + 238, MO(700, z), '#fff');
     const loc = ['◆ ' + (f.fatin || ''), f.kampo ? '◆ ' + f.kampo : ''].filter(s => s.length > 2).join('    '); const lz = fit(c, loc, q => MO(600, q), 19, W - 88, 12); txt(c, loc, 44, hy + 276, MO(600, lz), '#fff');
-    if (f.tema) { const a = 'Tema Loron Mundiál Siénsia ' + y + ': ', b = '"' + f.tema.replace(/^["“”]+|["“”]+$/g, '') + '"'; c.font = MO(500, 20); const wa = c.measureText(a).width; const bz = fit(c, b, q => MO(800, q), 20, W - 88 - wa, 12);
+    if (f.tema) { const a = P('Tema Loron Mundiál Siénsia ' + y + ': ', 'World Science Day ' + y + ' theme: '), b = '"' + f.tema.replace(/^["“”]+|["“”]+$/g, '') + '"'; c.font = MO(500, 20); const wa = c.measureText(a).width; const bz = fit(c, b, q => MO(800, q), 20, W - 88 - wa, 12);
       txt(c, a, 44, hy + 314, MO(500, 20), '#dfe6f1'); txt(c, b, 44 + wa, hy + 314, MO(800, bz), '#fff'); }
-    txt(c, 'Siénsia no matemátika prátiku ba kanorin husi Timor-Leste tomak', 44, hy + 344, MO(500, 19), '#dfe6f1');
+    txt(c, P('Siénsia no matemátika prátiku ba kanorin husi Timor-Leste tomak', 'Hands-on science and mathematics for students across Timor-Leste'), 44, hy + 344, MO(500, 19), '#dfe6f1');
     if (f.nota) { const s = '★  ' + f.nota; const nz = fit(c, s, q => MO(700, q), 18, W - 140, 12); c.font = MO(700, nz); const nw = c.measureText(s).width + 44; box(c, 44, hy + 360, nw, 38, 19, '#fff'); txt(c, s, 66, hy + 385, MO(700, nz), NV.navy); }
     let cy = hy + hh + 50;
     wmark(c, im, 700, 820, 0.05);
     // foto
     const strip = ph.slice(1, 5);
     if (strip.length) {
-      txt(c, 'Obrigadu barak ba ita hotu!', 44, cy, MO(800, 28), NV.navy); c.font = MO(800, 28); const tw = c.measureText('Obrigadu barak ba ita hotu!').width; c.fillStyle = NV.gold; c.fillRect(44 + tw + 16, cy - 10, W - 88 - tw - 16, 2);
+      const thx = P('Obrigadu barak ba ita hotu!', 'Thank you, everyone!'); txt(c, thx, 44, cy, MO(800, 28), NV.navy); c.font = MO(800, 28); const tw = c.measureText(thx).width; c.fillStyle = NV.gold; c.fillRect(44 + tw + 16, cy - 10, W - 88 - tw - 16, 2);
       cy += 18; const gw = (W - 88 - 16 * (strip.length - 1)) / strip.length;
       strip.forEach((p, i) => { c.save(); c.shadowColor = 'rgba(0,0,0,.18)'; c.shadowBlur = 10; c.shadowOffsetY = 3; box(c, 44 + i * (gw + 16), cy, gw, 160, 14, '#ddd'); c.restore(); cover(c, p, 44 + i * (gw + 16), cy, gw, 160, 14); });
       cy += 160 + 50;
     }
     // dalan ba manán-na'in
-    sec(c, 'DALAN BA MANÁN-NA\'IN', cy); cy += 22;
-    const nb = d.nivPass, ch = [[d.reg, 'Tópiku rejistu', d.kanReg + ' kanorin · ' + d.munAll + ' munisípiu', NV.navy], [d.ev, 'Pasa verifikasaun', 'Tama avaliasaun júri', '#1565c0'],
-      [d.pa, 'Tópiku pasa', ['Báziku ' + (nb.B || 0), 'Sek. ' + (nb.S || 0), 'Univ. ' + (nb.U || 0)].join(' · '), '#169b8f'], [d.win, 'Kanorin manán-na\'in', 'Husi munisípiu ' + d.munWin, '#ef8a2e'], [d.t10.length, 'Projetu Top 10', 'Hetan prémiu', '#dc4450']];
+    sec(c, P('DALAN BA MANÁN-NA\'IN', 'THE ROAD TO THE WINNERS'), cy); cy += 22;
+    const nb = d.nivPass, ch = [[d.reg, P('Tópiku rejistu', 'Topics registered'), P(d.kanReg + ' kanorin · ' + d.munAll + ' munisípiu', d.kanReg + ' students · ' + d.munAll + ' municipalities'), NV.navy],
+      [d.ev, P('Pasa verifikasaun', 'Passed verification'), P('Tama avaliasaun júri', 'Sent to jury evaluation'), '#1565c0'],
+      [d.pa, P('Tópiku pasa', 'Topics passed'), [P('Báziku ', 'Basic ') + (nb.B || 0), P('Sek. ', 'Sec. ') + (nb.S || 0), 'Univ. ' + (nb.U || 0)].join(' · '), '#169b8f'],
+      [d.win, P('Kanorin manán-na\'in', 'Winning students'), P('Husi munisípiu ' + d.munWin, 'From ' + d.munWin + ' municipalities'), '#ef8a2e'], [d.t10.length, P('Projetu Top 10', 'Top 10 projects'), P('Hetan prémiu', 'Received awards'), '#dc4450']];
     const cw = (W - 88) / ch.length, chh = 118;
     ch.forEach((s, i) => { const x = 44 + i * cw, a = 22; c.beginPath(); c.moveTo(x + (i ? a : 0), cy); c.lineTo(x + cw, cy); c.lineTo(x + cw + (i < ch.length - 1 ? a : 0), cy + chh / 2); c.lineTo(x + cw, cy + chh);
       c.lineTo(x + (i ? a : 0), cy + chh); if (i) c.lineTo(x + a + a, cy + chh / 2); c.closePath(); c.fillStyle = s[3]; c.fill();
@@ -346,7 +361,7 @@
     // loron
     const days = tlItems(f.tl).slice(-4);
     if (days.length) {
-      sec(c, ('LORON ' + days.length + ' IHA ' + (f.lugar || '')).toUpperCase().trim(), cy); cy += 20;
+      sec(c, P('LORON ' + days.length + ' IHA ' + (f.lugar || ''), (['', 'ONE DAY', 'TWO DAYS', 'THREE DAYS', 'FOUR DAYS', 'FIVE DAYS', 'SIX DAYS'][days.length] || days.length + ' DAYS') + ' IN ' + (f.lugar || '')).toUpperCase().trim(), cy); cy += 20;
       const dw = (W - 88 - 16 * (days.length - 1)) / days.length;
       days.forEach((dd, i) => { const x = 44 + i * (dw + 16); c.save(); c.shadowColor = 'rgba(0,0,0,.08)'; c.shadowBlur = 10; c.shadowOffsetY = 3; box(c, x, cy, dw, 150, 14, '#fff'); c.restore();
         c.font = MO(800, 17); const pw = c.measureText(dd.d).width + 24; box(c, x + 16, cy + 16, pw, 32, 8, i === days.length - 2 ? NV.gold : NV.navy); txt(c, dd.d, x + 28, cy + 38, MO(800, 17), i === days.length - 2 ? NV.navy : '#fff');
@@ -354,15 +369,15 @@
       cy += 150 + 56;
     }
     // impaktu
-    sec(c, 'IMPAKTU', cy); cy += 20;
-    const im5 = [[d.kanReg ? Math.round(100 * d.femReg / d.kanReg) + '%' : '–', 'husi kanorin rejistu mak feto (' + d.femReg + ' husi ' + d.kanReg + ')', '#ef8a2e', d.kanReg ? d.femReg / d.kanReg : 0],
-      [d.win ? Math.round(100 * d.winFem / d.win) + '%' : '–', 'husi kanorin manán-na\'in mak feto (' + d.winFem + ' husi ' + d.win + ')', '#169b8f', d.win ? d.winFem / d.win : 0],
-      [String(d.munWin), 'Munisípiu ho tópiku manán-na\'in', NV.navy2], [String(d.dixs.length), 'Dixiplina: ' + d.dixs.map(x => x.l).join(', '), '#1565c0']];
-    if (f.kampoN) im5.push([f.kampoN, 'Partisipante estudu kampu' + (f.kampo ? ' iha ' + f.kampo : ''), '#1b7f5a']);
+    sec(c, P('IMPAKTU', 'IMPACT'), cy); cy += 20;
+    const im5 = [[d.kanReg ? Math.round(100 * d.femReg / d.kanReg) + '%' : '–', P('husi kanorin rejistu mak feto (' + d.femReg + ' husi ' + d.kanReg + ')', 'of registered students were girls (' + d.femReg + ' of ' + d.kanReg + ')'), '#ef8a2e', d.kanReg ? d.femReg / d.kanReg : 0],
+      [d.win ? Math.round(100 * d.winFem / d.win) + '%' : '–', P('husi kanorin manán-na\'in mak feto (' + d.winFem + ' husi ' + d.win + ')', 'of winning students were girls (' + d.winFem + ' of ' + d.win + ')'), '#169b8f', d.win ? d.winFem / d.win : 0],
+      [String(d.munWin), P('Munisípiu ho tópiku manán-na\'in', 'Municipalities with winning topics'), NV.navy2], [String(d.dixs.length), P('Dixiplina: ', 'Disciplines: ') + d.dixs.map(x => dixL(x.l)).join(', '), '#1565c0']];
+    if (f.kampoN) im5.push([f.kampoN, P('Partisipante estudu kampu', 'Field study participants') + (f.kampo ? P(' iha ', ' at ') + f.kampo : ''), '#1b7f5a']);
     const iw = (W - 88 - 14 * (im5.length - 1)) / im5.length;
-    im5.forEach((s, i) => { const x = 44 + i * (iw + 14); box(c, x, cy, iw, 132, 14, s[2]); txt(c, s[0], x + 16, cy + 50, MO(800, 40), '#fff'); lines(c, s[1], x + 16, cy + 76, iw - 30, MO(600, 14), '#fff', 17, 3);
-      if (s[3] != null) { box(c, x + 16, cy + 116, iw - 32, 6, 3, 'rgba(255,255,255,.35)'); box(c, x + 16, cy + 116, Math.max(6, (iw - 32) * s[3]), 6, 3, '#fff'); } });
-    cy += 132 + 30;
+    im5.forEach((s, i) => { const x = 44 + i * (iw + 14); box(c, x, cy, iw, 150, 14, s[2]); txt(c, s[0], x + 16, cy + 50, MO(800, 40), '#fff'); lines(c, s[1], x + 16, cy + 76, iw - 30, MO(600, 13.5), '#fff', 16.5, 4);
+      if (s[3] != null) { box(c, x + 16, cy + 134, iw - 32, 6, 3, 'rgba(255,255,255,.35)'); box(c, x + 16, cy + 134, Math.max(6, (iw - 32) * s[3]), 6, 3, '#fff'); } });
+    cy += 150 + 30;
     // top 10
     const T = d.t10;
     if (T.length) {
@@ -375,7 +390,7 @@
         const tx = x + 48, tw2 = colW - 48 - 62; const n = lines(c, p.tit, tx, yy + 14, tw2, MO(700, 14), '#fff', 17, 2);
         txt(c, p.esk, tx, yy + 14 + n * 17, MO(500, 12), '#c9d3e3'); lines(c, p.naran.join(' · '), tx, yy + 30 + n * 17, tw2, MO(600, 11.5), NV.gold, 14, 2 - (n > 1 ? 1 : 0) || 1);
         if (p.pontu) txt(c, Number(p.pontu).toFixed(1), x + colW, yy + 40, MO(800, 19), NV.gold, 'right'); });
-      txt(c, 'Rezultadu Top 10 tuir pontu média (0–100)', 74, cy + th - 16, MO(500, 12), '#c9d3e3');
+      txt(c, P('Rezultadu Top 10 tuir pontu média (0–100)', 'Top 10 ranked by average score (0–100)'), 74, cy + th - 16, MO(500, 12), '#c9d3e3');
       cy += th + 50;
     }
     // slogan + rodapé
@@ -383,7 +398,7 @@
     txt(c, s1, (W - w1 - w2) / 2, cy, 'italic ' + MO(800, 28), NV.navy); txt(c, s2, (W - w1 - w2) / 2 + w1, cy, 'italic ' + MO(800, 28), '#d8343f');
     cy = Math.max(cy + 40, 1452);
     c.fillStyle = NV.navy; c.fillRect(0, cy, W, 4);
-    txt(c, 'Divizaun Siénsia (SESIM) · ho apoiu husi Ministériu Edukasaun Timor-Leste, SANTOS (doadór prinsipál) no Bayu-Undan', W / 2, cy + 30, MO(500, 13.5), NV.grey, 'center');
+    txt(c, P('Divizaun Siénsia (SESIM) · ho apoiu husi Ministériu Edukasaun Timor-Leste, SANTOS (doadór prinsipál) no Bayu-Undan', 'Science Division (SESIM) · with support from the Ministry of Education of Timor-Leste, SANTOS (principal donor) and Bayu-Undan'), W / 2, cy + 30, MO(500, 13.5), NV.grey, 'center');
     txt(c, f.kontaktu || '', W / 2, cy + 54, MO(700, 14), NV.navy, 'center');
     const Hf = cy + 76, out = document.createElement('canvas'); out.width = W * K; out.height = Hf * K; out.getContext('2d').drawImage(cv, 0, 0); return out;
   }
@@ -404,16 +419,16 @@
     c.fillStyle = 'rgba(255,255,255,.08)'; c.beginPath(); c.moveTo(W - 420, hy + hh); c.lineTo(W - 310, hy); c.lineTo(W - 250, hy); c.lineTo(W - 360, hy + hh); c.closePath(); c.fill();
     [['π', 60, hy + 270, 60], ['∑', 470, hy + 80, 44], ['√x', 520, hy + 270, 36], ['⚛', 380, hy + 290, 40]].forEach(q => txt(c, q[0], q[1], q[2], 'italic 700 ' + q[3] + 'px Georgia, serif', 'rgba(255,255,255,.07)'));
     c.restore();
-    txt(c, ((f.titulu || 'KALENDÁRIU ATIVIDADE') + (f.ed ? '  ·  EDISAUN BA-' + f.ed : '')).toUpperCase(), 44, hy + 52, MO(800, 16), NV.gold, 'left', 4);
+    txt(c, ((f.titulu || P('KALENDÁRIU ATIVIDADE', 'ACTIVITY CALENDAR')) + (f.ed ? '  ·  ' + P('EDISAUN BA-' + f.ed, ordEN(f.ed) + ' EDITION') : '')).toUpperCase(), 44, hy + 52, MO(800, 16), NV.gold, 'left', 4);
     c.font = MO(800, 104); const lw = c.measureText('LMSM ').width; txt(c, 'LMSM ', 40, hy + 152, MO(800, 104), '#fff');
     const lg = c.createLinearGradient(0, hy + 70, 0, hy + 155); lg.addColorStop(0, '#ffd977'); lg.addColorStop(1, '#e79a0c'); txt(c, y, 40 + lw, hy + 152, MO(800, 104), lg);
-    const st1 = 'Komemorasaun Loron Mundiál Siénsia no Matemátika', sz1 = fit(c, st1, q => MO(700, q), 23, 600, 14); txt(c, st1, 44, hy + 190, MO(700, sz1), '#fff');
+    const st1 = P('Komemorasaun Loron Mundiál Siénsia no Matemátika', 'World Science and Mathematics Day Celebration'), sz1 = fit(c, st1, q => MO(700, q), 23, 600, 14); txt(c, st1, 44, hy + 190, MO(700, sz1), '#fff');
     // chips
     let cx = 44; [['🗓️', f.data], ['📍', f.lugar], ['🔭', f.kampo]].filter(x => String(x[1] || '').trim()).forEach(x => {
       const s = x[1]; c.font = MO(700, 15); const w = Math.min(c.measureText(s).width + 58, 600 - (cx - 44)); if (w < 90) return;
       box(c, cx, hy + 212, w, 36, 18, 'rgba(255,255,255,.12)', 'rgba(255,255,255,.35)'); txt(c, x[0], cx + 20, hy + 236, '16px ' + EMO, '#fff', 'center');
       const z = fit(c, s, q => MO(700, q), 15, w - 50, 10); txt(c, s, cx + 36, hy + 236, MO(700, z), '#fff'); cx += w + 10; });
-    if (f.banner) { const bz = fit(c, f.banner, q => 'italic ' + MO(600, q), 16, 610, 11); txt(c, f.banner, 44, hy + 278, 'italic ' + MO(600, bz), '#c9d6ea'); }
+    if (f.banner) { const bz = fit(c, f.banner, q => 'italic ' + MO(600, q), 16, 555, 10); txt(c, f.banner, 44, hy + 278, 'italic ' + MO(600, bz), '#c9d6ea'); }
     // sírkulu: foto ka logo LMSM
     const ox = W - 175, oy = hy + hh / 2, R = 118;
     c.beginPath(); c.arc(ox, oy, R + 14, 0, 2 * Math.PI); c.fillStyle = NV.gold; c.fill(); c.beginPath(); c.arc(ox, oy, R + 6, 0, 2 * Math.PI); c.fillStyle = '#fff'; c.fill();
@@ -425,19 +440,21 @@
 
     // ── DALAN LMSM: estrada ho paragem ──
     const it = tlItems(f.tl).slice(0, 6), top = 470, bot = 1000, n = Math.max(1, it.length), step = (bot - top) / n;
-    txt(c, 'DALAN LMSM ' + y, W / 2, 452, MO(800, 18), NV.navy, 'center', 6);
+    txt(c, P('DALAN LMSM ' + y, 'THE LMSM ' + y + ' JOURNEY'), W / 2, 452, MO(800, 18), NV.navy, 'center', 6);
     const COL = ['#1565c0', '#f2b431', '#169b8f', '#d8343f', '#7b4bb7', '#ef8a2e'], ICO = ['📢', '🚌', '🔭', '🏆', '🏠', '⭐'];
     const pts = it.map((e, i) => ({ x: W / 2 + (i % 2 ? 70 : -70), y: top + step * (i + 0.5) }));
     const road = w => { c.beginPath(); c.moveTo(W / 2, top - 6); pts.forEach((q, i) => { const pv = i ? pts[i - 1] : { x: W / 2, y: top - 6 }; c.bezierCurveTo(pv.x, (pv.y + q.y) / 2, q.x, (pv.y + q.y) / 2, q.x, q.y); });
       const l = pts[pts.length - 1]; if (l) c.bezierCurveTo(l.x, bot, W / 2, bot - 10, W / 2, bot + 6); c.lineWidth = w; c.lineCap = 'round'; c.stroke(); };
     c.strokeStyle = '#c9d3e1'; road(34); c.strokeStyle = '#dfe6f0'; road(26); c.strokeStyle = '#fff'; c.setLineDash([12, 12]); road(3); c.setLineDash([]);
+    const MI = { jan: 0, fev: 1, feb: 1, mar: 2, abr: 3, apr: 3, mai: 4, may: 4, jun: 5, jul: 6, ago: 7, aug: 7, set: 8, sep: 8, out: 9, oct: 9, nov: 10, dez: 11, dec: 11 };
     const MON = { jan: 'JAN', fev: 'FEV', feb: 'FEV', mar: 'MAR', abr: 'ABR', apr: 'ABR', mai: 'MAI', may: 'MAI', jun: 'JUN', jul: 'JUL', ago: 'AGO', aug: 'AGO', set: 'SET', sep: 'SET', out: 'OUT', oct: 'OUT', nov: 'NOV', dez: 'DEZ', dec: 'DEZ' };
     it.forEach((e, i) => {
       const q = pts[i], col = COL[i % COL.length], left = i % 2 === 0, m = String(e.d).match(/(\d{1,2})\s*([A-Za-zÀ-ÿ]+)?/);
       // marka data
       c.save(); c.shadowColor = 'rgba(19,41,75,.3)'; c.shadowBlur = 10; c.shadowOffsetY = 4; c.beginPath(); c.arc(q.x, q.y, 44, 0, 2 * Math.PI); c.fillStyle = col; c.fill(); c.restore();
       c.beginPath(); c.arc(q.x, q.y, 44, 0, 2 * Math.PI); c.strokeStyle = '#fff'; c.lineWidth = 4; c.stroke();
-      if (m) { txt(c, m[1], q.x, q.y + 6, MO(800, 34), '#fff', 'center'); txt(c, (MON[String(m[2] || '').slice(0, 3).toLowerCase()] || String(m[2] || '').slice(0, 3).toUpperCase()), q.x, q.y + 28, MO(800, 13), '#fff', 'center', 2); }
+      if (m) { txt(c, m[1], q.x, q.y + 6, MO(800, 34), '#fff', 'center'); const mo = MON[String(m[2] || '').slice(0, 3).toLowerCase()] || String(m[2] || '').slice(0, 3).toUpperCase(), MEN = { FEV: 'FEB', ABR: 'APR', MAI: 'MAY', AGO: 'AUG', SET: 'SEP', OUT: 'OCT', DEZ: 'DEC' };
+        txt(c, PE ? (MEN[mo] || mo) : mo, q.x, q.y + 28, MO(800, 13), '#fff', 'center', 2); }
       else lines(c, e.d, q.x, q.y - 4, 76, MO(800, 13), '#fff', 15, 2, 'center');
       // kartaun
       const cxx2 = left ? q.x + 62 : 44, cw = left ? W - 44 - cxx2 : q.x - 62 - 44, ch = Math.min(96, step - 12), cy = q.y - ch / 2;
@@ -447,48 +464,63 @@
       const tx = ix + 26, tw = cw - (tx - cxx2) - 18;
       const tn = lines(c, e.t, tx, cy + (e.x ? 32 : ch / 2 + 7), tw, MO(800, 19), NV.navy, 22, 1);
       if (e.x) lines(c, e.x, tx, cy + 56, tw, MO(500, 14.5), NV.grey, 18, ch > 84 ? 2 : 1);
+      // sorin seluk: foto (se iha) ka númeru paragem + loron semana
+      const ex0 = left ? 44 : q.x + 62, ew = left ? q.x - 62 - 44 : W - 44 - ex0, near = left ? ex0 + ew : ex0, al = left ? 'right' : 'left', sg = left ? -1 : 1;
+      const pic = ph[2 + i];
+      if (pic) { const pw = Math.min(ew - 10, 210), px = left ? near - pw : near;
+        c.save(); c.translate(px + pw / 2, q.y); c.rotate(sg * 0.03); c.shadowColor = 'rgba(0,0,0,.22)'; c.shadowBlur = 12; c.shadowOffsetY = 4; box(c, -pw / 2, -ch / 2 - 4, pw, ch + 8, 6, '#fff'); c.restore();
+        c.save(); c.translate(px + pw / 2, q.y); c.rotate(sg * 0.03); cover(c, pic, -pw / 2 + 6, -ch / 2 + 2, pw - 12, ch - 4, 4); c.restore(); }
+      else {
+        const num = String(i + 1).padStart(2, '0'); c.save(); c.globalAlpha = 0.16; txt(c, num, left ? near - 6 : near + 6, q.y + 30, MO(800, 92), col, al); c.restore();
+        c.font = MO(800, 92); const nw = c.measureText(num).width, tx2 = left ? near - nw - 22 : near + nw + 22;
+        let wd = ''; const mi = m ? MI[String(m[2] || '').slice(0, 3).toLowerCase()] : null, yy = (String(e.d).match(/\d{4}/) || [y])[0];
+        if (m && mi != null) { const dt = new Date(+yy, mi, +m[1]); if (!isNaN(dt)) wd = P(['Domingu', 'Segunda', 'Tersa', 'Kuarta', 'Kinta', 'Sesta', 'Sábadu'], ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'])[dt.getDay()]; }
+        if (wd) txt(c, wd.toUpperCase(), tx2, q.y - 6, MO(800, 15), col, al, 2);
+        txt(c, P('Paragem ', 'Stop ') + (i + 1) + P(' husi ', ' of ') + it.length, tx2, q.y + (wd ? 16 : 6), MO(600, 13), NV.grey, al);
+      }
     });
 
     // ── númeru ──
     const sy = 1030; box(c, 44, sy, W - 88, 104, 22, NV.navy);
-    const S5 = [[d.reg, 'Tópiku rejistu'], [d.ev, 'Tópiku avalia'], [d.pa, 'Tópiku pasa'], [d.t10.length, 'Projetu Top 10'], [d.munAll, 'Munisípiu']], sw = (W - 88) / S5.length;
+    const S5 = [[d.reg, P('Tópiku rejistu', 'Topics registered')], [d.ev, P('Tópiku avalia', 'Topics evaluated')], [d.pa, P('Tópiku pasa', 'Topics passed')], [d.t10.length, P('Projetu Top 10', 'Top 10 projects')], [d.munAll, P('Munisípiu', 'Municipalities')]], sw = (W - 88) / S5.length;
     S5.forEach((v, i) => { const x = 44 + i * sw; if (i) { c.fillStyle = 'rgba(255,255,255,.15)'; c.fillRect(x, sy + 20, 1.5, 64); }
       txt(c, String(v[0]), x + sw / 2, sy + 56, MO(800, 40), NV.gold, 'center'); txt(c, v[1].toUpperCase(), x + sw / 2, sy + 82, MO(700, 12), '#dfe6f1', 'center', 1.5); });
-    if (d.dixs.length) { const pills = d.dixs.map(x => x.l + ' ' + x.n); c.font = MO(700, 13); const pw = pills.map(t2 => c.measureText(t2).width + 24), tot = pw.reduce((a, b) => a + b + 8, 0) - 8; let px = (W - tot) / 2;
+    if (d.dixs.length) { const pills = d.dixs.map(x => dixL(x.l) + ' ' + x.n); c.font = MO(700, 13); const pw = pills.map(t2 => c.measureText(t2).width + 24), tot = pw.reduce((a, b) => a + b + 8, 0) - 8; let px = (W - tot) / 2;
       pills.forEach((t2, k) => { box(c, px, sy + 116, pw[k], 26, 13, '#fff', 'rgba(19,41,75,.25)'); txt(c, t2, px + pw[k] / 2, sy + 134, MO(700, 13), NV.navy, 'center'); px += pw[k] + 8; }); }
 
     // ── kartaun informasaun: tema · fatin · foto ka Top 10 ──
-    const iy = 1186, ih = 140, gap = 16, w3 = (W - 88 - 2 * gap) / 3;
+    const iy = 1176, ih = 134, gap = 16, w3 = (W - 88 - 2 * gap) / 3;
     const tg = c.createLinearGradient(44, iy, 44 + w3, iy + ih); tg.addColorStop(0, '#1565c0'); tg.addColorStop(1, '#0f2240'); box(c, 44, iy, w3, ih, 18, tg);
-    txt(c, 'TEMA ' + y + ' · UNESCO', 64, iy + 30, MO(800, 12), NV.gold, 'left', 2); txt(c, '“', 58, iy + 96, FR(800, 60), 'rgba(242,180,49,.55)');
+    txt(c, P('TEMA ', 'THEME ') + y + ' · UNESCO', 64, iy + 30, MO(800, 12), NV.gold, 'left', 2); txt(c, '“', 58, iy + 96, FR(800, 60), 'rgba(242,180,49,.55)');
     lines(c, (f.tema || '').replace(/^["“”]+|["“”]+$/g, ''), 92, iy + 64, w3 - 64, 'italic ' + MO(800, 19), '#fff', 23, 3);
     const x2 = 44 + w3 + gap; c.save(); c.shadowColor = 'rgba(19,41,75,.13)'; c.shadowBlur = 12; c.shadowOffsetY = 4; box(c, x2, iy, w3, ih, 18, '#fff'); c.restore(); box(c, x2, iy, w3, 6, 3, NV.gold);
-    txt(c, '📍', x2 + 26, iy + 44, '22px ' + EMO, NV.navy, 'center'); txt(c, 'FATIN', x2 + 46, iy + 40, MO(800, 12), '#b07d0a', 'left', 2);
+    txt(c, '📍', x2 + 26, iy + 44, '22px ' + EMO, NV.navy, 'center'); txt(c, P('FATIN', 'VENUE'), x2 + 46, iy + 40, MO(800, 12), '#b07d0a', 'left', 2);
     lines(c, f.fatin || '', x2 + 22, iy + 66, w3 - 40, MO(700, 14.5), NV.navy, 18, 4);
     const x3 = x2 + w3 + gap;
     if (ph[1]) { c.save(); c.translate(x3 + w3 / 2, iy + ih / 2); c.rotate(-0.04); c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 14; c.shadowOffsetY = 5; box(c, -w3 / 2, -ih / 2 - 6, w3, ih + 12, 6, '#fff'); c.restore();
       c.save(); c.translate(x3 + w3 / 2, iy + ih / 2); c.rotate(-0.04); cover(c, ph[1], -w3 / 2 + 8, -ih / 2 + 2, w3 - 16, ih - 4, 4); c.restore(); }
     else { const gg = c.createLinearGradient(x3, iy, x3, iy + ih); gg.addColorStop(0, '#ffd977'); gg.addColorStop(1, '#f2b431'); box(c, x3, iy, w3, ih, 18, gg);
-      txt(c, '🏆', x3 + 44, iy + 62, '40px ' + EMO, NV.navy, 'center'); txt(c, String(d.t10.length), x3 + 84, iy + 66, MO(800, 46), NV.navy); txt(c, 'Projetu Top 10', x3 + 84, iy + 90, MO(800, 14), NV.navy);
-      lines(c, d.win + ' kanorin manán-na\'in husi munisípiu ' + d.munWin, x3 + 22, iy + 122, w3 - 40, MO(600, 13.5), '#3b2a00', 17, 2); }
+      txt(c, '🏆', x3 + 44, iy + 56, '40px ' + EMO, NV.navy, 'center'); txt(c, String(d.t10.length), x3 + 84, iy + 60, MO(800, 46), NV.navy); txt(c, P('Projetu Top 10', 'Top 10 projects'), x3 + 84, iy + 82, MO(800, 14), NV.navy);
+      lines(c, P(d.win + ' kanorin manán-na\'in husi munisípiu ' + d.munWin, d.win + ' winning students from ' + d.munWin + ' municipalities'), x3 + 22, iy + 108, w3 - 40, MO(600, 13.5), '#3b2a00', 17, 2); }
 
     // ── slogan SESIM ──
     const s1 = 'SESIM - Kaer rasik, Koko rasik, Buka rasik ', s2 = 'mak foin hatene LOOS!'; let zz = 28; c.font = 'italic ' + MO(800, zz);
     while (zz > 16 && c.measureText(s1 + s2).width > W - 100) { zz--; c.font = 'italic ' + MO(800, zz); }
-    const w1 = c.measureText(s1).width, w2 = c.measureText(s2).width; txt(c, s1, (W - w1 - w2) / 2, 1366, 'italic ' + MO(800, zz), NV.navy); txt(c, s2, (W - w1 - w2) / 2 + w1, 1366, 'italic ' + MO(800, zz), '#d8343f');
+    const w1 = c.measureText(s1).width, w2 = c.measureText(s2).width, sgy = 1362; txt(c, s1, (W - w1 - w2) / 2, sgy, 'italic ' + MO(800, zz), NV.navy); txt(c, s2, (W - w1 - w2) / 2 + w1, sgy, 'italic ' + MO(800, zz), '#d8343f');
 
     // ── rodapé ──
     const fy = 1392; c.fillStyle = NV.navy; c.fillRect(0, fy, W, HK - fy); c.fillStyle = NV.gold; c.fillRect(0, fy, W, 5);
-    txt(c, 'Organiza', 44, fy + 40, MO(600, 13), '#c9d3e3'); txt(c, 'Divizaun Siénsia (SESIM)', 44, fy + 62, MO(800, 17), '#fff'); txt(c, 'KNTLU · Ministériu Edukasaun', 44, fy + 82, MO(500, 13), '#c9d3e3');
+    txt(c, P('Organiza', 'Organized by'), 44, fy + 40, MO(600, 13), '#c9d3e3'); txt(c, P('Divizaun Siénsia (SESIM)', 'Science Division (SESIM)'), 44, fy + 62, MO(800, 17), '#fff'); txt(c, P('KNTLU · Ministériu Edukasaun', 'TLNCU · Ministry of Education'), 44, fy + 82, MO(500, 13), '#c9d3e3');
     const k = String(f.kontaktu || '').split('·').map(s => s.trim()).filter(String), web = k.find(s => /\.(tl|org|com|net)\b/.test(s) && !/@/.test(s)) || '', mail = k.find(s => /@/.test(s)) || '', tel = k.find(s => /\+?\d[\d\s]{6,}/.test(s)) || '';
     if (web) { c.font = MO(800, 16); const ww = c.measureText(web).width + 60; box(c, (W - ww) / 2, fy + 30, ww, 46, 23, NV.gold); txt(c, '🌐', (W - ww) / 2 + 24, fy + 59, '17px ' + EMO, NV.navy, 'center'); txt(c, web, (W - ww) / 2 + 42, fy + 59, MO(800, 16), NV.navy); }
     if (mail) txt(c, '✉  ' + mail, W - 44, fy + 48, MO(600, 14), '#fff', 'right'); if (tel) txt(c, '☎  ' + tel, W - 44, fy + 72, MO(600, 14), '#fff', 'right');
-    txt(c, 'Doadór prinsipál: SANTOS no Bayu-Undan  ·  Ho apoiu husi Ministériu Edukasaun Timor-Leste', W / 2, HK - 20, MO(500, 12), '#9fb0c8', 'center');
+    txt(c, P('Doadór prinsipál: SANTOS no Bayu-Undan  ·  Ho apoiu husi Ministériu Edukasaun Timor-Leste', 'Principal donors: SANTOS and Bayu-Undan  ·  With support from the Ministry of Education of Timor-Leste'), W / 2, HK - 20, MO(500, 12), '#9fb0c8', 'center');
     return cv;
   }
 
   async function render(d) {
     const im = { logos: await Promise.all(LOGOS.map(img)), wm: await img(WM) }; await fonts();
+    PE = st.plang === 'en';
     if (st.kind === 're') return [await drawRekap(d, im)];
     if (st.kind === 'ka') return [await drawKal(d, im)];
     const out = [await drawMain(d, im)], L = listPages(d, im);
@@ -523,7 +555,7 @@
   }
   function years(list) { const s = document.getElementById('prY'); s.innerHTML = list.map(y => '<option' + (String(y) === String(st.year) ? ' selected' : '') + '>' + esc(y) + '</option>').join(''); }
   function big(src) { const b = document.createElement('div'); b.id = 'lmPRbig'; b.innerHTML = '<img alt="" src="' + esc(src) + '">'; b.onclick = () => b.remove(); document.body.appendChild(b); }
-  const kname = () => ({ re: 'Poster_Final_Rekapitulasaun_LMSM_', ka: 'Poster_Final_Kalendariu_LMSM_' }[st.kind] || 'Anunsiu_Rezultadu_LMSM_') + st.year;
+  const kname = () => (st.plang === 'en' ? { re: 'Final_Poster_Recap_LMSM_', ka: 'Final_Poster_Calendar_LMSM_' }[st.kind] || 'Results_Announcement_LMSM_' : { re: 'Poster_Final_Rekapitulasaun_LMSM_', ka: 'Poster_Final_Kalendariu_LMSM_' }[st.kind] || 'Anunsiu_Rezultadu_LMSM_') + st.year;
   const fname = (i, n) => kname() + (n > 1 ? '_' + String(i + 1).padStart(2, '0') : '') + '.png';
   function gallery(srcs, dl, caps, pdfs) {
     return '<div class="grid">' + srcs.map((s, i) => '<figure><img src="' + esc(s) + '" alt="' + esc(caps ? caps[i] : t('page') + ' ' + (i + 1)) + '" data-big="' + esc(s) + '" loading="lazy"><figcaption><span>' + esc(caps ? caps[i] : t('page') + ' ' + (i + 1) + ' / ' + srcs.length) + '</span><span>' +
@@ -569,13 +601,23 @@
         Object.assign(st.d.f, { ed: D0.ed || '', nota: D0.nota || '', kampoN: D0.kampoN || '', kontaktu: KONTAKTU, titulu: 'KALENDÁRIU ATIVIDADE',
           banner: 'Kanorin husi munisípiu ' + st.d.munAll + ' hasoru malu iha siénsia no matemátika', tl: D0.tl || ((ed.data_eventu || '') + ' | Eventu prinsipál LMSM | ' + (ed.fatin || '')) });
         if (D0.kampo && !st.d.f.kampo) st.d.f.kampo = D0.kampo;
+        const ft = st.d.f, fe = Object.assign({}, ft, {
+          data: dEN(ft.data), fatin: placeEN(ft.fatin), kampo: placeEN(ft.kampo), lugar: ft.lugar,
+          msg: 'Congratulations to the ' + st.d.pa + ' teams that passed! The full list of passed topics is on the following pages.',
+          foot: 'Final results · LMSM ' + y + ' Organizing Committee · ' + dEN(F ? F.data : new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })),
+          nota: D0.notaEN || (D0.nota ? 'Official National Selection for ICIA (International Creativity and Innovation Award)' : ''),
+          titulu: 'ACTIVITY CALENDAR', banner: 'Students from ' + st.d.munAll + ' municipalities come together through science and mathematics',
+          tl: D0.tlEN || ((dEN(ed.data_eventu || '')) + ' | LMSM main event | ' + placeEN(ed.fatin || '')) });
+        st.d.fl = { tet: ft, en: fe }; st.d.f = st.d.fl[st.plang === 'en' ? 'en' : 'tet'];
       }
       if (!st.d.ev) { B.innerHTML = '<p class="msg">' + esc(t('none')) + '</p>'; return; }
       const f = st.d.f, inp = (k2, lab) => '<label>' + esc(t(lab)) + '<input data-f="' + k2 + '" value="' + esc(f[k2]) + '"></label>';
       st.kind = st.kind || 'an';
       const KD = [['an', 'kAn'], ['re', 'kRe'], ['ka', 'kKa']], ks = st.kind;
       const flds = { an: ['lugar', 'tema', 'data', 'fatin', 'kampo', 'msg', 'foot'], re: ['lugar', 'tema', 'data', 'fatin', 'kampo', 'kampoN', 'ed', 'nota', 'kontaktu'], ka: ['titulu', 'lugar', 'tema', 'data', 'fatin', 'kampo', 'banner', 'kontaktu'] }[ks];
-      B.innerHTML = '<div class="act" role="radiogroup" aria-label="' + esc(t('kind')) + '">' + KD.map(k => '<button data-kind="' + k[0] + '" class="' + (ks === k[0] ? 'pri' : '') + '" aria-pressed="' + (ks === k[0]) + '">' + esc(t(k[1])) + '</button>').join('') + '</div>' +
+      const pl = st.plang === 'en' ? 'en' : 'tet';
+      B.innerHTML = '<div class="act" role="radiogroup" aria-label="' + esc(t('plang')) + '"><b style="align-self:center;font-size:13px;color:#56645f">' + esc(t('plang')) + ':</b>' + [['tet', 'Tetun'], ['en', 'English']].map(x => '<button data-pl="' + x[0] + '" class="' + (pl === x[0] ? 'pri' : '') + '" aria-pressed="' + (pl === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' +
+        '<div class="act" role="radiogroup" aria-label="' + esc(t('kind')) + '">' + KD.map(k => '<button data-kind="' + k[0] + '" class="' + (ks === k[0] ? 'pri' : '') + '" aria-pressed="' + (ks === k[0]) + '">' + esc(t(k[1])) + '</button>').join('') + '</div>' +
         '<p class="hint">' + esc(ks === 're' ? t('kReH') : ks === 'ka' ? t('kKaH') : t('genHint')) + '</p><div class="frm">' + flds.map(k2 => inp(k2, k2)).join('') + '</div>' +
         (ks !== 'an' ? '<div class="frm" style="grid-template-columns:1fr"><label>' + esc(t('tl')) + '<textarea data-f="tl" rows="5" style="font:14px inherit;font-family:inherit;padding:7px 9px;border:1px solid #c9d8d4;border-radius:8px">' + esc(f.tl) + '</textarea></label>' +
           '<label>' + esc(t('fotos')) + '<input type="file" id="prFotos" accept="image/*" multiple><span class="hint" id="prFotosN">' + ((st.photos || []).length ? st.photos.length + ' ' + esc(t('fotosN')) : '') + '</span></label></div>' : '') +
@@ -590,9 +632,10 @@
         out.innerHTML = gallery(st.srcs, true); bindGallery(out);
       };
       B.querySelector('#prRe').onclick = go; B.querySelector('#prPdf').onclick = async e => { const b = e.currentTarget, o = b.textContent; b.disabled = true; b.textContent = '⏳ PDF…'; try { await pdf(st.srcs || []); } catch (x) { alert('PDF: ' + ((x && x.message) || x)); } finally { b.disabled = false; b.textContent = o; } }; B.querySelector('#prPr').onclick = () => printImgs(st.srcs || []);
+      B.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => { B.querySelectorAll('[data-f]').forEach(i => { f[i.dataset.f] = i.value.trim(); }); st.plang = b.dataset.pl; st.d.f = st.d.fl[st.plang]; tab('gen'); });
       B.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { B.querySelectorAll('[data-f]').forEach(i => { f[i.dataset.f] = i.value.trim(); }); st.kind = b.dataset.kind; tab('gen'); });
       const fi = B.querySelector('#prFotos');
-      if (fi) fi.onchange = async () => { st.photos = await Promise.all([...fi.files].slice(0, 5).map(fl => new Promise(r => { const rd = new FileReader(); rd.onload = () => img(rd.result).then(r); rd.onerror = () => r(null); rd.readAsDataURL(fl); })));
+      if (fi) fi.onchange = async () => { st.photos = await Promise.all([...fi.files].slice(0, 8).map(fl => new Promise(r => { const rd = new FileReader(); rd.onload = () => img(rd.result).then(r); rd.onerror = () => r(null); rd.readAsDataURL(fl); })));
         const n = B.querySelector('#prFotosN'); if (n) n.textContent = st.photos.filter(Boolean).length + ' ' + t('fotosN'); go(); };
       await go();
     } catch (e) { B.innerHTML = '<p class="msg">⚠ ' + esc((e && e.message) || e) + '</p>'; }
@@ -640,7 +683,7 @@
 
   function open(o) {
     o = o || {}; setLang(o.lang || 'tet');
-    st = { api: o.api || null, year: String(o.year || Object.keys(FINAL).sort().pop()), tab: o.tab || (o.api ? 'gen' : 'fin'), years: null, d: null };
+    st = { api: o.api || null, year: String(o.year || Object.keys(FINAL).sort().pop()), tab: o.tab || (o.api ? 'gen' : 'fin'), years: null, d: null, plang: o.lang === 'en' ? 'en' : 'tet' };   // lian poster tuir lian aplikasaun (bele troka)
     shell(); tab(st.tab);
   }
   function openFinal(year, lang, api) { open({ year: year || Object.keys(FINAL).sort().pop(), lang, tab: 'fin', api }); }
