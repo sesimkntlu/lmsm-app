@@ -349,3 +349,8 @@ button.tog.on { background: #0b5d55; color: #fff; }
 .kdefs dt { font-weight: 600; color: #2b3a36; }
 .kdefs dd { margin: 0; color: #3b4a46; }
 @media (max-width: 600px) { .kdefs dl { grid-template-columns: 1fr; } .kdefs dd { margin-bottom: 6px; } }
+
+/* Iha laran aplikasaun (Studio) */
+html.emb header.top,html.emb footer.parseiru{display:none!important}
+html.emb main{padding-top:10px}
+html.emb #lmApTab{display:none!important}

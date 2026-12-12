@@ -78,18 +78,26 @@
     $('#kCol').innerHTML = Object.keys(S.skema).map(k => '<option value="' + esc(k) + '">' + esc(S.skema[k].label) + '</option>').join('');
     if (cur && S.skema[cur]) $('#kCol').value = cur;
   }
+  // Iha laran aplikasaun (Studio): menu aplikasaun hili ekran liu husi #hash
+  const EMB = /[?&]emb=1/.test(location.search) && window.parent !== window;
+  if (EMB) document.documentElement.classList.add('emb');
+  function firstView() {
+    const v = decodeURIComponent(location.hash.slice(1)), b = v && document.querySelector('#nav [data-v="' + v.replace(/[^\w-]/g, '') + '"]');
+    return b && !b.hidden ? v : 'dash';
+  }
+  window.addEventListener('hashchange', () => { if (S.token && S.skema) show(firstView()); });
   async function start() {
     $('#nav').hidden = false; $('#sai').hidden = false;
     $('#who').textContent = S.email + ' · ' + (isAdmin() ? 'Admin' : 'KO (haree de\'it)');
     $$('[data-admin]').forEach(b => { b.hidden = !isAdmin(); });
     const snap = snapGet();
     if (snap && snap.sk) {          // hatudu kedas ho kópia lokál; skema atualiza iha kotuk
-      useSkema(snap.sk); show('dash');
+      useSkema(snap.sk); show(firstView());
       api('dadusSkema').then(sk => { useSkema(sk); snapPut('sk', sk); }).catch(() => { });
       return;
     }
     const sk = await api('dadusSkema'); useSkema(sk); snapPut('sk', sk);
-    show('dash');
+    show(firstView());
   }
   function show(v) {
     $$('main > section').forEach(s => { s.hidden = s.id !== 'v-' + v; });
