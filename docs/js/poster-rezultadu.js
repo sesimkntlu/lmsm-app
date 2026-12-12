@@ -825,7 +825,8 @@
   function idb() { if (dbP) return dbP; dbP = new Promise((ok, no) => { try { const r = indexedDB.open('lmsmPoster', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } }); return dbP; }
   async function kvGet(k) { try { const db = await idb(); return await new Promise(ok => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); }); } catch (e) { return null; } }
   async function kvPut(k, v) { try { const db = await idb(); await new Promise(ok => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = ok; tx.onerror = ok; }); } catch (e) { } }
-  const fpOf = d => { const x = Object.assign({ src: st.src || '', reg: st.reg || null, icia: st.icia !== false, ik: st.kind }, d); delete x.f; delete x.fl; delete x.ed; return JSON.stringify(x).length + ':' + JSON.stringify(x).split('').reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7); };
+  const LAYOUT_V = '20261213e';   // troka bainhira dezeñu poster muda → poster rai iha aparellu / Drive kria fali
+  const fpOf = d => { const x = Object.assign({ lay: LAYOUT_V, src: st.src || '', reg: st.reg || null, icia: st.icia !== false, ik: st.kind }, d); delete x.f; delete x.fl; delete x.ed; return JSON.stringify(x).length + ':' + JSON.stringify(x).split('').reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7); };
   const NUMK = [['ev', 'Tópiku avalia ona'], ['pa', 'Tópiku pasa'], ['la', 'Tópiku la pasa'], ['esk', 'Eskola / instituisaun'], ['kan', 'Kanorin partisipa'], ['man', 'Manorin akompañante'], ['mun', 'Munisípiu'], ['dix', 'Dixiplina'],
     ['reg', 'Tópiku rejistu'], ['kanReg', 'Kanorin rejistu'], ['femReg', 'Kanorin feto rejistu'], ['munAll', 'Munisípiu (rejistu)'], ['win', 'Kanorin manán-na\'in'], ['winFem', 'Manán-na\'in feto'], ['munWin', 'Munisípiu manán-na\'in']];
   // override ida aplika de'it se dadus orijinál sei hanesan (bainhira Sentru Dadus atualiza, dadus foun mak manán)
@@ -987,14 +988,15 @@
     const sv = () => document.getElementById('prSv');
     try {
       let todo = [];
-      try { todo = (await st.api('docAutoLista')).filter(x => x.fn === 'posterRai' && !x.atual).map(x => { let m = {}; try { m = JSON.parse(x.par || '{}'); } catch (e) { } return m; })
+      const layOld = (await kvGet('lay')) !== LAYOUT_V;   // dezeñu foun: poster hotu iha Drive kria fali
+      try { todo = (await st.api('docAutoLista')).filter(x => x.fn === 'posterRai' && (layOld || !x.atual)).map(x => { let m = {}; try { m = JSON.parse(x.par || '{}'); } catch (e) { } return m; })
         .filter(m => String(m.tinan) === String(st.year)); }
       catch (e) {   // servidór seidauk iha rejistu dokumentu: poster ne'e de'it, se kópia Drive tuan liu poster agora
         const L = await st.api('posterLista'), n0 = fname(0, (st.srcs || []).length || 1), f0 = L.find(x => x.naran === n0), last = await kvGet(lastKey());
         if (f0 && last && new Date(f0.data).getTime() < last.time - 60000) todo = [{ tinan: st.year, tipu: st.kind, lian: st.plang || 'tet' }];
       }
       const seen = {}; todo = todo.filter(m => { const k = (m.tipu || 'an') + (m.lian || 'tet'); if (seen[k]) return false; seen[k] = 1; return true; });
-      if (!todo.length) return;
+      if (!todo.length) { kvPut('lay', LAYOUT_V); return; }
       const keep = { kind: st.kind, plang: st.plang, f: st.d.f }; let n = 0;
       for (const m of todo) {
         st.kind = m.tipu || 'an'; st.plang = m.lian === 'en' ? 'en' : 'tet'; st.d.f = st.d.fl[st.plang];
@@ -1002,7 +1004,7 @@
         for (let i = 0; i < cvs.length; i++) { const b = await new Promise(r => cvs[i].toBlob(r, 'image/png')); await st.api('posterRai', { naran: fname(i, cvs.length), data: await blobB64(b), tinan: st.year, tipu: st.kind, lian: st.plang }); }
         n++;
       }
-      st.kind = keep.kind; st.plang = keep.plang; st.d.f = keep.f;
+      st.kind = keep.kind; st.plang = keep.plang; st.d.f = keep.f; kvPut('lay', LAYOUT_V);
       if (sv()) sv().textContent = t('drvAuto') + ' (' + n + ')';
     } finally { staleBusy = false; }
   }
