@@ -917,19 +917,20 @@
     const draw = (sh, msg) => {
       p.innerHTML = `<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:16px;color:#0b5d55">🔗 Link preview poster Top 10</b><button id="spX" class="btn ghost sm">✕</button></div>
         <p style="margin:6px 0 10px;color:#56645f">Ema ne’ebé iha link bele haree poster iha ekran tomak (laiha login). Sira <b>la iha butaun download / imprime</b>. Dadus atualiza automátiku.</p>
-        ${sh && sh.on ? `<div style="background:#e3f4e8;border-radius:10px;padding:10px;margin-bottom:10px"><b style="color:#1F7A3D">🟢 Link LOKE</b>${sh.exp ? ' · remata ' + E(sh.exp) : ' · to’o Ita taka'}${sh.photos ? '' : ' · laiha foto kanorin'}
+        ${sh && sh.on ? `<div style="background:#e3f4e8;border-radius:10px;padding:10px;margin-bottom:10px"><b style="color:#1F7A3D">🟢 Link LOKE</b>${sh.exp ? ' · remata ' + E(sh.exp) : ' · to’o Ita taka'}${sh.photos ? '' : ' · laiha foto kanorin'}${sh.naranKompletu ? ' · naran kompletu' : ' · naran badak'}
             <input id="spL" readonly value="${E(sh.link)}" style="width:100%;margin-top:8px;font-size:12.5px;padding:7px;border:1px solid #cfd8d4;border-radius:8px">
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" id="spC">📋 Kopia link</button><a class="btn ghost sm" href="${E(sh.link)}" target="_blank" rel="noopener">👁 Loke</a>
             <button class="btn ghost sm" id="spOff" style="color:#b23b3b;border-color:#b23b3b">⛔ Taka link</button></div></div>`
           : `<div style="background:#f4f1e6;border-radius:10px;padding:10px;margin-bottom:10px"><b>⚪ Link TAKA</b> – ema la bele haree.</div>`}
         <div style="display:grid;gap:8px"><label>Tempu link loke <select id="spH" style="width:100%;margin-top:4px"><option value="2">oras 2</option><option value="6">oras 6</option><option value="24" selected>oras 24</option><option value="72">loron 3</option><option value="0">To’o Admin taka</option></select></label>
-          <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="spF" ${!sh || sh.photos !== false ? 'checked' : ''}> Hatudu foto kanorin iha link</label>
+          <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="spF" ${sh && sh.photos === true ? 'checked' : ''}> Hatudu foto kanorin iha link (de'it se inan-aman autoriza foto)</label>
+          <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="spN" ${sh && sh.naranKompletu === true ? 'checked' : ''}> Hatudu naran kompletu kanorin (default: "Maria S.")</label>
           <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" id="spOn">${sh && sh.on ? '🔄 Atualiza tempu / foto' : '🔗 Loke link'}</button>${sh && sh.link ? '<button class="btn ghost sm" id="spNew" title="Link tuan sei la funsiona tan">🔑 Link foun</button>' : ''}</div></div>
         <p style="margin:10px 0 0;font-size:12px;color:#8a7228">⚠️ Aplikasaun web la bele hapara 100% screenshot ka video husi telemóvel/kámera. Link ne’e subar butaun download, bloke imprime / klik-loos, no hatudu marka-bee “PREVIEW” ho data/oras iha poster.</p>
         <p id="spM" style="margin:6px 0 0;font-size:13px">${msg || ''}</p>`;
       p.querySelector('#spX').onclick = () => p.remove();
       const act = async (a, o) => { const m = p.querySelector('#spM'); m.textContent = 'Hein…'; try { const r = await api('t10Share', a, o); if (A.d) A.d.share = r; draw(r, a === 'off' ? '⛔ Link taka ona.' : '✅ Grava ona.'); } catch (e) { m.style.color = '#b23b3b'; m.textContent = '⚠️ ' + ((e && e.message) || e); } };
-      const opt = nk => ({ hours: +p.querySelector('#spH').value, photos: p.querySelector('#spF').checked, newKey: !!nk });
+      const opt = nk => ({ hours: +p.querySelector('#spH').value, photos: p.querySelector('#spF').checked, naranKompletu: p.querySelector('#spN').checked, newKey: !!nk });
       p.querySelector('#spOn').onclick = () => act('on', opt());
       const nb = p.querySelector('#spNew'); if (nb) nb.onclick = () => { if (confirm('Kria link foun? Link tuan sei la funsiona tan.')) act('on', opt(true)); };
       const off = p.querySelector('#spOff'); if (off) off.onclick = () => act('off');
