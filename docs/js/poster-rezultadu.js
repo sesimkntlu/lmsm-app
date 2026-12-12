@@ -34,7 +34,17 @@
     pdf: ['⬇ PDF (pájina hotu)', '⬇ PDF (all pages)', '⬇ PDF (todas as páginas)'], print: ['🖨 Imprime', '🖨 Print', '🖨 Imprimir'],
     png: ['⬇ PNG', '⬇ PNG', '⬇ PNG'], loading: ['Foti dadus…', 'Loading data…', 'A carregar dados…'], making: ['Kria poster…', 'Creating posters…', 'A criar cartazes…'],
     none: ['Laiha tópiku avalia ona ba tinan ne\'e iha Sentru Dadus.', 'There are no evaluated topics for this year in the Data Centre.', 'Não há tópicos avaliados para este ano no Centro de Dados.'],
-    page: ['Pájina', 'Page', 'Página'], plang: ['Lian poster', 'Poster language', 'Língua do cartaz'],
+    page: ['Pájina', 'Page', 'Página'],
+    tabSaved: ['🗂️ Poster rai ona', '🗂️ Saved posters', '🗂️ Cartazes guardados'],
+    savedAt: ['💾 Poster ikus ne\'ebé jera iha aparellu ne\'e', '💾 Last poster generated on this device', '💾 Último cartaz gerado neste dispositivo'],
+    savedHint: ['Klik 🔄 atu kria fali ho dadus foun.', 'Tap 🔄 to regenerate with the latest data.', 'Toque em 🔄 para gerar de novo com os dados mais recentes.'],
+    autoSaved: ['💾 Rai automátiku iha aparellu ne\'e (testu, foto no poster).', '💾 Saved automatically on this device (text, photos and poster).', '💾 Guardado automaticamente neste dispositivo (texto, fotos e cartaz).'],
+    drive: ['☁️ Rai iha Drive', '☁️ Save to Drive', '☁️ Guardar no Drive'], driving: ['☁️ Rai hela…', '☁️ Saving…', '☁️ A guardar…'],
+    driveOk: ['✅ Rai ona iha Drive (folder "Poster Jeradu LMSM"). Haree iha 🗂️ Poster rai ona.', '✅ Saved to Drive (folder "Poster Jeradu LMSM"). See 🗂️ Saved posters.', '✅ Guardado no Drive (pasta "Poster Jeradu LMSM"). Veja 🗂️ Cartazes guardados.'],
+    clrPh: ['🗑️ Hamoos foto', '🗑️ Remove photos', '🗑️ Remover fotos'],
+    svNone: ['Seidauk iha poster rai iha Drive. Jera poster ida, depois klik ☁️ Rai iha Drive.', 'No posters saved to Drive yet. Generate a poster, then tap ☁️ Save to Drive.', 'Ainda não há cartazes guardados no Drive. Gere um cartaz e toque em ☁️ Guardar no Drive.'],
+    svHint: ['Poster ne\'ebé rai iha Google Drive – bele haree no download fali husi aplikasaun ka Sentru Dadus, iha komputadór ka telefone saida de\'it.', 'Posters saved to Google Drive – view and download them again from the app or the Data Centre, on any computer or phone.', 'Cartazes guardados no Google Drive – veja e transfira-os de novo a partir da aplicação ou do Centro de Dados, em qualquer computador ou telemóvel.'],
+    view: ['👁 Haree', '👁 View', '👁 Ver'], del: ['🗑️', '🗑️', '🗑️'], delQ: ['Hamoos poster ne\'e husi Drive?', 'Delete this poster from Drive?', 'Eliminar este cartaz do Drive?'], plang: ['Lian poster', 'Poster language', 'Língua do cartaz'],
     kind: ['Tipu poster', 'Poster type', 'Tipo de cartaz'],
     kAn: ['📢 Anúnsiu rezultadu', '📢 Results announcement', '📢 Anúncio de resultados'],
     kRe: ['🏅 Poster finál – rekapitulasaun', '🏅 Final poster – recap', '🏅 Cartaz final – resumo'],
@@ -545,7 +555,7 @@
     let w = document.getElementById('lmPR'); if (w) w.remove();
     w = document.createElement('div'); w.id = 'lmPR'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true');
     w.innerHTML = '<div class="pb"><div class="ph"><h2>' + esc(t('title')) + '</h2><label>' + esc(t('year')) + ' <select id="prY"></select></label><button id="prX">' + esc(t('close')) + '</button></div>' +
-      '<div class="tabs"><button data-tb="fin">' + esc(t('tabFinal')) + '</button>' + (st.api ? '<button data-tb="gen">' + esc(t('tabGen')) + '</button>' : '') + '</div><div id="prB"></div></div>';
+      '<div class="tabs"><button data-tb="fin">' + esc(t('tabFinal')) + '</button>' + (st.api ? '<button data-tb="gen">' + esc(t('tabGen')) + '</button><button data-tb="sv">' + esc(t('tabSaved')) + '</button>' : '') + '</div><div id="prB"></div></div>';
     document.body.appendChild(w);
     const close = () => { w.remove(); document.removeEventListener('keydown', onKey); }, onKey = e => { if (e.key === 'Escape' && !document.getElementById('lmPRbig')) close(); };
     document.addEventListener('keydown', onKey); w.querySelector('#prX').onclick = close; w.onclick = e => { if (e.target === w) close(); };
@@ -581,6 +591,26 @@
       if (O.length && st.api) loadOfisial(O);
       return;
     }
+    if (k === 'sv') {
+      B.innerHTML = '<p class="msg">' + esc(t('loading')) + '</p>';
+      try {
+        const L = await st.api('posterLista');
+        if (!L.length) { B.innerHTML = '<p class="msg">' + esc(t('svNone')) + '</p>'; return; }
+        const adm = !blocked();
+        B.innerHTML = '<p class="hint">' + esc(t('svHint')) + '</p><div style="display:flex;flex-direction:column;gap:8px">' + L.map(x => '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#f3f6f5;border-radius:10px;padding:8px 10px">' +
+          '<span style="flex:1 1 260px;min-width:0"><b style="overflow-wrap:anywhere">' + esc(x.naran) + '</b><br><small style="color:#56645f">' + esc(new Date(x.data).toLocaleString()) + ' · ' + (x.tamañu / 1048576).toFixed(1) + ' MB' + (x.nota ? ' · ' + esc(x.nota) : '') + '</small></span>' +
+          '<button data-sv="v" data-id="' + esc(x.id) + '">' + esc(t('view')) + '</button>' + (adm ? '<button data-sv="d" data-id="' + esc(x.id) + '">⬇ PNG</button><button data-sv="x" data-id="' + esc(x.id) + '" title="' + esc(t('delQ')) + '">' + t('del') + '</button>' : '') + '</div>').join('') + '</div>';
+        const get = async id => { const r = await st.api('posterFile', id), bin = atob(r.data), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return { url: URL.createObjectURL(new Blob([u8], { type: 'image/png' })), naran: r.naran }; };
+        B.querySelectorAll('[data-sv]').forEach(b => b.onclick = async () => {
+          const o = b.textContent; b.disabled = true; b.textContent = '⏳';
+          try {
+            if (b.dataset.sv === 'x') { if (confirm(t('delQ'))) { await st.api('posterHamoos', b.dataset.id); return tab('sv'); } }
+            else { const f2 = await get(b.dataset.id); if (b.dataset.sv === 'v') big(f2.url); else if (!blocked()) { const a = document.createElement('a'); a.href = f2.url; a.download = f2.naran; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 3000); } }
+          } catch (e) { alert((e && e.message) || e); } finally { if (b.isConnected) { b.disabled = false; b.textContent = o; } }
+        });
+      } catch (e) { B.innerHTML = '<p class="msg">⚠ ' + esc((e && e.message) || e) + '</p>'; }
+      return;
+    }
     // jera automátiku
     B.innerHTML = '<p class="msg">' + esc(t('loading')) + '</p>';
     try {
@@ -608,9 +638,11 @@
           nota: D0.notaEN || (D0.nota ? 'Official National Selection for ICIA (International Creativity and Innovation Award)' : ''),
           titulu: 'ACTIVITY CALENDAR', banner: 'Students from ' + st.d.munAll + ' municipalities come together through science and mathematics',
           tl: D0.tlEN || ((dEN(ed.data_eventu || '')) + ' | LMSM main event | ' + placeEN(ed.fatin || '')) });
+        const sT = await kvGet('f:' + y + ':tet'), sE = await kvGet('f:' + y + ':en'); if (sT) Object.assign(ft, sT); if (sE) Object.assign(fe, sE);
         st.d.fl = { tet: ft, en: fe }; st.d.f = st.d.fl[st.plang === 'en' ? 'en' : 'tet'];
       }
       if (!st.d.ev) { B.innerHTML = '<p class="msg">' + esc(t('none')) + '</p>'; return; }
+      if (!st.photos) { const pb = await kvGet('ph'); st.photos = pb && pb.length ? await Promise.all(pb.map(b => img(URL.createObjectURL(b)))) : []; }
       const f = st.d.f, inp = (k2, lab) => '<label>' + esc(t(lab)) + '<input data-f="' + k2 + '" value="' + esc(f[k2]) + '"></label>';
       st.kind = st.kind || 'an';
       const KD = [['an', 'kAn'], ['re', 'kRe'], ['ka', 'kKa']], ks = st.kind;
@@ -620,8 +652,8 @@
         '<div class="act" role="radiogroup" aria-label="' + esc(t('kind')) + '">' + KD.map(k => '<button data-kind="' + k[0] + '" class="' + (ks === k[0] ? 'pri' : '') + '" aria-pressed="' + (ks === k[0]) + '">' + esc(t(k[1])) + '</button>').join('') + '</div>' +
         '<p class="hint">' + esc(ks === 're' ? t('kReH') : ks === 'ka' ? t('kKaH') : t('genHint')) + '</p><div class="frm">' + flds.map(k2 => inp(k2, k2)).join('') + '</div>' +
         (ks !== 'an' ? '<div class="frm" style="grid-template-columns:1fr"><label>' + esc(t('tl')) + '<textarea data-f="tl" rows="5" style="font:14px inherit;font-family:inherit;padding:7px 9px;border:1px solid #c9d8d4;border-radius:8px">' + esc(f.tl) + '</textarea></label>' +
-          '<label>' + esc(t('fotos')) + '<input type="file" id="prFotos" accept="image/*" multiple><span class="hint" id="prFotosN">' + ((st.photos || []).length ? st.photos.length + ' ' + esc(t('fotosN')) : '') + '</span></label></div>' : '') +
-        '<div class="act"><button id="prRe">' + esc(t('regen')) + '</button><button class="pri" id="prPdf">' + esc(t('pdf')) + '</button><button id="prPr">' + esc(t('print')) + '</button></div><div id="prOut"><p class="msg">' + esc(t('making')) + '</p></div>';
+          '<label>' + esc(t('fotos')) + '<input type="file" id="prFotos" accept="image/*" multiple><span class="hint" id="prFotosN">' + ((st.photos || []).length ? st.photos.length + ' ' + esc(t('fotosN')) + ' <button type="button" id="prFotosX" style="padding:3px 8px;font-size:12px">' + esc(t('clrPh')) + '</button>' : '') + '</span></label></div>' : '') +
+        '<div class="act"><button id="prRe">' + esc(t('regen')) + '</button><button class="pri" id="prPdf">' + esc(t('pdf')) + '</button><button id="prPr">' + esc(t('print')) + '</button>' + (blocked() ? '' : '<button id="prDrive">' + esc(t('drive')) + '</button>') + '<span class="hint" id="prSv" style="align-self:center;margin:0"></span></div><div id="prOut"><p class="msg">' + esc(t('making')) + '</p></div>';
       const go = async () => {
         B.querySelectorAll('[data-f]').forEach(i => { f[i.dataset.f] = i.value.trim(); });
         const out = B.querySelector('#prOut'); out.innerHTML = '<p class="msg">' + esc(t('making')) + '</p>';
@@ -630,14 +662,25 @@
         (st.srcs || []).forEach(u => { if (/^blob:/.test(u)) { try { URL.revokeObjectURL(u); } catch (e) { } delete imgs[u]; } });
         st.srcs = await Promise.all(cvs.map(cv => new Promise(r => cv.toBlob(b => r(b ? URL.createObjectURL(b) : cv.toDataURL('image/png')), 'image/png'))));
         out.innerHTML = gallery(st.srcs, true); bindGallery(out);
+        try { const blobs = await Promise.all(st.srcs.map(u => fetch(u).then(r => r.blob()))); await kvPut(lastKey(), { blobs, time: Date.now() }); await kvPut('f:' + st.year + ':' + (st.plang === 'en' ? 'en' : 'tet'), Object.assign({}, f));
+          const sv = B.querySelector('#prSv'); if (sv) sv.textContent = t('autoSaved'); } catch (e) { }
       };
       B.querySelector('#prRe').onclick = go; B.querySelector('#prPdf').onclick = async e => { const b = e.currentTarget, o = b.textContent; b.disabled = true; b.textContent = '⏳ PDF…'; try { await pdf(st.srcs || []); } catch (x) { alert('PDF: ' + ((x && x.message) || x)); } finally { b.disabled = false; b.textContent = o; } }; B.querySelector('#prPr').onclick = () => printImgs(st.srcs || []);
       B.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => { B.querySelectorAll('[data-f]').forEach(i => { f[i.dataset.f] = i.value.trim(); }); st.plang = b.dataset.pl; st.d.f = st.d.fl[st.plang]; tab('gen'); });
       B.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { B.querySelectorAll('[data-f]').forEach(i => { f[i.dataset.f] = i.value.trim(); }); st.kind = b.dataset.kind; tab('gen'); });
       const fi = B.querySelector('#prFotos');
-      if (fi) fi.onchange = async () => { st.photos = await Promise.all([...fi.files].slice(0, 8).map(fl => new Promise(r => { const rd = new FileReader(); rd.onload = () => img(rd.result).then(r); rd.onerror = () => r(null); rd.readAsDataURL(fl); })));
+      const fx = B.querySelector('#prFotosX'); if (fx) fx.onclick = async () => { st.photos = []; await kvPut('ph', []); B.querySelectorAll('[data-f]').forEach(i => { f[i.dataset.f] = i.value.trim(); }); tab('gen'); };
+      const dv = B.querySelector('#prDrive'); if (dv) dv.onclick = async () => { const o = dv.textContent; dv.disabled = true; dv.textContent = t('driving'); const sv = B.querySelector('#prSv');
+        try { for (let i = 0; i < (st.srcs || []).length; i++) { const b = await fetch(st.srcs[i]).then(r => r.blob()); await st.api('posterRai', { naran: fname(i, st.srcs.length), data: await blobB64(b), tinan: st.year, tipu: st.kind, lian: st.plang || 'tet' }); }
+          if (sv) sv.textContent = t('driveOk'); } catch (e) { if (sv) sv.textContent = '⚠ ' + ((e && e.message) || e); } finally { dv.disabled = false; dv.textContent = o; } };
+      if (fi) fi.onchange = async () => { kvPut('ph', [...fi.files].slice(0, 8)); st.photos = await Promise.all([...fi.files].slice(0, 8).map(fl => new Promise(r => { const rd = new FileReader(); rd.onload = () => img(rd.result).then(r); rd.onerror = () => r(null); rd.readAsDataURL(fl); })));
         const n = B.querySelector('#prFotosN'); if (n) n.textContent = st.photos.filter(Boolean).length + ' ' + t('fotosN'); go(); };
-      await go();
+      const last = await kvGet(lastKey());
+      if (last && last.blobs && last.blobs.length) {
+        (st.srcs || []).forEach(u => { if (/^blob:/.test(u)) { try { URL.revokeObjectURL(u); } catch (e) { } } });
+        st.srcs = last.blobs.map(b => URL.createObjectURL(b)); const out = B.querySelector('#prOut');
+        out.innerHTML = '<p class="hint" style="background:#eef7f4;border:1px solid #cfe3dd;border-radius:10px;padding:8px 10px">' + esc(t('savedAt')) + ' · ' + esc(new Date(last.time).toLocaleString()) + '. ' + esc(t('savedHint')) + '</p>' + gallery(st.srcs, true); bindGallery(out);
+      } else await go();
     } catch (e) { B.innerHTML = '<p class="msg">⚠ ' + esc((e && e.message) || e) + '</p>'; }
   }
   // poster ofisiál husi servidór (Admin / KO). PDF: Admin de'it.
@@ -660,6 +703,13 @@
       });
     } catch (e) { if (box.isConnected) box.innerHTML = '<p class="msg">⚠ ' + esc((e && e.message) || e) + '</p>'; }
   }
+  // Rai iha aparellu (IndexedDB): testu kada tinan/lian, foto, no poster ikus kada tipu/tinan/lian
+  let dbP = null;
+  function idb() { if (dbP) return dbP; dbP = new Promise((ok, no) => { try { const r = indexedDB.open('lmsmPoster', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } }); return dbP; }
+  async function kvGet(k) { try { const db = await idb(); return await new Promise(ok => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); }); } catch (e) { return null; } }
+  async function kvPut(k, v) { try { const db = await idb(); await new Promise(ok => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = ok; tx.onerror = ok; }); } catch (e) { } }
+  const lastKey = () => 'last:' + st.year + ':' + (st.kind || 'an') + ':' + (st.plang === 'en' ? 'en' : 'tet');
+  const blobB64 = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(b); });
   function blocked() { return typeof window.lmsmIsOC === 'function' && window.lmsmIsOC(); }
   function printImgs(srcs) {
     if (blocked() || !srcs.length) return; const w = window.open('', '_blank'); if (!w) return;
