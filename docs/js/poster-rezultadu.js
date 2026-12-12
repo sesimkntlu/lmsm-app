@@ -40,7 +40,7 @@
     cmpT: ['🔍 Kompara Sentru Dadus ho dadus ofisiál', '🔍 Compare the Data Centre with official data', '🔍 Comparar o Centro de Dados com os dados oficiais'],
     cmpOk: ['✅ Sentru Dadus hanesan ho dadus ofisiál.', '✅ The Data Centre matches the official data.', '✅ O Centro de Dados coincide com os dados oficiais.'],
     cmpFix: ['🔧 Hadia ekipa Top 10 iha Sentru Dadus tuir ofisiál', '🔧 Fix the Top 10 teams in the Data Centre to match', '🔧 Corrigir as equipas do Top 10 no Centro de Dados'],
-    cmpExtra: ['la iha lista ofisiál', 'not on the official list', 'não está na lista oficial'], cmpMiss: ['falta iha Sentru Dadus', 'missing from the Data Centre', 'falta no Centro de Dados'],
+    cmpExtra: ['la iha formuláriu rejistrasaun', 'not in the registration form', 'não está no formulário de inscrição'], cmpMiss: ['falta iha Sentru Dadus', 'missing from the Data Centre', 'falta no Centro de Dados'],
     edT: ['✏️ Haree no hadia dadus poster (molok imprime)', '✏️ Review and edit poster data (before printing)', '✏️ Rever e editar os dados do cartaz (antes de imprimir)'],
     edH: ['Dadus mai husi Sentru Dadus. Se iha buat sala, hadia iha ne\'e → 🔄 Aplika. Mudansa ne\'e ba poster de\'it; atu hadia mós iha dokumentu hotu (aplikasaun, website, Drive), klik 💾 Rai iha Sentru Dadus.', 'Data comes from the Data Centre. If something is wrong, fix it here → 🔄 Apply. These changes affect the poster only; to fix it in every document (app, website, Drive), tap 💾 Save to the Data Centre.', 'Os dados vêm do Centro de Dados. Se algo estiver errado, corrija aqui → 🔄 Aplicar. As alterações afetam só o cartaz; para corrigir em todos os documentos (aplicação, site, Drive), toque em 💾 Guardar no Centro de Dados.'],
     edNum: ['Númeru', 'Figures', 'Números'], edT10: ['Top 10', 'Top 10', 'Top 10'], edLis: ['Lista tópiku pasa', 'List of passed topics', 'Lista de tópicos aprovados'],
@@ -324,7 +324,7 @@
   };
   const OF = {
     2026: {
-      fonte: 'Anúnsiu Rezultadu (23 Nov 2026) · Poster Ofisiál LMSM 2026 (8 Dez 2026)',
+      fonte: 'Númeru: Anúnsiu Rezultadu (23 Nov 2026) no Poster Ofisiál (8 Dez 2026) · Naran ekipa Top 10: Formuláriu Rejistrasaun-LMSM 2026 (Responses), atualiza automátiku',
       num: { reg: 156, kanReg: 351, femReg: 220, munAll: 12, ev: 86, pa: 45, la: 41, esk: 21, kan: 192, man: 38, mun: 10, dix: 5, win: 118, winFem: 65, munWin: 10 },
       nivPass: { B: 16, S: 19, U: 10 },
       niveis: [{ l: 'Ensinu Báziku', e: 26, p: 16 }, { l: 'Ensinu Sekundáriu', e: 28, p: 19 }, { l: 'Universitáriu', e: 32, p: 10 }],
@@ -335,7 +335,7 @@
         ['Inovasaun Filtrasaun no Bomba Bee Uza Sasán Resikladu', 'ESSA Teulale Baucau', 84.6, ['Angel Grace Costa de La Rosa', 'Jeninho Geovanio Maria Álves Xavier']],
         ['Kombustivel Husi Sereja Fuan', 'ESGP Hu Iso Lara Iso Nú. 1 de Liquiça', 84.3, ['Maria Felia Dos Santos', 'Rigo Alves Da Silva', 'Januarita Clara Manuela Nope Freitas']],
         ['Modelu Simples 3D Ekosistema Ai-Horis', 'ESC Dominicano São Tomas Aquinas Hera, Dili', 82.9, ['Ilonia Da Silva', 'Endino Eduardo Ruas Guterres', 'Sefriandi Alexandre Luis']],
-        ['Sistema Rai Udan Been Iha Rai Okos', 'ESSA Teulale Baucau', 81.0, ['Geovánia Bruno Sarmento', 'Tanécia Bernardina Ribeiro Maria da Silva']],
+        ['Sistema Rai Udan Been Iha Rai Okos', 'ESSA Teulale Baucau', 81.0, ['Geovánia Bruno Sarmento', 'Yinei Doena Maria Da Costa Belo']],
         ['Planu Kartézianu Iha Rak Manutolun', 'CEBC ST. Antonio Teulale Baucau', 81.0, ['Leonardo Ricardo Da Costa', 'Messi Do Rosario Pereira Xavier', 'Joãojinho Jose De Sousa Freitas Guterres']],
         ['Antiséptiku Husi Ai-Matan Dukur (Samanea Saman) Nia Fuan', 'ESGP Hu Iso Lara Iso Nú. 1 de Liquiça', 79.0, ['Julito Maria Gonçalves', 'Jacinta Bene', 'Gelcia Tilo']],
         ['Produsaun Papel Arte Husi Papel Lixu', 'EBC 3 01 Ba\'i - Metak Viqueque', 78.9, ['Rainha S. S. Mendonça', 'Fernanda Tavares Guterres', 'Vibra Raema Da Silva']],
@@ -351,12 +351,13 @@
     let best = null, bs = 0; cands.forEach(p => { const sc = ofSim(o[0], p.titulu) + (nk(p.eskola) === nk(o[1]) ? 0.3 : 0) + (String(p.rezultadu) === 'TOP 10' ? 0.1 : 0); if (sc > bs) { bs = sc; best = p; } });
     return bs >= 0.6 ? best : null;
   }
+  const regNames = o => { const r = st.reg && st.reg[nk(o[0])]; return r && r.length ? r : o[3]; };
   // dadus poster: fonte "ofisiál" (2026) ka "Sentru Dadus"
   function baseOf(d) {
     const O = OF[d.year]; if (!O || st.src === 'db') return d;
     const x = Object.assign({}, d, O.num, { nivPass: O.nivPass, niveis: O.niveis, dixs: O.dixs });
     x.t10 = O.t10.map(o => { const p = ofMatch(o, d), dt = p ? d.t10.find(z => String(z.pid) === String(p.id)) : null;
-      return { pid: p ? p.id : 'of:' + nk(o[0]), tit: o[0], esk: o[1], pontu: o[2], naran: o[3].slice(), tids: dt ? dt.tids : [], dbNaran: dt ? dt.naran : null, dbPid: p ? p.id : null }; });
+      return { pid: p ? p.id : 'of:' + nk(o[0]), tit: o[0], esk: o[1], pontu: o[2], naran: regNames(o).slice(), tids: dt ? dt.tids : [], dbNaran: dt ? dt.naran : null, dbPid: p ? p.id : null }; });
     return x;
   }
   const KONTAKTU = 'siensia@natcomunesco.gov.tl · natcomunesco.gov.tl · +670 7706 2222';
@@ -689,6 +690,8 @@
         const ed = (E.rows || [])[0] || {}, ist = (st.ist || []).find(r => String(r.tinan) === String(y)) || {};
         st.d = compute(y, P.rows || [], A.rows || [], ed); st.raw = { P: P.rows || [], A: A.rows || [] };
         st.ov = (await kvGet('ov:' + y)) || {};
+        st.reg = null;
+        if (OF[y]) try { const R = await st.api('posterTimRej', OF[y].t10.map(o => ({ tit: o[0], esk: o[1] }))); st.reg = {}; R.forEach(r => { if (r.found && r.naran.length) st.reg[nk(r.tit)] = r.naran; }); } catch (e) { st.reg = null; }
         const F = FINAL[y];
         st.d.f = { lugar: ed.munisipiu || ist.munisipiu || '', tema: ed.tema || ist.tema || '', data: ed.data_eventu || '', fatin: [ed.fatin, ed.munisipiu ? 'Munisípiu ' + ed.munisipiu : ''].filter(Boolean).join(', '), kampo: '',
           msg: '', foot: 'Rezultadu finál · Komisaun Organizadór LMSM ' + y + ' · ' + (F ? F.data : new Date().toLocaleDateString('pt-PT')) };
@@ -783,7 +786,7 @@
   function idb() { if (dbP) return dbP; dbP = new Promise((ok, no) => { try { const r = indexedDB.open('lmsmPoster', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } }); return dbP; }
   async function kvGet(k) { try { const db = await idb(); return await new Promise(ok => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); }); } catch (e) { return null; } }
   async function kvPut(k, v) { try { const db = await idb(); await new Promise(ok => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = ok; tx.onerror = ok; }); } catch (e) { } }
-  const fpOf = d => { const x = Object.assign({ src: st.src || '' }, d); delete x.f; delete x.fl; delete x.ed; return JSON.stringify(x).length + ':' + JSON.stringify(x).split('').reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7); };
+  const fpOf = d => { const x = Object.assign({ src: st.src || '', reg: st.reg || null }, d); delete x.f; delete x.fl; delete x.ed; return JSON.stringify(x).length + ':' + JSON.stringify(x).split('').reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7); };
   const NUMK = [['ev', 'Tópiku avalia ona'], ['pa', 'Tópiku pasa'], ['la', 'Tópiku la pasa'], ['esk', 'Eskola / instituisaun'], ['kan', 'Kanorin partisipa'], ['man', 'Manorin akompañante'], ['mun', 'Munisípiu'], ['dix', 'Dixiplina'],
     ['reg', 'Tópiku rejistu'], ['kanReg', 'Kanorin rejistu'], ['femReg', 'Kanorin feto rejistu'], ['munAll', 'Munisípiu (rejistu)'], ['win', 'Kanorin manán-na\'in'], ['winFem', 'Manán-na\'in feto'], ['munWin', 'Munisípiu manán-na\'in']];
   // override ida aplika de'it se dadus orijinál sei hanesan (bainhira Sentru Dadus atualiza, dadus foun mak manán)
@@ -805,7 +808,7 @@
     const LBL = { reg: 'Tópiku rejistu', kanReg: 'Kanorin rejistu', femReg: 'Kanorin feto rejistu', munAll: 'Munisípiu (rejistu)', ev: 'Tópiku avalia ona', pa: 'Tópiku pasa', la: 'Tópiku la pasa', esk: 'Eskola / instituisaun', kan: 'Kanorin partisipa (avalia)', man: 'Manorin akompañante', mun: 'Munisípiu (avalia)', dix: 'Dixiplina', win: 'Kanorin manán-na\'in', winFem: 'Manán-na\'in feto', munWin: 'Munisípiu manán-na\'in' };
     const nums = Object.keys(O.num).filter(k => String(d[k]) !== String(O.num[k])).map(k => [LBL[k] || k, d[k], O.num[k]]);
     const teams = O.t10.map((o, i) => { const p = ofMatch(o, d), dt = p ? d.t10.find(z => String(z.pid) === String(p.id)) : null, db = dt ? dt.naran : [];
-      const extra = db.filter(n => !o[3].some(m => nk(m) === nk(n))), miss = o[3].filter(m => !db.some(n => nk(n) === nk(m)));
+      const nm = regNames(o), extra = db.filter(n => !nm.some(m => nk(m) === nk(n))), miss = nm.filter(m => !db.some(n => nk(n) === nk(m)));
       return { i: i + 1, o, p, dt, extra, miss, score: p && String(Number(p.pontu)) !== String(o[2]) ? p.pontu : null, top: p && String(p.rezultadu) !== 'TOP 10' }; })
       .filter(x => !x.p || x.extra.length || x.miss.length || x.score != null || x.top);
     return { nums, teams };
@@ -840,7 +843,7 @@
         else { newA.push({ tinan: Number(st.year), naran: nm, kategoria: 'Kanorin', eskola: x.p.eskola, munisipiu: x.p.munisipiu || '', nivel: x.p.nivel || '', projetu: tit }); plan.push('+ ' + nm + ' (foun) → ' + tit); } });
       if (x.score != null || x.top) { upP[x.p.id] = Object.assign({}, x.p, { pontu: x.o[2], rezultadu: 'TOP 10' }); plan.push('★ ' + tit + ': pontu ' + x.o[2] + ', TOP 10'); } });
     if (!plan.length) return;
-    if (!confirm('Hadia Sentru Dadus tuir lista ofisiál (versaun tuan ba Lixu):\n\n' + plan.join('\n'))) return;
+    if (!confirm('Hadia Sentru Dadus tuir formuláriu rejistrasaun (versaun tuan ba Lixu):\n\n' + plan.join('\n'))) return;
     const o = btn.textContent; btn.disabled = true; btn.textContent = '⏳';
     try {
       const ra = Object.values(upA).concat(newA); if (ra.length) await st.api('dadusRaiBarak', 'Partisipante', ra);
