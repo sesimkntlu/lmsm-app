@@ -107,3 +107,8 @@ After a big change to `sw.js`, change `CACHE` (for example `lmsm-shell-v2`) so p
 
 All pages carry `translate="no"`, so Chrome no longer offers to translate Tetun as if it were Portuguese.
 
+
+## 9. Main page scripts (`docs/js/app/`)
+
+The big scripts of `index.html` live in `docs/js/app/` (for example `top10.js`, `i18n.js`, `karta.js`), each loaded with `<script src="js/app/NAME.js?v=…">` in the same place and order as before. Phones then keep them in cache and download only the small `index.html` (about 44 KB compressed instead of 365 KB).
+**After you edit a file in `docs/js/app/`, change its `?v=` value in `index.html`** (any new text, for example the date), otherwise phones keep the old copy.
