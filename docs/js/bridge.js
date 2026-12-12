@@ -22,7 +22,12 @@
     if (!r.ok) throw new Error('Servidór la responde (' + r.status + ').');
     let j;
     try { j = await r.json(); } catch (e) { throw new Error('Resposta servidór la loos. Haree se Web App deploy ho "Anyone".'); }
-    if (!j.ok) throw new Error(j.error || 'Erru');
+    if (!j.ok) {
+      const m = String(j.error || 'Erru');
+      // servidór tuan: funsaun foun seidauk iha Web App (esquese Deploy ▸ New version)
+      if (m === fn + ' is not a function') throw new Error(m + ' – servidór seidauk atualiza. Admin: Apps Script ▸ Deploy ▸ Manage deployments ▸ Edit ▸ New version ▸ Deploy.');
+      throw new Error(m);
+    }
     return j.data;
   }
 
