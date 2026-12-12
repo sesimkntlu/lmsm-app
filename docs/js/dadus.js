@@ -44,17 +44,19 @@
     $('#lMsg').textContent = '';
     await busy($('#lBtn'), async () => {
       try {
-        const r = await window.LMSM_API.call('login', [email, code]);
-        if (!r || !r.boot || ['ADMIN', 'OC'].indexOf(r.boot.role) < 0) { $('#lMsg').textContent = 'Sentru Dadus ba Admin no KO de\'it.'; return; }
-        S.token = r.token; S.role = r.boot.role; S.email = r.boot.email;
-        try { sessionStorage.setItem('lmsmDadus', JSON.stringify({ t: S.token, r: S.role, e: S.email })); } catch (e) { }
-        await start();
+        await loginOk(await window.LMSM_API.call('login', [email, code]));
       } catch (e) {
         const m = String(e.message || e);
         $('#lMsg').textContent = m.indexOf('BAD_CODE') > -1 ? 'Kódigu sala. Tentativa hela: ' + m.split(':')[1] :
           m.indexOf('LOCKED') > -1 ? 'Kódigu blokeia. Kontaktu Admin.' : m.indexOf('NOT_REGISTERED') > -1 ? 'Email la rejistu.' : m;
       }
     });
+  }
+  async function loginOk(r) {
+    if (!r || !r.boot || ['ADMIN', 'OC'].indexOf(r.boot.role) < 0) { $('#lMsg').textContent = 'Sentru Dadus ba Admin no KO de\'it.'; return; }
+    S.token = r.token; S.role = r.boot.role; S.email = r.boot.email;
+    try { sessionStorage.setItem('lmsmDadus', JSON.stringify({ t: S.token, r: S.role, e: S.email })); } catch (e) { }
+    await start();
   }
   function logout() {
     if (S.token) window.LMSM_API.call('logoutSession', [S.token]).catch(() => { });
@@ -641,6 +643,10 @@
   }
 
   // ───────── eventu ─────────
+  if (window.lmsmGoogleBtn) lmsmGoogleBtn($('#lGoogle'), async cred => {
+    $('#lMsg').textContent = '';
+    try { await loginOk(await window.LMSM_API.call('adminGoogleLogin', [cred])); } catch (e) { $('#lMsg').textContent = window.lmsmGoogleErr(e); }
+  });
   $('#lBtn').onclick = login; $('#lCode').onkeydown = e => { if (e.key === 'Enter') login(); };
   $('#sai').onclick = logout;
   $$('#nav button').forEach(b => { b.onclick = () => show(b.dataset.v); });

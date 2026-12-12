@@ -277,6 +277,7 @@ function renderLogin(msg){
     <div class="q"><label for="lCode">${t('code')}</label><input id="lCode" type="password" autocomplete="current-password" autocapitalize="off" maxlength="20" placeholder="••••••" style="letter-spacing:4px"></div>
     <div id="lErr" class="hint"></div>
     <button class="btn full" id="lGo" style="margin-top:10px">🔑 ${t('enter')}</button>
+    <div id="lGoogle" hidden style="margin-top:12px;justify-content:center"></div>
     <p class="muted" style="margin-top:14px;text-align:center">${t('forgot')}</p></div>`;
   $$('[data-l]').forEach(b=>b.onclick=()=>{$('#langSel').value=b.dataset.l;$('#langSel').onchange({target:{value:b.dataset.l}});});
   const go=async()=>{
@@ -284,16 +285,24 @@ function renderLogin(msg){
     if(!email||!code){$('#lErr').textContent=t('errEmpty');return;}
     S.lastEmail=email;$('#lGo').disabled=true;$('#lGo').textContent=t('wait');
     try{
-      const r=await call('login',email,code);
-      S.token=r.token;S.boot=r.boot;S.loggedOut=false;S.group='';S.level='';S.projectId='';S.resumeChecked=false;
-      window.__logos=r.boot.logos;$('header').classList.remove('hide');setLogos();showWho();
-      $('#btnLogout').classList.remove('hide');$('#btnRefresh').classList.remove('hide');
-      startIdleTimer();reloadData();
+      loginOk(await call('login',email,code));
     }catch(e){$('#lErr').textContent=errT(e);$('#lGo').disabled=false;$('#lGo').textContent='🔑 '+t('enter');$('#lCode').value='';}
   };
   $('#lGo').onclick=go;
+  if(window.lmsmGoogleBtn)lmsmGoogleBtn($('#lGoogle'),async cred=>{
+    $('#lErr').textContent=t('wait');
+    try{loginOk(await call('adminGoogleLogin',cred));}catch(e){$('#lErr').textContent=window.lmsmGoogleErr(e);}
+  });
   $('#lCode').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
   $('#lEmail').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lCode').focus();});
+}
+function loginOk(r){
+  // Login ida de'it: Admin / KO bele loke Sentru Dadus la ho tama fali (tab ne'e de'it)
+  try{if(r.boot.role==='ADMIN'||r.boot.role==='OC')sessionStorage.setItem('lmsmDadus',JSON.stringify({t:r.token,r:r.boot.role,e:r.boot.email||''}));}catch(e){}
+  S.token=r.token;S.boot=r.boot;S.loggedOut=false;S.group='';S.level='';S.projectId='';S.resumeChecked=false;
+  window.__logos=r.boot.logos;$('header').classList.remove('hide');setLogos();showWho();
+  $('#btnLogout').classList.remove('hide');$('#btnRefresh').classList.remove('hide');
+  startIdleTimer();reloadData();
 }
 function setLogos(){const L=window.__logos||[];if(L[0]){$('#logo1').src=L[0];$('#logo2').src=L[1];}const b=S.boot||{};$('#eventName').textContent=(b.eventName||window.__eventName||'')+' · '+(b.eventPlace||window.__eventPlace||'');}
 function roleName(){return S.boot.role==='ADMIN'?t('ownerNote'):S.boot.role==='OC'?(LANG==='tet'?'Komisaun Organizadór':LANG==='en'?'Organizing Committee':'Comissão Organizadora'):discT(S.boot.juror.discipline);}
@@ -337,6 +346,7 @@ $('#idleStay').onclick=e=>{e.preventDefault();window.__resetIdle&&window.__reset
 function logout(auto){
   saveDraftNow();
   if(S.token&&!auto) call('logoutSession',S.token).catch(()=>{});
+  try{sessionStorage.removeItem('lmsmDadus');sessionStorage.removeItem('lmsmDadusSnap');}catch(e){}
   S.token='';S.loggedOut=true;S.projectId='';S.level='';S.group='';curP=null;
   clearTimeout(idleT);clearTimeout(warnT);clearInterval(countT);clearTimeout(draftT);clearInterval(autoT);
   $('#idleWarn').classList.add('hide');$('#modal').innerHTML='';
@@ -1137,4 +1147,6 @@ applyStatic();
 
 call('getPublicInfo').then(r=>{window.__logos=r.logos;window.__eventName=r.eventName;window.__eventPlace=r.eventPlace;setLogos();if(S.view==='login')renderLogin(S.loginMsg);}).catch(()=>{});
 renderLogin();
+// Sesaun husi Sentru Dadus (tab hanesan) → tama kedas
+try{const p=JSON.parse(sessionStorage.getItem('lmsmDadus')||'null');if(p&&p.t)call('sesaunBoot',p.t).then(boot=>{if(S.view==='login'&&!S.token)loginOk({token:p.t,boot:boot});}).catch(()=>{try{sessionStorage.removeItem('lmsmDadus');}catch(e){}});}catch(e){}
 window.__appStarted=true;
