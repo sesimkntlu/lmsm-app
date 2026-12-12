@@ -552,9 +552,9 @@
     const it = tlItems(f.tl).slice(0, 6), top = 470, bot = 1066, n = Math.max(1, it.length), step = (bot - top) / n;
     txt(c, P('DALAN LMSM ' + y, 'THE LMSM ' + y + ' JOURNEY'), W / 2, 452, MO(800, 18), NV.navy, 'center', 6);
     const COL = ['#1565c0', '#f2b431', '#169b8f', '#d8343f', '#7b4bb7', '#ef8a2e'], ICO = ['📢', '🚌', '🔭', '🏆', '🏠', '⭐'];
-    const pts = it.map((e, i) => ({ x: W / 2 + (i % 2 ? 70 : -70), y: top + step * (i + 0.5) }));
-    const road = w => { c.beginPath(); c.moveTo(W / 2, top - 6); pts.forEach((q, i) => { const pv = i ? pts[i - 1] : { x: W / 2, y: top - 6 }; c.bezierCurveTo(pv.x, (pv.y + q.y) / 2, q.x, (pv.y + q.y) / 2, q.x, q.y); });
-      const l = pts[pts.length - 1]; if (l) c.bezierCurveTo(l.x, bot, W / 2, bot - 10, W / 2, bot + 6); c.lineWidth = w; c.lineCap = 'round'; c.stroke(); };
+    const pts = it.map((e, i) => ({ x: W / 2 + 0 * (i % 2 ? 70 : -70), y: top + step * (i + 0.5) }));
+    // liña hahú iha sírkulu primeiru no remata iha sírkulu ikus (la tama ba títulu 'DALAN LMSM')
+    const road = w => { if (!pts.length) return; c.beginPath(); c.moveTo(pts[0].x, pts[0].y); pts.slice(1).forEach(q => c.lineTo(q.x, q.y)); c.lineWidth = w; c.lineCap = 'butt'; c.stroke(); };
     c.strokeStyle = '#c9d3e1'; road(34); c.strokeStyle = '#dfe6f0'; road(26); c.strokeStyle = '#fff'; c.setLineDash([12, 12]); road(3); c.setLineDash([]);
     const MI = { jan: 0, fev: 1, feb: 1, mar: 2, abr: 3, apr: 3, mai: 4, may: 4, jun: 5, jul: 6, ago: 7, aug: 7, set: 8, sep: 8, out: 9, oct: 9, nov: 10, dez: 11, dec: 11 };
     const MON = { jan: 'JAN', fev: 'FEV', feb: 'FEV', mar: 'MAR', abr: 'ABR', apr: 'ABR', mai: 'MAI', may: 'MAI', jun: 'JUN', jul: 'JUL', ago: 'AGO', aug: 'AGO', set: 'SET', sep: 'SET', out: 'OUT', oct: 'OUT', nov: 'NOV', dez: 'DEZ', dec: 'DEZ' };
@@ -567,7 +567,7 @@
         txt(c, PE ? (MEN[mo] || mo) : mo, q.x, q.y + 28, MO(800, 13), '#fff', 'center', 2); }
       else lines(c, e.d, q.x, q.y - 4, 76, MO(800, 13), '#fff', 15, 2, 'center');
       // kartaun
-      const cxx2 = left ? q.x + 62 : 44, cw = left ? W - 44 - cxx2 : q.x - 62 - 44, ch = Math.min(96, step - 12), cy = q.y - ch / 2;
+      const cxx2 = left ? q.x + 66 : 44, cw = left ? W - 44 - cxx2 : q.x - 66 - 44, ch = Math.min(96, step - 16), cy = q.y - ch / 2;
       c.save(); c.shadowColor = 'rgba(19,41,75,.13)'; c.shadowBlur = 14; c.shadowOffsetY = 4; box(c, cxx2, cy, cw, ch, 16, '#fff'); c.restore();
       box(c, left ? cxx2 : cxx2 + cw - 7, cy, 7, ch, 3, col);
       const ix = left ? cxx2 + 34 : cxx2 + 26; txt(c, ICO[i % ICO.length], ix, cy + 38, '24px ' + EMO, NV.navy, 'center');
@@ -577,11 +577,11 @@
       const tn = lines(c, e.t, tx, cy + (e.x ? 32 : ch / 2 + 7), tw, MO(800, 19), NV.navy, 22, 1);
       if (e.x) lines(c, e.x, tx, cy + 56, tw, MO(500, 14.5), NV.grey, 18, ch > 84 ? 2 : 1);
       // sorin seluk: foto (se iha) ka númeru paragem + loron semana
-      const ex0 = left ? 44 : q.x + 62, ew = left ? q.x - 62 - 44 : W - 44 - ex0, near = left ? ex0 + ew : ex0, al = left ? 'right' : 'left', sg = left ? -1 : 1;
+      const ex0 = left ? 44 : q.x + 66, ew = left ? q.x - 66 - 44 : W - 44 - ex0, near = left ? ex0 + ew : ex0, al = left ? 'right' : 'left', sg = left ? -1 : 1;
       const pic = phs[1 + i];
-      if (pic) { const fh = step - 8, pw = Math.min(ew - 6, Math.round(fh * 2.15)), px = left ? near - pw : near;   // foto boot: altura kompletu paragem
-        c.save(); c.translate(px + pw / 2, q.y); c.rotate(sg * 0.025); c.shadowColor = 'rgba(0,0,0,.24)'; c.shadowBlur = 14; c.shadowOffsetY = 5; box(c, -pw / 2, -fh / 2, pw, fh, 8, '#fff'); c.restore();
-        c.save(); c.translate(px + pw / 2, q.y); c.rotate(sg * 0.025); cover(c, pic, -pw / 2 + 6, -fh / 2 + 6, pw - 12, fh - 12, 5, 0.3); c.restore(); }
+      if (pic) { const fh = step - 18, gp = 26, pw = Math.min(ew - gp - 4, Math.round(fh * 2.2)), px = left ? near - gp - pw : near + gp;   // gp: dook husi sírkulu data no dalan   // foto boot: altura kompletu paragem
+        c.save(); c.translate(px + pw / 2, q.y); c.rotate(sg * 0.012); c.shadowColor = 'rgba(0,0,0,.2)'; c.shadowBlur = 10; c.shadowOffsetY = 4; box(c, -pw / 2, -fh / 2, pw, fh, 8, '#fff'); c.restore();
+        c.save(); c.translate(px + pw / 2, q.y); c.rotate(sg * 0.012); cover(c, pic, -pw / 2 + 6, -fh / 2 + 6, pw - 12, fh - 12, 5, 0.3); c.restore(); }
       else {
         const num = String(i + 1).padStart(2, '0'); c.save(); c.globalAlpha = 0.16; txt(c, num, left ? near - 6 : near + 6, q.y + 30, MO(800, 92), col, al); c.restore();
         c.font = MO(800, 92); const nw = c.measureText(num).width, tx2 = left ? near - nw - 22 : near + nw + 22;
