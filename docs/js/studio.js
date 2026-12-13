@@ -17,7 +17,6 @@
     { k: 'aval', s: 'Avalia', i: '📊', l: () => L('Avaliasaun', 'Evaluation', 'Avaliação'), sel: ['[data-at="res"]', '[data-t10]', '[data-at="poster"]'] },
     { k: 'part', s: 'Partisip.', i: '👥', l: () => L('Partisipante', 'Participants', 'Participantes'), sel: ['[data-pt]', '[data-fv]', '[data-pz]'] },
     { k: 'dadus', s: 'Dadus', i: '🗂️', l: () => 'Sentru Dadus', dadus: true },
-    { k: 'pub', s: 'Publika', i: '🌐', l: () => L('Publika ba web', 'Publish to web', 'Publicar na web'), pages: [['pub', () => '🌐 ' + L('Post no publikasaun', 'Posts and publishing', 'Publicações')], ['gate', () => '🔐 ' + L('Asesu download', 'Download access', 'Acesso a downloads')]] },
     { k: 'doc', s: 'Dokumentu', i: '📄', l: () => L('Dokumentu', 'Documents', 'Documentos'), sel: ['[data-dh]', '[data-ka]', '[data-se]', '[data-sko]', '[data-rev]'] },
     { k: 'rel', s: 'Relatóriu', i: '📑', l: () => L('Relatóriu', 'Reports', 'Relatórios'), sel: ['[data-rf]', '[data-ra]'] },
     { k: 'med', s: 'Media', i: '🎬', l: () => 'Media', sel: ['[data-md]'] },
@@ -137,6 +136,8 @@ body.stu #app .tabs,body.stu .tgBar,body.stu #lmsmDadusLink{display:none!importa
     closeDadus(); closeSheet(); ST.home = true;
     if (typeof hideBar === 'function') try { hideBar(); } catch (e) { }
     S.view = 'studio';
+    // Web públiku taka (2026-12-13): dala ida, server hasai post hotu no taka fali file ne'ebé loke ona
+    if (isAdm() && !localStorage.getItem('lmsmWebTaka') && typeof api === 'function') api('takaWebPubliku').then(r => { if (r && r.ok) localStorage.setItem('lmsmWebTaka', '1'); }).catch(() => { });
     const nm = (S.boot.juror && S.boot.juror.name) || '';
     app.innerHTML = `<div class="card top stuHero"><h1>🏠 Studio LMSM</h1>
       <p class="muted" style="margin:0">${E(L('Bondia', 'Welcome', 'Bem-vindo'))}${nm ? ', <b>' + E(nm) + '</b>' : ''} · ${isAdm() ? 'Admin' : L('Komisaun Organizadora', 'Organizing Committee', 'Comissão Organizadora')}</p>

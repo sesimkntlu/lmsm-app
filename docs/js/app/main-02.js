@@ -278,8 +278,7 @@ function renderLogin(msg){
     <div id="lErr" class="hint"></div>
     <button class="btn full" id="lGo" style="margin-top:10px">🔑 ${t('enter')}</button>
     <div id="lGoogle" hidden style="margin-top:12px;justify-content:center"></div>
-    <p class="muted" style="margin-top:14px;text-align:center">${t('forgot')}</p>
-    <p style="text-align:center;margin:10px 0 0"><a class="btn ghost" href="web.html">🌐 ${LANG==='en'?'LMSM public page: news, reports, games':LANG==='pt'?'Página pública LMSM: notícias, relatórios, jogos':'Pájina públiku LMSM: notísia, relatóriu, jogu'}</a></p></div>`;
+    <p class="muted" style="margin-top:14px;text-align:center">${t('forgot')}</p></div>`;
   $$('[data-l]').forEach(b=>b.onclick=()=>{$('#langSel').value=b.dataset.l;$('#langSel').onchange({target:{value:b.dataset.l}});});
   const go=async()=>{
     const email=$('#lEmail').value.trim().toLowerCase(),code=$('#lCode').value.trim();

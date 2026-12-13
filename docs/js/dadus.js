@@ -668,33 +668,6 @@
   $('#xRest').onclick = e => lixuAct('rest', e.target); $('#xDel').onclick = e => lixuAct('del', e.target);
   $('#rGera').onclick = e => busy(e.target, geraRel); $('#rLang').onchange = () => busy($('#rGera'), geraRel); $('#rTinan').onchange = () => busy($('#rGera'), geraRel);   // muda tinan / lian → relatóriu atualiza rasik $('#rWord').onclick = e => busy(e.target, relWord); $('#rPdf').onclick = e => busy(e.target, relPdf); $('#rPrint').onclick = async () => { if (!$('#rDoc').innerHTML.trim()) await geraRel(); window.print(); }; $('#rDrive').onclick = relDrive;
   $('#iGera').onclick = e => busy(e.target, geraInfo); $('#iPng').onclick = infoPng;
-  // 🌐 Publika ba web: foti imajen infografiku / dashboard → formuláriu publika (Admin hakerek deskrisaun de'it)
-  const toBlob = c => new Promise(r => c.toBlob(r, 'image/png'));
-  const pubWeb = (blob, naran, tit, yr, testu) => {
-    if (!window.lmsmPubFonte) return toast('Módulu publika seidauk karrega. Refresh pájina.', true);
-    window.lmsmPubFonte.open({ api, blob, mime: 'image/png', naran, titulu: tit, tinan: yr, tipu: 'relatoriu', lian: 'en', testu });
-  };
-  // Deskrisaun automátiku husi númeru ekran nian (Admin bele muda)
-  const kpiTxt = () => [...document.querySelectorAll('#dKpi > *')].map(k => { const b = k.querySelector('b,strong,.v,.n'), l = k.querySelector('span,small,.l');
-    const v = (b ? b.textContent : '').trim(), t = (l ? l.textContent : k.textContent.replace(v, '')).replace(/ⓘ/g, '').trim(); return v && t ? t + ': ' + v : ''; }).filter(Boolean).join('\n');
-  const infoTxt = () => [...document.querySelectorAll('#iCanvas .big > div')].map(d => { const b = d.querySelector('b'), sp = d.querySelector('span'); return b && sp ? b.textContent.trim() + ' ' + sp.textContent.trim().toLowerCase() : ''; }).filter(Boolean).join(' · ');
-  $('#iWeb').onclick = e => busy(e.target, async () => {
-    if (!$('#iCanvas').innerHTML.trim()) await geraInfo();
-    const yr = $('#iTinan').value, c = await html2canvas($('#iCanvas'), { scale: 2, backgroundColor: '#ffffff' });
-    const n = infoTxt(); pubWeb(await toBlob(c), 'Infografiku LMSM ' + yr + '.png', 'LMSM ' + yr + ' in numbers', yr, n ? 'LMSM ' + yr + ' at a glance: ' + n + '.' : '');
-  });
-  $('#dWeb').onclick = e => busy(e.target, async () => {
-    if (!S.raw) throw new Error('Dashboard seidauk karrega.');
-    const yr = $('#dTinan').value, parts = [$('#dKpi'), $('#v-dash .grid2')].filter(Boolean);
-    const cs = []; for (const el of parts) cs.push(await html2canvas(el, { scale: 1.5, backgroundColor: '#f4f7f6' }));
-    const W = Math.max(...cs.map(c => c.width)), HD = 90, G = 20, H = HD + cs.reduce((a, c) => a + c.height + G, 0);
-    const out = document.createElement('canvas'); out.width = W; out.height = H;
-    const x = out.getContext('2d'); x.fillStyle = '#f4f7f6'; x.fillRect(0, 0, W, H);
-    x.fillStyle = '#0b5d55'; x.fillRect(0, 0, W, HD - 20); x.fillStyle = '#fff'; x.font = 'bold 34px system-ui, sans-serif'; x.textBaseline = 'middle';
-    x.fillText('LMSM Dashboard' + (yr ? ' ' + yr : '') + ' · ' + new Date().toISOString().slice(0, 10), 24, (HD - 20) / 2);
-    let y = HD; cs.forEach(c => { x.drawImage(c, 0, y); y += c.height + G; });
-    pubWeb(await toBlob(out), 'Dashboard LMSM ' + (yr || 'hotu') + ' ' + new Date().toISOString().slice(0, 10) + '.png', 'LMSM ' + (yr || '') + ' dashboard: key numbers', yr || new Date().getFullYear(), (() => { const n = kpiTxt(); return n ? 'Key numbers from the LMSM' + (yr ? ' ' + yr : '') + ' data centre (' + new Date().toISOString().slice(0, 10) + '):\n' + n : ''; })());
-  });
   // Muda tinan → karrega fali; muda formatu → troka layout de'it (la presiza klik "Gera")
   $('#iTinan').addEventListener('change', () => busy($('#iGera'), geraInfo));
   $('#iFmt').addEventListener('change', () => { const el = $('#iCanvas'); if (el.innerHTML.trim()) { el.className = 'info ' + $('#iFmt').value; fitInfo(); } else busy($('#iGera'), geraInfo); });
