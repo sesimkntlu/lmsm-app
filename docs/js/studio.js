@@ -17,6 +17,7 @@
     { k: 'aval', s: 'Avalia', i: '📊', l: () => L('Avaliasaun', 'Evaluation', 'Avaliação'), sel: ['[data-at="res"]', '[data-t10]', '[data-at="poster"]'] },
     { k: 'part', s: 'Partisip.', i: '👥', l: () => L('Partisipante', 'Participants', 'Participantes'), sel: ['[data-pt]', '[data-fv]', '[data-pz]'] },
     { k: 'dadus', s: 'Dadus', i: '🗂️', l: () => 'Sentru Dadus', dadus: true },
+    { k: 'kol', s: 'Kolega', i: '👥', l: () => L('Kolega', 'Colleagues', 'Colegas'), mod: 'lmsmKolega', adm: true, pages: [['kol', () => '👥 ' + L('Kolega (haree de\'it)', 'Colleagues (view only)', 'Colegas (só ver)')], ['ped', () => '📥 ' + L('Pedidu download', 'Download requests', 'Pedidos de download')]] },
     { k: 'doc', s: 'Dokumentu', i: '📄', l: () => L('Dokumentu', 'Documents', 'Documentos'), sel: ['[data-dh]', '[data-ka]', '[data-se]', '[data-sko]', '[data-rev]'] },
     { k: 'rel', s: 'Relatóriu', i: '📑', l: () => L('Relatóriu', 'Reports', 'Relatórios'), sel: ['[data-rf]', '[data-ra]'] },
     { k: 'med', s: 'Media', i: '🎬', l: () => 'Media', sel: ['[data-md]'] },
@@ -92,7 +93,7 @@ body.stu #app .tabs,body.stu .tgBar,body.stu #lmsmDadusLink{display:none!importa
     }));
     return ch;
   }
-  const items = c => c.pages ? (window.lmsmPublika ? c.pages.map(p => ({ id: 'p:' + p[0], lbl: p[1]() })) : []) : c.dadus ? DADUS.filter(d => !d[3] || isAdm()).map(d => ({ id: 'd:' + d[0], lbl: d[1] + ' ' + d[2] }))
+  const items = c => c.pages ? (window[c.mod] && (!c.adm || (isAdm() && !window.LMSM_RO)) ? c.pages.map(p => ({ id: 'p:' + p[0], lbl: p[1]() })) : []) : c.dadus ? DADUS.filter(d => !d[3] || isAdm()).map(d => ({ id: 'd:' + d[0], lbl: d[1] + ' ' + d[2] }))
     : c.sel.filter(s => ST.tools[s]).map(s => ({ id: s, lbl: ST.tools[s] }));
   const catOfId = id => CATS.find(c => id.indexOf('d:') === 0 ? c.dadus : id.indexOf('p:') === 0 ? !!c.pages : (c.sel || []).indexOf(id) > -1);
 
@@ -103,7 +104,7 @@ body.stu #app .tabs,body.stu .tgBar,body.stu #lmsmDadusLink{display:none!importa
   async function go(id) {
     closeSheet();
     if (id.indexOf('d:') === 0) return dadus(id.slice(2));
-    if (id.indexOf('p:') === 0) { closeDadus(); ST.home = false; if (window.lmsmPublika) { if (id === 'p:gate') window.lmsmPublika.renderGate(app); else window.lmsmPublika.render(app); } return paint(); }
+    if (id.indexOf('p:') === 0) { closeDadus(); ST.home = false; if (window.lmsmKolega && (id === 'p:kol' || id === 'p:ped')) window.lmsmKolega.render(app, id.slice(2)); return paint(); }
     closeDadus(); ST.home = false;
     let b = app.querySelector('.tabs ' + id);
     if (!b && typeof showTab === 'function') { showTab('res'); b = await wait(id, 3000); }
@@ -159,7 +160,7 @@ body.stu #app .tabs,body.stu .tgBar,body.stu #lmsmDadusLink{display:none!importa
     s.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
     document.body.appendChild(s);
   }
-  const activeId = () => ST.dv ? 'd:' + ST.dv : ST.home ? 'home' : S.view === 'publika' ? 'p:pub' : S.view === 'gate' ? 'p:gate' : ST.cur;
+  const activeId = () => ST.dv ? 'd:' + ST.dv : ST.home ? 'home' : S.view === 'kolega' ? 'p:kol' : S.view === 'kolPed' ? 'p:ped' : ST.cur;
   function paint() {
     const yes = on();
     document.body.classList.toggle('stu', yes);
