@@ -60,7 +60,7 @@
         <div><label for="pfTinan">Tinan</label><input type="number" id="pfTinan" inputmode="numeric" value="${E(yr)}"></div>
         <div><label for="pfLian">Lian ne'ebé Ita hakerek</label><select id="pfLian">${LI.map(l => `<option value="${l[0]}"${l[0] === (o.lian || 'en') ? ' selected' : ''}>${l[1]}</option>`).join('')}</select></div></div>
       <label>Se mak bele haree?</label>
-      <div class="pfVis"><label><input type="radio" name="pfVis" value="publiku" checked> 🌍 Ema hotu (web públiku)</label><label><input type="radio" name="pfVis" value="rekere"> 🔐 Download ho pedidu email</label></div>
+      <div class="pfVis"><label><input type="radio" name="pfVis" value="publiku"${o.vis !== 'rekere' ? ' checked' : ''}> 🌍 Ema hotu (web públiku)</label><label><input type="radio" name="pfVis" value="rekere"${o.vis === 'rekere' ? ' checked' : ''}> 🔐 Download ho pedidu email</label></div>
       <label for="pfTit">Títulu</label><input type="text" id="pfTit" maxlength="200" value="${E(o.titulu || titOf(o.naran))}">
       <label for="pfTx">Deskrisaun</label><textarea id="pfTx" maxlength="5000" placeholder="Hakerek deskrisaun badak ba ema ne'ebé haree web…"></textarea>
       <div style="margin-top:8px"><button type="button" class="pfB" id="pfTrB">🔤 Tradus ba lian seluk</button> <span class="mut">Opsionál. Verifika molok publika.</span></div>
@@ -121,23 +121,72 @@
     setTimeout(() => { const t = $('#pfTx'); if (t) t.focus(); }, 50);
   }
 
+  // ── Katálogu: dadus hotu iha aplikasaun, klasifika ba publikasaun ──
+  //   ok = seguru (númeru de'it, la iha naran ema) · kons = presiza konsentimentu (naran/foto ema, liuliu menór) · priv = privadu (nunka publika)
+  const KAT = [
+    ['ok', '🟢 Seguru atu publika', "Númeru ka informasaun jerál. La iha naran ka foto ema.", [
+      ['dash', '📊', 'Dashboard: númeru prinsipál no gráfiku', 'Projetu, partisipante, dixiplina, munisípiu (total de\'it).', 'dadus:dash'],
+      ['info', '📈', 'Infografiku "LMSM iha Númeru"', 'Rezumu tinan ida iha imajen ida.', 'dadus:info'],
+      ['rel', '📑', 'Relatóriu no poster anúnsiu rezultadu (PDF)', "Eskola no títulu projetu ne'ebé pasa. La iha naran estudante.", 'tab:relatoriu'],
+      ['txt', '📢', "Anúnsiu, atividade, ajenda (Ita hakerek rasik)", 'Testu ho imajen opsionál.', 'manual'],
+      ['ist', '🗺️', 'Istória LMSM 2014–2026 no Kuis', "Iha ona iha web (🎮 Jogu no esplora).", 'iha']]],
+    ['kons', '🟡 Presiza konsentimentu', "Hatudu naran ka foto ema. Ba estudante (menór) presiza autorizasaun inan-aman. Se la iha, uza 🔐 Download ho pedidu email.", [
+      ['of', '🏅', 'Poster ofisiál LMSM (A3)', 'Naran no foto estudante Top 10.', 'ofisial'],
+      ['pos', '🖼️', "Poster rezultadu ne'ebé jera no rai ona", 'Bele iha naran ka foto estudante.', 'tab:poster'],
+      ['fot', '📷', 'Foto eventu', 'Labarik mosu iha foto. Hili foto ne\'ebé seguru.', 'tab:up'],
+      ['jur', '👩‍⚖️', 'Naran júri no Komisaun', 'Adultu: husu sira-nia autorizasaun uluk.', 'manual']]],
+    ['priv', '🔴 Privadu – nunka publika', "Dadus pesoál. Aplikasaun la fó dalan atu publika ida-ne'e.", [
+      ['lis', '👥', 'Lista partisipante', 'Naran kompletu, seksu, klase, telefone, email.'],
+      ['rej', '📝', 'Formuláriu rejistu no autorizasaun inan-aman', 'Dadus pesoál estudante no família.'],
+      ['pre', '✅', 'Prezensa (asisténsia)', 'Naran no oras kada ema.'],
+      ['ava', '🧮', 'Valór no komentáriu júri ida-idak', 'Avaliasaun individuál.'],
+      ['ser', '🎓', 'Sertifikadu', 'Pesoál: haruka ba ema ida-idak de\'it.'],
+      ['fv', '🚌', 'Grupu field visit', 'Naran estudante no grupu.'],
+      ['kar', '✉️', 'Karta ba diretór no email', 'Korespondénsia ofisiál.'],
+      ['log', '🔐', 'Log asesu, lista email, log download, konfigurasaun, backup, lixu', 'Seguransa sistema.']]]
+  ];
+  const CLR = { ok: '#1F7A3D', kons: '#8a6410', priv: '#9b2c2c' };
+  function katHtml() {
+    return KAT.map(g => `<h3 style="margin:14px 0 2px;font-size:16px;color:${CLR[g[0]]}">${E(g[1])}</h3><p class="mut" style="margin:0 0 6px">${E(g[2])}</p>
+      <div class="pfList" style="max-height:none">${g[3].map(x => `<div style="display:flex;gap:10px;align-items:center;border:1.5px solid #e1ebe8;background:${g[0] === 'priv' ? '#fbf4f4' : '#f8fbfa'};border-radius:10px;padding:9px 10px">
+        <span style="font-size:22px">${x[1]}</span><span style="flex:1;min-width:0"><b>${E(x[2])}</b><br><small class="mut">${E(x[3])}</small></span>
+        ${g[0] === 'priv' ? '<span title="Privadu" style="font-size:18px">🔒</span>' : x[4] === 'iha' ? '<span class="mut" style="font-size:13px">✓ iha web</span>'
+          : x[4] === 'ofisial' ? ['en', 'tet', 'pt'].map(l => `<button type="button" class="pfB" data-of="${l}">${l.toUpperCase()}</button>`).join('')
+          : `<button type="button" class="pfB" data-ka="${E(x[4])}">🌐 Hili</button>`}</div>`).join('')}</div>`).join('');
+  }
+  async function ofisial(api, l, onDone) {
+    const r = await api('getPosterOfisial', l), blob = await (await fetch(r.img)).blob(), yr = new Date().getFullYear();
+    const nm = { en: 'English', tet: 'Tetun', pt: 'Português' }[l];
+    open({ api, blob, mime: blob.type || 'image/png', naran: 'Poster ofisial LMSM ' + yr + ' (' + nm + ').png', preview: r.img, lian: l, tinan: yr, tipu: 'anunsiu', vis: 'rekere', privasidade: true,
+      titulu: { en: 'LMSM ' + yr + ' official poster', tet: 'Poster ofisiál LMSM ' + yr, pt: 'Cartaz oficial LMSM ' + yr }[l], onDone });
+  }
+
   /** Hili fonte: poster rai ona, relatóriu, imajen rai ona, husi komputador, ka hakerek de'it. */
   function pick(o) {
     o = o || {};
     const m = modal(`<h2>🌐 Saida mak Ita hakarak publika?</h2>
       <p class="mut" style="margin:0">Hili buat ne'ebé aplikasaun jera ona. Ita hakerek deskrisaun de'it.</p>
-      <div class="pfTabs" role="tablist"><button data-k="poster" class="on">🖼️ Poster</button><button data-k="relatoriu">📑 Relatóriu / PDF</button><button data-k="dadus">📊 Dashboard / Infografiku</button><button data-k="imajen">🗂️ Imajen rai ona</button><button data-k="up">⬆️ Husi komputador</button></div>
+      <div class="pfTabs" role="tablist"><button data-k="kat" class="on">📋 Hotu (klasifika)</button><button data-k="poster">🖼️ Poster</button><button data-k="relatoriu">📑 Relatóriu / PDF</button><button data-k="dadus">📊 Dashboard / Infografiku</button><button data-k="imajen">🗂️ Imajen rai ona</button><button data-k="up">⬆️ Husi komputador</button></div>
       <div id="pfBody"><p class="mut">Karrega…</p></div>
       <div class="pfBtns">${o.onManual ? '<button type="button" id="pfMan">✍️ Hakerek de\'it (la ho file)</button>' : ''}<button type="button" id="pfX">Taka</button></div>`);
     const $ = s => m.el.querySelector(s);
     $('#pfX').onclick = m.close;
     if ($('#pfMan')) $('#pfMan').onclick = () => { m.close(); o.onManual(); };
-    let F = null, k = 'poster';
+    let F = null, k = o.tab || 'kat';
     const yrOf = s => { const x = String(s || '').match(/20\d\d/); return x ? Number(x[0]) : new Date().getFullYear(); };
     const row = (x, ic) => `<button type="button" data-id="${E(x.id)}"><span style="font-size:22px">${ic}</span><span><b>${E(x.naran)}</b><br><small class="mut">${E(new Date(x.data).toLocaleString())}</small></span></button>`;
     const draw = () => {
       m.el.querySelectorAll('.pfTabs button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
       const B = $('#pfBody');
+      if (k === 'kat') {
+        B.innerHTML = '<p class="mut" style="margin:0">Dadus hotu iha aplikasaun, tuir saida mak bele ba web. Ita mak hili.</p>' + katHtml();
+        B.querySelectorAll('[data-of]').forEach(b => b.onclick = async () => { b.disabled = true; try { await ofisial(o.api, b.dataset.of, o.onDone); m.close(); } catch (e) { msg(errOf(e), true); b.disabled = false; } });
+        B.querySelectorAll('[data-ka]').forEach(b => b.onclick = () => { const a = b.dataset.ka;
+          if (a === 'manual') { if (o.onManual) { m.close(); o.onManual(); } else msg('Loke Studio ▸ Publika ba web.', true); }
+          else if (a.indexOf('dadus:') === 0) { m.close(); goDadus(a.slice(6)); }
+          else if (a.indexOf('tab:') === 0) { k = a.slice(4); draw(); } });
+        return;
+      }
       if (k === 'up') {
         B.innerHTML = `<p class="mut">PNG, JPG, WEBP ka PDF (maks. 8 MB).</p><input type="file" id="pfFile" accept="image/png,image/jpeg,image/webp,application/pdf">`;
         $('#pfFile').onchange = e => { const f = e.target.files[0]; if (!f) return; m.close(); open({ api: o.api, blob: f, mime: f.type, naran: f.name, tipu: /pdf/.test(f.type) ? 'relatoriu' : 'atividade', tinan: yrOf(f.name), privasidade: true, onDone: o.onDone }); };
@@ -173,5 +222,5 @@
     location.href = 'dadus.html#' + encodeURIComponent(v);
   }
 
-  window.lmsmPubFonte = { open, pick, msg };
+  window.lmsmPubFonte = { open, pick, msg, ofisial };
 })();

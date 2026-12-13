@@ -815,8 +815,9 @@
       for (const l of O) if (!st.of[l]) st.of[l] = (await st.api('getPosterOfisial', l)).img;
       if (!box.isConnected) return;
       box.innerHTML = '<div class="grid">' + O.map(l => '<figure><img src="' + st.of[l] + '" alt="' + esc(lnOf(l)) + '" data-big="' + esc(st.of[l]) + '"><figcaption><span>' + esc(lnOf(l)) + '</span>' +
-        (blocked() ? '' : '<span><button data-ofpdf="' + l + '">⬇ PDF</button></span>') + '</figcaption></figure>').join('') + '</div>';
+        (blocked() ? '' : '<span>' + (window.lmsmPubFonte ? '<button data-ofweb="' + l + '" title="Publika ba web">🌐 Web</button> ' : '') + '<button data-ofpdf="' + l + '">⬇ PDF</button></span>') + '</figcaption></figure>').join('') + '</div>';
       bindGallery(box);
+      box.querySelectorAll('[data-ofweb]').forEach(b => b.onclick = async () => { b.disabled = true; try { await window.lmsmPubFonte.ofisial(st.api, b.dataset.ofweb); } catch (e) { alert((e && e.message) || e); } finally { b.disabled = false; } });
       box.querySelectorAll('[data-ofpdf]').forEach(b => b.onclick = async () => {
         if (blocked()) return; const old = b.textContent; b.disabled = true; b.textContent = '…';
         try { const r = await st.api('getPosterOfisialPdf', b.dataset.ofpdf), bin = atob(r.data), u8 = new Uint8Array(bin.length);
