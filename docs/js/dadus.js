@@ -684,5 +684,11 @@
   window.LMSM_D = { edSet, rzL, ver, dixN, S, api, busy, toast, esc, fmt, show, openForm, loadDadus, renderDadus, patchLocal, loadDash, loadDashView, renderDash, geraRel, relWord, relPdf, geraInfo, infoPng, download, sorted, isAdmin, TEMA_UNESCO, PALETTE, fillYears };
 
   // sesaun anterior (tab ne'e de'it)
-  try { const p = JSON.parse(sessionStorage.getItem('lmsmDadus') || 'null'); if (p && p.t) { S.token = p.t; S.role = p.r; S.email = p.e; start().catch(() => logout()); } } catch (e) { }
+  try { const p = JSON.parse(sessionStorage.getItem('lmsmDadus') || 'null'); if (p && p.t) {
+      S.token = p.t; S.role = p.r; S.email = p.e;
+      // Sesaun iha ona: la hatudu kaixa login bainhira hein servidór (logout() hatudu fali se falla)
+      const lg = document.getElementById('v-login'), mn = lg && lg.parentElement;
+      if (lg && mn) { lg.hidden = true; const w = document.createElement('section'); w.id = 'v-wait'; w.innerHTML = '<p style="text-align:center;padding:48px 16px;color:#56645f">⟳ Karrega hela…</p>'; mn.insertBefore(w, mn.firstChild); }
+      start().catch(() => logout());
+    } } catch (e) { }
 })();
