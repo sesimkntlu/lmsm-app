@@ -54,7 +54,7 @@
 
   // ── Microsoft Word (.docx) ──
   async function docx(m, fname) {
-    const X = window.docx; if (!X) throw new Error('Biblioteka Word seidauk karrega. Refresh pájina.');
+    await window.lmsmLib('docx'); const X = window.docx;
     await logos();
     const { Document, Packer, Paragraph, TextRun, ImageRun, Table, TableRow, TableCell, WidthType, AlignmentType, HeadingLevel, BorderStyle, ShadingType, Header, Footer, PageNumber, PageBreak, VerticalAlign } = X;
     const none = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }, noB = { top: none, bottom: none, left: none, right: none, insideHorizontal: none, insideVertical: none };
@@ -94,7 +94,7 @@
 
   // ── PDF (A4, pájina barak) husi HTML ──
   async function pdf(m, fname) {
-    const J = window.jspdf && window.jspdf.jsPDF; if (!J) throw new Error('Biblioteka PDF seidauk karrega. Refresh pájina.');
+    await Promise.all([window.lmsmLib('jspdf'), window.lmsmLib('h2c')]); const J = window.jspdf.jsPDF;
     await logos();
     const host = document.createElement('div'); host.className = 'xprint'; host.innerHTML = html(m); document.body.appendChild(host);
     await Promise.all(Array.from(host.querySelectorAll('img')).map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
