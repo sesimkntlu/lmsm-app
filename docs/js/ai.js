@@ -1,5 +1,5 @@
 /* ═════════ LMSM – 🤖 AI pesoál (Admin de'it) ═════════
- * Chat ho Claude iha Studio. Server: zz_AI.gs (aiStatus, aiHusu). Xave API iha Script Properties, la'ós iha ne'e.
+ * Chat ho Google Gemini (gratuitu) iha Studio. Server: zz_AI.gs (aiStatus, aiHusu). Xave API iha Script Properties, la'ós iha ne'e.
  * Konversa rai iha sessionStorage de'it (lakon bainhira taka tab).
  */
 (function () {
@@ -47,8 +47,8 @@
   <div class="aiH"><h2>🤖 ${Lx('AI pesoál', 'Personal AI', 'IA pessoal')}</h2>
     <span class="aiS">${st ? (st.xave ? `${E(st.modelu)} · ${Lx('ohin', 'today', 'hoje')} ${st.uza}/${st.limite}` : '') : '…'}</span>
     <button data-novu>🧹 ${Lx('Konversa foun', 'New chat', 'Nova conversa')}</button></div>
-  ${st && !st.xave ? `<div class="aiWarn">🔑 ${Lx('Seidauk iha xave AI. Iha Apps Script: Project Settings ▸ Script Properties ▸ aumenta <b>ANTHROPIC_API_KEY</b>.', 'No AI key yet. In Apps Script: Project Settings ▸ Script Properties ▸ add <b>ANTHROPIC_API_KEY</b>.', 'Ainda sem chave de IA. No Apps Script: Project Settings ▸ Script Properties ▸ adicione <b>ANTHROPIC_API_KEY</b>.')}</div>` : ''}
-  <div class="aiLog">${log || `<div class="aiS">${Lx('Husu buat ruma. AI haree de\'it númeru agregadu husi app (la iha naran ka foto).', 'Ask anything. The AI only sees aggregated app numbers (no names or photos).', 'Pergunte o que quiser. A IA só vê números agregados (sem nomes nem fotos).')}</div><div class="aiQ">${SUJ.map((s, i) => `<button data-q="${i}">${s[0]} ${E(s[1]())}</button>`).join('')}</div>`}</div>
+  ${st && !st.xave ? `<div class="aiWarn">🔑 ${Lx('Seidauk iha xave AI. Iha Apps Script: Project Settings ▸ Script Properties ▸ aumenta <b>GEMINI_API_KEY</b>.', 'No AI key yet. In Apps Script: Project Settings ▸ Script Properties ▸ add <b>GEMINI_API_KEY</b>.', 'Ainda sem chave de IA. No Apps Script: Project Settings ▸ Script Properties ▸ adicione <b>GEMINI_API_KEY</b>.')}</div>` : ''}
+  <div class="aiLog">${log || `<div class="aiS">${Lx('Husu buat ruma. AI haree de\'it númeru agregadu husi app (la iha naran ka foto). ⚠️ Google gratuitu bele uza testu ne\'ebé ita hakerek: keta hakerek naran ka dadus kanorin.', 'Ask anything. The AI only sees aggregated app numbers (no names or photos). ⚠️ Free Google AI may use what you type: never type students\' names or personal data.', 'Pergunte o que quiser. A IA só vê números agregados (sem nomes nem fotos). ⚠️ A IA gratuita da Google pode usar o que escreve: nunca escreva nomes ou dados de alunos.')}</div><div class="aiQ">${SUJ.map((s, i) => `<button data-q="${i}">${s[0]} ${E(s[1]())}</button>`).join('')}</div>`}</div>
   <label class="aiOp"><input type="checkbox" id="aiDadus" ${A.dadus ? 'checked' : ''}> 📊 ${Lx('Inklui sumáriu númeru LMSM (la iha dadus pesoál)', 'Include LMSM number summary (no personal data)', 'Incluir resumo numérico LMSM (sem dados pessoais)')}</label>
   <div class="aiIn"><textarea id="aiTx" placeholder="${E(Lx('Hakerek ita-nia pergunta…', 'Type your question…', 'Escreva a sua pergunta…'))}"></textarea><button data-hk ${A.busy ? 'disabled' : ''}>➤</button></div>
 </div>`;
