@@ -143,7 +143,7 @@ html.lmsmVw .vwRO{background:#f3f6f5!important;color:#3c5852!important;border-st
   }, 1200);
 
   // ───── Admin: 👥 Kolega no 📥 Pedidu (Studio) ─────
-  const A = { l: null, p: null, k: [] };
+  const A = { l: null, p: null, k: null };
   async function render(el, pg) {
     addCss(); if (typeof S !== 'undefined') S.view = pg === 'ped' ? 'kolPed' : 'kolega';
     if (typeof hideBar === 'function') try { hideBar(); } catch (e) { }
@@ -153,24 +153,36 @@ html.lmsmVw .vwRO{background:#f3f6f5!important;color:#3c5852!important;border-st
     pg === 'ped' ? drawPed(el) : drawKol(el);
     if (pg !== 'ped') konflitu(el);
   }
-  // kolega ne'ebé uluk júri / KO (troka sala) → restaura husi backup
+  // Kontrola lista júri: kompara agora ho backup (hatudu beibeik, la nonok bainhira erru)
   async function konflitu(el) {
-    try { A.k = await call('kolegaKonflitu'); } catch (e) { return; }
-    if (el.isConnected && A.k && A.k.length) banner(el);
+    A.k = { st: 'load' }; banner(el);
+    try { A.k = await call('juriKompara'); } catch (e) { A.k = { st: 'err', msg: String((e && e.message) || e) }; }
+    if (el.isConnected) banner(el);
   }
   function banner(el) {
-    const K2 = A.k || []; if (!K2.length || el.querySelector('#kRest')) return;
-    const d = document.createElement('div'); d.className = 'card'; d.style.cssText = 'border:2px solid #c9a227;background:#fffaf0';
-    d.innerHTML = `<h3 style="margin-top:0">⚠️ Júri / KO ne'ebé sai kolega sala</h3>
-      <p style="margin:0 0 8px">Email sira-ne'e uluk iha lista júri ka KO. Bainhira aumenta sira nu'udar kolega, naran, profisaun no papél troka, no sira lakon husi lista júri. Restaura husi backup (kódigu asesu no avaliasaun la muda):</p>
-      <ul style="margin:0 0 10px">${K2.map(x => `<li><b>${E(x.naran)}</b> · ${E(x.prof)} · ${E(x.papel || 'JURI')} · <span class="muted">${E(x.email)} · ${E(x.backup)}</span></li>`).join('')}</ul>
-      <button type="button" class="btn" data-vw-ok="1" id="kRest">♻️ Restaura ba lista júri (${K2.length})</button>`;
-    el.insertBefore(d, el.children[1] || null);
-    d.querySelector('#kRest').onclick = async ev => {
-      const b = ev.target; b.disabled = true; b.textContent = '⏳…';
-      try { const r = await call('kolegaRestauraJuri'); A.l = r.lista; A.k = []; drawKol(el); toastK('✅ Restaura ona: ' + r.restaura.map(x => x.naran).join(', ')); }
-      catch (e) { toastK(String((e && e.message) || e), true); b.disabled = false; b.textContent = '♻️ Restaura'; }
-    };
+    const k = A.k; if (!k) return;
+    let d = el.querySelector('#kJuri');
+    if (!d) { d = document.createElement('div'); d.id = 'kJuri'; d.className = 'card'; el.insertBefore(d, el.children[1] || null); }
+    const L = k.lakon || [], warn = k.st === 'err' || L.length;
+    d.style.cssText = warn ? 'border:2px solid #c9a227;background:#fffaf0' : '';
+    let h = '<h3 style="margin-top:0">🩺 Kontrola lista júri</h3>';
+    if (k.st === 'load') h += '<p class="muted" style="margin:0">⏳ Kompara lista júri agora ho backup (bele too segundu 20–40)…</p>';
+    else if (k.st === 'err') h += `<p style="margin:0 0 8px">⚠️ La konsege kontrola: ${E(k.msg)}</p><button type="button" class="btn" data-vw-ok="1" id="kJuriKoko">🔁 Koko fali</button>`;
+    else {
+      h += `<p style="margin:0 0 8px">Júri agora: <b>${k.agora}</b> · backup kontrola: ${k.lee}/${k.backups}${k.foun ? ' (foun liu: ' + E(k.foun) + ')' : ''}</p>`;
+      if (!k.backups) h += '<p class="muted" style="margin:0">Backup la iha iha folder backup – la bele kompara.</p>';
+      else if (!L.length) h += '<p style="margin:0">✅ Júri hotu iha backup sei iha lista agora. La iha ida lakon.</p>';
+      else h += `<p style="margin:0 0 8px">Júri sira-ne'e iha backup maibé <b>la iha</b> lista agora. Klik ♻️ atu fila fali (liña júri tomak husi backup, inklui kódigu asesu; avaliasaun la muda):</p>
+        <table class="kolT"><tr><th>Naran</th><th>Razaun</th><th></th></tr>${L.map(x => `<tr><td><b>${E(x.naran)}</b><br><small class="muted">${E(x.prof)} · ${E(x.email)}</small></td><td>${E(x.razaun)}<br><small class="muted">${E(x.backup)}</small></td>
+        <td><button type="button" class="btn" data-vw-ok="1" data-jr="${E(x.email)}">♻️ Restaura</button></td></tr>`).join('')}</table>`;
+    }
+    d.innerHTML = h;
+    const kk = d.querySelector('#kJuriKoko'); if (kk) kk.onclick = () => konflitu(el);
+    d.querySelectorAll('[data-jr]').forEach(b => b.onclick = async () => {
+      d.querySelectorAll('[data-jr]').forEach(x => x.disabled = true); b.textContent = '⏳…';
+      try { A.k = await call('juriRestaura', b.dataset.jr); A.l = await call('kolegaLista'); drawKol(el); toastK('✅ Restaura ona: ' + b.dataset.jr); }
+      catch (e) { toastK(String((e && e.message) || e), true); banner(el); }
+    });
   }
   function drawKol(el) {
     const L = A.l || [];
@@ -178,8 +190,8 @@ html.lmsmVw .vwRO{background:#f3f6f5!important;color:#3c5852!important;border-st
       <p class="muted" style="margin:0">Kolega haree dadus hotu, maibé la bele download, imprime ka kopia. Sira husu, Ita haruka. Ekran hatudu sira-nia email nu'udar marka-bee.</p></div>
       <div class="card"><h3 style="margin-top:0">＋ Aumenta kolega</h3>
         <div class="q"><label for="kEm">Email</label><input id="kEm" type="email" autocomplete="off" placeholder="naran@exemplu.com"></div>
-        <div class="q"><label for="kNm">Naran kompletu</label><input id="kNm" maxlength="80"></div>
-        <div class="q"><label for="kPz">Pozisaun (opsionál)</label><input id="kPz" maxlength="80"></div>
+        <div class="q"><label for="kNm">Naran kompletu</label><input id="kNm" type="text" maxlength="80"></div>
+        <div class="q"><label for="kPz">Pozisaun (opsionál)</label><input id="kPz" type="text" maxlength="80"></div>
         <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="kHr" checked style="width:auto"> Haruka email ho link no kódigu asesu</label>
         <button class="btn" id="kAdd">＋ Aumenta</button> <span id="kMsg" class="hint"></span></div>
       <div class="card"><h3 style="margin-top:0">Lista (${L.length})</h3>${L.length ? `<table class="kolT"><tr><th>Naran</th><th>Email</th><th>Kódigu</th><th></th></tr>${L.map(x => `<tr><td>${E(x.naran)}<br><small class="muted">${E(x.pozisaun)}</small></td><td>${E(x.email)}</td><td><code>${E(x.kodigu)}</code></td>
