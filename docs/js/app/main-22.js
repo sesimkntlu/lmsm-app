@@ -44,7 +44,7 @@
     const card = app.querySelector('.card.top'), cover = card && card.querySelector('.cover'); if (!cover) return;
     const h = document.createElement('div'); h.id = 'lgHero'; h.className = 'lgHero';
     h.innerHTML = `<div class="lgShade"></div><div class="lgDots"></div><div class="lgTxt"><span class="lgK">LMSM · 2014 – 2026</span>
-      <div class="lgT">Selebrasaun Loron Mundiál Siénsia no Matemátika</div><div class="lgS">“SESIM — Kaer rasik, Koko rasik mak foin hatene!”</div><div class="lgC" data-cap></div></div>`;
+      <div class="lgT">Selebrasaun Loron Mundiál Siénsia no Matemátika</div><div class="lgS">“SESIM — Kaer rasik, Koko rasik, Buka rasik mak foin Hatene loos!”</div><div class="lgC" data-cap></div></div>`;
     card.insertBefore(h, card.firstChild);
     fotos().then(it => {
       if (!h.isConnected || !it.length) return;
@@ -70,7 +70,7 @@
       app.insertBefore(b, ref); return;
     }
     const d = document.createElement('div'); d.id = 'lmBan'; d.className = 'lmBan';
-    d.innerHTML = `<div class="sh"></div><div class="tx"><b>📸 Momentu LMSM uluk</b><span>Kaer rasik, koko rasik mak foin hatene!</span><small data-cap></small></div><button title="Taka foto" aria-label="Taka">✕</button>`;
+    d.innerHTML = `<div class="sh"></div><div class="tx"><b>📸 Momentu LMSM uluk</b><span>Kaer rasik, Koko rasik, Buka rasik mak foin Hatene loos!</span><small data-cap></small></div><button title="Taka foto" aria-label="Taka">✕</button>`;
     d.querySelector('button').onclick = () => { try { localStorage.setItem('lmsmBan', '0'); } catch (e) { } d.remove(); banner(); };
     app.insertBefore(d, ref);
     fotos().then(it => {
