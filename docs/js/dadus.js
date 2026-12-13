@@ -284,14 +284,16 @@
     S.listRows = P.map(p => [p.tinan, p.titulu || '', p.eskola || '', p.munisipiu || '', p.nivel || '', dixN(p.dixiplina), rzC(p)]);
     tableS('#dList', ['Tinan', 'Títulu', 'Eskola', 'Munisípiu', 'Nivel', 'Dixiplina', 'Rezultadu'], S.listRows, { k: 6, dir: 1 });
   }
-  function listXls() {
-    if (typeof XLSX === 'undefined') throw new Error('Biblioteka Excel seidauk karrega. Refresh pájina.');
+  async function listXls() {
+    await window.lmsmLib('xlsx');
     const ws = XLSX.utils.aoa_to_sheet([['Tinan', 'Títulu', 'Eskola', 'Munisípiu', 'Nivel', 'Dixiplina', 'Rezultadu']].concat(S.listRows || []));
     ws['!cols'] = [{ wch: 7 }, { wch: 55 }, { wch: 40 }, { wch: 14 }, { wch: 18 }, { wch: 14 }, { wch: 12 }];
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Projetu'); XLSX.writeFile(wb, 'Lista_Projetu_LMSM' + (S.f.tinan ? '_' + S.f.tinan : '') + '.xlsx');
   }
   // 3D / 2D
-  function use3d() { if (S.m3 === undefined) { try { S.m3 = localStorage.getItem('lmsm3d') === '1'; } catch (e) { S.m3 = false; } } $('#d3d').textContent = S.m3 ? '🧊 3D' : '📊 2D'; $('#d3d').classList.toggle('on', S.m3); return S.m3 && window.LMSM_3D && window.LMSM_3D.ok(); }
+  function use3d() { if (S.m3 === undefined) { try { S.m3 = localStorage.getItem('lmsm3d') === '1'; } catch (e) { S.m3 = false; } } $('#d3d').textContent = S.m3 ? '🧊 3D' : '📊 2D'; $('#d3d').classList.toggle('on', S.m3); if (S.m3 && window.LMSM_3D && !window.LMSM_3D.ok() && window.lmsmLib && !S.m3Load) {   // 3D: karrega ECharts bainhira presiza de'it, depois hatudu fali
+      S.m3Load = 1; window.lmsmLib('echarts').then(() => { if (S.m3) renderDash(); }, e => toast(e.message, true)).finally(() => { S.m3Load = 0; }); }
+    return S.m3 && window.LMSM_3D && window.LMSM_3D.ok(); }
   function box3(id) {
     const cv = document.getElementById(id); let d = document.getElementById(id + '_3');
     if (!d) { d = document.createElement('div'); d.id = id + '_3'; d.className = 'e3'; cv.parentNode.insertBefore(d, cv.nextSibling); }
@@ -476,9 +478,10 @@
     const f = S.skema[col].fields.map(x => x.k);
     return Papa.unparse({ fields: f, data: rows.map(r => f.map(k => { const v = r[k] == null ? '' : String(r[k]); return /^[=+\-@]/.test(v) ? "'" + v : v; })) });
   }
-  function expCsv() { download('LMSM_' + S.col + ($('#kTinan').value ? '_' + $('#kTinan').value : '') + '.csv', '﻿' + csvOf(S.col, S.rows), 'text/csv'); }
+  async function expCsv() { await window.lmsmLib('papa'); download('LMSM_' + S.col + ($('#kTinan').value ? '_' + $('#kTinan').value : '') + '.csv', '﻿' + csvOf(S.col, S.rows), 'text/csv'); }
   async function toDrive() {
     await busy($('#kDrive'), async () => {
+      await window.lmsmLib('papa');
       const priv = confirm('Partilla ho Komisaun Organizadora (KO)?\nOK = Admin + KO · Kansela = Ita de\'it (privadu)') ? 'Komisaun' : 'Privadu';
       const r = await api('dadusRaiDrive', { nome: 'LMSM ' + S.skema[S.col].label + ($('#kTinan').value ? ' ' + $('#kTinan').value : ' (hotu)'), tipu: 'csv', konteudu: csvOf(S.col, S.rows), privasidade: priv });
       toast('Rai ona iha Drive: ' + r.nome); window.open(r.url, '_blank', 'noopener');
@@ -486,8 +489,9 @@
   }
   let IMP = [];
   function openImp() { IMP = []; $('#impFile').value = ''; $('#impPrev').innerHTML = ''; $('#impTinan').value = $('#kTinan').value || ''; $('#dlgImp').showModal(); }
-  function readImp() {
+  async function readImp() {
     const f = $('#impFile').files[0]; if (!f) return;
+    try { await window.lmsmLib('papa'); } catch (e) { return toast(e.message, true); }
     Papa.parse(f, { header: true, skipEmptyLines: true, complete: res => {
       const keys = S.skema[S.col].fields.map(x => x.k), byLabel = {}; S.skema[S.col].fields.forEach(x => { byLabel[x.l.toLowerCase()] = x.k; });
       IMP = res.data.map(r => { const o = {}; Object.keys(r).forEach(h => { const k = keys.indexOf(h.trim()) > -1 ? h.trim() : byLabel[h.trim().toLowerCase()]; if (k) o[k] = String(r[h]).replace(/^'/, ''); }); return o; });
@@ -504,7 +508,7 @@
       $('#dlgImp').close(); toast('Rai ' + r.rai + ' · ba Lixu ' + r.baLixu + (r.duplikadu ? ' · duplikadu ' + r.duplikadu : '')); await loadDadus(); S.dash = null; S.raw = null; S.listaStale = true;
     });
   }
-  function tplCsv(ev) { ev.preventDefault(); download('Template_' + S.col + '.csv', '﻿' + Papa.unparse({ fields: S.skema[S.col].fields.map(x => x.k), data: [] }), 'text/csv'); }
+  async function tplCsv(ev) { ev.preventDefault(); try { await window.lmsmLib('papa'); } catch (e) { return toast(e.message, true); } download('Template_' + S.col + '.csv', '﻿' + Papa.unparse({ fields: S.skema[S.col].fields.map(x => x.k), data: [] }), 'text/csv'); }
 
   // ───────── lixu ─────────
   async function loadLixu() {
@@ -627,7 +631,7 @@
   }
   async function infoPng() {
     if (!$('#iCanvas').innerHTML.trim()) await geraInfo();
-    await busy($('#iPng'), async () => { const c = await html2canvas($('#iCanvas'), { scale: 2, backgroundColor: null });
+    await busy($('#iPng'), async () => { await window.lmsmLib('h2c'); const c = await html2canvas($('#iCanvas'), { scale: 2, backgroundColor: null });
       const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'Infografiku_LMSM_' + $('#iTinan').value + '.png'; a.click(); });
   }
 

@@ -32,8 +32,8 @@
   async function muda(st) { const ids = sel(); if (!ids.length) return toast('Hili rejistu uluk.', true); const nota = st === 'Rejeita' ? prompt('Razaun (opsionál):', '') : null;
     for (const id of ids) await api('rejistuMuda', id, st, nota); toast('Status muda ba ' + st + '.'); await load(); }
   async function konfig() { const k = await api('rejistuKonfig', { tinan: $('#rjTinan').value, loke: $('#rjLoke').checked, taka: $('#rjTaka').value, tema: $('#rjTema').value }); toast('Konfigurasaun rai ona (tinan ' + k.tinan + ').'); await load(); }
-  function xls() {
-    if (typeof XLSX === 'undefined') throw new Error('Biblioteka Excel seidauk karrega.');
+  async function xls() {
+    await window.lmsmLib('xlsx');
     const H = ['id', 'data', 'tinan', 'status', 'munisipiu', 'postu', 'nivel', 'eskola', 'dixiplina', 'titulu', 'k1_naran', 'k1_seksu', 'k1_klase', 'k2_naran', 'k2_seksu', 'k2_klase', 'k3_naran', 'k3_seksu', 'k3_klase', 'm_naran', 'm_seksu', 'link'];
     const ws = XLSX.utils.aoa_to_sheet([H].concat(R.rows.map(r => H.map(h => r[h] == null ? '' : r[h])))); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Rejistu');
     XLSX.writeFile(wb, 'Rejistu_LMSM_' + (R.k ? R.k.tinan : '') + '.xlsx');

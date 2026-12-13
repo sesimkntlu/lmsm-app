@@ -153,14 +153,14 @@
   async function jRel(print) { $('#rTinan').value = jT(); $('#rLang').value = jL(); D.show('rel'); await D.geraRel(); if (print) { await sleep(300); window.print(); } }
   async function jDashPng() {
     const t = jT(); D.show('dash'); $('#dTinan').value = t; await D.loadDash(t); await sleep(900);
-    const c = await html2canvas($('#v-dash'), { scale: 2, backgroundColor: '#eef3f1' });
+    await window.lmsmLib('h2c'); const c = await html2canvas($('#v-dash'), { scale: 2, backgroundColor: '#eef3f1' });
     const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'Dashboard_LMSM_' + t + '.png'; a.click();
   }
   async function jInfo() { $('#iTinan').value = jT(); D.show('info'); await D.geraInfo(); await sleep(300); await D.infoPng(); }
 
   // 4: aprezentasaun PowerPoint (gráfiku natív – bele hadia iha PowerPoint)
   async function jPptx() {
-    if (typeof PptxGenJS === 'undefined') throw new Error('Biblioteka PowerPoint seidauk karrega. Refresh pájina.');
+    await window.lmsmLib('pptx');
     const t = jT(); jStatus('Prepara dadus…');
     const d = await dashFor(t), ist = istFor(d), dt = d.detallu, L = await logos(), P = await projetuFor(t);
     jStatus('Foti foto husi Galeria…'); const F = await fotoFor(t, 6, 1280);
@@ -491,7 +491,7 @@
   }
   // 7b: dadus Excel (sheet ida kada kolesaun + análize)
   async function jXlsx() {
-    if (typeof XLSX === 'undefined') throw new Error('Biblioteka Excel seidauk karrega. Refresh pájina.');
+    await window.lmsmLib('xlsx');
     const t = jT(), wb = XLSX.utils.book_new(), got = {};
     for (const c of ['Edisaun', 'Projetu', 'Partisipante', 'Suksesu', 'Dokumentu']) {
       const r = await api('dadusLista', c, { tinan: t }); got[c] = r.rows || []; if (!got[c].length) continue;

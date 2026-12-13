@@ -98,8 +98,8 @@
         rows: R.map((r, i) => [i + 1, r.munisipiu, r.eskola, r.naran, r.seksu, r.kategoria, r.klase, r.titulu, D.rzL(r.rezultadu)]), widths: [5, 10, 15, 16, 6, 8, 7, 21, 12] } }],
       foot: 'Sentru Dadus LMSM · ' + new Date().toLocaleDateString('pt-PT') };
   }
-  function xlsx(head, data, name, sheet) {
-    if (typeof XLSX === 'undefined') throw new Error('Biblioteka Excel seidauk karrega. Refresh pájina.');
+  async function xlsx(head, data, name, sheet) {
+    await window.lmsmLib('xlsx');
     const ws = XLSX.utils.aoa_to_sheet([head].concat(data)); ws['!cols'] = head.map(h => ({ wch: Math.min(45, Math.max(8, String(h).length + 4)) }));
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, (sheet || 'Lista').slice(0, 30)); XLSX.writeFile(wb, name + '.xlsx');
   }
@@ -110,7 +110,7 @@
       im.onerror = () => res(src); im.src = src; });
   }
   async function pptx(title, sub, head, data, widths, name) {
-    if (typeof PptxGenJS === 'undefined') throw new Error('Biblioteka PowerPoint seidauk karrega. Refresh pájina.');
+    await window.lmsmLib('pptx');
     const X = window.LMSM_X, lg0 = X ? await X.logos() : {}, pp = new PptxGenJS(), lg = {};
     for (const k of ['moe', 'tlncu', 'lmsm']) lg[k] = lg0[k] ? await small(lg0[k]) : ''; pp.layout = 'LAYOUT_WIDE'; pp.title = title;
     const W = 13.33, obj = [];      // logo iha slide master (rai dala ida de'it → file kiik)
@@ -133,7 +133,7 @@
     pdf: async () => { await window.LMSM_X.pdf(docModel(), fname()); toast('PDF download ona.'); },
     ppt: async () => { const { t, R } = view(); await pptx('Lista Partisipante LMSM ' + t, SUB.concat([catLbl() + ' · ' + R.length]), ['Nú.', 'Naran kompletu', 'Seksu', 'Pozisaun', 'Eskola', 'Títulu / Tópiku', 'Rezultadu'],
       R.map((r, i) => [i + 1, r.naran, r.seksu, r.kategoria, r.eskola, r.titulu, D.rzL(r.rezultadu)]), [5, 18, 6, 9, 20, 32, 10], fname()); toast('PowerPoint (.pptx) download ona.'); },
-    xls: async () => { const { R } = view(), cols = COLS(); xlsx(['No'].concat(cols.map(c => c[1])), R.map((r, i) => [i + 1].concat(cols.map(c => c[0] === 'rezultadu' ? D.rzL(r[c[0]]) : r[c[0]]))), fname(), catLbl()); toast('Excel download ona' + (priv() ? ' (ho kontaktu 🔒 – rai iha fatin seguru).' : '.')); } };
+    xls: async () => { const { R } = view(), cols = COLS(); await xlsx(['No'].concat(cols.map(c => c[1])), R.map((r, i) => [i + 1].concat(cols.map(c => c[0] === 'rezultadu' ? D.rzL(r[c[0]]) : r[c[0]]))), fname(), catLbl()); toast('Excel download ona' + (priv() ? ' (ho kontaktu 🔒 – rai iha fatin seguru).' : '.')); } };
 
   // tab Dadus: download lista ne'ebé hatudu agora (filtru + buka)
   function dView() {
@@ -145,7 +145,7 @@
     word: async () => { const x = dView(), m = dModel(x); await window.LMSM_X.docx(m, x.name); toast('Word (.docx) download ona.'); },
     pdf: async () => { const x = dView(); await window.LMSM_X.pdf(dModel(x), x.name); toast('PDF download ona.'); },
     ppt: async () => { const x = dView(), c = x.cols.filter(f => !f.priv).slice(0, 7); await pptx('LMSM – ' + x.lab, SUB.concat([x.v.rows.length + ' grava']), ['Nú.'].concat(c.map(f => f.l)), x.v.rows.map((r, i) => [i + 1].concat(c.map(f => r[f.k]))), [4].concat(c.map(f => f.k === 'titulu' || f.k === 'naran' ? 26 : f.k === 'eskola' || f.k === 'projetu' ? 20 : 9)), x.name); toast('PowerPoint (.pptx) download ona.'); },
-    xls: async () => { const x = dView(), c = x.v.cols; xlsx(c.map(f => f.l), x.v.rows.map(r => c.map(f => r[f.k])), x.name, x.v.col); toast('Excel download ona.'); }
+    xls: async () => { const x = dView(), c = x.v.cols; await xlsx(c.map(f => f.l), x.v.rows.map(r => c.map(f => r[f.k])), x.name, x.v.col); toast('Excel download ona.'); }
   };
   function dModel(x) {         // dokumentu: kampu konfidensiál la inklui
     const c = x.cols.filter(f => !f.priv), wd = c.map(f => f.k === 'titulu' || f.k === 'naran' || f.k === 'projetu' ? 24 : f.k === 'eskola' ? 18 : f.k === 'tinan' || f.t === 'num' ? 6 : 10);
@@ -205,7 +205,7 @@
   }
   const dashName = () => 'Dashboard_LMSM_' + ((S.dashView && S.dashView.yr) || 'hotu');
   async function dashPptx() {
-    if (typeof PptxGenJS === 'undefined') throw new Error('Biblioteka PowerPoint seidauk karrega. Refresh pájina.');
+    await window.lmsmLib('pptx');
     const m = dashModel(), en = m.lang === 'en', X = window.LMSM_X, lg0 = await X.logos(), lg = {}, pp = new PptxGenJS(), W = 13.33;
     for (const k of ['moe', 'tlncu', 'lmsm']) lg[k] = lg0[k] ? await small(lg0[k]) : '';
     const obj = []; if (lg.moe) obj.push({ image: { data: lg.moe, x: 0.3, y: 0.15, w: 0.55, h: 0.55 } }); if (lg.tlncu) obj.push({ image: { data: lg.tlncu, x: 0.95, y: 0.2, w: 1.0, h: 0.45 } }); if (lg.lmsm) obj.push({ image: { data: lg.lmsm, x: W - 0.9, y: 0.12, w: 0.6, h: 0.6 } });
