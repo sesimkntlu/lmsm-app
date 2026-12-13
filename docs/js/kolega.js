@@ -14,8 +14,11 @@
 
   const css = `body.lmsmKol *:not(input):not(textarea):not(select){-webkit-user-select:none!important;user-select:none!important}
 @media print{body.lmsmKol>*{display:none!important}body.lmsmKol:after{content:"🔐 Imprime presiza autorizasaun Admin LMSM.";display:block;font:20px sans-serif;padding:40px}}
+body.lmsmKol #lmsmROBar{display:none!important}
+html.lmsmVw .vwHide{display:none!important}
+html.lmsmVw .vwRO{background:#f3f6f5!important;color:#3c5852!important;border-style:dashed!important}
 #kolWm{position:fixed;inset:0;pointer-events:none;z-index:2147482000;opacity:.09}
-#kolBar{position:fixed;left:50%;transform:translateX(-50%);bottom:8px;z-index:2147482001;background:#0b5d55;color:#fff;border-radius:999px;padding:6px 14px;font:600 12px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.2);pointer-events:none;max-width:92vw;text-align:center}
+#kolBar{position:fixed;left:50%;transform:translateX(-50%);bottom:var(--kolBot,8px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2147482001;background:#0b5d55;color:#fff;border-radius:999px;padding:6px 14px;font:600 12px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.2);pointer-events:none;max-width:92vw;text-align:center}
 .kolBg{position:fixed;inset:0;background:rgba(10,30,27,.55);z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:12px}
 .kolBox{background:#fff;color:#16302b;border-radius:16px;max-width:440px;width:100%;padding:18px;font:15px/1.45 system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.3)}
 .kolBox h2{margin:0 0 6px;font-size:19px;color:#0b5d55}.kolBox textarea,.kolBox input{width:100%;box-sizing:border-box;border:1.5px solid #c9dad5;border-radius:10px;padding:9px;font:15px system-ui;margin-top:6px}
@@ -31,15 +34,18 @@
     const txt = E(email + ' · ' + new Date().toISOString().slice(0, 10) + ' · LMSM');
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="220"><text x="10" y="120" transform="rotate(-24 210 110)" font-family="sans-serif" font-size="16" fill="#0b2b27">${txt}</text></svg>`;
     w.style.background = 'url("data:image/svg+xml;utf8,' + encodeURIComponent(svg) + '") repeat';
+    if (window.top !== window) return;          // iframe (Sentru Dadus iha Studio): bar ida de'it, iha janela prinsipál
     let b = document.getElementById('kolBar'); if (!b) { b = document.createElement('div'); b.id = 'kolBar'; document.body.appendChild(b); }
-    b.textContent = '👁 Haree de\'it · ' + email + ' · Download: husu Admin';
+    b.textContent = '👁 Haree de\'it · Download: husu Admin';
+    b.title = email; posBar();
   }
   function liga(email) {
     if (K.on) return; K.on = true; K.email = email || ''; addCss();
-    document.body.classList.add('lmsmKol'); wm(K.email);
+    document.body.classList.add('lmsmKol'); wm(K.email); setTimeout(vscan, 0);
   }
   function hamate() {
     if (!K.on) return; K.on = false; document.body.classList.remove('lmsmKol');
+    document.querySelectorAll('[data-vw]').forEach(el => { el.classList.remove('vwHide', 'vwRO'); if (el.dataset.vw === 'ro') { el.readOnly = false; el.disabled = false; } delete el.dataset.vw; });
     ['kolWm', 'kolBar'].forEach(id => { const e = document.getElementById(id); if (e) e.remove(); });
   }
   const fatin = () => { const h = document.querySelector('#app h1, #app h2, section:not([hidden]) h2, .card.top h1'); return ((h && h.textContent) || document.title || '').trim().slice(0, 80); };
@@ -78,6 +84,54 @@
     if (!K.on || !(e.ctrlKey || e.metaKey)) return; const k = String(e.key || '').toLowerCase();
     if (k === 'p' || k === 's') { e.preventDefault(); husu((k === 'p' ? 'Imprime: ' : 'Rai: ') + fatin()); }
   }, true);
+  // ───── bar: iha leten menu okos (telefone) ─────
+  function posBar() {
+    const b = document.getElementById('kolBar'); if (!b) return;
+    const n = document.getElementById('stuNav'); let bot = 8;
+    if (n) { const r = n.getBoundingClientRect(); if (r.height && r.top > innerHeight / 2) bot = Math.max(8, innerHeight - r.top + 6); }
+    b.style.setProperty('--kolBot', bot + 'px');
+  }
+  addEventListener('resize', posBar);
+
+  // ───── HAREE DE'IT (kolega + Komisaun Organizadora): subar butaun hadia/aumenta/hamoos, xave input ─────
+  // Servidór mak bloke duni (Api.js apiHaree_ / auth_ papél); ida-ne'e atu ekran la hatudu buat ne'ebé sira la bele halo.
+  const isOC = () => { try { return !!(window.lmsmIsOC && window.lmsmIsOC()); } catch (e) { return false; } };
+  const viewer = () => K.on || isOC();
+  const WRITE_TXT = /^\s*(\+|➕|💾|🗑|✏|✎|🧹|📤|⬆|☁|🔄 ?Sink)|\b(aumenta|hadia|edita|hamoos|rai|grava|importa|foti husi|restaura|aprova|rejeita|hasai|apaga|delete|remove|upload|troka|instala|backup|arkiva|sinkroniza|loke fali|save|add|edit)\b/i;
+  const DL_TXT = /^\s*(⬇|↓|📦|🖨|📥)|\b(download|imprime|imprimir|print|transferir|zip|csv|excel|word|pdf|powerpoint|pptx|docx|xlsx)\b/i;
+  const KEEP = el => el.closest('.kolBox,.kolBg,#stuNav,#stuSheet,.aiW,#kolBar,[data-vw-ok]') || el.dataset.vwOk;
+  const SEARCH = el => el.type === 'search' || /bu[kc]a|search|pesquis|filtr|🔎|🔍/i.test((el.placeholder || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.id || ''));
+  function vscan() {
+    const on = viewer(); document.documentElement.classList.toggle('lmsmVw', on);
+    if (!on) return; addCss();
+    document.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"]').forEach(b => {
+      if (b.dataset.vw || KEEP(b)) return;
+      const t = ((b.textContent || b.value || '') + ' ' + (b.getAttribute('title') || '')).trim();
+      if (/^\s*(✕|×|←|‹|↩)/.test(t) || /^\s*👁/.test(t)) return;           // taka janela, fila, haree
+      if (DL_TXT.test(t) || ehFile(b)) { if (!K.on) return; b.dataset.vw = 'dl'; return; }   // OC: oc-haree-deit.js subar; kolega: husu
+      if (WRITE_TXT.test(t)) { b.dataset.vw = 'w'; b.classList.add('vwHide'); }
+    });
+    document.querySelectorAll('input:not([type]),input[type="text"],input[type="email"],input[type="number"],input[type="date"],input[type="tel"],input[type="url"],input[type="file"],textarea,[contenteditable="true"]').forEach(el => {
+      if (el.dataset.vw || KEEP(el) || SEARCH(el) || el.closest('#login,.login,#lForm')) return;
+      el.dataset.vw = 'ro';
+      if (el.type === 'file') { el.disabled = true; el.classList.add('vwHide'); return; }
+      if (el.isContentEditable) el.setAttribute('contenteditable', 'false'); else el.readOnly = true;
+      el.classList.add('vwRO');
+    });
+    if (K.on) { const w = document.getElementById('who'); if (w && !/Kolega/.test(w.textContent)) w.textContent = w.textContent.replace(/ · .*$/, '') + ' · 👁 Kolega (haree de\'it)'; }
+    posBar();
+  }
+  // kolega klik butaun download (Word, PDF, Excel…) → husu direta (la bolu servidór)
+  document.addEventListener('click', e => {
+    if (!K.on) return; const b = e.target.closest && e.target.closest('[data-vw="dl"]'); if (!b) return;
+    e.preventDefault(); e.stopImmediatePropagation(); husu(((b.textContent || '').replace(/^[\s⬇↓📦🖨📥]+/, '').trim() || 'File') + ' · ' + fatin());
+  }, true);
+  let vpend = false;
+  const vmo = new MutationObserver(() => { if (vpend || !viewer()) return; vpend = true; requestAnimationFrame(() => { vpend = false; vscan(); }); });
+  function vstart() { vmo.observe(document.body, { childList: true, subtree: true, characterData: true }); setInterval(vscan, 2500); vscan(); }
+  if (document.body) vstart(); else document.addEventListener('DOMContentLoaded', vstart);
+  window.lmsmVwScan = vscan;
+
   // hatene se ema tama mak kolega (hareeInfo) – kada token muda
   setInterval(() => {
     const t = tok(); if (t === K.tok || K.busy) return;
@@ -89,7 +143,7 @@
   }, 1200);
 
   // ───── Admin: 👥 Kolega no 📥 Pedidu (Studio) ─────
-  const A = { l: null, p: null };
+  const A = { l: null, p: null, k: [] };
   async function render(el, pg) {
     addCss(); if (typeof S !== 'undefined') S.view = pg === 'ped' ? 'kolPed' : 'kolega';
     if (typeof hideBar === 'function') try { hideBar(); } catch (e) { }
@@ -97,6 +151,26 @@
     try { if (pg === 'ped') A.p = await call('kolegaPedLista'); else A.l = await call('kolegaLista'); }
     catch (e) { el.innerHTML = '<div class="card hint">⚠️ ' + E((e && e.message) || e) + '</div>'; return; }
     pg === 'ped' ? drawPed(el) : drawKol(el);
+    if (pg !== 'ped') konflitu(el);
+  }
+  // kolega ne'ebé uluk júri / KO (troka sala) → restaura husi backup
+  async function konflitu(el) {
+    try { A.k = await call('kolegaKonflitu'); } catch (e) { return; }
+    if (el.isConnected && A.k && A.k.length) banner(el);
+  }
+  function banner(el) {
+    const K2 = A.k || []; if (!K2.length || el.querySelector('#kRest')) return;
+    const d = document.createElement('div'); d.className = 'card'; d.style.cssText = 'border:2px solid #c9a227;background:#fffaf0';
+    d.innerHTML = `<h3 style="margin-top:0">⚠️ Júri / KO ne'ebé sai kolega sala</h3>
+      <p style="margin:0 0 8px">Email sira-ne'e uluk iha lista júri ka KO. Bainhira aumenta sira nu'udar kolega, naran, profisaun no papél troka, no sira lakon husi lista júri. Restaura husi backup (kódigu asesu no avaliasaun la muda):</p>
+      <ul style="margin:0 0 10px">${K2.map(x => `<li><b>${E(x.naran)}</b> · ${E(x.prof)} · ${E(x.papel || 'JURI')} · <span class="muted">${E(x.email)} · ${E(x.backup)}</span></li>`).join('')}</ul>
+      <button type="button" class="btn" data-vw-ok="1" id="kRest">♻️ Restaura ba lista júri (${K2.length})</button>`;
+    el.insertBefore(d, el.children[1] || null);
+    d.querySelector('#kRest').onclick = async ev => {
+      const b = ev.target; b.disabled = true; b.textContent = '⏳…';
+      try { const r = await call('kolegaRestauraJuri'); A.l = r.lista; A.k = []; drawKol(el); toastK('✅ Restaura ona: ' + r.restaura.map(x => x.naran).join(', ')); }
+      catch (e) { toastK(String((e && e.message) || e), true); b.disabled = false; b.textContent = '♻️ Restaura'; }
+    };
   }
   function drawKol(el) {
     const L = A.l || [];
@@ -116,6 +190,7 @@
       go('kolegaAumenta', [{ email: v('#kEm'), naran: v('#kNm'), pozisaun: v('#kPz'), haruka: el.querySelector('#kHr').checked }], 'Aumenta ona ✅'); };
     el.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { if (confirm('Hasai asesu ' + b.dataset.rm + '?')) go('kolegaHasai', [b.dataset.rm], 'Hasai ona'); });
     el.querySelectorAll('[data-re]').forEach(b => b.onclick = () => go('kolegaAumenta', [{ email: b.dataset.re, naran: b.dataset.nm, pozisaun: b.dataset.pz, haruka: false }], 'Ativa fali ✅'));
+    banner(el);
   }
   function drawPed(el) {
     const L = A.p || [], pend = L.filter(x => x.status === 'pendente');
