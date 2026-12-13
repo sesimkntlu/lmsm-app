@@ -331,6 +331,7 @@
     if (el.querySelector('span').textContent !== lab) el.querySelector('span').textContent = lab;
   }
   const app = document.getElementById('app');
-  if (app) new MutationObserver(() => { addButton(); addTodo(); }).observe(app, { childList: true, subtree: true });
+  let rq = 0;   // dala ida kada frame (uluk kada mudansa ki'ik iha ekran)
+  if (app) new MutationObserver(() => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; addButton(); addTodo(); }); }).observe(app, { childList: true, subtree: true });
   addButton(); addTodo();
 })();
