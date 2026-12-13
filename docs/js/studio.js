@@ -14,8 +14,8 @@
   const DADUS = [['dash', '📊', 'Dashboard'], ['dadus', '🗂️', 'Dadus'], ['lis', '👥', 'Lista'], ['rel', '📄', 'Relatóriu'], ['info', '📈', 'Infografiku'],
     ['gal', '🖼️', 'Galeria'], ['rej', '📝', 'Rejistu', 'a'], ['jera', '⚡', 'Jera Automátiku'], ['lixu', '🗑️', 'Lixu', 'a'], ['seg', '🔒', 'Seguransa Drive', 'a']];
   const CATS = [
-    { k: 'aval', s: 'Avalia', i: '📊', l: () => L('Avaliasaun', 'Evaluation', 'Avaliação'), sel: ['[data-at="res"]', '[data-t10]', '[data-at="poster"]'] },
-    { k: 'part', s: 'Partisip.', i: '👥', l: () => L('Partisipante', 'Participants', 'Participantes'), sel: ['[data-pt]', '[data-fv]', '[data-pz]'] },
+    { k: 'aval', s: 'Avaliasaun', i: '📊', l: () => L('Avaliasaun', 'Evaluation', 'Avaliação'), sel: ['[data-at="res"]', '[data-t10]', '[data-at="poster"]'] },
+    { k: 'part', s: 'Partisipante', i: '👥', l: () => L('Partisipante', 'Participants', 'Participantes'), sel: ['[data-pt]', '[data-fv]', '[data-pz]'] },
     { k: 'dadus', s: 'Dadus', i: '🗂️', l: () => 'Sentru Dadus', dadus: true },
     { k: 'kol', s: 'Kolega', i: '👥', l: () => L('Kolega', 'Colleagues', 'Colegas'), mod: 'lmsmKolega', adm: true, pages: [['kol', () => '👥 ' + L('Kolega (haree de\'it)', 'Colleagues (view only)', 'Colegas (só ver)')], ['ped', () => '📥 ' + L('Pedidu download', 'Download requests', 'Pedidos de download')]] },
     { k: 'ai', s: 'AI', i: '🤖', l: () => L('AI pesoál', 'Personal AI', 'IA pessoal'), mod: 'lmsmAI', adm: true, pages: [['ai', () => '🤖 ' + L('AI pesoál', 'Personal AI', 'IA pessoal')]] },
@@ -24,6 +24,8 @@
     { k: 'med', s: 'Media', i: '🎬', l: () => 'Media', sel: ['[data-md]'] },
     { k: 'adm', s: 'Admin', i: '⚙️', l: () => L('Admin & Sistema', 'Admin & System', 'Admin & Sistema'), sel: ['[data-at="people"]', '[data-ak]', '[data-at="tools"]'] }];
 
+  // Telefone (< 1000px): menu okos ho 4 kategoria prinsipál + "⋯ Seluk" (kategoria seluk iha lista)
+  const MAIN = ['aval', 'part', 'dadus'];
   const css = `
 body.stu #app .tabs,body.stu .tgBar,body.stu #lmsmDadusLink{display:none!important}
 #stuNav{position:fixed;z-index:60;background:#fff;font:600 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -54,7 +56,7 @@ body.stu #app .tabs,body.stu .tgBar,body.stu #lmsmDadusLink{display:none!importa
  #stuNav .snH:hover,#stuNav .snIt button:hover{background:#f1f6f4}
  #stuNav .snH em{font-style:normal;width:22px;text-align:center}
  #stuNav .snCat.on>.snH{background:#e9f3f0}
- #stuNav .sh{display:none}
+ #stuNav .sh,#stuNav .snMore{display:none}
  #stuNav .snIt{display:none;padding:2px 0 6px 30px}#stuNav .snCat.op .snIt{display:block}
  #stuNav .snIt button{display:block;width:100%;padding:7px 10px;border-radius:8px;font-weight:600;font-size:13.5px}
  body.stu #stuDadus{left:248px}
@@ -69,7 +71,12 @@ body.stu #app .tabs,body.stu .tgBar,body.stu #lmsmDadusLink{display:none!importa
  #stuNav .snHome,#stuNav .snH{flex:1 0 64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;color:#56645f;padding:4px 2px;text-align:center}
  #stuNav .snHome{font-size:20px}#stuNav .snHome span{font-size:11px}
  #stuNav .snH em{font-style:normal;font-size:20px}
- #stuNav .snH span{max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #stuNav .snH span{max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #stuNav .snX{display:none}
+ #stuNav .snMore{flex:1 0 64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;color:#56645f;padding:4px 2px;text-align:center}
+ #stuNav .snMore em{font-style:normal;font-size:20px}
+ #stuNav .snMore.on{color:#0b5d55;background:#e3f1ee}
+ #stuNav{overflow-x:hidden}
  #stuNav .snCat.on .snH,#stuNav .snHome.on{color:#0b5d55;background:#e3f1ee}
  body.stu #stuDadus{bottom:62px}
  body.stu #lmFreshBar{bottom:76px!important}
@@ -170,6 +177,17 @@ body.stu #app .tabs,body.stu .tgBar,body.stu #lmsmDadusLink{display:none!importa
     s.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
     document.body.appendChild(s);
   }
+  function moreSheet() {
+    closeSheet();
+    const act = activeId(), ac = act && act !== 'home' ? catOfId(act) : null;
+    const ex = CATS.filter(c => MAIN.indexOf(c.k) < 0 && items(c).length);
+    const s = document.createElement('div'); s.id = 'stuSheet';
+    s.innerHTML = `<div class="ssBox"><div class="ssHd"><b>⋯ ${E(L('Seluk', 'More', 'Mais'))}</b><button aria-label="Taka" type="button" data-x>✕</button></div>
+      ${ex.map(c => `<button type="button" class="ssIt ${ac === c ? 'on' : ''}" data-cat2="${c.k}">${c.i} ${E(c.l())}</button>`).join('') || '<p class="muted">–</p>'}</div>`;
+    s.onclick = e => { if (e.target === s || e.target.hasAttribute('data-x')) closeSheet(); };
+    s.querySelectorAll('[data-cat2]').forEach(b => b.onclick = () => sheet(CATS.find(z => z.k === b.dataset.cat2)));
+    document.body.appendChild(s);
+  }
   const activeId = () => ST.dv ? 'd:' + ST.dv : ST.home ? 'home' : S.view === 'kolega' ? 'p:kol' : S.view === 'kolPed' ? 'p:ped' : S.view === 'ai' ? 'p:ai' : ST.cur;
   function paint() {
     const yes = on();
@@ -186,12 +204,14 @@ body.stu #app .tabs,body.stu .tgBar,body.stu #lmsmDadusLink{display:none!importa
       <input id="stuQ" type="search" placeholder="🔎 ${E(L('Buka ferramenta…', 'Find a tool…', 'Procurar ferramenta…'))}" value="${E(q)}">
       ${CATS.map(c => { const it = items(c).filter(x => !q || norm(x.lbl).indexOf(norm(q)) > -1); if (!it.length) return '';
         const op = q || ST.open === c.k;
-        return `<div class="snCat ${ac === c ? 'on' : ''} ${op ? 'op' : ''}"><button type="button" class="snH" data-cat="${c.k}"><em>${c.i}</em><span class="lg">${E(c.l())}</span><span class="sh">${E(c.s)}</span></button>
-          <div class="snIt">${it.map(x => `<button type="button" class="${x.id === act ? 'on' : ''}" data-go="${E(x.id)}">${E(x.lbl)}</button>`).join('')}</div></div>`; }).join('')}`;
+        return `<div class="snCat ${ac === c ? 'on' : ''} ${op ? 'op' : ''} ${MAIN.indexOf(c.k) < 0 ? 'snX' : ''}"><button type="button" class="snH" data-cat="${c.k}"><em>${c.i}</em><span class="lg">${E(c.l())}</span><span class="sh">${E(c.s)}</span></button>
+          <div class="snIt">${it.map(x => `<button type="button" class="${x.id === act ? 'on' : ''}" data-go="${E(x.id)}">${E(x.lbl)}</button>`).join('')}</div></div>`; }).join('')}
+      <button type="button" class="snMore ${ac && MAIN.indexOf(ac.k) < 0 ? 'on' : ''}" data-more><em>⋯</em><span>${E(L('Seluk', 'More', 'Mais'))}</span></button>`;
     if (nav.dataset.h === html) return;
     const hadFocus = document.activeElement && document.activeElement.id === 'stuQ';
     nav.dataset.h = html; nav.innerHTML = html;
     nav.querySelector('[data-home]').onclick = home;
+    const mb = nav.querySelector('[data-more]'); if (mb) mb.onclick = moreSheet;
     nav.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
     nav.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => {
       const c = CATS.find(z => z.k === b.dataset.cat);

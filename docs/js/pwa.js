@@ -51,10 +51,14 @@
     x.onclick = function () { hide(d); };
     d.appendChild(x);
     document.body.appendChild(d);
-    // Sai leten menu kraik (.bar) atu la taka botaun aplikasaun
+    // Sai leten menu okos (Studio #stuNav ka .bar) atu la taka botaun aplikasaun
     function place() {
-      var b = document.querySelector('.bar'), h = 0;
-      if (b && b.offsetHeight && getComputedStyle(b).position === 'fixed') h = b.offsetHeight;
+      var h = 0;
+      ['#stuNav', '.bar'].forEach(function (sel) {   // menu Studio (telefone) ka bar okos seluk
+        var b = document.querySelector(sel); if (!b || !b.offsetHeight || b.offsetHeight > 120) return;
+        var r = b.getBoundingClientRect();
+        if (getComputedStyle(b).position === 'fixed' && Math.abs(r.bottom - innerHeight) < 4) h = Math.max(h, b.offsetHeight);
+      });
       d.style.bottom = 'max(' + (h + 14) + 'px, env(safe-area-inset-bottom))';
     }
     place();
