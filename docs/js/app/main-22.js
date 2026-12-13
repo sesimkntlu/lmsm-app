@@ -61,14 +61,19 @@
   const BAN_VIEWS = ['start', 'home', 'oc', 'poster', 'people', 'tools', 'karta', 'part', 'partK', 'rel', 'sert', 'sko', 'fv', 'pz', 'akses', 'agenda', 'ag', 'done'];
   const banOff = () => { try { return localStorage.getItem('lmsmBan') === '0'; } catch (e) { return false; } };
   let semFoto = false;   // la iha foto: la koko tan (uluk banner tama-sai la para no ekran nonok)
+  // Telefone: foto mosu automátiku dala ida loron ida de'it; depois butaun ki'ik "Hatudu foto"
+  const banDia = new Date().toISOString().slice(0, 10);
+  let banAgora = false, banHusu = false;
+  const banHaree = () => { try { return localStorage.getItem('lmsmBanDia') === banDia; } catch (e) { return false; } };
   function banner() {
     if (semFoto || !S.token || BAN_VIEWS.indexOf(S.view) < 0 || app.querySelector('#lmBan,.lmBanOff')) return;
     const tabs = app.querySelector('.tabs'), ref = tabs ? tabs.nextSibling : app.firstChild;
-    if (banOff()) {
+    if (banOff() || (innerWidth < 760 && !banAgora && !banHusu && banHaree())) {
       const b = document.createElement('button'); b.className = 'lmBanOff'; b.textContent = '📸 Hatudu foto LMSM';
-      b.onclick = () => { try { localStorage.setItem('lmsmBan', '1'); } catch (e) { } b.remove(); banner(); };
+      b.onclick = () => { banHusu = true; try { localStorage.setItem('lmsmBan', '1'); } catch (e) { } b.remove(); banner(); };
       app.insertBefore(b, ref); return;
     }
+    if (innerWidth < 760) { banAgora = true; try { localStorage.setItem('lmsmBanDia', banDia); } catch (e) { } }
     const d = document.createElement('div'); d.id = 'lmBan'; d.className = 'lmBan';
     d.innerHTML = `<div class="sh"></div><div class="tx"><b>📸 Momentu LMSM uluk</b><span>Kaer rasik, Koko rasik, Buka rasik mak foin Hatene loos!</span><small data-cap></small></div><button title="Taka foto" aria-label="Taka">✕</button>`;
     d.querySelector('button').onclick = () => { try { localStorage.setItem('lmsmBan', '0'); } catch (e) { } d.remove(); banner(); };
