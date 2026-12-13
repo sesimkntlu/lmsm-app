@@ -51,6 +51,14 @@
     x.onclick = function () { hide(d); };
     d.appendChild(x);
     document.body.appendChild(d);
+    // Sai leten menu kraik (.bar) atu la taka botaun aplikasaun
+    function place() {
+      var b = document.querySelector('.bar'), h = 0;
+      if (b && b.offsetHeight && getComputedStyle(b).position === 'fixed') h = b.offsetHeight;
+      d.style.bottom = 'max(' + (h + 14) + 'px, env(safe-area-inset-bottom))';
+    }
+    place();
+    var iv = setInterval(function () { if (!d.isConnected) clearInterval(iv); else place(); }, 1500);
   }
 
   // Android / Chrome / Edge: browser fó dalan atu instala
