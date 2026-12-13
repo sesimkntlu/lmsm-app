@@ -21,11 +21,11 @@
     const Wn = P.filter(p => p.rezultadu in ord).sort((a, b) => ord[a.rezultadu] - ord[b.rezultadu] || String(a.titulu).localeCompare(String(b.titulu)));
     const H = d.istoria.filter(r => r.projetu || r.partisipante);
     const S2 = [];
-    S2.push({ k: 'title', html: `<div class="ap-logos l"><img src="img/moe.png"><img src="img/tlncu.png"></div><img class="ap-lmsm" src="img/lmsm.png">
+    S2.push({ k: 'title', html: `<div class="ap-logos l"><img alt="Ministériu Edukasaun" src="img/moe.png"><img alt="KNTLU" src="img/tlncu.png"></div><img alt="LMSM" class="ap-lmsm" src="img/lmsm.png">
       <div class="ap-hero"><h1>LMSM ${esc(d.tinan)}</h1><h2>${L('Selebrasaun Loron Mundiál Siénsia no Matemátika', 'Celebration of World Science and Mathematics Day')}</h2>
       <p class="ap-tema">${L('Tema UNESCO', 'UNESCO theme')}: “${esc(ist.tema || '')}”</p><p class="ap-fatin">📍 ${esc([ist.fatin, ist.munisipiu].filter(Boolean).join(', '))}</p></div>
       <div class="ap-foot"><span>${L('Komisaun Nasionál Timor-Leste ba UNESCO – Divizaun Siénsia (SESIM) · ho Ministériu Edukasaun', 'Timor-Leste National Commission for UNESCO – Science Division (SESIM) · with the Ministry of Education')}</span>
-      <span class="ap-don">${L('Ho apoiu husi', 'Supported by')} <img src="img/santos.png" onerror="this.replaceWith('SANTOS')"><img src="img/bayu-undan.png" onerror="this.replaceWith('Bayu-Undan')"></span></div>` });
+      <span class="ap-don">${L('Ho apoiu husi', 'Supported by')} <img alt="Santos" src="img/santos.png" onerror="this.replaceWith('SANTOS')"><img alt="Bayu-Undan" src="img/bayu-undan.png" onerror="this.replaceWith('Bayu-Undan')"></span></div>` });
     const kp = [[L('Projetu rejistu', 'Registered projects'), K.projetu, '🔬'], [L('Avalia husi júri', 'Evaluated'), K.avalia, '⚖️'], [L('Projetu pasa', 'Passed'), K.pasa, '🏅'], [L('Partisipante', 'Participants'), K.partisipante, '👥'], [L('Eskola', 'Schools'), K.eskola, '🏫'], [L('Munisípiu', 'Municipalities'), K.munisipiu + ' / 14', '📍']];
     S2.push({ k: 'kpi', title: L('Rezumu LMSM ', 'LMSM summary ') + d.tinan, html: `<div class="ap-kpis">${kp.map(x => `<div class="ap-kpi"><i>${x[2]}</i><b data-n="${typeof x[1] === 'number' ? x[1] : ''}">${typeof x[1] === 'number' ? fmt(x[1]) : esc(x[1])}</b><span>${esc(x[0])}</span></div>`).join('')}</div><p class="ap-concl">${esc(R.conclusion)}</p>` });
     S2.push({ k: 'ch', title: L('Rezultadu no dixiplina', 'Results and disciplines'), charts: [{ type: 'pie', title: L('Projetu tuir rezultadu', 'Projects by result'), data: (c => AN.RZ_ORD.filter(k => c[k]).map(k => [W(k), c[k]]))(cnt(P, p => AN.rzK(p))) }, { type: 'hbar', title: L('Projetu tuir dixiplina', 'Projects by discipline'), data: srt(cnt(P, p => AN.dixN(p.dixiplina))) }], note: R.notes.rez + ' ' + (R.notes.dix || '') });
@@ -34,10 +34,10 @@
       { type: 'group', title: L('LMSM kada tinan', 'LMSM per year'), labels: H.map(r => String(r.tinan)), series: [{ name: L('Projetu', 'Projects'), values: H.map(r => r.projetu), color: PAL[0] }, { name: L('Partisipante', 'Participants'), values: H.map(r => r.partisipante), color: PAL[2] }] }], note: R.notes.mun });
     for (let i = 0; i < Wn.length; i += 8) S2.push({ k: 'tbl', title: L("Projetu ne'ebé pasa", 'Projects that passed') + (Wn.length > 8 ? ` (${i / 8 + 1}/${Math.ceil(Wn.length / 8)})` : ''),
       html: `<table class="ap-tbl"><tr><th>#</th><th>${L('Títulu projetu', 'Project title')}</th><th>${L('Eskola', 'School')}</th><th>${L('Rezultadu', 'Result')}</th></tr>${Wn.slice(i, i + 8).map((p, k) => `<tr class="${p.rezultadu === 'PASA' ? '' : 'aptop'}"><td>${i + k + 1}</td><td>${esc(p.titulu)}</td><td>${esc(p.eskola)}</td><td><b>${esc(W(p.rezultadu))}</b></td></tr>`).join('')}</table>` });
-    if (photos.length) S2.push({ k: 'foto', title: L('Dokumentasaun', 'Documentation'), html: `<div class="ap-fotos">${photos.map(f => `<img data-id="${esc(f.id)}" src="${esc(f.thumb || '')}">`).join('')}</div>` });
+    if (photos.length) S2.push({ k: 'foto', title: L('Dokumentasaun', 'Documentation'), html: `<div class="ap-fotos">${photos.map(f => `<img alt="" data-id="${esc(f.id)}" src="${esc(f.thumb || '')}">`).join('')}</div>` });
     S2.push({ k: 'ana', title: L('Análize no rekomendasaun', 'Analysis and recommendations'), html: `<div class="ap-ana"><ul>${R.findings.slice(0, 5).map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="ap-rec"><h3>💡 ${L('Rekomendasaun', 'Recommendations')}</h3><ul>${R.recs.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>` });
     S2.push({ k: 'end', html: `<div class="ap-hero c"><h1>${L('Obrigadu barak!', 'Thank you!')}</h1><h2>${L('Ba eskola, manorin, kanorin, júri, Komisaun Organizadora no parseiru sira hotu', 'To all schools, teachers, students, jury, the Organizing Committee and partners')}</h2></div>
-      <div class="ap-partners"><img src="img/moe.png"><img src="img/tlncu.png"><img src="img/santos.png" onerror="this.remove()"><img src="img/bayu-undan.png" onerror="this.remove()"></div><img class="ap-lmsm" src="img/lmsm.png">` });
+      <div class="ap-partners"><img alt="Ministériu Edukasaun" src="img/moe.png"><img alt="KNTLU" src="img/tlncu.png"><img alt="Santos" src="img/santos.png" onerror="this.remove()"><img alt="Bayu-Undan" src="img/bayu-undan.png" onerror="this.remove()"></div><img alt="LMSM" class="ap-lmsm" src="img/lmsm.png">` });
     return { slides: S2, photos };
   }
 
@@ -60,7 +60,7 @@
     const s = st.slides[st.i], box = st.el.querySelector('.ap-slide');
     (st.charts || []).forEach(c => c.destroy()); st.charts = [];
     box.className = 'ap-slide k-' + s.k;
-    box.innerHTML = (s.title ? `<div class="ap-hd"><div class="ap-logos"><img src="img/moe.png"><img src="img/tlncu.png"></div><h2>${esc(s.title)}</h2><img class="ap-lmsm sm" src="img/lmsm.png"></div>` : '') +
+    box.innerHTML = (s.title ? `<div class="ap-hd"><div class="ap-logos"><img alt="Ministériu Edukasaun" src="img/moe.png"><img alt="KNTLU" src="img/tlncu.png"></div><h2>${esc(s.title)}</h2><img alt="LMSM" class="ap-lmsm sm" src="img/lmsm.png"></div>` : '') +
       (s.charts ? `<div class="ap-charts">${s.charts.map((c, i) => `<div class="ap-ch"><h3>${esc(c.title)}</h3><div class="ap-cw"><canvas id="apc${i}"></canvas></div></div>`).join('')}</div>${s.note ? `<p class="ap-note">📝 ${esc(s.note)}</p>` : ''}` : (s.html || ''));
     if (s.charts) s.charts.forEach((c, i) => st.charts.push(chartOn(box.querySelector('#apc' + i), c)));
     box.querySelectorAll('.ap-kpi b[data-n]').forEach(b => { const to = Number(b.dataset.n); if (!to) return; const t0 = performance.now();

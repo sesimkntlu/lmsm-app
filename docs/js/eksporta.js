@@ -40,13 +40,13 @@
   // ── HTML (preview iha pájina no baze ba PDF) ──
   function html(m) {
     const e = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    let h = '<div class="xdoc"><table class="xhd"><tr><td class="l">' + (LG.moe ? '<img src="' + LG.moe + '">' : '') + (LG.tlncu ? '<img src="' + LG.tlncu + '">' : '') +
-      '</td><td class="c"><h1>' + e(m.title) + '</h1>' + (m.sub || []).map(s => '<div class="sub">' + e(s) + '</div>').join('') + '</td><td class="r">' + (LG.lmsm ? '<img src="' + LG.lmsm + '">' : '') + '</td></tr></table>';
+    let h = '<div class="xdoc"><table class="xhd"><tr><td class="l">' + (LG.moe ? '<img alt="Ministériu Edukasaun" src="' + LG.moe + '">' : '') + (LG.tlncu ? '<img alt="KNTLU" src="' + LG.tlncu + '">' : '') +
+      '</td><td class="c"><h1>' + e(m.title) + '</h1>' + (m.sub || []).map(s => '<div class="sub">' + e(s) + '</div>').join('') + '</td><td class="r">' + (LG.lmsm ? '<img alt="LMSM" src="' + LG.lmsm + '">' : '') + '</td></tr></table>';
     (m.blocks || []).forEach(b => {
       if (b.h2) h += '<h2>' + e(b.h2) + '</h2>'; else if (b.h3) h += '<h3>' + e(b.h3) + '</h3>'; else if (b.p) h += '<p>' + e(b.p) + '</p>';
       else if (b.table) h += '<table class="xt"><thead><tr>' + b.table.head.map(x => '<th>' + e(x) + '</th>').join('') + '</tr></thead><tbody>' +
         (b.table.rows.length ? b.table.rows.map(r => '<tr>' + r.map(c => '<td' + (typeof c === 'number' ? ' class="n"' : '') + '>' + e(typeof c === 'number' ? fmt(c) : c) + '</td>').join('') + '</tr>').join('') : '<tr><td colspan="' + b.table.head.length + '">–</td></tr>') + '</tbody></table>';
-      else if (b.img) h += '<figure class="xf"><img src="' + b.img.src + '" style="max-width:' + (b.img.wcm ? b.img.wcm * 38 : 600) + 'px">' + (b.img.caption ? '<figcaption>' + e(b.img.caption) + '</figcaption>' : '') + '</figure>';
+      else if (b.img) h += '<figure class="xf"><img alt="" src="' + b.img.src + '" style="max-width:' + (b.img.wcm ? b.img.wcm * 38 : 600) + 'px">' + (b.img.caption ? '<figcaption>' + e(b.img.caption) + '</figcaption>' : '') + '</figure>';
       else if (b.pagebreak) h += '<div class="xpb"></div>';
     });
     return h + (m.foot ? '<p class="xft">' + e(m.foot) + '</p>' : '') + '</div>';

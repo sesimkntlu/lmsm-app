@@ -110,7 +110,7 @@
   function play(v) {
     lbClose();
     const lb = document.createElement('div'); lb.className = 'mdLb'; lb.id = 'mdLb';
-    lb.innerHTML = `<div class="tp"><b>🎞 ${E(v.name)}</b><button id="mdFs">⛶ Full screen</button>${v.dl ? `<a href="${E(v.dl)}" target="_blank" rel="noopener">⬇</a>` : ''}<button id="mdX">✕</button></div>
+    lb.innerHTML = `<div class="tp"><b>🎞 ${E(v.name)}</b><button id="mdFs">⛶ Full screen</button>${v.dl ? `<a href="${E(v.dl)}" target="_blank" rel="noopener">⬇</a>` : ''}<button aria-label="Taka" id="mdX">✕</button></div>
       <div class="st"><iframe src="${E(v.src)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>`;
     document.body.appendChild(lb);
     lb.querySelector('#mdX').onclick = lbClose;
@@ -192,8 +192,8 @@
     lbClose();
     const lb = document.createElement('div'); lb.className = 'mdLb'; lb.id = 'mdLb';
     const can = adm() && M.alb && M.alb.up;
-    lb.innerHTML = `<div class="tp"><b id="mdLt"></b><button id="mdFs">⛶</button><button id="mdDl">⬇</button>${can ? '<button id="mdDe">🗑</button>' : ''}<button id="mdX">✕</button></div>
-      <div class="st"><img id="mdLi" alt=""><button class="nv l" id="mdLp">‹</button><button class="nv r" id="mdLn">›</button></div>`;
+    lb.innerHTML = `<div class="tp"><b id="mdLt"></b><button aria-label="Ekran tomak" id="mdFs">⛶</button><button aria-label="Download" id="mdDl">⬇</button>${can ? '<button aria-label="Hamoos" id="mdDe">🗑</button>' : ''}<button aria-label="Taka" id="mdX">✕</button></div>
+      <div class="st"><img id="mdLi" alt=""><button aria-label="Molok" class="nv l" id="mdLp">‹</button><button aria-label="Tuir mai" class="nv r" id="mdLn">›</button></div>`;
     document.body.appendChild(lb);
     const img = lb.querySelector('#mdLi'); let cur = null;
     const show = async k => {
@@ -407,8 +407,8 @@
         ${F.map(f => `<div class="${f.ta && f.w ? 'w' : ''}"><label for="ra_${f.id}">${f.l}</label>${f.sel ? `<select id="ra_${f.id}" data-rf="${f.id}">${f.sel.map(o => `<option value="${o[0]}" ${val(f) === o[0] ? 'selected' : ''}>${E(o[1])}</option>`).join('')}</select>`
           : f.ta ? `<textarea id="ra_${f.id}" data-rf="${f.id}" placeholder="${E(f.ph || '')}">${E(val(f))}</textarea>` : `<input type="text" id="ra_${f.id}" data-rf="${f.id}" value="${E(val(f))}" placeholder="${E(f.ph || '')}">`}</div>`).join('')}
         <div class="w"><label>📷 Foto dokumentasaun <small>(máximu 8)</small></label><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          ${M.sel.slice(0, 8).map(x => `<img src="${x.thumb}" style="width:64px;height:64px;object-fit:cover;border-radius:8px">`).join('')}
-          <span class="muted">${M.sel.length ? M.sel.length + ' foto hili' : 'Seidauk hili foto'}</span><button class="btn sm ghost" id="raFt">🖼 Hili foto husi Galeria</button>${M.sel.length ? '<button class="btn sm ghost" id="raFc">✕</button>' : ''}</div></div>
+          ${M.sel.slice(0, 8).map(x => `<img alt="" src="${x.thumb}" style="width:64px;height:64px;object-fit:cover;border-radius:8px">`).join('')}
+          <span class="muted">${M.sel.length ? M.sel.length + ' foto hili' : 'Seidauk hili foto'}</span><button class="btn sm ghost" id="raFt">🖼 Hili foto husi Galeria</button>${M.sel.length ? '<button aria-label="Taka" class="btn sm ghost" id="raFc">✕</button>' : ''}</div></div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn" data-rg="docx">👁 Haree / Hadia (Word)</button><button class="btn ghost" data-rg="pdf">📕 PDF</button><button class="btn ghost" id="raRs">↺ Hamoos formuláriu</button>
         <span id="raM" class="muted"></span></div>

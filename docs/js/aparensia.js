@@ -55,8 +55,8 @@
     box = document.createElement('div'); box.id = 'lmApBox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', t('tab'));
     box.innerHTML = '<button class="x" type="button" aria-label="' + t('close') + '">✕</button>' +
       '<b>' + t('mode') + '</b><div class="r"><button type="button" class="o" data-d="0">' + t('day') + '</button><button type="button" class="o" data-d="1">' + t('night') + '</button></div>' +
-      '<b>' + t('size') + '</b><div class="r" style="margin:0"><button type="button" class="o" data-z="0" style="font-size:13px">A</button>' +
-      '<button type="button" class="o" data-z="1" style="font-size:16px">A+</button><button type="button" class="o" data-z="2" style="font-size:19px">A++</button></div>';
+      '<b>' + t('size') + '</b><div class="r" style="margin:0"><button aria-label="Letra ki&#39;ik" type="button" class="o" data-z="0" style="font-size:13px">A</button>' +
+      '<button aria-label="Letra médiu" type="button" class="o" data-z="1" style="font-size:16px">A+</button><button aria-label="Letra boot" type="button" class="o" data-z="2" style="font-size:19px">A++</button></div>';
     box.querySelector('.x').onclick = close;
     box.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { st.dark = b.getAttribute('data-d') === '1'; save(); apply(); }; });
     box.querySelectorAll('[data-z]').forEach(function (b) { b.onclick = function () { st.z = +b.getAttribute('data-z'); save(); apply(); }; });

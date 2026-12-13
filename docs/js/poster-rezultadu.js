@@ -1043,7 +1043,7 @@
   function printImgs(srcs) {
     if (blocked() || !srcs.length) return; const w = window.open('', '_blank'); if (!w) return;
     w.document.write('<html><head><meta charset="utf-8"><title>Anunsiu Rezultadu LMSM ' + esc(st.year) + '</title><style>@page{size:A4;margin:8mm}body{margin:0}img{display:block;width:100%;max-height:277mm;object-fit:contain;page-break-after:always}img:last-child{page-break-after:auto}</style></head><body>' +
-      srcs.map(s => '<img src="' + s + '">').join('') + '</body></html>');
+      srcs.map(s => '<img alt="" src="' + s + '">').join('') + '</body></html>');
     w.document.close(); setTimeout(() => { w.focus(); w.print(); }, 800);
   }
   function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('La konsege karrega ' + src)); document.head.appendChild(s); }); }

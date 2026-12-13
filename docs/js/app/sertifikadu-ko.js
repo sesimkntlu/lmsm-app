@@ -135,7 +135,7 @@
     const ov = document.createElement('div'); ov.className = 'skoModal';
     const lbl = mode === 'cert' ? 'Sertifikadu' : 'ID Kartaun', all = people.length > 1;
     ov.innerHTML = `<div class="box"><div class="hd"><b>👁 ${lbl} – ${E(T[type])}</b>
-        ${all ? '<button class="btn sm ghost" data-p="-1">◀</button><span id="skoPg"></span><button class="btn sm ghost" data-p="1">▶</button>' : ''}
+        ${all ? '<button aria-label="Molok" class="btn sm ghost" data-p="-1">◀</button><span id="skoPg"></span><button aria-label="Tuir mai" class="btn sm ghost" data-p="1">▶</button>' : ''}
         <button class="btn sm ghost" data-x="1">✖ Taka</button></div>
       <div class="bd"><canvas id="skoCv"></canvas></div>
       <div class="ft"><span class="skoMuted" style="flex:1" id="skoNm"></span>
