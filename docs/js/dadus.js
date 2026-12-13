@@ -61,7 +61,8 @@
   function logout() {
     if (S.token) window.LMSM_API.call('logoutSession', [S.token]).catch(() => { });
     S.token = ''; S.raw = null; try { sessionStorage.removeItem('lmsmDadus'); sessionStorage.removeItem(SNAP); } catch (e) { }
-    $('#nav').hidden = true; $('#sai').hidden = true; $('#who').textContent = ''; show('login');
+    $('#nav').hidden = true; $('#sai').hidden = true; $('#who').textContent = '';
+    document.documentElement.classList.remove('ses'); show('login');
   }
   // ───────── kópia lokál (velosidade) ─────────
   // Dadus ikus rai iha sessionStorage (tab ne'e de'it; lakon bainhira taka tab ka sai). Pájina hatudu kópia ne'e kedas,
