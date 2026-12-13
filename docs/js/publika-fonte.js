@@ -60,15 +60,19 @@
         <div><label for="pfTinan">Tinan</label><input type="number" id="pfTinan" inputmode="numeric" value="${E(yr)}"></div>
         <div><label for="pfLian">Lian ne'ebé Ita hakerek</label><select id="pfLian">${LI.map(l => `<option value="${l[0]}"${l[0] === (o.lian || 'en') ? ' selected' : ''}>${l[1]}</option>`).join('')}</select></div></div>
       <label>Se mak bele haree?</label>
-      <div class="pfVis"><label><input type="radio" name="pfVis" value="publiku"${o.vis !== 'rekere' ? ' checked' : ''}> 🌍 Ema hotu (web públiku)</label><label><input type="radio" name="pfVis" value="rekere"${o.vis === 'rekere' ? ' checked' : ''}> 🔐 Download ho pedidu email</label></div>
+      <div class="pfVis"><label><input type="radio" name="pfVis" value="publiku"${o.vis !== 'rekere' ? ' checked' : ''}> 🌍 Ema hotu haree no download</label><label><input type="radio" name="pfVis" value="rekere"${o.vis === 'rekere' ? ' checked' : ''}> 🔐 Download ho pedidu email</label></div>
+      <label class="pfOk" id="pfHaW" for="pfHa" style="font-weight:600;background:#eef6f4;border-color:#c9dad5"><input type="checkbox" id="pfHa"${o.privasidade ? '' : ' checked'}><span>Hatudu imajen iha web (kópia preview). File orijinál sei taka – ema husu ho email atu download.${o.privasidade ? ' Labele hili se imajen hatudu estudante la ho autorizasaun.' : ''}</span></label>
       <label for="pfTit">Títulu</label><input type="text" id="pfTit" maxlength="200" value="${E(o.titulu || titOf(o.naran))}">
-      <label for="pfTx">Deskrisaun</label><textarea id="pfTx" maxlength="5000" placeholder="Hakerek deskrisaun badak ba ema ne'ebé haree web…"></textarea>
+      <label for="pfTx">Deskrisaun</label><textarea id="pfTx" maxlength="5000" placeholder="Hakerek deskrisaun badak ba ema ne'ebé haree web…">${E(o.testu || '')}</textarea>
       <div style="margin-top:8px"><button type="button" class="pfB" id="pfTrB">🔤 Tradus ba lian seluk</button> <span class="mut">Opsionál. Verifika molok publika.</span></div>
       <div id="pfTrW"></div>
       ${o.privasidade ? `<label class="pfOk" for="pfOkC" style="font-weight:600"><input type="checkbox" id="pfOkC"><span>Se imajen ne'e hatudu naran ka foto estudante (menór), hau konfirma katak iha autorizasaun inan-aman atu publika iha web.</span></label>` : ''}
       <div class="pfBtns"><button type="button" id="pfX">Kansela</button><button type="button" id="pfRas">💾 Rai rascunho</button><button type="button" class="pri" id="pfPub">🌐 Publika agora</button></div>`);
     const $ = s => m.el.querySelector(s);
     let tr = null;   // { tet:{titulu,testu}, pt:{…} }
+    const visNow = () => (m.el.querySelector('input[name=pfVis]:checked') || {}).value || 'publiku';
+    const haSync = () => { $('#pfHaW').style.display = visNow() === 'rekere' ? '' : 'none'; };
+    m.el.querySelectorAll('input[name=pfVis]').forEach(r => r.onchange = haSync); haSync();
     const drawTr = (falla) => {
       const h = $('#pfLian').value, others = LI.filter(l => l[0] !== h);
       $('#pfTrW').innerHTML = tr ? '<div class="pfTr">' + others.map(l => `<h4>${l[1]}</h4>
@@ -96,7 +100,10 @@
       const vis = (m.el.querySelector('input[name=pfVis]:checked') || {}).value || 'publiku';
       if (publika && o.privasidade && vis === 'publiku' && !$('#pfOkC').checked) return msg('Konfirma autorizasaun uluk (kaixa kór-mean).', true);
       grabTr();
-      const h = $('#pfLian').value, it = { tipu: $('#pfTipu').value, tinan: $('#pfTinan').value, visibilidade: vis, publika: !!publika };
+      const hatudu = vis === 'rekere' && $('#pfHa').checked;
+      if (publika && o.privasidade && hatudu && !($('#pfOkC') || {}).checked) return msg('Konfirma autorizasaun uluk (kaixa kór-mean), ka hasai "Hatudu imajen".', true);
+      if (publika && !$('#pfTx').value.trim() && !confirm('Seidauk iha deskrisaun. Publika nafatin?')) return;
+      const h = $('#pfLian').value, it = { tipu: $('#pfTipu').value, tinan: $('#pfTinan').value, visibilidade: vis, hatudu: hatudu, publika: !!publika };
       it['titulu_' + h] = tit; it['testu_' + h] = $('#pfTx').value.trim();
       if (tr) Object.keys(tr).forEach(l => { it['titulu_' + l] = tr[l].titulu.trim(); it['testu_' + l] = tr[l].testu.trim(); });
       const bs = m.el.querySelectorAll('.pfBtns button'); bs.forEach(b => b.disabled = true);

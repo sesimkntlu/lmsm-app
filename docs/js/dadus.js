@@ -670,14 +670,18 @@
   $('#iGera').onclick = e => busy(e.target, geraInfo); $('#iPng').onclick = infoPng;
   // 🌐 Publika ba web: foti imajen infografiku / dashboard → formuláriu publika (Admin hakerek deskrisaun de'it)
   const toBlob = c => new Promise(r => c.toBlob(r, 'image/png'));
-  const pubWeb = (blob, naran, tit, yr) => {
+  const pubWeb = (blob, naran, tit, yr, testu) => {
     if (!window.lmsmPubFonte) return toast('Módulu publika seidauk karrega. Refresh pájina.', true);
-    window.lmsmPubFonte.open({ api, blob, mime: 'image/png', naran, titulu: tit, tinan: yr, tipu: 'relatoriu', lian: 'en' });
+    window.lmsmPubFonte.open({ api, blob, mime: 'image/png', naran, titulu: tit, tinan: yr, tipu: 'relatoriu', lian: 'en', testu });
   };
+  // Deskrisaun automátiku husi númeru ekran nian (Admin bele muda)
+  const kpiTxt = () => [...document.querySelectorAll('#dKpi > *')].map(k => { const b = k.querySelector('b,strong,.v,.n'), l = k.querySelector('span,small,.l');
+    const v = (b ? b.textContent : '').trim(), t = (l ? l.textContent : k.textContent.replace(v, '')).replace(/ⓘ/g, '').trim(); return v && t ? t + ': ' + v : ''; }).filter(Boolean).join('\n');
+  const infoTxt = () => [...document.querySelectorAll('#iCanvas .big > div')].map(d => { const b = d.querySelector('b'), sp = d.querySelector('span'); return b && sp ? b.textContent.trim() + ' ' + sp.textContent.trim().toLowerCase() : ''; }).filter(Boolean).join(' · ');
   $('#iWeb').onclick = e => busy(e.target, async () => {
     if (!$('#iCanvas').innerHTML.trim()) await geraInfo();
     const yr = $('#iTinan').value, c = await html2canvas($('#iCanvas'), { scale: 2, backgroundColor: '#ffffff' });
-    pubWeb(await toBlob(c), 'Infografiku LMSM ' + yr + '.png', 'LMSM ' + yr + ' in numbers', yr);
+    const n = infoTxt(); pubWeb(await toBlob(c), 'Infografiku LMSM ' + yr + '.png', 'LMSM ' + yr + ' in numbers', yr, n ? 'LMSM ' + yr + ' at a glance: ' + n + '.' : '');
   });
   $('#dWeb').onclick = e => busy(e.target, async () => {
     if (!S.raw) throw new Error('Dashboard seidauk karrega.');
@@ -689,7 +693,7 @@
     x.fillStyle = '#0b5d55'; x.fillRect(0, 0, W, HD - 20); x.fillStyle = '#fff'; x.font = 'bold 34px system-ui, sans-serif'; x.textBaseline = 'middle';
     x.fillText('LMSM Dashboard' + (yr ? ' ' + yr : '') + ' · ' + new Date().toISOString().slice(0, 10), 24, (HD - 20) / 2);
     let y = HD; cs.forEach(c => { x.drawImage(c, 0, y); y += c.height + G; });
-    pubWeb(await toBlob(out), 'Dashboard LMSM ' + (yr || 'hotu') + ' ' + new Date().toISOString().slice(0, 10) + '.png', 'LMSM ' + (yr || '') + ' dashboard: key numbers', yr || new Date().getFullYear());
+    pubWeb(await toBlob(out), 'Dashboard LMSM ' + (yr || 'hotu') + ' ' + new Date().toISOString().slice(0, 10) + '.png', 'LMSM ' + (yr || '') + ' dashboard: key numbers', yr || new Date().getFullYear(), (() => { const n = kpiTxt(); return n ? 'Key numbers from the LMSM' + (yr ? ' ' + yr : '') + ' data centre (' + new Date().toISOString().slice(0, 10) + '):\n' + n : ''; })());
   });
   // Muda tinan → karrega fali; muda formatu → troka layout de'it (la presiza klik "Gera")
   $('#iTinan').addEventListener('change', () => busy($('#iGera'), geraInfo));
