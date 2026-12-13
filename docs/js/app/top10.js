@@ -274,8 +274,8 @@
       ${adm ? `<code>${E(s.code)}</code>${s.email.indexOf('@') > -1 ? `<button class="btn ghost sm" data-sa="mail" data-e="${E(s.email)}">✉️ Email kódigu</button>` : '<small class="muted">(laiha email – fó kódigu rasik)</small>'}
         <button class="btn ghost sm" data-sa="code" data-e="${E(s.email)}">🔑 Kódigu foun</button>
         <button class="btn ghost sm" data-sa="${s.active ? 'off' : 'on'}" data-e="${E(s.email)}">${s.active ? '⛔ Bloke' : '✅ Ativa'}</button>
-        <button class="btn ghost sm" data-sa="edit" data-e="${E(s.email)}">✏️</button>
-        ${s.done ? '' : `<button class="btn ghost sm" data-sa="del" data-e="${E(s.email)}">🗑</button>`}` : ''}</div>`).join('')
+        <button aria-label="Edita" class="btn ghost sm" data-sa="edit" data-e="${E(s.email)}">✏️</button>
+        ${s.done ? '' : `<button aria-label="Hamoos" class="btn ghost sm" data-sa="del" data-e="${E(s.email)}">🗑</button>`}` : ''}</div>`).join('')
       : '<p class="muted">Seidauk iha selesionadór.</p>';
     app.innerHTML = tabs() + `
       <div class="card top t10Hero"><h1>🏆 Selesaun Top 10 – LMSM 2026</h1>
@@ -442,8 +442,8 @@
         <div style="font-size:2.6vh;max-width:1200px">Obrigadu ba kanorin, manorin akompañante, júri selesionadór, Komisaun Organizadora no parseiru sira hotu.</div></div>`;
     }
     w.innerHTML = (lg[1] ? `<img class="t10wm" src="${lg[1]}" alt="">` : '') + h + (d.closed ? '' : '<div class="warn">⚠️ Rezultadu seidauk finál</div>') +
-      `<div class="ctl"><button data-v="prev">◀</button><button data-v="next">▶</button><div class="dots">${V.slides.map((_, j) => `<i class="${j === V.i ? 'on' : ''}"></i>`).join('')}</div>
-        <button data-v="sc">${V.sc ? '🙈 Subar valór' : '👁 Hatudu valór'}</button><button data-v="re">↻</button><button data-v="fs">⛶</button><button data-v="x">✕</button></div>`;
+      `<div class="ctl"><button aria-label="Molok" data-v="prev">◀</button><button aria-label="Tuir mai" data-v="next">▶</button><div class="dots">${V.slides.map((_, j) => `<i class="${j === V.i ? 'on' : ''}"></i>`).join('')}</div>
+        <button data-v="sc">${V.sc ? '🙈 Subar valór' : '👁 Hatudu valór'}</button><button aria-label="Hahú fali" data-v="re">↻</button><button aria-label="Ekran tomak" data-v="fs">⛶</button><button aria-label="Taka" data-v="x">✕</button></div>`;
     w.querySelectorAll('.ctl [data-v]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const v = b.dataset.v;
       if (v === 'prev') go(-1); else if (v === 'next') go(1); else if (v === 'fs') fs(); else if (v === 'x') closeShow();
       else if (v === 'sc') { V.sc = !V.sc; drawShow(); } else if (v === 're') { const i = V.i; api('t10Show').then(r => { V.d = r; buildSlides(); V.i = Math.min(i, V.slides.length - 1); drawShow(); }).catch(() => { }); } });
@@ -838,8 +838,8 @@
   function goPst(i) {
     const L = ordPst(), w = document.getElementById('t10Pst'); if (!w) return; i = (i + L.length) % L.length; PS.i = i; const t = L[i];
     w.innerHTML = `<div class="pBar"><h2>Rank ${t.rank} · ${E(t.title)}<small>${E(t.school)} · ← → troka · P auto · F ekran tomak · Esc fila</small></h2>
-      <button id="psPlay" class="${PS.play ? 'on' : ''}">${PS.play ? '⏸ Para' : '▶ Auto'}</button><button id="psOr" title="Troka orientasaun (ekran / poster)">${isLand() ? '▯ Poster vertikál' : '▭ Ekran horizontál'}</button>${langBtn()}<button id="psPng">🖼️ Imajen (PNG)</button><button id="psPdf">📕 PDF</button><button id="psFs">⛶</button><button id="psG">▦ Galeria</button><button id="psX">✕</button></div>
-      <button class="pNav l" id="psL">‹</button><button class="pNav r" id="psR">›</button>
+      <button id="psPlay" class="${PS.play ? 'on' : ''}">${PS.play ? '⏸ Para' : '▶ Auto'}</button><button id="psOr" title="Troka orientasaun (ekran / poster)">${isLand() ? '▯ Poster vertikál' : '▭ Ekran horizontál'}</button>${langBtn()}<button id="psPng">🖼️ Imajen (PNG)</button><button id="psPdf">📕 PDF</button><button aria-label="Ekran tomak" id="psFs">⛶</button><button id="psG">▦ Galeria</button><button aria-label="Taka" id="psX">✕</button></div>
+      <button aria-label="Molok" class="pNav l" id="psL">‹</button><button aria-label="Tuir mai" class="pNav r" id="psR">›</button>
       <div class="pStage"><div style="position:relative">${posterHtml(t, true, isLand())}</div></div>
       <div class="pDots">${L.map((x, j) => `<i class="${j === i ? 'on' : ''}" data-pj="${j}">${x.rank}</i>`).join('')}</div>`;
     const p = w.querySelector('.pStage .pS'); p.style.position = 'absolute'; p.style.left = '0'; p.style.top = '0'; p.style.transformOrigin = '0 0'; fitPst();
@@ -919,7 +919,7 @@
     p.style.cssText = 'position:absolute;right:14px;top:62px;z-index:9;width:min(460px,94vw);background:#fff;color:#17201E;border-radius:16px;padding:16px 18px;box-shadow:0 20px 50px rgba(0,0,0,.45);font:14px/1.45 system-ui';
     w.appendChild(p);
     const draw = (sh, msg) => {
-      p.innerHTML = `<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:16px;color:#0b5d55">🔗 Link preview poster Top 10</b><button id="spX" class="btn ghost sm">✕</button></div>
+      p.innerHTML = `<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:16px;color:#0b5d55">🔗 Link preview poster Top 10</b><button aria-label="Taka" id="spX" class="btn ghost sm">✕</button></div>
         <p style="margin:6px 0 10px;color:#56645f">Ema ne’ebé iha link bele haree poster iha ekran tomak (laiha login). Sira <b>la iha butaun download / imprime</b>. Dadus atualiza automátiku.</p>
         ${sh && sh.on ? `<div style="background:#e3f4e8;border-radius:10px;padding:10px;margin-bottom:10px"><b style="color:#1F7A3D">🟢 Link LOKE</b>${sh.exp ? ' · remata ' + E(sh.exp) : ' · to’o Ita taka'}${sh.photos ? '' : ' · laiha foto kanorin'}${sh.naranKompletu ? ' · naran kompletu' : ' · naran badak'}
             <input id="spL" readonly value="${E(sh.link)}" style="width:100%;margin-top:8px;font-size:12.5px;padding:7px;border:1px solid #cfd8d4;border-radius:8px">
@@ -964,8 +964,8 @@
     const L = ordPst(), w = document.getElementById('t10View'); if (!w || !L.length) return; i = (i + L.length) % L.length; VW.i = i; const t = L[i];
     const land = window.innerWidth > window.innerHeight * 1.1, now = new Date(), stamp = 'PREVIEW · LMSM ' + E(PS.d.tinan) + ' · ' + now.toLocaleDateString('pt') + ' ' + now.toTimeString().slice(0, 5);
     w.innerHTML = `<div class="pBar"><h2>🏆 Top 10 LMSM ${E(PS.d.tinan)} · Rank ${t.rank}<small>Preview – haree de'it · ← → troka</small></h2>
-        <button id="vwP" class="${VW.play ? 'on' : ''}">${VW.play ? '⏸ Para' : '▶ Auto'}</button><button id="vwF">⛶</button></div>
-      <button class="pNav l" id="vwL">‹</button><button class="pNav r" id="vwR">›</button>
+        <button id="vwP" class="${VW.play ? 'on' : ''}">${VW.play ? '⏸ Para' : '▶ Auto'}</button><button aria-label="Ekran tomak" id="vwF">⛶</button></div>
+      <button aria-label="Molok" class="pNav l" id="vwL">‹</button><button aria-label="Tuir mai" class="pNav r" id="vwR">›</button>
       <div class="pStage"><div style="position:relative">${posterHtml(t, !keepAnim, land)}<div class="vwWm">${Array.from({ length: 24 }, () => `<span>${stamp}</span>`).join('')}</div></div></div>
       <div class="pDots">${L.map((x, j) => `<i class="${j === i ? 'on' : ''}" data-vj="${j}">${x.rank}</i>`).join('')}</div>`;
     const p = w.querySelector('.pStage .pS'); p.style.position = 'absolute'; p.style.left = '0'; p.style.top = '0'; p.style.transformOrigin = '0 0';
@@ -1004,8 +1004,8 @@
       table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #777;padding:6px;text-align:left;vertical-align:top}th{background:#e3f1ee}
       .h{display:flex;align-items:center;gap:12px;border-bottom:2px solid #0b5d55;padding-bottom:8px}.h img{height:70px}.h div{flex:1;text-align:center}
       .sig{display:flex;justify-content:space-between;margin-top:50px;text-align:center}.sig div{width:45%}</style></head><body>
-      <div class="h">${lg[0] ? `<img src="${lg[0]}">` : ''}<div><b style="font-size:13pt">KOMISAUN NASIONÁL TIMOR-LESTE BA UNESCO</b><br>Komemorasaun Loron Mundiál Siénsia no Matemátika (LMSM) ${E(tin)}<br>
-      <b style="font-size:14pt;color:#0b5d55">REZULTADU SELESAUN TOP ${d.top}</b></div>${lg[1] ? `<img src="${lg[1]}">` : ''}</div>
+      <div class="h">${lg[0] ? `<img alt="" src="${lg[0]}">` : ''}<div><b style="font-size:13pt">KOMISAUN NASIONÁL TIMOR-LESTE BA UNESCO</b><br>Komemorasaun Loron Mundiál Siénsia no Matemátika (LMSM) ${E(tin)}<br>
+      <b style="font-size:14pt;color:#0b5d55">REZULTADU SELESAUN TOP ${d.top}</b></div>${lg[1] ? `<img alt="" src="${lg[1]}">` : ''}</div>
       <p>Rezultadu selesaun husi tópiku PASA ${r.total}, valór husi selesionadór ${r.nsel} (eskala 1–5, kritériu ${d.crit.length}, valór média 0–100). Dadus to'o ${E(d.asof)}.</p>
       <table><tr><th>Rank</th><th>Títulu ka Tópiku Atividade</th><th>Naran Eskola</th><th>Nivel Eskola</th><th>Dixiplina</th><th>Valór</th></tr>
       ${top.map(x => `<tr><td style="text-align:center"><b>${x.rank}</b></td><td>${E(x.title)}</td><td>${E(x.school)}</td><td>${E(x.levelLabel)}</td><td>${E(x.discipline)}</td><td style="text-align:center"><b>${f1(x.avg)}</b></td></tr>`).join('')}</table>

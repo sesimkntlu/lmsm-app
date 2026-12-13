@@ -274,7 +274,7 @@
       const fr = document.createElement('iframe');
       fr.style.cssText = 'position:fixed;right:0;bottom:0;width:2px;height:2px;border:0;opacity:0';
       const go = () => setTimeout(() => { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { window.open(url, '_blank'); } }, kind === 'pdf' ? 700 : 300);
-      if (kind === 'img') fr.srcdoc = '<html><head><style>@page{margin:8mm}body{margin:0;text-align:center}img{max-width:100%;max-height:100vh}</style></head><body><img src="' + url + '"></body></html>';
+      if (kind === 'img') fr.srcdoc = '<html><head><style>@page{margin:8mm}body{margin:0;text-align:center}img{max-width:100%;max-height:100vh}</style></head><body><img alt="" src="' + url + '"></body></html>';
       else fr.src = url;
       fr.onload = go;
       document.body.appendChild(fr);

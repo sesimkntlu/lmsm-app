@@ -164,7 +164,7 @@ body.stu #app .tabs,body.stu .tgBar,body.stu #lmsmDadusLink{display:none!importa
   function sheet(c) {
     closeSheet();
     const s = document.createElement('div'); s.id = 'stuSheet';
-    s.innerHTML = `<div class="ssBox"><div class="ssHd"><b>${c.i} ${E(c.l())}</b><button type="button" data-x>✕</button></div>
+    s.innerHTML = `<div class="ssBox"><div class="ssHd"><b>${c.i} ${E(c.l())}</b><button aria-label="Taka" type="button" data-x>✕</button></div>
       ${items(c).map(x => `<button type="button" class="ssIt ${x.id === activeId() ? 'on' : ''}" data-go="${E(x.id)}">${E(x.lbl)}</button>`).join('') || '<p class="muted">–</p>'}</div>`;
     s.onclick = e => { if (e.target === s || e.target.hasAttribute('data-x')) closeSheet(); };
     s.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
