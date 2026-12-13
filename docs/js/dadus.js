@@ -106,6 +106,9 @@
     if (v === 'lixu') loadLixu();
     if (v === 'dash' && S.skema) busy(null, () => loadDashView(false));
     if ((v === 'rel' || v === 'info') && !S.dash) loadDash();
+    // Relatóriu / Infografiku: uluk kaixa mamuk to'o ema klik "Gera" → agora gera kedas dala uluk (tinan ne'ebé hili)
+    if (v === 'rel' && S.token && !$('#rDoc').innerHTML.trim()) { $('#rDoc').innerHTML = '<p class="muted" style="text-align:center;padding:30px 10px">⏳ Prepara relatóriu…</p>'; busy($('#rGera'), geraRel).then(() => { if (/⏳/.test($('#rDoc').textContent)) $('#rDoc').innerHTML = '<p class="muted" style="text-align:center;padding:30px 10px">Klik <b>Gera</b> atu kria relatóriu.</p>'; }); }
+    if (v === 'info' && S.token && !$('#iCanvas').innerHTML.trim()) busy($('#iGera'), geraInfo);
     if (window.LMSM_D && window.LMSM_D.onShow) window.LMSM_D.onShow(v);
   }
 
@@ -590,7 +593,7 @@
   async function relWord() { if (!S.relM || String(S.relM.title).indexOf($('#rTinan').value) < 0 || S.relM.lang !== $('#rLang').value) await geraRel(); await window.LMSM_X.docx(S.relM, (S.relM.lang === 'en' ? 'Report_LMSM_' : 'Relatoriu_LMSM_') + $('#rTinan').value); toast('Word (.docx) download ona – loke iha Microsoft Word atu hadia.'); }
   async function relPdf() { if (!S.relM || String(S.relM.title).indexOf($('#rTinan').value) < 0 || S.relM.lang !== $('#rLang').value) await geraRel(); await window.LMSM_X.pdf(S.relM, (S.relM.lang === 'en' ? 'Report_LMSM_' : 'Relatoriu_LMSM_') + $('#rTinan').value); toast('PDF download ona.'); }
   async function relDrive() {
-    if (!$('#rDoc').innerHTML.trim()) await geraRel();
+    if (!S.relM || !$('#rDoc').innerHTML.trim()) await geraRel();
     await busy($('#rDrive'), async () => {
       const css = '<style>body{font:11pt/1.5 "Times New Roman",serif;color:#111}h1{font-size:17pt;text-align:center;color:#0b5d55;margin:0}.sub{text-align:center;color:#555;margin-bottom:14px}h2{font-size:12.5pt;color:#0b5d55;border-bottom:2px solid #0b5d55}table{border-collapse:collapse;width:100%;margin:6px 0 10px;font-size:10pt}th,td{border:1px solid #999;padding:4px 6px;text-align:left}th{background:#e3f1ee}</style>';
       const r = await api('dadusRaiDrive', { nome: 'Relatoriu LMSM ' + $('#rTinan').value, tipu: 'pdf', konteudu: '<html><head><meta charset="utf-8">' + css + '</head><body>' + $('#rDoc').innerHTML + '</body></html>', privasidade: 'Komisaun' });
