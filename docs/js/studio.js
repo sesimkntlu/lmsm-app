@@ -109,6 +109,9 @@ body.stu #app .tabs,body.stu .tgBar,body.stu #lmsmDadusLink{display:none!importa
     if (id.indexOf('p:') === 0) { closeDadus(); ST.home = false; if (window.lmsmKolega && (id === 'p:kol' || id === 'p:ped')) window.lmsmKolega.render(app, id.slice(2)); else if (window.lmsmAI && id === 'p:ai') window.lmsmAI.render(app); return paint(); }
     closeDadus(); ST.home = false;
     let b = app.querySelector('.tabs ' + id);
+    // Butaun tab seidauk iha (ex. husi 🏠 Studio): hatudu bar tab de'it atu módulu sira tau sira-nia butaun, depois klik.
+    // Uluk showTab('res') desenha lista Rezultadu tomak uluk (render dala rua kada klik).
+    if (!b && typeof roleTabs === 'function') { app.innerHTML = roleTabs('res'); if (typeof bindAdminTabs === 'function') bindAdminTabs(); b = await wait(id, 3000); }
     if (!b && typeof showTab === 'function') { showTab('res'); b = await wait(id, 3000); }
     if (b) { b.click(); scrollTo(0, 0); }
     paint();
