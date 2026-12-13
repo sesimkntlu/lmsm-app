@@ -35,6 +35,7 @@ body.stu #app .tabs,body.stu .tgBar,body.stu #lmsmDadusLink{display:none!importa
 .stuTiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .stuTiles button{border:1.5px solid #cfe0db;background:#f7fbfa;border-radius:12px;padding:12px 10px;font:600 14px system-ui;color:#0b5d55;cursor:pointer;text-align:left;min-height:54px}
 .stuTiles button:hover{background:#e3f1ee;border-color:#0b5d55}
+#stuDadus[hidden]{display:none!important}
 #stuDadus{position:fixed;z-index:55;background:#eef3f1;display:flex;flex-direction:column;inset:0}
 #stuDadus .sdBar{display:flex;gap:10px;align-items:center;background:linear-gradient(135deg,#0b5d55,#07443e);color:#fff;padding:8px 12px;font:600 14px system-ui}
 #stuDadus .sdBar span{flex:1;opacity:.85}#stuDadus .sdBar button{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:8px;padding:5px 10px;cursor:pointer}
@@ -117,21 +118,26 @@ body.stu #app .tabs,body.stu .tgBar,body.stu #lmsmDadusLink{display:none!importa
   function dadus(v) {
     ST.dv = v; ST.home = false;
     let w = document.getElementById('stuDadus');
+    if (w && w.dataset.tok !== String(S.token || '')) { w.remove(); w = null; }   // login foun: loke fali ho sesaun foun
     if (!w) {
       // Sesaun hanesan (tab ida-ne'e): Sentru Dadus tama kedas
       try { sessionStorage.setItem('lmsmDadus', JSON.stringify({ t: S.token, r: S.boot.role, e: S.boot.email || '' })); } catch (e) { }
-      w = document.createElement('div'); w.id = 'stuDadus';
+      w = document.createElement('div'); w.id = 'stuDadus'; w.dataset.tok = String(S.token || '');
       w.innerHTML = `<div class="sdBar"><b>🗂️ Sentru Dadus</b><span id="sdV"></span><button type="button" id="sdX" title="Taka">✕</button></div><iframe title="Sentru Dadus" src="dadus.html?emb=1#${encodeURIComponent(v)}"></iframe>`;
       document.body.appendChild(w);
       w.querySelector('#sdX').onclick = () => { closeDadus(); paint(); };
     } else {
-      try { w.querySelector('iframe').contentWindow.location.hash = v; } catch (e) { }
+      // Sentru Dadus nakloke ona (subar de'it): troka ekran laran, la karrega fali pájina tomak
+      w.hidden = false;
+      try { const cw = w.querySelector('iframe').contentWindow;
+        if (decodeURIComponent(cw.location.hash.slice(1)) === v && cw.LMSM_D && cw.LMSM_D.show) cw.LMSM_D.show(v); else cw.location.hash = v; } catch (e) { }
     }
     const d = DADUS.find(x => x[0] === v); w.querySelector('#sdV').textContent = d ? d[1] + ' ' + d[2] : '';
     document.body.classList.add('sdOpen');
     paint();
   }
-  function closeDadus() { ST.dv = ''; const w = document.getElementById('stuDadus'); if (w) w.remove(); document.body.classList.remove('sdOpen'); }
+  // Taka Sentru Dadus: subar de'it (atu loke fali lalais, la karrega dadus no biblioteka fali). full=true (logout) → hasai.
+  function closeDadus(full) { ST.dv = ''; const w = document.getElementById('stuDadus'); if (w) { if (full) w.remove(); else w.hidden = true; } document.body.classList.remove('sdOpen'); }
 
   // ───── 🏠 Studio (pájina inisiu) ─────
   function home() {
@@ -166,7 +172,7 @@ body.stu #app .tabs,body.stu .tgBar,body.stu #lmsmDadusLink{display:none!importa
     const yes = on();
     document.body.classList.toggle('stu', yes);
     let nav = document.getElementById('stuNav');
-    if (!yes) { if (nav) nav.remove(); closeDadus(); closeSheet(); return; }
+    if (!yes) { if (nav) nav.remove(); closeDadus(true); closeSheet(); return; }
     if (!nav) { nav = document.createElement('aside'); nav.id = 'stuNav'; nav.setAttribute('aria-label', 'Studio'); document.body.appendChild(nav); }
     const act = activeId(), ac = act && act !== 'home' ? catOfId(act) : null;
     if (ac && ST.lastAct !== act) ST.open = ac.k;   // kategoria ativu loke rasik
