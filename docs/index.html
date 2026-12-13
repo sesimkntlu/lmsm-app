@@ -442,6 +442,9 @@ input[type=text],input[type=email],input[type=password],input[type=date],select,
 .cdBar div.ev{background:linear-gradient(180deg,#d4b04a,#b8921e);box-shadow:0 4px 0 #7d6312,0 8px 14px rgba(125,99,18,.25);color:#2B3612}
 .cdBar b{display:block;font-size:24px;line-height:1.15;text-shadow:0 2px 0 rgba(0,0,0,.2)}
 .cdBar small{font-weight:600;opacity:.95}
+.cdBar.done{gap:6px;margin:0 0 10px}
+.cdBar.done div{padding:6px 12px;font-size:12px;box-shadow:none;opacity:.9}
+.cdBar.done b{display:inline;font-size:13px;text-shadow:none;margin-left:6px}
 .chBox h3{margin:14px 0 6px;font-size:15px;color:var(--brand)}
 .chRow{display:grid;grid-template-columns:minmax(110px,190px) 1fr 74px;gap:10px;align-items:center;padding:6px 4px;border-radius:10px;cursor:pointer;transition:background .15s}
 .chRow:hover{background:var(--brand-2)} .chRow.on{background:#fff4d6;box-shadow:inset 0 0 0 2px #e0a100}
@@ -480,7 +483,7 @@ input[type=text],input[type=email],input[type=password],input[type=date],select,
     const tabs = document.querySelector('#app .tabs');
     if (!tabs || document.getElementById('cdBar')) return;
     const c = C(), r = days(dt(c.prazu_revizaun_data, '2026-11-30T23:59:00+09:00')), e = days(dt(c.data_eventu_hahu, '2026-12-02T06:30:00+09:00'));
-    const box = document.createElement('div'); box.className = 'cdBar'; box.id = 'cdBar';
+    const box = document.createElement('div'); box.className = 'cdBar' + (r < 0 && e <= -4 ? ' done' : ''); box.id = 'cdBar';   // remata hotu: liña ki'ik
     box.innerHTML = `<div class="dl"><small>📝 Prazu revizaun dokumentu (${esc2(c.prazu_revizaun_testu || '30 Novembru 2026')})</small><b>${r > 0 ? 'Loron ' + r : r === 0 ? 'Ohin!' : 'Remata ona'}</b></div>` +
       `<div class="ev"><small>🎉 LMSM ${esc2(c.tinan || '2026')} · ${esc2(c.munisipiu_eventu || 'Lautém')} (${esc2(c.data_eventu_testu || '2 – 5 Dezembru 2026')})</small><b>${e > 0 ? 'Loron ' + e : e > -4 ? 'Hahú ona!' : 'Remata ona'}</b></div>`;
     tabs.after(box);
@@ -1110,7 +1113,7 @@ body.lmWide .pt{min-width:1380px}
 body.lmWide .pt td,body.lmWide .pt th{white-space:normal}
 .lmFresh{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:31;background:#0b5d55;color:#fff;border-radius:999px;padding:7px 14px;font:600 13px system-ui;box-shadow:0 6px 18px rgba(0,0,0,.25);animation:fade .2s}
 </style>
-<script src="js/app/main-22.js?v=20261214b"></script>
+<script src="js/app/main-22.js?v=20261214e"></script>
 <style id="lmsmSesimCss">
 /* ═════════ LMSM - SESIM - KNTLU – Media, Galeria, Video, Formatu, Relatóriu Automátiku, kór dadus foun, telefone ═════════ */
 .lmNew>td{background:#e3f5e6!important}.lmEd>td{background:#fff3cf!important}
