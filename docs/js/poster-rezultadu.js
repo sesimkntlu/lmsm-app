@@ -705,12 +705,14 @@
         const adm = !blocked();
         B.innerHTML = '<p class="hint">' + esc(t('svHint')) + '</p><div style="display:flex;flex-direction:column;gap:8px">' + L.map(x => '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#f3f6f5;border-radius:10px;padding:8px 10px">' +
           '<span style="flex:1 1 260px;min-width:0"><b style="overflow-wrap:anywhere">' + esc(x.naran) + '</b><br><small style="color:#56645f">' + esc(new Date(x.data).toLocaleString()) + ' · ' + (x.tamañu / 1048576).toFixed(1) + ' MB' + (x.nota ? ' · ' + esc(x.nota) : '') + '</small></span>' +
-          '<button data-sv="v" data-id="' + esc(x.id) + '">' + esc(t('view')) + '</button>' + (adm ? '<button data-sv="d" data-id="' + esc(x.id) + '">⬇ PNG</button><button data-sv="x" data-id="' + esc(x.id) + '" title="' + esc(t('delQ')) + '">' + t('del') + '</button>' : '') + '</div>').join('') + '</div>';
+          '<button data-sv="v" data-id="' + esc(x.id) + '">' + esc(t('view')) + '</button>' + (adm ? (window.lmsmPubFonte ? '<button data-sv="w" data-id="' + esc(x.id) + '" title="Publika ba web">🌐 Web</button>' : '') + '<button data-sv="d" data-id="' + esc(x.id) + '">⬇ PNG</button><button data-sv="x" data-id="' + esc(x.id) + '" title="' + esc(t('delQ')) + '">' + t('del') + '</button>' : '') + '</div>').join('') + '</div>';
         const get = async id => { const r = await st.api('posterFile', id), bin = atob(r.data), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return { url: URL.createObjectURL(new Blob([u8], { type: 'image/png' })), naran: r.naran }; };
         B.querySelectorAll('[data-sv]').forEach(b => b.onclick = async () => {
           const o = b.textContent; b.disabled = true; b.textContent = '⏳';
           try {
             if (b.dataset.sv === 'x') { if (confirm(t('delQ'))) { await st.api('posterHamoos', b.dataset.id); return tab('sv'); } }
+            else if (b.dataset.sv === 'w') { const x = L.find(y => y.id === b.dataset.id), r = await st.api('posterFile', x.id), yr = (String(x.naran + ' ' + x.nota).match(/20\d\d/) || [st.year])[0];
+              window.lmsmPubFonte.open({ api: st.api, fileId: x.id, mime: 'image/png', naran: x.naran, preview: 'data:image/png;base64,' + r.data, tinan: yr, tipu: 'anunsiu', privasidade: true }); }
             else { const f2 = await get(b.dataset.id); if (b.dataset.sv === 'v') big(f2.url); else if (!blocked()) { const a = document.createElement('a'); a.href = f2.url; a.download = f2.naran; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 3000); } }
           } catch (e) { alert((e && e.message) || e); } finally { if (b.isConnected) { b.disabled = false; b.textContent = o; } }
         });

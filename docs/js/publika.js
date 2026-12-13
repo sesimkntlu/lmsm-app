@@ -36,9 +36,9 @@
     const ativu = id => d.pushes.some(h => h.publikasaun_id === id && !h.rollback_iha);
     const cnt = k => d.items.filter(x => x.status === k).length;
     box.innerHTML = `<div class="card top"><h1>🌐 Publika ba web</h1>
-      <p class="muted" style="margin:0">Hakerek iha ne'e, depois <b>Publika</b>. Molok publika, sistema rai kópia ida. Web públiku hatudu de'it buat ne'ebé publika ona. <b>↶ Fila fali</b> kansela asaun ikus.</p>
+      <p class="muted" style="margin:0">Hili buat ne'ebé aplikasaun jera ona, depois <b>Publika</b>. Molok publika, sistema rai kópia ida. Web públiku hatudu de'it buat ne'ebé publika ona. <b>↶ Fila fali</b> kansela asaun ikus.</p>
       ${d.err ? `<p class="hint">⚠️ ${E(d.err)}</p>` : ''}
-      ${adm() ? '<button class="btn" id="pbNew" style="margin-top:10px">＋ Post foun</button>' : '<p class="muted">👁 Komisaun: haree de\'it.</p>'}</div>
+      ${adm() ? '<button class="btn" id="pbNew" style="margin-top:10px">＋ Publika buat foun</button><p class="muted" style="margin:6px 0 0;font-size:13px">Hili poster, relatóriu, dashboard ka infografiku ne\'ebé aplikasaun jera ona. Ita hakerek deskrisaun de\'it.</p>' : '<p class="muted">👁 Komisaun: haree de\'it.</p>'}</div>
     <div class="pbF">${[['', 'Hotu (' + d.items.length + ')'], ['rascunho', 'Rascunho (' + cnt('rascunho') + ')'], ['publika', 'Iha web (' + cnt('publika') + ')'], ['muda', 'Iha mudansa (' + cnt('muda') + ')'], ['hasai', 'Hasai (' + cnt('hasai') + ')']]
       .map(f => `<button data-f="${f[0]}" class="${P.filtru === f[0] ? 'on' : ''}">${E(f[1])}</button>`).join('')}</div>
     ${its.length ? its.map(x => { const s = ST[x.status] || [x.status, 'nil'];
@@ -53,7 +53,9 @@
       const it = d.items.find(x => x.id === h.publikasaun_id);
       return `<tr><td>${E(dt(h.data))}</td><td>${h.visibilidade === 'hasai' ? '⛔ Hasai' : '🌐 Publika'}${h.rollback_iha ? ' <span class="pbChip no">fila fali</span>' : ''}</td><td>${E(it ? tit(it) : h.publikasaun_id)}</td><td class="muted">${E(h.husi || '')}</td></tr>`; }).join('')}</table></details>` : ''}`;
     box.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { P.filtru = b.dataset.f; draw(); });
-    const nb = box.querySelector('#pbNew'); if (nb) nb.onclick = () => { P.edit = { tipu: 'anunsiu', visibilidade: 'publiku', tinan: new Date().getFullYear() }; P.lian = 'en'; draw(); };
+    const manual = () => { P.edit = { tipu: 'anunsiu', visibilidade: 'publiku', tinan: new Date().getFullYear() }; P.lian = 'en'; draw(); };
+    const nb = box.querySelector('#pbNew');
+    if (nb) nb.onclick = () => window.lmsmPubFonte ? window.lmsmPubFonte.pick({ api: (fn, ...a) => api(fn, ...a), onManual: manual }) : manual();
     box.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => { P.edit = Object.assign({}, d.items.find(x => x.id === b.dataset.ed)); P.lian = 'en'; draw(); });
     box.querySelectorAll('[data-pu]').forEach(b => b.onclick = () => act('pubPush', b.dataset.pu, 'Publika ona ✅'));
     box.querySelectorAll('[data-ha]').forEach(b => b.onclick = () => confirmBox('Hasai husi web?', '<p>Post ne\'e sei la mosu tan iha web públiku. Ita bele publika fali ka uza ↶ Fila fali.</p>', '⛔ Hasai', () => act('pubHasai', b.dataset.ha, 'Hasai ona')));
@@ -79,9 +81,9 @@
       <p class="muted" style="margin:0 0 6px;font-size:13px">English mak lian prinsipál. Tetun no Português: tradusaun.</p>
       <div class="q"><label for="pbTit">Títulu (${E(l)})</label><input id="pbTit" maxlength="200" value="${E(e['titulu_' + l] || '')}"></div>
       <div class="q"><label for="pbTxt">Testu (${E(l)})</label><textarea id="pbTxt" rows="7" maxlength="5000">${E(e['testu_' + l] || '')}</textarea></div>
-      <div class="pbGrid">
+      <details${e.thumb_file_id || e.master_file_id ? ' open' : ''}><summary style="cursor:pointer;font-weight:700;margin:6px 0">📎 Imajen / file (link Drive)</summary><div class="pbGrid">
         <div class="q"><label for="pbThumb">Imajen (link Google Drive)</label><input id="pbThumb" placeholder="https://drive.google.com/…" value="${E(e.thumb_file_id || '')}"></div>
-        <div class="q"><label for="pbMaster">Ficheiru (PDF / vídeo, link Drive)</label><input id="pbMaster" placeholder="https://drive.google.com/…" value="${E(e.master_file_id || '')}"></div></div>
+        <div class="q"><label for="pbMaster">Ficheiru (PDF / vídeo, link Drive)</label><input id="pbMaster" placeholder="https://drive.google.com/…" value="${E(e.master_file_id || '')}"></div></div></details>
       <div id="pbMsg" class="hint"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="pbSave">💾 Rai rascunho</button><button class="btn" id="pbSavePub">🌐 Rai no Publika</button><button class="btn ghost" id="pbCancel">Kansela</button></div></div>`;
     box.querySelectorAll('[data-li]').forEach(b => b.onclick = () => { grab(); P.lian = b.dataset.li; drawForm(); });
@@ -129,6 +131,7 @@
       run('wlAumenta', [em, box.querySelector('#gSc').value, Number(box.querySelector('#gDy').value) || 0], 'Aumenta ona ✅'); };
   }
   window.lmsmPublika = {
+    reload() { if (box && box.isConnected && S.view === 'publika' && !P.edit) load(); },
     render(el) {
       box = el; S.view = 'publika'; P.edit = null;
       if (typeof hideBar === 'function') try { hideBar(); } catch (e) { }
