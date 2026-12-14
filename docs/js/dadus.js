@@ -382,7 +382,7 @@
     const ks = S.kSort && S.kSort.col === S.col ? S.kSort : (S.kSort = { col: S.col, k: '', dir: 1 });
     if (ks.k) { const num = cols.find(f => f.k === ks.k && f.t === 'num'); rows.sort((a, b) => (num ? (Number(a[ks.k]) || 0) - (Number(b[ks.k]) || 0) : String(a[ks.k] || '').localeCompare(String(b[ks.k] || ''), 'pt', { numeric: true })) * ks.dir); }
     S.view = { col: S.col, cols, rows };
-    $('#kInfo').textContent = rows.length + ' grava · ' + sk.label + (isAdmin() ? ' · klik liña atu haree / hadia' : '') + (nVer ? ' · ⚠ ' + nVer + ' atu prienxe / konfirma' : '');
+    $('#kInfo').textContent = rows.length + ' grava · ' + sk.label + (isAdmin() ? ' · klik liña atu haree / hadi’a' : '') + (nVer ? ' · ⚠ ' + nVer + ' atu prienxe / konfirma' : '');
     $('#kTbl').innerHTML = '<table><thead><tr>' + (isAdmin() ? '<th><input type="checkbox" id="kAll"></th>' : '') + cols.map(f => '<th class="srt" data-k="' + esc(f.k) + '">' + esc(f.l) + ' <i>' + (ks.k === f.k ? (ks.dir > 0 ? '▲' : '▼') : '↕') + '</i></th>').join('') + '<th>Atualiza</th></tr></thead><tbody>' +
       (rows.length ? rows.map(r => { const v = ver(r), cls = k => { const x = v.find(i => i.k === k); return x ? (x.tipu === 'prienxe' ? ' need' : ' chk') : ''; };
         return '<tr data-id="' + esc(r.id) + '"' + (v.length ? ' class="hasver" title="' + esc(v.map(i => '⚠ ' + i.msg).join('\n')) + '"' : '') + '>' + (isAdmin() ? '<td><input type="checkbox" class="kSel" value="' + esc(r.id) + '"></td>' : '') +
@@ -411,7 +411,7 @@
   }
   function openForm(rec) {
     const sk = S.skema[S.col], r = rec || { tinan: $('#kTinan').value || new Date().getFullYear() };
-    $('#fTitle').textContent = (rec ? 'Hadia – ' : 'Aumenta – ') + sk.label;
+    $('#fTitle').textContent = (rec ? 'Hadi’a – ' : 'Aumenta – ') + sk.label;
     const v = ver(rec), need = k => v.some(i => i.k === k && i.tipu === 'prienxe');
     $('#fVer').hidden = !v.length;
     $('#fVer').innerHTML = v.length ? '<b>⚠ Informasaun atu prienxe / konfirma</b><ul>' + v.map(i => '<li>' +
@@ -452,7 +452,7 @@
     await busy(next ? $('#fNext') : $('#fSave'), async () => {
       const r = await api('dadusRai', S.col, o);
       $('#dlgForm').close();
-      toast((r.atualiza ? 'Hadia ona. Versaun tuan iha Lixu.' : 'Rai ona.') + (r.liga ? ' Partisipante ' + r.liga + ' atualiza automátiku.' : '') +
+      toast((r.atualiza ? 'Hadi’a ona. Versaun tuan iha Lixu.' : 'Rai ona.') + (r.liga ? ' Partisipante ' + r.liga + ' atualiza automátiku.' : '') +
         (S.col === 'Projetu' || S.col === 'Partisipante' ? ' Totál Edisaun atualiza ona.' : '') + (r.verifika ? ' ⚠ Sei iha buat atu prienxe.' : ''));
       const order = (S.rows || []).filter(x => ver(x).length).map(x => x.id), at = order.indexOf(curId);
       patchLocal(S.col, r.rec);   // la karrega fali lista tomak → lalais liu

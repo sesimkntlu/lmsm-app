@@ -58,10 +58,10 @@
     const { t, all, R } = view(), cols = COLS(), ad = isAdmin();
     $('#lsCats').innerHTML = CATS.map(c => { const n = all.filter(r => inCat(r, c[0])).length; return (n || !c[0]) ? `<button data-c="${esc(c[0])}" class="${L.cat === c[0] ? 'on' : ''}">${c[2]} ${esc(c[1])} <b>${n}</b></button>` : ''; }).join('');
     $$('#lsCats button').forEach(b => b.onclick = () => { L.cat = b.dataset.c; render(); });
-    $('#lsInfo').textContent = R.length + ' liña husi ' + all.length + ' · tinan ' + t + (ad ? ' · klik ✏️ atu hadia' : ' · haree de\'it') + (priv() ? ' · 🔒 kontaktu: Admin de\'it mak haree' : '');
+    $('#lsInfo').textContent = R.length + ' liña husi ' + all.length + ' · tinan ' + t + (ad ? ' · klik ✏️ atu hadi’a' : ' · haree de\'it') + (priv() ? ' · 🔒 kontaktu: Admin de\'it mak haree' : '');
     const s = L.sort;
-    $('#lsTbl').innerHTML = '<table class="lsT"><thead><tr>' + (ad ? '<th>Hadia</th>' : '') + '<th>No</th>' + cols.map(c => `<th class="srt" data-k="${c[0]}">${esc(c[1])} <i>${s.k === c[0] ? (s.dir > 0 ? '▲' : '▼') : '↕'}</i></th>`).join('') + '</tr></thead><tbody>' +
-      (R.length ? R.map((r, i) => '<tr>' + (ad ? `<td><button class="lsEd" data-id="${esc(r.id)}" title="Hadia">✏️</button></td>` : '') + '<td class="num">' + (i + 1) + '</td>' +
+    $('#lsTbl').innerHTML = '<table class="lsT"><thead><tr>' + (ad ? '<th>Hadi’a</th>' : '') + '<th>No</th>' + cols.map(c => `<th class="srt" data-k="${c[0]}">${esc(c[1])} <i>${s.k === c[0] ? (s.dir > 0 ? '▲' : '▼') : '↕'}</i></th>`).join('') + '</tr></thead><tbody>' +
+      (R.length ? R.map((r, i) => '<tr>' + (ad ? `<td><button class="lsEd" data-id="${esc(r.id)}" title="Hadi’a">✏️</button></td>` : '') + '<td class="num">' + (i + 1) + '</td>' +
         cols.map(c => {
           if (c[0] === 'naran') return '<td><b>' + esc(r.naran) + '</b>' + (r.n > 1 ? ' <span class="lsX">×' + r.n + '</span>' : '') + '</td>';
           if (c[0] === 'kategoria') return '<td><span class="lsK lsK-' + esc(kn(r.kategoria)) + '">' + esc(r.kategoria) + '</span></td>';
@@ -243,7 +243,7 @@
   function edMode(on) {
     if (!on && pendN() && !confirm('Mudansa ' + pendN() + ' seidauk rai. Kansela hotu?')) return;
     S.edit = on; if (!on) { S.pend = {}; S.pendErr = {}; }
-    $('#kEBar').hidden = !on; $('#kEdit').classList.toggle('on', on); $('#kEdit').textContent = on ? '✏️ Hadia barak: LOKE' : '✏️ Hadia barak';
+    $('#kEBar').hidden = !on; $('#kEdit').classList.toggle('on', on); $('#kEdit').textContent = on ? '✏️ Hadi’a barak: LOKE' : '✏️ Hadi’a barak';
     const F = (S.skema[S.col] || { fields: [] }).fields.filter(f => f.t !== 'check' && f.t !== 'textarea' && f.k !== 'tinan' && (!f.priv || isAdmin()));
     $('#kEF').innerHTML = F.map(f => '<option value="' + esc(f.k) + '">' + esc(f.l) + '</option>').join(''); kEFchg();
     D.renderDadus();

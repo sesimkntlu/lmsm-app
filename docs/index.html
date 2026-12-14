@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0b5d55">
 <script src="js/aparensia.js?v=20261214a" defer></script>
 <script src="js/l3.js?v=20261210t" defer></script>
-<script src="js/login-links.js?v=20261212d" defer></script>
+<script src="js/login-links.js?v=20261214tet" defer></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -130,7 +130,7 @@
 <header>
   <div class="hd1"><div class="row">
     <img src="img/moe.png" height="46" alt="Ministériu Edukasaun" title="Ministériu Edukasaun" class="lg-moe">
-    <img id="logo1" src="img/tlncu.png" alt="Logo institusaun">
+    <img id="logo1" src="img/tlncu.png" alt="Logo instituisaun">
     <div class="ttl"><b><span id="appTitle">LMSM - SESIM - KNTLU</span></b><span id="eventName"></span></div>
     <img id="logo2" src="img/lmsm.png" alt="Logo LMSM">
   </div></div>
@@ -674,7 +674,7 @@ table.pt tbody tr:hover td{background:#fff8e0}
           ${d.closed ? '<button class="btn ghost sm" id="mnOpen">🔓 Loke fali avaliasaun</button>' : '<button class="btn danger sm" id="mnClose">🔒 Taka avaliasaun</button>'}</div>
         <div class="mnBox"><h3>💾 Backup</h3>
           <p>Backup ikus: <b>${E(c.backup_ikus || 'seidauk')}</b></p>
-          <p class="muted">Kópia Google Sheet rezultadu kada loron (oras 2 dader). Rai ${E(c.backup_rai || '14')} ikus.</p>
+          <p class="muted">Kópia Google Sheet rezultadu kada loron (oras 2 dadeer). Rai ${E(c.backup_rai || '14')} ikus.</p>
           <button class="btn sm" id="mnBak">💾 Backup agora</button> ${d.backupFolder ? `<a class="btn ghost sm" href="${E(d.backupFolder)}" target="_blank" rel="noopener">📁 Folder backup</a>` : ''}</div>
         <div class="mnBox"><h3>⏱ Rotina automátika</h3>
           <p>${d.rotina.rotina ? '<span class="mnSt ok">ATIVU – timer ida kada minutu 15</span>' : '<span class="mnSt wa">LA ATIVU</span>'} ${d.rotina.backup ? '<span class="mnSt ok">backup kada loron</span>' : ''}</p>
@@ -1663,7 +1663,7 @@ body.lmWide .pt td,body.lmWide .pt th{white-space:normal}
         <td><span class="revSt ${ST(r.status)}">${E(r.status || '')}</span></td></tr>`;
     }).join('');
     shell(`<div class="revHero"><div class="k">LMSM 2026 · Dokumentu revizaun</div><h2>📧 Revizaun husi Email</h2>
-        <div class="sub">Lee email ${E(d.mailbox || '')} (desde ${E(d.desde)}) ho dokumentu ne'ebé hadia tuir feedback júri, rai iha Drive no troka dokumentu tópiku iha aplikasaun.
+        <div class="sub">Lee email ${E(d.mailbox || '')} (desde ${E(d.desde)}) ho dokumentu ne'ebé hadi’a tuir feedback júri, rai iha Drive no troka dokumentu tópiku iha aplikasaun.
           Dokumentu foun sai <b>Loke dokumentu 1</b>; dokumentu orijinál sai <b>dokumentu 2</b>. Karta, konfirmasaun, formuláriu no foto la uza.</div>
         <div class="revBar"><button class="btn" id="revGo" ${R.busy ? 'disabled' : ''}>📧 Atualiza husi email</button>
           ${d.folderUrl ? `<a class="btn ghost" href="${E(d.folderUrl)}" target="_blank" rel="noopener">📁 Folder Drive</a>` : ''}
@@ -1710,13 +1710,13 @@ body.lmWide .pt td,body.lmWide .pt th{white-space:normal}
 </footer>
 <script src="js/versaun.js?v=20261210u"></script>
 <script src="js/oc-haree-deit.js?v=20261210a"></script>
-<script src="js/matadalan.js?v=20261212a" defer></script>
-<script src="js/poster-rezultadu.js?v=20261214a" defer></script>
+<script src="js/matadalan.js?v=20261214tet" defer></script>
+<script src="js/poster-rezultadu.js?v=20261214tet" defer></script>
 <a id="lmsmDadusLink" href="dadus.html" style="display:none;position:fixed;left:12px;bottom:12px;z-index:9999;background:#0b5d55;color:#fff;padding:8px 12px;border-radius:20px;font:600 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)">📊 Sentru Dadus</a>
 <script>setInterval(function(){try{var r=(typeof S!=='undefined'&&S.boot&&S.boot.role)||'';document.getElementById('lmsmDadusLink').style.display=(r==='ADMIN'||r==='OC')?'block':'none';}catch(e){}},1500);</script>
-<script src="js/kolega.js?v=20261213c"></script>
+<script src="js/kolega.js?v=20261214tet"></script>
 <script src="js/telefone.js?v=20261213b"></script>
-<script src="js/ai.js?v=20261214a"></script>
+<script src="js/ai.js?v=20261214tet"></script>
 <script src="js/studio.js?v=20261214f"></script>
 </body>
 </html>

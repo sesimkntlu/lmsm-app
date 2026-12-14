@@ -467,7 +467,7 @@
       if (!R.length) return ''; return '<h2>' + esc(gk || 'Seidauk iha rezultadu') + ' (' + R.length + ')</h2><table><tr><th>Nú.</th><th>Títulu projetu</th><th>Eskola</th><th>Munisípiu</th><th>Dixiplina</th>' + (R.some(p => p.pontu) ? '<th>Pontu</th>' : '') + '</tr>' +
         R.map((p, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(p.titulu) + '</td><td>' + esc(p.eskola) + '</td><td>' + esc(p.munisipiu) + '</td><td>' + esc(p.dixiplina) + '</td>' + (R.some(x => x.pontu) ? '<td>' + esc(p.pontu) + '</td>' : '') + '</tr>').join('') + '</table>'; }).join('');
     const w = window.open('', '_blank'); if (!w) throw new Error('Browser blokeia janela foun. Permite "pop-up" ba site ne\'e.');
-    w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Lista Topiku LMSM ' + t + '</title><style>body{font:11pt/1.45 "Segoe UI",Arial,sans-serif;color:#17201e;margin:18mm}' +
+    w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Lista Tópiku LMSM ' + t + '</title><style>body{font:11pt/1.45 "Segoe UI",Arial,sans-serif;color:#17201e;margin:18mm}' +
       '.hd{display:flex;align-items:center;gap:14px;border-bottom:3px solid #0b5d55;padding-bottom:10px}.hd img{height:62px}.hd div{flex:1;text-align:center}h1{margin:0;color:#0b5d55;font-size:19pt}.sub{color:#56645f}' +
       'h2{color:#0b5d55;font-size:13pt;margin:18px 0 6px}table{width:100%;border-collapse:collapse;font-size:10pt}th,td{border:1px solid #c9d3d0;padding:4px 6px;text-align:left;vertical-align:top}th{background:#e3f1ee}tr{page-break-inside:avoid}' +
       '.ft{margin-top:22px;font-size:9pt;color:#56645f;text-align:center}@page{size:A4;margin:14mm}</style></head><body>' +

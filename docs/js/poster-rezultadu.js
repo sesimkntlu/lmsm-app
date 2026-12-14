@@ -27,7 +27,7 @@
     year: ['Tinan', 'Year', 'Ano'], close: ['✕ Taka', '✕ Close', '✕ Fechar'],
     finalHint: ['Poster no lista ofisiál ne\'ebé Komisaun Organizadora publika. Klik imajen atu haree boot.', 'The official poster and list published by the Organizing Committee. Tap an image to view it large.', 'O cartaz e a lista oficiais publicados pela Comissão Organizadora. Toque numa imagem para a ver em grande.'],
     noFinal: ['Seidauk iha poster finál ofisiál ba tinan ne\'e. Uza ⚡ Jera automátiku.', 'There is no official final poster for this year yet. Use ⚡ Auto-generate.', 'Ainda não há cartaz final oficial para este ano. Use ⚡ Gerar automaticamente.'],
-    genHint: ['Númeru hotu mai husi Sentru Dadus: tópiku avalia ona = PASA, TOP 10 ka La pasa. Testu iha kaixa sira bele hadia, depois klik 🔄.', 'All figures come from the Data Centre: evaluated topics = PASA, TOP 10 or Did not pass. You can edit the text boxes, then tap 🔄.', 'Todos os números vêm do Centro de Dados: tópicos avaliados = PASA, TOP 10 ou Não aprovado. Pode editar as caixas de texto e tocar em 🔄.'],
+    genHint: ['Númeru hotu mai husi Sentru Dadus: tópiku avalia ona = PASA, TOP 10 ka La pasa. Testu iha kaixa sira bele hadi’a, depois klik 🔄.', 'All figures come from the Data Centre: evaluated topics = PASA, TOP 10 or Did not pass. You can edit the text boxes, then tap 🔄.', 'Todos os números vêm do Centro de Dados: tópicos avaliados = PASA, TOP 10 ou Não aprovado. Pode editar as caixas de texto e tocar em 🔄.'],
     lugar: ['Fatin iha títulu (munisípiu)', 'Place in the heading (municipality)', 'Local no título (município)'],
     tema: ['Tema', 'Theme', 'Tema'], data: ['Data eventu', 'Event date', 'Data do evento'], fatin: ['Fatin eventu', 'Venue', 'Local do evento'],
     kampo: ['Estudu kampo (opsionál)', 'Field study (optional)', 'Estudo de campo (opcional)'], msg: ['Mensajen', 'Message', 'Mensagem'],
@@ -42,17 +42,17 @@
     src: ['Fonte dadus', 'Data source', 'Fonte dos dados'], srcOf: ['✅ Ofisiál finál', '✅ Official final', '✅ Oficial final'], srcDb: ['🗂️ Sentru Dadus agora', '🗂️ Data Centre now', '🗂️ Centro de Dados agora'],
     cmpT: ['🔍 Kompara Sentru Dadus ho dadus ofisiál', '🔍 Compare the Data Centre with official data', '🔍 Comparar o Centro de Dados com os dados oficiais'],
     cmpOk: ['✅ Sentru Dadus hanesan ho dadus ofisiál.', '✅ The Data Centre matches the official data.', '✅ O Centro de Dados coincide com os dados oficiais.'],
-    cmpFix: ['🔧 Hadia ekipa Top 10 iha Sentru Dadus tuir ofisiál', '🔧 Fix the Top 10 teams in the Data Centre to match', '🔧 Corrigir as equipas do Top 10 no Centro de Dados'],
+    cmpFix: ['🔧 Hadi’a ekipa Top 10 iha Sentru Dadus tuir ofisiál', '🔧 Fix the Top 10 teams in the Data Centre to match', '🔧 Corrigir as equipas do Top 10 no Centro de Dados'],
     cmpExtra: ['la iha formuláriu rejistrasaun', 'not in the registration form', 'não está no formulário de inscrição'], cmpMiss: ['falta iha Sentru Dadus', 'missing from the Data Centre', 'falta no Centro de Dados'],
-    edT: ['✏️ Haree no hadia dadus poster (molok imprime)', '✏️ Review and edit poster data (before printing)', '✏️ Rever e editar os dados do cartaz (antes de imprimir)'],
-    edH: ['Dadus mai husi Sentru Dadus. Se iha buat sala, hadia iha ne\'e → 🔄 Aplika. Mudansa ne\'e ba poster de\'it; atu hadia mós iha dokumentu hotu (aplikasaun, website, Drive), klik 💾 Rai iha Sentru Dadus.', 'Data comes from the Data Centre. If something is wrong, fix it here → 🔄 Apply. These changes affect the poster only; to fix it in every document (app, website, Drive), tap 💾 Save to the Data Centre.', 'Os dados vêm do Centro de Dados. Se algo estiver errado, corrija aqui → 🔄 Aplicar. As alterações afetam só o cartaz; para corrigir em todos os documentos (aplicação, site, Drive), toque em 💾 Guardar no Centro de Dados.'],
+    edT: ['✏️ Haree no hadi’a dadus poster (molok imprime)', '✏️ Review and edit poster data (before printing)', '✏️ Rever e editar os dados do cartaz (antes de imprimir)'],
+    edH: ['Dadus mai husi Sentru Dadus. Se iha buat sala, hadi’a iha ne\'e → 🔄 Aplika. Mudansa ne\'e ba poster de\'it; atu hadi’a mós iha dokumentu hotu (aplikasaun, website, Drive), klik 💾 Rai iha Sentru Dadus.', 'Data comes from the Data Centre. If something is wrong, fix it here → 🔄 Apply. These changes affect the poster only; to fix it in every document (app, website, Drive), tap 💾 Save to the Data Centre.', 'Os dados vêm do Centro de Dados. Se algo estiver errado, corrija aqui → 🔄 Aplicar. As alterações afetam só o cartaz; para corrigir em todos os documentos (aplicação, site, Drive), toque em 💾 Guardar no Centro de Dados.'],
     edNum: ['Númeru', 'Figures', 'Números'], edT10: ['Top 10', 'Top 10', 'Top 10'], edLis: ['Lista tópiku pasa', 'List of passed topics', 'Lista de tópicos aprovados'],
     edApl: ['🔄 Aplika ba poster', '🔄 Apply to poster', '🔄 Aplicar ao cartaz'], edRes: ['↺ Fila ba dadus Sentru Dadus', '↺ Back to Data Centre data', '↺ Voltar aos dados do Centro'],
     edSave: ['💾 Rai iha Sentru Dadus (atualiza dokumentu hotu)', '💾 Save to the Data Centre (updates every document)', '💾 Guardar no Centro de Dados (atualiza todos os documentos)'],
     edSaving: ['💾 Rai hela…', '💾 Saving…', '💾 A guardar…'], edSaved: ['✅ Rai ona iha Sentru Dadus. Poster, lista no dokumentu sira atualiza ona.', '✅ Saved to the Data Centre. Posters, lists and documents are updated.', '✅ Guardado no Centro de Dados. Cartazes, listas e documentos atualizados.'],
     edNone: ['Laiha mudansa atu rai.', 'No changes to save.', 'Sem alterações para guardar.'], edOv: ['✏️ Poster uza mudansa ne\'ebé seidauk rai iha Sentru Dadus', '✏️ This poster uses changes not yet saved to the Data Centre', '✏️ Este cartaz usa alterações ainda não guardadas no Centro de Dados'],
     edNm: ['Naran kanorin (ida kada liña)', 'Student names (one per line)', 'Nomes dos alunos (um por linha)'], edPostu: ['Postu: ba poster de\'it', 'Post: poster only', 'Posto: só no cartaz'],
-    pvT: ['👁 Haree uluk molok imprime', '👁 Preview before printing', '👁 Pré-visualizar antes de imprimir'], pvEd: ['✏️ Hadia', '✏️ Edit', '✏️ Editar'],
+    pvT: ['👁 Haree uluk molok imprime', '👁 Preview before printing', '👁 Pré-visualizar antes de imprimir'], pvEd: ['✏️ Hadi’a', '✏️ Edit', '✏️ Editar'],
     pvOk: ['🖨 Imprime agora', '🖨 Print now', '🖨 Imprimir agora'], pvPdf: ['⬇ Rai PDF agora', '⬇ Save PDF now', '⬇ Guardar PDF agora'],
     drvAuto: ['☁️ Kópia iha Drive atualiza automátiku', '☁️ Drive copy updated automatically', '☁️ Cópia no Drive atualizada automaticamente'],
     tabSaved: ['🗂️ Poster rai ona', '🗂️ Saved posters', '🗂️ Cartazes guardados'],
@@ -75,7 +75,7 @@
     kampoN: ['Partisipante estudu kampu (númeru)', 'Field study participants (number)', 'Participantes no estudo de campo (n.º)'],
     kontaktu: ['Kontaktu (email · website · telefone)', 'Contact (email · website · phone)', 'Contacto (email · website · telefone)'],
     titulu: ['Títulu', 'Title', 'Título'], banner: ['Testu banner', 'Banner text', 'Texto da faixa'],
-    tl: ['Kalendáriu – liña ida kada atividade: data | títulu | detallu', 'Calendar – one line per activity: date | title | details', 'Calendário – uma linha por atividade: data | título | detalhes'],
+    tl: ['Kalendáriu – liña ida kada atividade: data | títulu | detalle', 'Calendar – one line per activity: date | title | details', 'Calendário – uma linha por atividade: data | título | detalhes'],
     fotos: ['Foto (opsionál, to\'o 8, husi komputadór/telefone; ida uluk = foto boot)', 'Photos (optional, up to 8, from this device; first = main photo)', 'Fotos (opcional, até 8, deste dispositivo; a primeira = foto principal)'],
     fotosN: ['foto hili ona', 'photos selected', 'fotos escolhidas'], ofH: ['🏅 Poster ofisiál LMSM', '🏅 Official LMSM poster', '🏅 Cartaz oficial do LMSM'], anH: ['📢 Anúnsiu rezultadu', '📢 Results announcement', '📢 Anúncio de resultados'],
     ofHint: ['Poster rekapitulasaun eventu (A3). 🔒 Iha naran no foto kanorin – Admin no KO de\'it mak haree. PDF ba imprime (Admin).', 'Event recap poster (A3). 🔒 It shows students\' names and photos – visible to Admins and the OC only. PDF for printing (Admin).', 'Cartaz de resumo do evento (A3). 🔒 Mostra nomes e fotos de alunos – visível só para Administradores e CO. PDF para imprimir (Admin).'],
@@ -874,7 +874,7 @@
       (x.top ? '<br>· rezultadu iha Sentru Dadus la\'ós TOP 10' : '') + (x.score != null ? '<br>· pontu: <span style="color:#b3261e">' + esc(x.score) + '</span> → <span style="color:#1f7a3d">' + x.o[2] + '</span>' : '') +
       (x.extra.length ? '<br>· <span style="color:#b3261e">' + esc(x.extra.join(', ')) + '</span> – ' + esc(t('cmpExtra')) : '') +
       (x.miss.length ? '<br>· <span style="color:#1f7a3d">' + esc(x.miss.join(', ')) + '</span> – ' + esc(t('cmpMiss')) : '') + '</div>').join('') + '</div>';
-    h += '<p class="hint">Númeru seluk (kanorin, feto, manán-na\'in) mai husi lista partisipante: hadia iha Sentru Dadus ▸ Lista (kanorin la iha, rejistu dala rua, ka projetu / eskola la hanesan).</p>';
+    h += '<p class="hint">Númeru seluk (kanorin, feto, manán-na\'in) mai husi lista partisipante: hadi’a iha Sentru Dadus ▸ Lista (kanorin la iha, rejistu dala rua, ka projetu / eskola la hanesan).</p>';
     if (D.teams.length && !blocked()) h += '<button type="button" id="ofFix">' + esc(t('cmpFix')) + '</button> <span class="hint" id="ofFixM"></span>';
     return h + syncB + '</details>';
   }
@@ -889,7 +889,7 @@
       const sum = 'Lista ofisiál: ' + r.kanorin + ' kanorin · ' + r.manorin + ' manorin · ' + r.pasa + ' projetu pasa · ' + r.top10 + ' Top 10\n\n' +
         '➕ Aumenta (' + r.aumenta.length + '):\n' + L(r.aumenta, 12) + '\n\n' +
         '🗑️ Ba Lixu (' + r.hamoos.length + '):\n' + L(r.hamoos, 12) + '\n\n' +
-        '✏️ Hadia (' + r.hadia + '):\n' + L(r.hadiaEz, 8) + '\n\n' +
+        '✏️ Hadi’a (' + r.hadia + '):\n' + L(r.hadiaEz, 8) + '\n\n' +
         '📁 Projetu (' + r.projetu.length + '):\n' + L(r.projetu, 12) + '\n\nVersaun tuan hotu ba Lixu (bele restaura loron 30). Kontinua?';
       if (!r.aumenta.length && !r.hamoos.length && !r.hadia && !r.projetu.length) { msg(t('cmpOk')); return; }
       if (!confirm(sum)) { msg(''); return; }
@@ -897,7 +897,7 @@
       const a = await st.api('dadusSinkOfisial', st.year, t10, true);
       st.d = null; st.cmpOpen = true; st.savedMsg = '';
       await tab('gen');
-      const m2 = document.getElementById('ofSyncM'); if (m2) m2.textContent = '✅ ' + a.aumenta.length + ' aumenta · ' + a.hamoos.length + ' ba Lixu · ' + a.hadia + ' hadia · ' + a.projetu.length + ' projetu';
+      const m2 = document.getElementById('ofSyncM'); if (m2) m2.textContent = '✅ ' + a.aumenta.length + ' aumenta · ' + a.hamoos.length + ' ba Lixu · ' + a.hadia + ' hadi’a · ' + a.projetu.length + ' projetu';
     } catch (e) { msg('⚠ ' + ((e && e.message) || e)); }
     finally { if (btn.isConnected) { btn.disabled = false; btn.textContent = o0; } }
   }
@@ -914,7 +914,7 @@
         else { newA.push({ tinan: Number(st.year), naran: nm, kategoria: 'Kanorin', eskola: x.p.eskola, munisipiu: x.p.munisipiu || '', nivel: x.p.nivel || '', projetu: tit }); plan.push('+ ' + nm + ' (foun) → ' + tit); } });
       if (x.score != null || x.top) { upP[x.p.id] = Object.assign({}, x.p, { pontu: x.o[2], rezultadu: 'TOP 10' }); plan.push('★ ' + tit + ': pontu ' + x.o[2] + ', TOP 10'); } });
     if (!plan.length) return;
-    if (!confirm('Hadia Sentru Dadus tuir formuláriu rejistrasaun (versaun tuan ba Lixu):\n\n' + plan.join('\n'))) return;
+    if (!confirm('Hadi’a Sentru Dadus tuir formuláriu rejistrasaun (versaun tuan ba Lixu):\n\n' + plan.join('\n'))) return;
     const o = btn.textContent; btn.disabled = true; btn.textContent = '⏳';
     try {
       const ra = Object.values(upA).concat(newA); if (ra.length) await st.api('dadusRaiBarak', 'Partisipante', ra);
@@ -1042,7 +1042,7 @@
   function blocked() { return typeof window.lmsmIsOC === 'function' && window.lmsmIsOC(); }
   function printImgs(srcs) {
     if (blocked() || !srcs.length) return; const w = window.open('', '_blank'); if (!w) return;
-    w.document.write('<html><head><meta charset="utf-8"><title>Anunsiu Rezultadu LMSM ' + esc(st.year) + '</title><style>@page{size:A4;margin:8mm}body{margin:0}img{display:block;width:100%;max-height:277mm;object-fit:contain;page-break-after:always}img:last-child{page-break-after:auto}</style></head><body>' +
+    w.document.write('<html><head><meta charset="utf-8"><title>Anúnsiu Rezultadu LMSM ' + esc(st.year) + '</title><style>@page{size:A4;margin:8mm}body{margin:0}img{display:block;width:100%;max-height:277mm;object-fit:contain;page-break-after:always}img:last-child{page-break-after:auto}</style></head><body>' +
       srcs.map(s => '<img alt="" src="' + s + '">').join('') + '</body></html>');
     w.document.close(); setTimeout(() => { w.focus(); w.print(); }, 800);
   }
