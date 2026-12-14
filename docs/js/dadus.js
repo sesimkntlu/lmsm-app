@@ -194,14 +194,14 @@
     const suk = (d.suksesu || []).filter(s => !yr || String(s.tinan) === yr).length;
     const AN = window.LMSM_A, en = $('#dLang').value === 'en', Tt = (t, e) => en ? e : t;
     const nEv = AN ? P.filter(AN.isEval).length : 0;
-    const jur = d.avaliasaun && String(d.tinan) === yr ? Tt(' Formuláriu júri remata: ' + d.avaliasaun.avalia + ' / ' + d.avaliasaun.topiku + '.', ' Jury forms completed: ' + d.avaliasaun.avalia + ' / ' + d.avaliasaun.topiku + '.') : '';
+    const jur = d.avaliasaun && String(d.tinan) === yr ? Tt(' Formuláriu juri remata: ' + d.avaliasaun.avalia + ' / ' + d.avaliasaun.topiku + '.', ' Jury forms completed: ' + d.avaliasaun.avalia + ' / ' + d.avaliasaun.topiku + '.') : '';
     // [label, valór, definisaun]
     const kpi = [];
     if (!yr) kpi.push(['Edisaun ho dadus', anos.length, Tt("Tinan LMSM ne'ebé iha dadus projetu ka partisipante iha Sentru Dadus, tuir filtru agora.", 'LMSM years that have project or participant data in the Data Centre, for the current filter.')]);
     kpi.push(['Projetu' + lab, P.length, Tt("Projetu hotu ne'ebé rejistu.", 'All registered projects.')],
-      ['Projetu avalia husi júri' + lab, fmt(nEv) + ' / ' + fmt(P.length), Tt("Projetu ne'ebé júri avalia (PASA, TOP 10 ka La pasa) kompara ho projetu rejistu hotu. Projetu 'La avalia' la tama avaliasaun (ex. la kualifika).", "Projects evaluated by the jury (PASA, TOP 10 or Did not pass) out of all registered projects. 'Not evaluated' projects did not enter the evaluation (e.g. did not qualify).") + jur],
+      ['Projetu avalia husi juri' + lab, fmt(nEv) + ' / ' + fmt(P.length), Tt("Projetu ne'ebé juri avalia (PASA, TOP 10 ka La pasa) kompara ho projetu rejistu hotu. Projetu 'La avalia' la tama avaliasaun (ex. la kualifika).", "Projects evaluated by the jury (PASA, TOP 10 or Did not pass) out of all registered projects. 'Not evaluated' projects did not enter the evaluation (e.g. did not qualify).") + jur],
       ['Projetu pasa (PASA + TOP 10)' + lab, P.filter(p => isPasa(p.rezultadu)).length, Tt('Projetu pasa hotu: PASA (Manán Na\'in) no TOP 10.', 'All passed projects: PASA (winners) and TOP 10.')],
-      ['Partisipante' + lab, A.length, Tt('Ema hotu iha lista partisipante: kanorin, manorin, júri, KO, konvidadu, voluntáriu no seluk.', 'Everyone on the participant list: students, teachers, jury, OC, guests, volunteers and others.')],
+      ['Partisipante' + lab, A.length, Tt('Ema hotu iha lista partisipante: kanorin, manorin, juri, KO, konvidadu, voluntáriu no seluk.', 'Everyone on the participant list: students, teachers, jury, OC, guests, volunteers and others.')],
       ['Kanorin' + lab, kan.length, Tt('Partisipante ho kategoria Kanorin.', 'Participants in the Students category.')],
       ['Eskola no universidade' + lab, new Set(P.map(p => nk(p.eskola)).filter(String)).size, Tt("Instituisaun (eskola ka universidade) ne'ebé haruka projetu. Kada instituisaun konta dala ida, maski haruka projetu barak.", 'Institutions (schools or universities) that submitted projects. Each institution is counted once, even if it submitted several projects.')],
       ['Munisípiu' + lab, new Set(P.map(p => p.munisipiu).filter(Boolean)).size, Tt("Munisípiu ne'ebé projetu mai husi.", 'Municipalities the projects came from.')],
@@ -211,8 +211,8 @@
     const ico = l => (ICO.find(x => l.indexOf(x[0]) > -1) || ['', '📊'])[1];
     $('#dKpi').innerHTML = kpi.map(k => '<div class="kpi" title="' + esc(k[2] || '') + '"><i>' + ico(k[0]) + '</i><b>' + esc(typeof k[1] === 'number' ? fmt(k[1]) : k[1]) + '</b><span>' + esc(k[0]) + (k[2] ? ' <small class="kdef" aria-hidden="true">ⓘ</small>' : '') + '</span></div>').join('') +
       (nv ? '<div class="kpi warn" id="kpiVer" title="Klik atu prienxe"><b>⚠ ' + fmt(nv) + '</b><span>Grava atu prienxe / konfirma (Projetu ' + fmt(d.verifika.Projetu || 0) + ' · Partisipante ' + fmt(d.verifika.Partisipante || 0) + ')</span></div>' : '');
-    const RZd = AN ? [[AN.RZ.no, Tt("Projetu rejistu ne'ebé la tama avaliasaun júri (ex. la kualifika ka rejistu de'it).", 'Registered projects that did not enter the jury evaluation (e.g. did not qualify or registration only).')],
-      [AN.RZ.ev, Tt("Projetu ne'ebé júri avalia no la pasa.", 'Projects evaluated by the jury that did not pass.')], [AN.RZ.pa, Tt("Projetu pasa (Manán Na'in) ne'ebé la tama TOP 10.", 'Passed projects (winners) not in the TOP 10.')],
+    const RZd = AN ? [[AN.RZ.no, Tt("Projetu rejistu ne'ebé la tama avaliasaun juri (ex. la kualifika ka rejistu de'it).", 'Registered projects that did not enter the jury evaluation (e.g. did not qualify or registration only).')],
+      [AN.RZ.ev, Tt("Projetu ne'ebé juri avalia no la pasa.", 'Projects evaluated by the jury that did not pass.')], [AN.RZ.pa, Tt("Projetu pasa (Manán Na'in) ne'ebé la tama TOP 10.", 'Passed projects (winners) not in the TOP 10.')],
       [AN.RZ.t10, Tt('Projetu pasa ho pontu aas liu. PASA + TOP 10 = projetu pasa hotu.', 'Passed projects with the highest scores. PASA + TOP 10 = all passed projects.')]] : [];
     if ($('#dDef')) $('#dDef').innerHTML = '<summary>' + esc(Tt('ℹ️ Definisaun indikadór no rezultadu', 'ℹ️ Indicator and result definitions')) + '</summary><dl>' +
       kpi.concat(RZd).map(k => '<dt>' + esc(k[0].replace(lab, '')) + '</dt><dd>' + esc(k[2] || k[1]) + '</dd>').join('') + '</dl>';
@@ -382,7 +382,7 @@
     const ks = S.kSort && S.kSort.col === S.col ? S.kSort : (S.kSort = { col: S.col, k: '', dir: 1 });
     if (ks.k) { const num = cols.find(f => f.k === ks.k && f.t === 'num'); rows.sort((a, b) => (num ? (Number(a[ks.k]) || 0) - (Number(b[ks.k]) || 0) : String(a[ks.k] || '').localeCompare(String(b[ks.k] || ''), 'pt', { numeric: true })) * ks.dir); }
     S.view = { col: S.col, cols, rows };
-    $('#kInfo').textContent = rows.length + ' grava · ' + sk.label + (isAdmin() ? ' · klik liña atu haree / hadia' : '') + (nVer ? ' · ⚠ ' + nVer + ' atu prienxe / konfirma' : '');
+    $('#kInfo').textContent = rows.length + ' grava · ' + sk.label + (isAdmin() ? ' · klik liña atu haree / hadi’a' : '') + (nVer ? ' · ⚠ ' + nVer + ' atu prienxe / konfirma' : '');
     $('#kTbl').innerHTML = '<table><thead><tr>' + (isAdmin() ? '<th><input type="checkbox" id="kAll"></th>' : '') + cols.map(f => '<th class="srt" data-k="' + esc(f.k) + '">' + esc(f.l) + ' <i>' + (ks.k === f.k ? (ks.dir > 0 ? '▲' : '▼') : '↕') + '</i></th>').join('') + '<th>Atualiza</th></tr></thead><tbody>' +
       (rows.length ? rows.map(r => { const v = ver(r), cls = k => { const x = v.find(i => i.k === k); return x ? (x.tipu === 'prienxe' ? ' need' : ' chk') : ''; };
         return '<tr data-id="' + esc(r.id) + '"' + (v.length ? ' class="hasver" title="' + esc(v.map(i => '⚠ ' + i.msg).join('\n')) + '"' : '') + '>' + (isAdmin() ? '<td><input type="checkbox" class="kSel" value="' + esc(r.id) + '"></td>' : '') +
@@ -411,7 +411,7 @@
   }
   function openForm(rec) {
     const sk = S.skema[S.col], r = rec || { tinan: $('#kTinan').value || new Date().getFullYear() };
-    $('#fTitle').textContent = (rec ? 'Hadia – ' : 'Aumenta – ') + sk.label;
+    $('#fTitle').textContent = (rec ? 'Hadi’a – ' : 'Aumenta – ') + sk.label;
     const v = ver(rec), need = k => v.some(i => i.k === k && i.tipu === 'prienxe');
     $('#fVer').hidden = !v.length;
     $('#fVer').innerHTML = v.length ? '<b>⚠ Informasaun atu prienxe / konfirma</b><ul>' + v.map(i => '<li>' +
@@ -452,7 +452,7 @@
     await busy(next ? $('#fNext') : $('#fSave'), async () => {
       const r = await api('dadusRai', S.col, o);
       $('#dlgForm').close();
-      toast((r.atualiza ? 'Hadia ona. Versaun tuan iha Lixu.' : 'Rai ona.') + (r.liga ? ' Partisipante ' + r.liga + ' atualiza automátiku.' : '') +
+      toast((r.atualiza ? 'Hadi’a ona. Versaun tuan iha Lixu.' : 'Rai ona.') + (r.liga ? ' Partisipante ' + r.liga + ' atualiza automátiku.' : '') +
         (S.col === 'Projetu' || S.col === 'Partisipante' ? ' Totál Edisaun atualiza ona.' : '') + (r.verifika ? ' ⚠ Sei iha buat atu prienxe.' : ''));
       const order = (S.rows || []).filter(x => ver(x).length).map(x => x.id), at = order.indexOf(curId);
       patchLocal(S.col, r.rec);   // la karrega fali lista tomak → lalais liu
@@ -555,7 +555,7 @@
       { p: L(`Selebrasaun Loron Mundiál Siénsia no Matemátika (LMSM) ${d.tinan} hala'o iha ${[ist.fatin, ist.munisipiu].filter(Boolean).join(', ') || '–'}, ho tema UNESCO ba Loron Mundiál Siénsia ba Pás no Dezenvolvimentu: “${ist.tema || '–'}”. Relatóriu ne'e aprezenta rezultadu prinsipál, análize dadus no rekomendasaun.`,
         `The ${d.tinan} Celebration of World Science and Mathematics Day (LMSM) was held at ${[ist.fatin, ist.munisipiu].filter(Boolean).join(', ') || '–'}, under the UNESCO World Science Day for Peace and Development theme “${ist.tema || '–'}”. This report presents the main results, data analysis and recommendations.`) },
       { h2: L('2. Rezumu', '2. Summary') },
-      { table: { head: [L('Projetu rejistu', 'Registered projects'), L('Avalia husi júri', 'Evaluated by jury'), L('Projetu pasa', 'Passed projects'), L('Partisipante', 'Participants'), L('Eskola', 'Schools'), L('Munisípiu', 'Municipalities')],
+      { table: { head: [L('Projetu rejistu', 'Registered projects'), L('Avalia husi juri', 'Evaluated by jury'), L('Projetu pasa', 'Passed projects'), L('Partisipante', 'Participants'), L('Eskola', 'Schools'), L('Munisípiu', 'Municipalities')],
         rows: [[K.projetu, K.avalia, K.pasa, K.partisipante, K.eskola, K.munisipiu]] } },
       { p: r.conclusion },
       { h2: L('3. Rezultadu projetu', '3. Project results') },

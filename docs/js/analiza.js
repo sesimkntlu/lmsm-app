@@ -40,7 +40,7 @@
     // ── Rezultadu ──
     if (P.length) {
       const laP = Ev.length - Pa.length, paS = Pa.length - K.top10;
-      notes.rez = T(`Husi projetu ${N(P.length)} ne'ebé rejistu, ${N(Ev.length)} (${pc(Ev.length, P.length)}%) mak júri avalia` + (K.laKualifika ? ` no ${N(K.laKualifika)} (${pc(K.laKualifika, P.length)}%) la avalia (ex. la kualifika).` : '.') +
+      notes.rez = T(`Husi projetu ${N(P.length)} ne'ebé rejistu, ${N(Ev.length)} (${pc(Ev.length, P.length)}%) mak juri avalia` + (K.laKualifika ? ` no ${N(K.laKualifika)} (${pc(K.laKualifika, P.length)}%) la avalia (ex. la kualifika).` : '.') +
           (Ev.length ? ` Husi projetu ${N(Ev.length)} ne'ebé avalia: ${N(Pa.length)} pasa (${K.taxaPasa}%) – PASA ${N(paS)} no TOP 10 ${N(K.top10)} – no ${N(laP)} la pasa (${pc(laP, Ev.length)}%). Taxa pasa kalkula husi projetu ne'ebé avalia de'it.` : ''),
         `Of the ${N(P.length)} registered projects, ${N(Ev.length)} (${pc(Ev.length, P.length)}%) were evaluated by the jury` + (K.laKualifika ? ` and ${N(K.laKualifika)} (${pc(K.laKualifika, P.length)}%) were not evaluated (e.g. did not qualify).` : '.') +
           (Ev.length ? ` Of the ${N(Ev.length)} evaluated projects, ${N(Pa.length)} passed (${K.taxaPasa}%) – ${N(paS)} PASA and ${N(K.top10)} TOP 10 – and ${N(laP)} did not pass (${pc(laP, Ev.length)}%). The pass rate is calculated from evaluated projects only.` : ''));
@@ -126,7 +126,7 @@
     }
     if (K.taxaPasa && K.taxaPasa < 50) R.push(T('Taxa pasa menus husi 50%: fó workshop métodu sientífiku ba manorin antes rejistu.', 'Pass rate is below 50%: hold scientific-method workshops for teachers before registration.'));
     if (K.laKualifika && pc(K.laKualifika, P.length) > 25) R.push(T(`Projetu ${pc(K.laKualifika, P.length)}% la kualifika: publika kritériu kualifikasaun no ezemplu dokumentu iha formuláriu rejistu.`, `${pc(K.laKualifika, P.length)}% of projects did not qualify: publish the qualification criteria and a sample document in the registration form.`));
-    const concl = P.length ? T(`LMSM ${t} hetan projetu ${N(P.length)} husi eskola ${N(esk.size)} iha munisípiu ${N(muns.size)}, ho partisipante ${N(A.length)}. Taxa pasa iha avaliasaun júri mak ${K.taxaPasa}% no kanorin feto ${K.fetoPc}%.`,
+    const concl = P.length ? T(`LMSM ${t} hetan projetu ${N(P.length)} husi eskola ${N(esk.size)} iha munisípiu ${N(muns.size)}, ho partisipante ${N(A.length)}. Taxa pasa iha avaliasaun juri mak ${K.taxaPasa}% no kanorin feto ${K.fetoPc}%.`,
       `LMSM ${t} received ${N(P.length)} projects from ${N(esk.size)} schools in ${N(muns.size)} municipalities, with ${N(A.length)} participants. The jury pass rate was ${K.taxaPasa}% and ${K.fetoPc}% of students were female.`) : '';
     return { lang, kpi: K, notes, findings: F, recs: R, conclusion: concl };
   }

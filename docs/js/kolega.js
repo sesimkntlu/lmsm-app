@@ -165,14 +165,14 @@ html.lmsmVw .vwRO{background:#f3f6f5!important;color:#3c5852!important;border-st
     if (!d) { d = document.createElement('div'); d.id = 'kJuri'; d.className = 'card'; el.insertBefore(d, el.children[1] || null); }
     const L = k.lakon || [], warn = k.st === 'err' || L.length;
     d.style.cssText = warn ? 'border:2px solid #c9a227;background:#fffaf0' : '';
-    let h = '<h3 style="margin-top:0">🩺 Kontrola lista júri</h3>';
-    if (k.st === 'load') h += '<p class="muted" style="margin:0">⏳ Kompara lista júri agora ho backup (bele too segundu 20–40)…</p>';
+    let h = '<h3 style="margin-top:0">🩺 Kontrola lista juri</h3>';
+    if (k.st === 'load') h += '<p class="muted" style="margin:0">⏳ Kompara lista juri agora ho backup (bele too segundu 20–40)…</p>';
     else if (k.st === 'err') h += `<p style="margin:0 0 8px">⚠️ La konsege kontrola: ${E(k.msg)}</p><button type="button" class="btn" data-vw-ok="1" id="kJuriKoko">🔁 Koko fali</button>`;
     else {
-      h += `<p style="margin:0 0 8px">Júri agora: <b>${k.agora}</b> · backup kontrola: ${k.lee}/${k.backups}${k.foun ? ' (foun liu: ' + E(k.foun) + ')' : ''}</p>`;
+      h += `<p style="margin:0 0 8px">Juri agora: <b>${k.agora}</b> · backup kontrola: ${k.lee}/${k.backups}${k.foun ? ' (foun liu: ' + E(k.foun) + ')' : ''}</p>`;
       if (!k.backups) h += '<p class="muted" style="margin:0">Backup la iha iha folder backup – la bele kompara.</p>';
-      else if (!L.length) h += '<p style="margin:0">✅ Júri hotu iha backup sei iha lista agora. La iha ida lakon.</p>';
-      else h += `<p style="margin:0 0 8px">Júri sira-ne'e iha backup maibé <b>la iha</b> lista agora. Klik ♻️ atu fila fali (liña júri tomak husi backup, inklui kódigu asesu; avaliasaun la muda):</p>
+      else if (!L.length) h += '<p style="margin:0">✅ Juri hotu iha backup sei iha lista agora. La iha ida lakon.</p>';
+      else h += `<p style="margin:0 0 8px">Juri sira-ne'e iha backup maibé <b>la iha</b> lista agora. Klik ♻️ atu fila fali (liña juri tomak husi backup, inklui kódigu asesu; avaliasaun la muda):</p>
         <table class="kolT"><tr><th>Naran</th><th>Razaun</th><th></th></tr>${L.map(x => `<tr><td><b>${E(x.naran)}</b><br><small class="muted">${E(x.prof)} · ${E(x.email)}</small></td><td>${E(x.razaun)}<br><small class="muted">${E(x.backup)}</small></td>
         <td><button type="button" class="btn" data-vw-ok="1" data-jr="${E(x.email)}">♻️ Restaura</button></td></tr>`).join('')}</table>`;
     }
@@ -210,7 +210,7 @@ html.lmsmVw .vwRO{background:#f3f6f5!important;color:#3c5852!important;border-st
     const row = x => `<tr><td>${E(String(x.data || '').replace('T', ' ').slice(0, 16))}</td><td>${E(x.husi)}</td><td>${E(x.saida)}${x.nota ? '<br><small class="muted">' + E(x.nota) + '</small>' : ''}</td>
       <td>${x.status === 'pendente' ? `<button class="btn sm" data-ok="${E(x.id)}">✅ Haruka ona</button> <button class="btn ghost sm" data-no="${E(x.id)}">❌ Rejeita</button>` : `<span class="kolChip ${(ST[x.status] || ['', 'p'])[1]}">${E((ST[x.status] || [x.status])[0])}</span>`}</td></tr>`;
     el.innerHTML = `<div class="card top"><h1>📥 Pedidu download kolega</h1>
-      <p class="muted" style="margin:0">Download file ne'ebé kolega husu (iha ekran ne'ebé nia hakerek), haruka ba nia ho email ka WhatsApp, depois klik <b>✅ Haruka ona</b>. Kolega simu email.</p></div>
+      <p class="muted" style="margin:0">Download file ne'ebé kolega husu (iha ekrán ne'ebé nia hakerek), haruka ba nia ho email ka WhatsApp, depois klik <b>✅ Haruka ona</b>. Kolega simu email.</p></div>
       <div class="card"><h3 style="margin-top:0">Hein (${pend.length})</h3>${pend.length ? '<table class="kolT">' + pend.map(row).join('') + '</table>' : '<p class="muted">La iha pedidu foun.</p>'}</div>
       ${L.length > pend.length ? `<details class="card"><summary style="cursor:pointer;font-weight:700">Istória (${L.length - pend.length})</summary><table class="kolT">${L.filter(x => x.status !== 'pendente').map(row).join('')}</table></details>` : ''}`;
     const go = async (id, ok) => { const nota = ok ? '' : (prompt('Razaun (opsionál):') || ''); try { A.p = await call('kolegaPedResposta', id, ok, nota); drawPed(el); toastK(ok ? 'Marka ona: haruka ✅' : 'Rejeita ona'); } catch (e) { toastK(String((e && e.message) || e), true); } };

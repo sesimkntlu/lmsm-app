@@ -27,7 +27,7 @@
       rez: ['📢', ['Rezultadu 2026', '2026 results', 'Resultados 2026'], ['Anúnsiu ofisiál no lista pasa', 'Official announcement and pass list', 'Anúncio oficial e lista de aprovados'], '#rez'],
       dad: ['📊', ['Sentru Dadus', 'Data Centre', 'Centro de Dados'], ['Admin no KO · dashboard', 'Admin & OC · dashboard', 'Admin e CO · painel'], 'dadus.html'],
       hr: ['👁', ['LMSM Haree', 'LMSM Viewer', 'LMSM Ver'], ['Galeria, tópiku, dashboard, poster', 'Gallery, topics, dashboard, posters', 'Galeria, tópicos, painel, cartazes'], 'haree.html'],
-      app: ['📱', ['Aplikasaun LMSM', 'LMSM app', 'Aplicação LMSM'], ['Júri, KO no Admin', 'Jury, OC and Admin', 'Júri, CO e Admin'], 'index.html']
+      app: ['📱', ['Aplikasaun LMSM', 'LMSM app', 'Aplicação LMSM'], ['Juri, KO no Admin', 'Jury, OC and Admin', 'Júri, CO e Admin'], 'index.html']
     },
     fact: ['💡 Ita hatene ka lae?', '💡 Did you know?', '💡 Sabia que?'], next: ['⟳ Seluk', '⟳ Another', '⟳ Outro'],
     show: ['Hatudu kódigu', 'Show code', 'Mostrar código'], hide: ['Subar kódigu', 'Hide code', 'Ocultar código'],
@@ -37,7 +37,7 @@
   const F = [
     ['Naroman husi loron presiza minutu 8 resin atu to\'o rai.', 'Sunlight takes a little over 8 minutes to reach Earth.', 'A luz do Sol demora pouco mais de 8 minutos a chegar à Terra.'],
     ['Iha foho aas, bee nakali iha temperatura ki\'ik liu: iha Ramelau (± 2 960 m) besik 90 °C.', 'On high mountains water boils at a lower temperature: on Ramelau (about 2,960 m) it is close to 90 °C.', 'Em montanhas altas a água ferve a uma temperatura mais baixa: no Ramelau (cerca de 2960 m) é perto de 90 °C.'],
-    ['Loron ida iha planeta Vénus naruk liu fali tinan ida iha neba.', 'A day on Venus is longer than a year on Venus.', 'Um dia em Vénus é mais longo do que um ano em Vénus.'],
+    ['Loron ida iha planeta Vénus naruk liu fali tinan ida iha ne’ebá.', 'A day on Venus is longer than a year on Venus.', 'Um dia em Vénus é mais longo do que um ano em Vénus.'],
     ['Liman-fatin hexágonu iha uma-bani nian uza wax uitoan liu hodi rai mel barak liu.', 'The hexagons in a beehive use the least wax to store the most honey.', 'Os hexágonos de uma colmeia usam a menor quantidade de cera para guardar mais mel.'],
     ['Timor-Leste iha "Triángulu Korál" – área ne\'ebé iha biodiversidade tasi nian riku liu iha mundu.', 'Timor-Leste is part of the "Coral Triangle", the area with the richest marine biodiversity in the world.', 'Timor-Leste faz parte do "Triângulo de Coral", a zona com a maior biodiversidade marinha do mundo.'],
     ['Lian sai lalais dala 4 iha bee laran kompara ho iha anin.', 'Sound travels about 4 times faster in water than in air.', 'O som propaga-se cerca de 4 vezes mais depressa na água do que no ar.'],
@@ -45,7 +45,7 @@
     ['π = 3,14159… – númeru ne\'e nunka remata no nunka repete.', 'π = 3.14159… – its digits never end and never repeat.', 'π = 3,14159… – os seus dígitos nunca acabam nem se repetem.'],
     ['Ai-parapa (mangróve) proteje tasi-ibun husi onda no rai karbonu barak.', 'Mangroves protect coasts from waves and store a lot of carbon.', 'Os mangais protegem a costa das ondas e armazenam muito carbono.'],
     ['Udan-ben (arku-íris) mosu bainhira naroman loron dobra no reflete iha bee-tiris laran.', 'A rainbow forms when sunlight bends and reflects inside raindrops.', 'Um arco-íris forma-se quando a luz do Sol se desvia e reflete dentro das gotas de chuva.'],
-    ['Ângulu tolu iha triángulu ida nia laran soma hamutuk 180°.', 'The three angles of a triangle always add up to 180°.', 'Os três ângulos de um triângulo somam sempre 180°.'],
+    ['Ángulu tolu iha triángulu ida nia laran soma hamutuk 180°.', 'The three angles of a triangle always add up to 180°.', 'Os três ângulos de um triângulo somam sempre 180°.'],
     ['Númeru zero (0) hanesan númeru ida dezenvolve uluk iha Índia.', 'Zero as a number was first developed in India.', 'O zero como número foi desenvolvido primeiro na Índia.']
   ];
   const STATS = [[86, ''], [45, ''], [52.3, '%'], [192, ''], [10, '']];
