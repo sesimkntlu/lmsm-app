@@ -34,7 +34,7 @@
   const SUJ = [
     ['📊', () => Lx('Halo sumáriu rezultadu LMSM ohin', 'Summarise today\'s LMSM results', 'Resume os resultados LMSM de hoje'), true],
     ['✉️', () => Lx('Hakerek karta konvite ba eskola ida', 'Draft an invitation letter to a school', 'Escreve uma carta-convite para uma escola'), false],
-    ['🌐', () => Lx('Tradus testu ida ba Inglés no Portugés', 'Translate a text to English and Portuguese', 'Traduz um texto para inglês e português'), false],
+    ['🌐', () => Lx('Tradús testu ida ba Inglés no Portugés', 'Translate a text to English and Portuguese', 'Traduz um texto para inglês e português'), false],
     ['🖼', () => Lx('Fó ideia títulu ba poster LMSM 2027', 'Suggest titles for the LMSM 2027 poster', 'Sugere títulos para o poster LMSM 2027'), false]
   ];
 

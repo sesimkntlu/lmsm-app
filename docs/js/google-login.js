@@ -18,7 +18,7 @@
   let handler = null;
   window.lmsmGoogleErr = function (e) {
     const m = String(e && e.message || e || '');
-    return m.indexOf('GOOGLE_ROLE') > -1 ? 'Tama ho Google ba Admin no KO de\'it. Júri uza email no kódigu.' :
+    return m.indexOf('GOOGLE_ROLE') > -1 ? 'Tama ho Google ba Admin no KO de\'it. Juri uza email no kódigu.' :
       m.indexOf('NOT_REGISTERED') > -1 ? 'Email Google ne\'e la rejistu iha LMSM.' :
       m.indexOf('GOOGLE_OFF') > -1 ? 'Tama ho Google seidauk ativu iha servidór.' :
       m.indexOf('GOOGLE_BUSY') > -1 ? 'Servidór okupadu. Koko fali iha minutu ida.' :

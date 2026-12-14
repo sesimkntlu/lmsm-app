@@ -152,8 +152,8 @@
       o: [['Ramelau (Tatamailau)', 'Ramelau (Tatamailau)', 'Ramelau (Tatamailau)'], ['Matebian', 'Matebian', 'Matebian'], ['Kablaki', 'Kablaki', 'Cablac'], ['Mundo Perdido', 'Mundo Perdido', 'Mundo Perdido']],
       x: ['Foho Ramelau iha Ainaro, aas besik metru 2 986.', 'Mount Ramelau, in Ainaro, is about 2,986 metres high.', 'O monte Ramelau, em Ainaro, tem cerca de 2 986 metros.'] },
     { lv: 'b', q: ['Lafaek mak animál tipu saida?', 'What kind of animal is a crocodile?', 'Que tipo de animal é o crocodilo?'],
-      o: [['Réptil', 'Reptile', 'Réptil'], ['Mamíferu', 'Mammal', 'Mamífero'], ['Anfíbiu', 'Amphibian', 'Anfíbio'], ['Ikan', 'Fish', 'Peixe']],
-      x: ['Lafaek iha kulit ho kaskas no tolun ovu – nia mak réptil.', 'Crocodiles have scaly skin and lay eggs – they are reptiles.', 'O crocodilo tem escamas e põe ovos – é um réptil.'] },
+      o: [['Reptil', 'Reptile', 'Réptil'], ['Mamíferu', 'Mammal', 'Mamífero'], ['Anfíbiu', 'Amphibian', 'Anfíbio'], ['Ikan', 'Fish', 'Peixe']],
+      x: ['Lafaek iha kulit ho kaskas no tolun ovu – nia mak reptil.', 'Crocodiles have scaly skin and lay eggs – they are reptiles.', 'O crocodilo tem escamas e põe ovos – é um réptil.'] },
     { lv: 'b', q: ['Fórmula kímika bee nian mak...', 'The chemical formula of water is…', 'A fórmula química da água é…'],
       o: ['H₂O', 'CO₂', 'O₂', 'NaCl'],
       x: ['Bee nia molékula ida iha idrojéniu átomu 2 no oxijéniu átomu 1.', 'A water molecule has 2 hydrogen atoms and 1 oxygen atom.', 'Uma molécula de água tem 2 átomos de hidrogénio e 1 de oxigénio.'] },
@@ -172,7 +172,7 @@
 
     { lv: 's', q: ['Partíkula ida-ne\'ebé iha karga negativu iha átomu?', 'Which particle in an atom has a negative charge?', 'Que partícula do átomo tem carga negativa?'],
       o: [['Eletraun', 'Electron', 'Eletrão'], ['Protaun', 'Proton', 'Protão'], ['Neutraun', 'Neutron', 'Neutrão'], ['Núkleu', 'Nucleus', 'Núcleo']],
-      x: ['Eletraun (−) la\'o haleu núkleu; protaun (+) no neutraun (0) iha núkleu laran.', 'Electrons (−) move around the nucleus; protons (+) and neutrons (0) are inside it.', 'Os eletrões (−) giram à volta do núcleo; protões (+) e neutrões (0) estão no núcleo.'] },
+      x: ['Eletraun (−) la\'o hale’u núkleu; protaun (+) no neutraun (0) iha núkleu laran.', 'Electrons (−) move around the nucleus; protons (+) and neutrons (0) are inside it.', 'Os eletrões (−) giram à volta do núcleo; protões (+) e neutrões (0) estão no núcleo.'] },
     { lv: 's', q: ['Unidade SI ba forsa mak...', 'The SI unit of force is the…', 'A unidade SI de força é o…'],
       o: ['Newton (N)', 'Joule (J)', 'Watt (W)', 'Pascal (Pa)'],
       x: ['1 N = 1 kg·m/s². Joule ba enerjia, Watt ba poténsia, Pascal ba presaun.', '1 N = 1 kg·m/s². Joule is energy, watt is power, pascal is pressure.', '1 N = 1 kg·m/s². Joule é energia, watt é potência, pascal é pressão.'] },
@@ -203,9 +203,9 @@
     { lv: 's', q: ['ADN (DNA) iha forma saida?', 'What shape does DNA have?', 'Que forma tem o ADN?'],
       o: [['Elise dupla', 'Double helix', 'Dupla hélice'], ['Liña los', 'Straight line', 'Linha reta'], ['Esfera', 'Sphere', 'Esfera'], ['Kubu', 'Cube', 'Cubo']],
       x: ['ADN mak kadeia rua ne\'ebé fila malu hanesan eskada espirál.', 'DNA is two strands twisted like a spiral ladder.', 'O ADN são duas cadeias enroladas como uma escada em espiral.'] },
-    { lv: 's', q: ['Gás estufa prinsipál husi sunu kombustível (mina-rai, karvaun) mak...', 'The main greenhouse gas from burning fuels (oil, coal) is…', 'O principal gás com efeito de estufa da queima de combustíveis é…'],
+    { lv: 's', q: ['Gás estufa prinsipál husi sunu kombustivel (mina-rai, karvaun) mak...', 'The main greenhouse gas from burning fuels (oil, coal) is…', 'O principal gás com efeito de estufa da queima de combustíveis é…'],
       o: ['CO₂', 'O₂', 'N₂', 'H₂'],
-      x: ['Sunu kombustível fósil fó sai karbonu dióksidu (CO₂) barak.', 'Burning fossil fuels releases large amounts of carbon dioxide (CO₂).', 'A queima de combustíveis fósseis liberta muito dióxido de carbono (CO₂).'] }
+      x: ['Sunu kombustivel fósil fó sai karbonu dióksidu (CO₂) barak.', 'Burning fossil fuels releases large amounts of carbon dioxide (CO₂).', 'A queima de combustíveis fósseis liberta muito dióxido de carbono (CO₂).'] }
   ];
 
   // ───── Pergunta Matemátika (kria foun kada dala) ─────
@@ -232,7 +232,7 @@
       () => { const c = R(4, 15), l = R(2, 10); return { q: [`Retángulu ida ho naruk ${c} m no luan ${l} m. Área hira (m²)?`, `A rectangle is ${c} m long and ${l} m wide. What is its area (m²)?`, `Um retângulo tem ${c} m por ${l} m. Qual é a área (m²)?`], a: c * l, s: 8, x: `${c} × ${l} = ${c * l}` }; },
       () => { const a = R(2, 20), b = R(2, 9), c = R(2, 9); return { q: [`${a} + ${b} × ${c} = ?`, `${a} + ${b} × ${c} = ?`, `${a} + ${b} × ${c} = ?`], a: a + b * c, s: 8, x: `${b} × ${c} = ${b * c}; ${a} + ${b * c} = ${a + b * c}`, xt: ['Multiplika uluk, depois soma.', 'Multiply first, then add.', 'Primeiro multiplica, depois soma.'] }; },
       () => { const n = R(4, 15); return { q: [`${n}² = ?`, `${n}² = ?`, `${n}² = ?`], a: n * n, s: 10, x: `${n} × ${n} = ${n * n}` }; },
-      () => { const a = R(10, 60), b = R(10, 60), c = 180 - a - b; return { q: [`Triángulu ida iha ângulu ${a}° no ${b}°. Ângulu datoluk hira?`, `A triangle has angles of ${a}° and ${b}°. What is the third angle?`, `Um triângulo tem ângulos de ${a}° e ${b}°. Quanto mede o terceiro?`], a: c, s: 10, u: '°', x: `180 − ${a} − ${b} = ${c}` }; }
+      () => { const a = R(10, 60), b = R(10, 60), c = 180 - a - b; return { q: [`Triángulu ida iha ángulu ${a}° no ${b}°. Ángulu datoluk hira?`, `A triangle has angles of ${a}° and ${b}°. What is the third angle?`, `Um triângulo tem ângulos de ${a}° e ${b}°. Quanto mede o terceiro?`], a: c, s: 10, u: '°', x: `180 − ${a} − ${b} = ${c}` }; }
     ],
     s: [
       () => { const x = R(-9, 12), a = R(2, 9), b = R(-20, 20), c = a * x + b; const bs = b < 0 ? `− ${-b}` : `+ ${b}`; return { q: [`Rezolve: ${a}x ${bs} = ${c}. x = ?`, `Solve: ${a}x ${bs} = ${c}. x = ?`, `Resolva: ${a}x ${bs} = ${c}. x = ?`], a: x, s: 5, x: `${a}x = ${c} ${b < 0 ? '+ ' + (-b) : '− ' + b} = ${c - b} → x = ${x}` }; },

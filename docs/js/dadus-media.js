@@ -203,7 +203,7 @@
 
     // 2 – rezumu
     s = pp.addSlide(); await hdr(s, LL('Rezumu LMSM ', 'LMSM summary ') + t);
-    const K = [[LL('Projetu', 'Projects'), RA.kpi.projetu], [LL('Avalia husi júri', 'Evaluated'), RA.kpi.avalia], [LL('Projetu pasa', 'Passed'), RA.kpi.pasa], [LL('Partisipante', 'Participants'), RA.kpi.partisipante], [LL('Eskola', 'Schools'), RA.kpi.eskola]];
+    const K = [[LL('Projetu', 'Projects'), RA.kpi.projetu], [LL('Avalia husi juri', 'Evaluated'), RA.kpi.avalia], [LL('Projetu pasa', 'Passed'), RA.kpi.pasa], [LL('Partisipante', 'Participants'), RA.kpi.partisipante], [LL('Eskola', 'Schools'), RA.kpi.eskola]];
     K.forEach((k, i) => { const x = 0.5 + i * 2.5;
       s.addShape(pp.ShapeType.rect, { x, y: 1.5, w: 2.3, h: 1.7, fill: { color: C.bg }, line: { color: C.br, width: 1 }, rectRadius: 0.1 });
       s.addText(fmt(k[1] || 0), { x, y: 1.65, w: 2.3, h: 0.9, fontSize: 40, bold: true, color: C.br, align: 'center' });
@@ -267,7 +267,7 @@
     // 8 – agradesimentu
     s = pp.addSlide(); s.background = { color: C.br };
     s.addText(LL('Obrigadu barak!', 'Thank you!'), { x: 0.5, y: 1.2, w: 12.3, h: 1.2, fontSize: 48, bold: true, color: 'FFFFFF', align: 'center' });
-    s.addText(LL('Ba eskola, manorin, kanorin, júri, Komisaun Organizadora no parseiru sira hotu.', 'To all schools, teachers, students, jury, the Organizing Committee and partners.'), { x: 0.5, y: 2.4, w: 12.3, h: 0.6, fontSize: 18, color: 'FFFFFF', align: 'center' });
+    s.addText(LL('Ba eskola, manorin, kanorin, juri, Komisaun Organizadora no parseiru sira hotu.', 'To all schools, teachers, students, jury, the Organizing Committee and partners.'), { x: 0.5, y: 2.4, w: 12.3, h: 0.6, fontSize: 18, color: 'FFFFFF', align: 'center' });
     s.addShape(pp.ShapeType.rect, { x: 1.5, y: 3.5, w: 10.3, h: 2.6, fill: { color: 'FFFFFF' }, rectRadius: 0.15 });
     s.addText(LL('Parseiru no apoiu', 'Partners and support'), { x: 1.5, y: 3.55, w: 10.3, h: 0.4, fontSize: 13, color: C.mu, align: 'center' });
     if (L.lmsm) await logoAt(s, L.lmsm, W - 1.3, 0.25, 1.0);
@@ -467,7 +467,7 @@
       if (!R.length) return ''; return '<h2>' + esc(gk || 'Seidauk iha rezultadu') + ' (' + R.length + ')</h2><table><tr><th>Nú.</th><th>Títulu projetu</th><th>Eskola</th><th>Munisípiu</th><th>Dixiplina</th>' + (R.some(p => p.pontu) ? '<th>Pontu</th>' : '') + '</tr>' +
         R.map((p, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(p.titulu) + '</td><td>' + esc(p.eskola) + '</td><td>' + esc(p.munisipiu) + '</td><td>' + esc(p.dixiplina) + '</td>' + (R.some(x => x.pontu) ? '<td>' + esc(p.pontu) + '</td>' : '') + '</tr>').join('') + '</table>'; }).join('');
     const w = window.open('', '_blank'); if (!w) throw new Error('Browser blokeia janela foun. Permite "pop-up" ba site ne\'e.');
-    w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Lista Topiku LMSM ' + t + '</title><style>body{font:11pt/1.45 "Segoe UI",Arial,sans-serif;color:#17201e;margin:18mm}' +
+    w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Lista Tópiku LMSM ' + t + '</title><style>body{font:11pt/1.45 "Segoe UI",Arial,sans-serif;color:#17201e;margin:18mm}' +
       '.hd{display:flex;align-items:center;gap:14px;border-bottom:3px solid #0b5d55;padding-bottom:10px}.hd img{height:62px}.hd div{flex:1;text-align:center}h1{margin:0;color:#0b5d55;font-size:19pt}.sub{color:#56645f}' +
       'h2{color:#0b5d55;font-size:13pt;margin:18px 0 6px}table{width:100%;border-collapse:collapse;font-size:10pt}th,td{border:1px solid #c9d3d0;padding:4px 6px;text-align:left;vertical-align:top}th{background:#e3f1ee}tr{page-break-inside:avoid}' +
       '.ft{margin-top:22px;font-size:9pt;color:#56645f;text-align:center}@page{size:A4;margin:14mm}</style></head><body>' +

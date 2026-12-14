@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0b5d55">
 <script src="js/aparensia.js?v=20261214a" defer></script>
 <script src="js/l3.js?v=20261210t" defer></script>
-<script src="js/login-links.js?v=20261214i" defer></script>
+<script src="js/login-links.js?v=20261215t" defer></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -130,7 +130,7 @@
 <header>
   <div class="hd1"><div class="row">
     <img src="img/moe.png" height="46" alt="Ministériu Edukasaun" title="Ministériu Edukasaun" class="lg-moe">
-    <img id="logo1" src="img/tlncu.png" alt="Logo institusaun">
+    <img id="logo1" src="img/tlncu.png" alt="Logo instituisaun">
     <div class="ttl"><b><span id="appTitle">LMSM - SESIM - KNTLU</span></b><span id="eventName"></span></div>
     <img id="logo2" src="img/lmsm.png" alt="Logo LMSM">
   </div></div>
@@ -175,7 +175,7 @@
 })();
 </script>
 
-<script src="js/google-login.js?v=20261212a"></script>
+<script src="js/google-login.js?v=20261215t"></script>
 <script src="js/app/main-02.js?v=53f44f73"></script>
 <script>
 /* ═════════ LMSM 2026 – Tambahan: Poster + Fixa Avaliasaun iha file ida (Admin de'it) ═════════
@@ -372,7 +372,7 @@
         pasa: evs.filter(e => e.final === F0[0]).length, lapasa: evs.filter(e => e.final === F0[1]).length });
     });
   };
-  let note = '⏳ Júri espesífiku: karrega…';
+  let note = '⏳ Juri espesífiku: karrega…';
   function showNote() {
     if (S.view !== 'oc') return;
     const top = document.querySelector('#app .card.top');
@@ -388,9 +388,9 @@
     try {
       const m = await api('getJespMap'), changed = JSON.stringify(m || {}) !== JSON.stringify(JM);
       JM = m || {}; last = Date.now();
-      note = '👤 Tópiku ho júri espesífiku: ' + Object.keys(JM).length + ' (v20-11)';
+      note = '👤 Tópiku ho juri espesífiku: ' + Object.keys(JM).length + ' (v20-11)';
       if (changed && S.view === 'oc' && !$('#modal').innerHTML) renderOC(true);
-    } catch (e) { last = Date.now(); note = '⚠️ Júri espesífiku la karrega: ' + msgOf(e); }
+    } catch (e) { last = Date.now(); note = '⚠️ Juri espesífiku la karrega: ' + msgOf(e); }
     busy = false;
     showNote();
   }
@@ -669,12 +669,12 @@ table.pt tbody tr:hover td{background:#fff8e0}
       <p class="muted" style="margin:4px 0 0">Ferramenta atu uza aplikasaun ba tinan barak ho seguru. <span id="mnMsg"></span></p>
       <div class="mnGrid">
         <div class="mnBox"><h3>🔒 Avaliasaun</h3>
-          <p>Estatus: ${d.closed ? '<span class="mnSt no">TAKA – júri la bele submete</span>' : '<span class="mnSt ok">LOKE – júri bele avalia</span>'}</p>
-          <p class="muted">Taka bainhira rezultadu finál ona. Júri sei haree mensajen no la bele submete tan.</p>
+          <p>Estatus: ${d.closed ? '<span class="mnSt no">TAKA – juri la bele submete</span>' : '<span class="mnSt ok">LOKE – juri bele avalia</span>'}</p>
+          <p class="muted">Taka bainhira rezultadu finál ona. Juri sei haree mensajen no la bele submete tan.</p>
           ${d.closed ? '<button class="btn ghost sm" id="mnOpen">🔓 Loke fali avaliasaun</button>' : '<button class="btn danger sm" id="mnClose">🔒 Taka avaliasaun</button>'}</div>
         <div class="mnBox"><h3>💾 Backup</h3>
           <p>Backup ikus: <b>${E(c.backup_ikus || 'seidauk')}</b></p>
-          <p class="muted">Kópia Google Sheet rezultadu kada loron (oras 2 dader). Rai ${E(c.backup_rai || '14')} ikus.</p>
+          <p class="muted">Kópia Google Sheet rezultadu kada loron (oras 2 dadeer). Rai ${E(c.backup_rai || '14')} ikus.</p>
           <button class="btn sm" id="mnBak">💾 Backup agora</button> ${d.backupFolder ? `<a class="btn ghost sm" href="${E(d.backupFolder)}" target="_blank" rel="noopener">📁 Folder backup</a>` : ''}</div>
         <div class="mnBox"><h3>⏱ Rotina automátika</h3>
           <p>${d.rotina.rotina ? '<span class="mnSt ok">ATIVU – timer ida kada minutu 15</span>' : '<span class="mnSt wa">LA ATIVU</span>'} ${d.rotina.backup ? '<span class="mnSt ok">backup kada loron</span>' : ''}</p>
@@ -686,7 +686,7 @@ table.pt tbody tr:hover td{background:#fff8e0}
           <button class="btn sm" id="mnArc">🗄️ Arkiva agora</button> <span id="mnArcOut"></span></div>
       </div>
       <div class="mnBox" style="margin-top:14px"><h3>🔍 Partilla Google Drive (dadus pesoál)</h3>
-        <p class="muted">Buka file / folder iha folder LMSM ne'ebé loke ba “ema hotu ho link”. Taka hotu hafoin taka avaliasaun (júri presiza loke dokumentu).</p>
+        <p class="muted">Buka file / folder iha folder LMSM ne'ebé loke ba “ema hotu ho link”. Taka hotu hafoin taka avaliasaun (juri presiza loke dokumentu).</p>
         <button class="btn sm" id="mnScan">🔍 Verifika agora</button>
         ${sh && sh.items.length ? `<button class="btn danger sm" id="mnShutAll" ${d.closed ? '' : 'disabled title="Taka avaliasaun uluk"'}>🔒 Taka partilla hotu (${sh.items.length})</button>` : ''}
         ${sh ? `<p style="margin-top:8px"><b>${sh.items.length}</b> loke · verifika ${sh.scanned} item${sh.partial ? ' (la kompletu – tempu remata, klik fali)' : ''} · ${E(sh.asof)}</p>
@@ -700,7 +700,7 @@ table.pt tbody tr:hover td{background:#fff8e0}
         <p class="muted">La presiza deploy foun. Countdown, poster anúnsiu no dokumentu revizaun uza valór foun hafoin refresh aplikasaun (cache minutu 5).</p>
       </div>`;
     const on = (id, f) => { const el = document.getElementById(id); if (el) el.onclick = f; };
-    on('mnClose', () => act('setAvaliasaunTaka', [true], null, 'Taka avaliasaun? Júri sei la bele submete tan.'));
+    on('mnClose', () => act('setAvaliasaunTaka', [true], null, 'Taka avaliasaun? Juri sei la bele submete tan.'));
     on('mnOpen', () => act('setAvaliasaunTaka', [false]));
     on('mnBak', () => act('backupAgora', [], r => { msg('✅ Backup: ' + r.name); load(); }));
     on('mnRot', () => act('rotinaInstala'));
@@ -709,7 +709,7 @@ table.pt tbody tr:hover td{background:#fff8e0}
     on('mnScan', () => { msg('Verifika… (bele to’o minutu 4)'); act('verificaPartilha', [], r => { M.share = r; paint(); msg('✅ Verifika remata.'); }); });
     on('mnShutAll', () => act('takaPartilha', [M.share.items.map(x => x.id), true], r => { msg('✅ Taka ona: ' + r.done); M.share = null; paint(); }, 'Taka partilla ba file / folder hotu iha lista? Link sira ne’ebé fahe ona sei la funsiona tan.'));
     box.querySelectorAll('[data-shut]').forEach(b => b.onclick = () => act('takaPartilha', [[b.dataset.shut], false], r => { M.share.items = M.share.items.filter(x => x.id !== b.dataset.shut); paint(); msg('✅ Taka ona.'); },
-      d.closed ? '' : 'Avaliasaun sei loke: se file / folder ne’e iha dokumentu projetu, júri sei la bele loke tan. Kontinua?'));
+      d.closed ? '' : 'Avaliasaun sei loke: se file / folder ne’e iha dokumentu projetu, juri sei la bele loke tan. Kontinua?'));
     on('mnSave', () => { const o = {}; box.querySelectorAll('[data-cf]').forEach(i => o[i.dataset.cf] = i.value); act('setKonfig', [o]); });
   }
   async function load() { try { M.d = await api('getManutensaun'); paint(); } catch (e) { const b = document.getElementById('mnCard'); if (b) b.innerHTML = '<h2>🛡️ Manutensaun</h2><p class="hint">' + E((e && e.message) || e) + ' – presiza Manutensaun.gs.</p>'; } }
@@ -850,7 +850,7 @@ body.ocLock #partBox,body.ocLock a[download],body.ocLock #modal details,body.ocL
   apply();
 })();
 </script>
-<script src="js/app/i18n.js?v=d9be4bc8" id="lmsmI18n"></script>
+<script src="js/app/i18n.js?v=20261215t" id="lmsmI18n"></script>
 <style id="lmsmRel">
 /* ═════════ LMSM – Tambahan: tab "📑 Relatóriu" (relatóriu finál formál + infográfiku) ═════════ */
 .rfHead{position:relative;overflow:hidden;background:linear-gradient(135deg,#556B2F 0%,#3f5121 100%)!important;color:#FFF8E7;border:1px solid #C9A227!important}
@@ -1663,7 +1663,7 @@ body.lmWide .pt td,body.lmWide .pt th{white-space:normal}
         <td><span class="revSt ${ST(r.status)}">${E(r.status || '')}</span></td></tr>`;
     }).join('');
     shell(`<div class="revHero"><div class="k">LMSM 2026 · Dokumentu revizaun</div><h2>📧 Revizaun husi Email</h2>
-        <div class="sub">Lee email ${E(d.mailbox || '')} (desde ${E(d.desde)}) ho dokumentu ne'ebé hadia tuir feedback júri, rai iha Drive no troka dokumentu tópiku iha aplikasaun.
+        <div class="sub">Lee email ${E(d.mailbox || '')} (desde ${E(d.desde)}) ho dokumentu ne'ebé hadi’a tuir feedback juri, rai iha Drive no troka dokumentu tópiku iha aplikasaun.
           Dokumentu foun sai <b>Loke dokumentu 1</b>; dokumentu orijinál sai <b>dokumentu 2</b>. Karta, konfirmasaun, formuláriu no foto la uza.</div>
         <div class="revBar"><button class="btn" id="revGo" ${R.busy ? 'disabled' : ''}>📧 Atualiza husi email</button>
           ${d.folderUrl ? `<a class="btn ghost" href="${E(d.folderUrl)}" target="_blank" rel="noopener">📁 Folder Drive</a>` : ''}
@@ -1710,13 +1710,13 @@ body.lmWide .pt td,body.lmWide .pt th{white-space:normal}
 </footer>
 <script src="js/versaun.js?v=20261210u"></script>
 <script src="js/oc-haree-deit.js?v=20261210a"></script>
-<script src="js/matadalan.js?v=20261212a" defer></script>
-<script src="js/poster-rezultadu.js?v=20261214i" defer></script>
+<script src="js/matadalan.js?v=20261215t" defer></script>
+<script src="js/poster-rezultadu.js?v=20261215t" defer></script>
 <a id="lmsmDadusLink" href="dadus.html" style="display:none;position:fixed;left:12px;bottom:12px;z-index:9999;background:#0b5d55;color:#fff;padding:8px 12px;border-radius:20px;font:600 13px system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)">📊 Sentru Dadus</a>
 <script>setInterval(function(){try{var r=(typeof S!=='undefined'&&S.boot&&S.boot.role)||'';document.getElementById('lmsmDadusLink').style.display=(r==='ADMIN'||r==='OC')?'block':'none';}catch(e){}},1500);</script>
-<script src="js/kolega.js?v=20261213c"></script>
+<script src="js/kolega.js?v=20261215t"></script>
 <script src="js/telefone.js?v=20261213b"></script>
-<script src="js/ai.js?v=20261214a"></script>
+<script src="js/ai.js?v=20261215t"></script>
 <script src="js/haree-admin.js?v=20261214b"></script>
 <script src="js/studio.js?v=20261214i"></script>
 </body>
