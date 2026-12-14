@@ -128,9 +128,9 @@
         <button class="btn ghost sm" id="ptRef">↻ Atualiza agora</button>
         ${S.boot.resultsUrl ? `<a class="btn ghost sm" href="${E(S.boot.resultsUrl)}" target="_blank" rel="noopener">📄 Google Sheet (tab Lista Partisipante)</a>` : ''}
       </div>
-      <p class="muted" style="margin:10px 0 0"><b>${list.length}</b> liña husi ${all.length}${label() ? ' · ' + E(label()) : ''} · klik iha títulu koluna atu sorta${own() ? ' · klik ✏️ atu hadia' : ''} · <span class="lmLeg lmNew">➕ foun</span> <span class="lmLeg lmEd">✏️ hadia ona</span></p>
-      <div class="ptWrap"><table class="pt"><thead><tr>${own() ? '<th class="lmNoPrint">Hadia</th>' : ''}<th>No</th>${ORD.map(i => `<th data-so="${i}">${E(H[i])}${P.sort[0] === i ? (P.sort[1] > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead>
-      <tbody>${list.map((x, n) => `<tr class="${x.nw ? 'lmNew' : x.ed ? 'lmEd' : ''}">${own() ? `<td class="lmNoPrint"><button class="btn ghost sm" data-rh="${n}" title="Hadia">✏️</button></td>` : ''}<td>${n + 1}</td>${ORD.map(i => [x[i] == null ? '' : x[i], i]).map(([v, i]) => `<td>${i === 6 ? `<span class="pc ${v === 'Manorin' ? 'm' : 'k'}">${E(v)}</span>`
+      <p class="muted" style="margin:10px 0 0"><b>${list.length}</b> liña husi ${all.length}${label() ? ' · ' + E(label()) : ''} · klik iha títulu koluna atu sorta${own() ? ' · klik ✏️ atu hadia' : ''} · <span class="lmLeg lmNew">➕ foun</span> <span class="lmLeg lmEd">✏️ hadi’a ona</span></p>
+      <div class="ptWrap"><table class="pt"><thead><tr>${own() ? '<th class="lmNoPrint">Hadi’a</th>' : ''}<th>No</th>${ORD.map(i => `<th data-so="${i}">${E(H[i])}${P.sort[0] === i ? (P.sort[1] > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead>
+      <tbody>${list.map((x, n) => `<tr class="${x.nw ? 'lmNew' : x.ed ? 'lmEd' : ''}">${own() ? `<td class="lmNoPrint"><button class="btn ghost sm" data-rh="${n}" title="Hadi’a">✏️</button></td>` : ''}<td>${n + 1}</td>${ORD.map(i => [x[i] == null ? '' : x[i], i]).map(([v, i]) => `<td>${i === 6 ? `<span class="pc ${v === 'Manorin' ? 'm' : 'k'}">${E(v)}</span>`
         : i === 11 ? `<span class="pc ${E(v.split(' ')[0])}">${E(v)}</span>` : i === 4 ? `<b>${E(v)}</b>${x.dup > 1 ? `<span class="dup" title="Tama projetu ${x.dup}">×${x.dup}</span>` : ''}` : E(v)}</td>`).join('')}</tr>`).join('')
         || `<tr><td colspan="15" class="muted" style="text-align:center;padding:20px">Laiha dadus ba filtru ne’e.</td></tr>`}</tbody></table></div>
     </div>`;
@@ -164,7 +164,7 @@
           await window.lmsmPk.load();
           const hit = x.pk || window.lmsmPk.find([x[6] === 'Manorin' ? 'manorin' : 'manan'], x[4], x[3]);
           if (hit) window.lmsmPk.open(hit.cat, hit.x, after);
-          else if (typeof toast === 'function') toast('ℹ️ ' + x[4] + ' la iha lista 🏆 Manán Na’in / 👩‍🏫 Manorin (tópiku la pasa) – hadia iha Formuláriu Rejistrasaun.');
+          else if (typeof toast === 'function') toast('ℹ️ ' + x[4] + ' la iha lista 🏆 Manán Na’in / 👩‍🏫 Manorin (tópiku la pasa) – hadi’a iha Formuláriu Rejistrasaun.');
         } finally { b.disabled = false; }
       });
     }

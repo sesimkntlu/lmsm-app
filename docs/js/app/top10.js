@@ -14,7 +14,7 @@
     btn: ['🏆 Selesaun Top 10 (selesionadór)', '🏆 Top 10 selection (selectors)', '🏆 Seleção Top 10 (selecionadores)'],
     title: ['🏆 Selesaun Top 10 – LMSM 2026', '🏆 Top 10 Selection – LMSM 2026', '🏆 Seleção Top 10 – LMSM 2026'],
     close: ['✕ Taka', '✕ Close', '✕ Fechar'], logout: ['Sai', 'Log out', 'Sair'],
-    loginHelp: ['Tama ho Ita-nia email no Kódigu Selesaun ne\'ebé Komisaun Organizadór fó (la hanesan ho kódigu júri).',
+    loginHelp: ['Tama ho Ita-nia email no Kódigu Selesaun ne\'ebé Komisaun Organizadór fó (la hanesan ho kódigu juri).',
       'Log in with your email and the Selection Code given by the Organizing Committee (not the jury code).',
       'Entre com o seu email e o Código de Seleção dado pela Comissão Organizadora (não é o código do júri).'],
     email: ['Email (ka naran-uzuáriu)', 'Email (or username)', 'Email (ou nome de utilizador)'], code: ['Kódigu Selesaun', 'Selection code', 'Código de seleção'], enter: ['🔑 Tama', '🔑 Log in', '🔑 Entrar'],
@@ -231,7 +231,7 @@
       window.LMSM_RO = !!(r && r.viewOnly); if (!window.LMSM_RO) return;
       document.body.classList.add('lmsmRO');
       if (!document.getElementById('lmsmROBar')) { const b = document.createElement('div'); b.id = 'lmsmROBar';
-        b.innerHTML = '👁 <b>Modu HAREE DE’IT</b> – Ita bele haree dadus hotu, maibé la bele hadia, aumenta ka hamoos buat ida.'; document.body.appendChild(b); }
+        b.innerHTML = '👁 <b>Modu HAREE DE’IT</b> – Ita bele haree dadus hotu, maibé la bele hadi’a, aumenta ka hamoos buat ida.'; document.body.appendChild(b); }
     }).catch(() => { });
   }, 1500);
   try { if (window.google && google.script && google.script.url) google.script.url.getLocation(loc => { if (loc && loc.parameter && loc.parameter.t10view) { openView(String(loc.parameter.t10view)); return; } if (T10_LOGIN_LOKE && loc && loc.parameter && ('top10' in loc.parameter)) setTimeout(open, 400); }); } catch (e) { }
@@ -270,7 +270,7 @@
     const topN = r.rows.filter(x => x.top), scored = r.rows.filter(x => x.n > 0).length;
     const selHtml = d.selectors.length ? d.selectors.map(s => `<div class="t10Sel"><div class="nm"><b>${E(s.name)}</b> ${s.active ? '' : '<span class="t10Tag" style="background:#f3d6d3;color:#7A2B2B">BLOKE</span>'}<br>
         <small class="muted">Login: <b>${E(s.email)}</b> · ${E(s.profession)}</small><div class="t10Bar" style="max-width:260px"><i style="width:${r.total ? s.done / r.total * 100 : 0}%"></i></div><small>✅ ${s.done}/${r.total} submete${s.drafts ? ` · ✏️ ${s.drafts} rascunho` : ''}${s.last ? ` · 🕒 ${E(s.last)}` : ''}</small></div>
-      <button class="btn sm" data-pv="${E(s.email)}">👁 Haree ekran no progresu</button>
+      <button class="btn sm" data-pv="${E(s.email)}">👁 Haree ekrán no progresu</button>
       ${adm ? `<code>${E(s.code)}</code>${s.email.indexOf('@') > -1 ? `<button class="btn ghost sm" data-sa="mail" data-e="${E(s.email)}">✉️ Email kódigu</button>` : '<small class="muted">(laiha email – fó kódigu rasik)</small>'}
         <button class="btn ghost sm" data-sa="code" data-e="${E(s.email)}">🔑 Kódigu foun</button>
         <button class="btn ghost sm" data-sa="${s.active ? 'off' : 'on'}" data-e="${E(s.email)}">${s.active ? '⛔ Bloke' : '✅ Ativa'}</button>
@@ -284,11 +284,11 @@
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
           <button class="btn" id="t10DbBtn" style="background:#0b5d55;color:#fff;border:1.5px solid #e2c875">📊 Dashboard progresu no rezultadu</button>
           <button class="btn" id="t10PstBtn" style="background:#fff;color:#0b5d55;border:1.5px solid #e2c875">🖼️ Poster automátiku Top ${d.top}</button>
-          <button class="btn" id="t10ShowBtn" style="background:linear-gradient(180deg,#f3dd93,#C9A227);color:#2B3612;border-color:#8a7228">🎬 Anúnsiu Top ${d.top} (ekran boot)</button></div></div>
+          <button class="btn" id="t10ShowBtn" style="background:linear-gradient(180deg,#f3dd93,#C9A227);color:#2B3612;border-color:#8a7228">🎬 Anúnsiu Top ${d.top} (ekrán boot)</button></div></div>
       <div class="t10Kpi"><div><b>${r.total}</b>Tópiku PASA (eskola)</div><div><b>${r.nsel}</b>Selesionadór ativu</div><div><b>${scored}</b>Tópiku ho valór</div>
         <div><b>${r.nvals}</b>Valór hotu</div><div class="g"><b>${r.nsel ? Math.round(r.prog.reduce((a, p) => a + p.done, 0) / (r.nsel * r.total) * 100) : 0}%</b>Progresu jerál</div></div>
       <div class="card"><h2 style="margin-top:0">👥 Selesionadór (${d.selectors.length}/${d.maxSel})</h2>
-        ${adm && d.link ? `<p class="muted" style="margin:0 0 6px">Link ba selesionadór: <a href="${E(d.link)}" target="_blank" rel="noopener">${E(d.link)}</a> · ka ekran login ▸ "🏆 Selesaun Top 10".</p>` : ''}
+        ${adm && d.link ? `<p class="muted" style="margin:0 0 6px">Link ba selesionadór: <a href="${E(d.link)}" target="_blank" rel="noopener">${E(d.link)}</a> · ka ekrán login ▸ "🏆 Selesaun Top 10".</p>` : ''}
         ${selHtml}
         ${adm ? `<div style="border-top:2px solid var(--line,#d9e1de);margin-top:10px;padding-top:10px"><b id="t10FTitle">➕ Aumenta selesionadór</b>
           <div class="t10Form"><input id="t10fE" type="text" list="t10People" placeholder="Email ka naran-uzuáriu" autocapitalize="off"><input id="t10fO" type="hidden"><input id="t10fN" placeholder="Naran Kompleitu"><input id="t10fP" placeholder="Profisaun / Instituisaun"></div>
@@ -313,10 +313,10 @@
             <button class="btn ghost sm" id="t10Print">🖨 Imprime lista Top ${d.top}</button><button class="btn ghost sm" id="t10Top">↻ Atualiza lista tópiku PASA</button>` : ''}
           <button class="btn ghost sm" id="t10Ref2">↻ Atualiza</button></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line,#d9e1de)">
-          ${adm ? '<button class="btn ghost sm" id="t10Drive">💾 Grava iha Google Drive agora</button><button class="btn ghost sm" id="t10Ppt" style="border-color:#C43E1C;color:#C43E1C">📊 Download PowerPoint (bele hadia)</button>' : ''}</div>
+          ${adm ? '<button class="btn ghost sm" id="t10Drive">💾 Grava iha Google Drive agora</button><button class="btn ghost sm" id="t10Ppt" style="border-color:#C43E1C;color:#C43E1C">📊 Download PowerPoint (bele hadi’a)</button>' : ''}</div>
         <p class="muted" style="margin:6px 0 0;font-size:12.5px">Rezultadu rai iha aplikasaun (tab "Top10 – Valór" / "Top10 – Rezultadu") no iha Google Drive ▸ LMSM 2026 ▸ "Top 10 LMSM 2026" (automátiku kada minutu 30, bainhira taka selesaun, no butaun 💾).
           ${d.drive ? `Ikus: ${E(d.drive.at)} · <a href="${E(d.drive.folder)}" target="_blank" rel="noopener">📁 Folder</a> · <a href="${E(d.drive.sheet)}" target="_blank" rel="noopener">📊 Google Sheet</a> · <a href="${E(d.drive.pdf)}" target="_blank" rel="noopener">📕 PDF</a>` : 'Seidauk grava iha Drive.'}
-          · Anúnsiu: klik / ▶ / Space = tuirmai · ◀ = fila · S = subar/hatudu valór · F = ekran tomak · Esc = taka.</p></div>
+          · Anúnsiu: klik / ▶ / Space = tuirmai · ◀ = fila · S = subar/hatudu valór · F = ekrán tomak · Esc = taka.</p></div>
       <div class="card"><h2 style="margin-top:0">📋 Rank kompletu (${r.total})</h2>
         <div class="t10Seg">${[['', 'Hotu'], ['SK3', 'Báziku Siklu 3'], ['SEK', 'Sekundáriu'], ['UNI', 'Universitáriu']].filter(x => !x[0] || r.rows.some(p => p.level === x[0])).map(x => `<button data-alv="${x[0]}" class="${A.lv === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
         <div class="t10F" style="margin-bottom:8px"><input id="t10AQ" placeholder="🔍 Buka títulu ka eskola…" value="${E(A.q)}"></div>
@@ -413,7 +413,7 @@
         ${d.tema ? `<div style="font-size:2.8vh;font-style:italic;max-width:1200px">“${E(d.tema)}”</div>` : ''}
         <div class="muted2" style="margin-top:4vh;font-size:2.2vh">Klik ka ▶ atu kontinua</div></div>`;
     } else if (sl.t === 'info') {
-      h = `<div class="sl"><h2>📊 Selesaun Top 10 iha <span class="gold">numeru</span></h2>
+      h = `<div class="sl"><h2>📊 Selesaun Top 10 iha <span class="gold">númeru</span></h2>
         <div class="kpis"><div class="kpi"><b data-c="${d.total}">0</b><span>Tópiku PASA (eskola)</span></div><div class="kpi"><b data-c="${d.nsel}">0</b><span>Júri Selesionadór</span></div>
           <div class="kpi"><b data-c="${d.nvals}">0</b><span>Valór hotu</span></div><div class="kpi"><b data-c="${d.crit.length}">0</b><span>Kritériu (eskala 1–5)</span></div></div>
         <div class="cols"><div class="box"><h3>🏫 Top 10 tuir nivel</h3>${bars(d.byLevel, d.top.length)}</div>
@@ -439,11 +439,11 @@
     } else {
       h = `<div class="sl"><div class="logos">${plogoImgs('11vh')}</div>
         <h1>🎉 PARABÉNS!</h1><h2 class="gold">Ba Manán-na’in Top 10 no partisipante hotu LMSM ${E(d.tinan)}</h2>
-        <div style="font-size:2.6vh;max-width:1200px">Obrigadu ba kanorin, manorin akompañante, júri selesionadór, Komisaun Organizadora no parseiru sira hotu.</div></div>`;
+        <div style="font-size:2.6vh;max-width:1200px">Obrigadu ba kanorin, manorin akompañante, juri selesionadór, Komisaun Organizadora no parseiru sira hotu.</div></div>`;
     }
     w.innerHTML = (lg[1] ? `<img class="t10wm" src="${lg[1]}" alt="">` : '') + h + (d.closed ? '' : '<div class="warn">⚠️ Rezultadu seidauk finál</div>') +
       `<div class="ctl"><button aria-label="Molok" data-v="prev">◀</button><button aria-label="Tuir mai" data-v="next">▶</button><div class="dots">${V.slides.map((_, j) => `<i class="${j === V.i ? 'on' : ''}"></i>`).join('')}</div>
-        <button data-v="sc">${V.sc ? '🙈 Subar valór' : '👁 Hatudu valór'}</button><button aria-label="Hahú fali" data-v="re">↻</button><button aria-label="Ekran tomak" data-v="fs">⛶</button><button aria-label="Taka" data-v="x">✕</button></div>`;
+        <button data-v="sc">${V.sc ? '🙈 Subar valór' : '👁 Hatudu valór'}</button><button aria-label="Hahú fali" data-v="re">↻</button><button aria-label="Ekrán tomak" data-v="fs">⛶</button><button aria-label="Taka" data-v="x">✕</button></div>`;
     w.querySelectorAll('.ctl [data-v]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const v = b.dataset.v;
       if (v === 'prev') go(-1); else if (v === 'next') go(1); else if (v === 'fs') fs(); else if (v === 'x') closeShow();
       else if (v === 'sc') { V.sc = !V.sc; drawShow(); } else if (v === 're') { const i = V.i; api('t10Show').then(r => { V.d = r; buildSlides(); V.i = Math.min(i, V.slides.length - 1); drawShow(); }).catch(() => { }); } });
@@ -470,7 +470,7 @@
     PV.cur ? pvTopic(PV.cur) : pvList();
   }
   function pvClose() { const w = document.getElementById('t10Pv'); if (w) w.remove(); document.body.style.overflow = ''; if (S.view === 't10') renderAdmin(true); }
-  function pvTop(sub) { return `<div class="tTop"><h2>👁 Ekran selesionadór<small>${E(sub)}</small></h2><button id="pvRe">↻ Atualiza</button><button id="pvX">✕ Taka</button></div>`; }
+  function pvTop(sub) { return `<div class="tTop"><h2>👁 Ekrán selesionadór<small>${E(sub)}</small></h2><button id="pvRe">↻ Atualiza</button><button id="pvX">✕ Taka</button></div>`; }
   function pvBindTop() { const w = document.getElementById('t10Pv'); w.querySelector('#pvX').onclick = pvClose; w.querySelector('#pvRe').onclick = () => openPv(PV.email); }
   const pvSt = t => t.saved ? (t.saved.coi ? 'coi' : 'ok') : t.draft ? 'dr' : 'no';
   function pvList() {
@@ -500,14 +500,14 @@
       <div class="card top"><a href="#" id="pvBack" style="font-size:14px">‹ Fila ba lista ${E(d.sel.name)}</a>
         <h2 style="margin:8px 0 4px">${t.no}. ${E(t.title)}</h2><p class="muted" style="margin:0"><span class="t10Tag ${t.level}">${E(t.levelLabel)}</span>${E(t.discipline)} · <b>${E(t.school)}</b></p>
         <div class="t10Tab">${t.saved ? `<button data-vv="saved" class="${PV.ver === 'saved' ? 'on' : ''}">✅ Submete ${t.saved.coi ? '(KI)' : f1(t.saved.score)}</button>` : ''}${t.draft ? `<button data-vv="draft" class="${PV.ver === 'draft' ? 'on' : ''}">✏️ Rascunho ${(t.draft.k || []).filter(Boolean).length}/${K}</button>` : ''}</div>
-        ${!opts.length ? '<p class="muted">⏳ Selesionadór seidauk loke / fó valór ba tópiku ne’e.</p>' : `<p class="muted" style="margin:4px 0 0">Haree: <b>${E(o[1])}</b>${v && v.at && o[0].charAt(0) !== 'h' ? ' · ' + E(v.at) : ''} · ekran hanesan saida mak selesionadór haree (haree de'it).</p>`}</div>
+        ${!opts.length ? '<p class="muted">⏳ Selesionadór seidauk loke / fó valór ba tópiku ne’e.</p>' : `<p class="muted" style="margin:4px 0 0">Haree: <b>${E(o[1])}</b>${v && v.at && o[0].charAt(0) !== 'h' ? ' · ' + E(v.at) : ''} · ekrán hanesan saida mak selesionadór haree (haree de'it).</p>`}</div>
       ${opts.length ? `<div class="card">
         ${v && v.coi ? '<div class="closedBar" style="background:#eee;color:#555">Konflitu interese – la fó valór</div>' : ''}
         <div>${d.crit.map((c, i) => `<div class="t10Crit"><div class="q">${i + 1}. ${E(c[0])}<span class="gq">${E(c[3] || '')}</span></div>
           <div class="t10Sc">${d.scale.map(x => `<button class="${kk[i] === x[0] ? 'on' : ''}" disabled style="opacity:${kk[i] === x[0] ? 1 : .45}">${x[0]}<small>${E(x[1])}</small></button>`).join('')}</div></div>`).join('')}</div>
         <div class="q" style="margin-top:12px"><label>🌍 ODS (SDG)</label><div class="t10Sdg">${sd.length ? sd.map(n => `<button class="on" disabled style="opacity:1">${E(d.sdgs[n - 1] || n)}</button>`).join('') : '<span class="muted">–</span>'}</div></div>
         <div class="q" style="margin-top:12px"><label>Komentáriu</label><div style="background:#f6f6f2;border-radius:10px;padding:10px;min-height:20px">${E((v && v.comment) || '–')}</div></div>
-        <div class="t10Tot"><span class="v">${v && v.coi ? '—' : full ? f1(tot / (K * 5) * 100) + `<small> / 100 · ${tot}/${K * 5}</small>` : `<small>Kritériu prense ${kk.filter(Boolean).length}/${K}</small>`}</span><span style="flex:1"></span>
+        <div class="t10Tot"><span class="v">${v && v.coi ? '—' : full ? f1(tot / (K * 5) * 100) + `<small> / 100 · ${tot}/${K * 5}</small>` : `<small>Kritériu prenxe ${kk.filter(Boolean).length}/${K}</small>`}</span><span style="flex:1"></span>
           ${d.admin && o && o[0] !== 'saved' && (full || (v && v.coi)) ? `<button class="btn sm" id="pvRestore">♻️ Restaura versaun ne’e nu’udar valór</button>` : ''}<span id="pvMsg" class="muted"></span></div></div>` : ''}
       <div class="card"><h3 style="margin:0 0 6px">📜 Istória (rascunho rai automátiku + submete) – ${(t.hist || []).length}</h3>
         ${(t.hist || []).map(h => `<div class="t10H"><span class="ty ${tyc(h.type)}">${E(h.type)}</span><b>${E(h.at)}</b><span>${h.data && h.data.coi ? 'Konflitu interese' : 'Kritériu ' + ((h.data.k || []).filter(Boolean).length) + '/' + K + (h.score !== '' && h.score != null ? ' · valór ' + f1(h.score) : '')}</span>
@@ -628,7 +628,7 @@
       s = pp.addSlide(); bg(s); logos(s, 1.0, 1.35);
       s.addText('🎉 PARABÉNS!', { x: 0.5, y: 2.7, w: 12.33, h: 1.1, align: 'center', fontFace: 'Georgia', fontSize: 54, bold: true, color: 'FFFFFF' });
       s.addText('Ba Manán-na’in Top ' + N + ' no partisipante hotu LMSM ' + sh.tinan, { x: 0.5, y: 3.9, w: 12.33, h: 0.6, align: 'center', fontFace: F, fontSize: 22, bold: true, color: GL });
-      s.addText('Obrigadu ba kanorin, manorin akompañante, júri selesionadór, Komisaun Organizadora no parseiru sira hotu.', { x: 1, y: 4.6, w: 11.33, h: 0.6, align: 'center', fontFace: F, fontSize: 15, color: 'FFFFFF' });
+      s.addText('Obrigadu ba kanorin, manorin akompañante, juri selesionadór, Komisaun Organizadora no parseiru sira hotu.', { x: 1, y: 4.6, w: 11.33, h: 0.6, align: 'center', fontFace: F, fontSize: 15, color: 'FFFFFF' });
       navBtn(s, '◀ Lista Top ' + N, MENU, 11.2);
       const name = 'Anunsiu Top 10 LMSM ' + sh.tinan + '.pptx', b64 = await pp.write({ outputType: 'base64' });
       const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
@@ -653,7 +653,7 @@
   }
   function dbClose() { clearInterval(DB.timer); const w = document.getElementById('t10Db'); if (w) w.remove(); DB.d = null; if (!document.getElementById('t10Wrap') && !document.getElementById('t10Pv')) document.body.style.overflow = ''; }
   function dbTop() {
-    return `<div class="tTop"><h2>📊 Dashboard Selesaun Top 10<small>${DB.mode === 'sel' ? 'Ita-nia rezultadu + rezultadu jerál (naran júri la mosu)' : 'Progresu no rezultadu – Admin / Komisaun'}${DB.d ? ' · ' + E(DB.d.asof) : ''}</small></h2>
+    return `<div class="tTop"><h2>📊 Dashboard Selesaun Top 10<small>${DB.mode === 'sel' ? 'Ita-nia rezultadu + rezultadu jerál (naran juri la mosu)' : 'Progresu no rezultadu – Admin / Komisaun'}${DB.d ? ' · ' + E(DB.d.asof) : ''}</small></h2>
       <button id="dbRe">↻ Atualiza</button><button id="dbX">✕ Taka</button></div>`;
   }
   function dbBind() { const w = document.getElementById('t10Db'); w.querySelector('#dbX').onclick = dbClose; w.querySelector('#dbRe').onclick = () => openDb(DB.mode); }
@@ -668,19 +668,19 @@
     const distBars = (dist, cls) => { const t = dist.reduce((a, b) => a + b, 0); return [5, 4, 3, 2, 1].map(x => bar(x + ' – ' + ['La di’ak', 'Ladún di’ak', 'Naton', 'Di’ak', 'Di’ak liu'][x - 1], dist[x - 1], t, pct(dist[x - 1], t) + '%', cls)).join(''); };
     // ── Ita-nia rezultadu (selesionadór)
     const meHtml = sel && m ? `<div class="card top t10Hero"><h1 style="font-size:20px">👤 Ita-nia rezultadu · ${E(m.label)}</h1>
-        <p>Ita submete valór ba <b>${m.done}</b> husi <b>${N}</b> tópiku${m.coi ? ' (konflitu interese ' + m.coi + ')' : ''}. Naran júri seluk subar – sira hatudu ho letra de'it.</p></div>
+        <p>Ita submete valór ba <b>${m.done}</b> husi <b>${N}</b> tópiku${m.coi ? ' (konflitu interese ' + m.coi + ')' : ''}. Naran juri seluk subar – sira hatudu ho letra de'it.</p></div>
       <div class="dbG dbK"><div>${ring(pct(m.done, N))}<small>Ita-nia progresu</small></div><div><b>${f1(m.avg)}</b><small>Ita-nia valór média</small></div>
-        <div><b>${f1(d.overall.avg)}</b><small>Média júri hotu</small></div><div><b>${f1(m.max)}</b><small>Valór aas liu ne’ebé Ita fó</small></div><div><b>${f1(m.min)}</b><small>Valór ki’ik liu ne’ebé Ita fó</small></div></div>
-      <div class="dbG db2" style="margin-top:10px"><div class="card"><h3 class="dbH">Eskala ne’ebé Ita uza (1–5)</h3><div class="dbLeg"><span style="--c:#C9A227">Ita</span><span style="--c:#556B2F">Júri hotu</span></div>
+        <div><b>${f1(d.overall.avg)}</b><small>Média juri hotu</small></div><div><b>${f1(m.max)}</b><small>Valór aas liu ne’ebé Ita fó</small></div><div><b>${f1(m.min)}</b><small>Valór ki’ik liu ne’ebé Ita fó</small></div></div>
+      <div class="dbG db2" style="margin-top:10px"><div class="card"><h3 class="dbH">Eskala ne’ebé Ita uza (1–5)</h3><div class="dbLeg"><span style="--c:#C9A227">Ita</span><span style="--c:#556B2F">Juri hotu</span></div>
           ${[5, 4, 3, 2, 1].map(x => { const t1 = m.dist.reduce((a, b) => a + b, 0), t2 = d.overall.dist.reduce((a, b) => a + b, 0);
             return bar(x + ' – ' + ['La di’ak', 'Ladún di’ak', 'Naton', 'Di’ak', 'Di’ak liu'][x - 1], m.dist[x - 1], t1, pct(m.dist[x - 1], t1) + '%', 'g') + bar('', d.overall.dist[x - 1], t2, pct(d.overall.dist[x - 1], t2) + '%'); }).join('')}</div>
-        <div class="card"><h3 class="dbH">Média kada kritériu: Ita vs júri hotu</h3><div class="dbLeg"><span style="--c:#C9A227">Ita</span><span style="--c:#556B2F">Júri hotu</span></div>
+        <div class="card"><h3 class="dbH">Média kada kritériu: Ita vs juri hotu</h3><div class="dbLeg"><span style="--c:#C9A227">Ita</span><span style="--c:#556B2F">Juri hotu</span></div>
           ${d.crit.map((c, i) => bar('K' + (i + 1) + ' ' + c, m.kav[i] || 0, 5, f1(m.kav[i]), 'g') + bar('', d.overall.kav[i] || 0, 5, f1(d.overall.kav[i]))).join('')}</div></div>
       <div class="card"><h3 class="dbH">🌍 ODS (SDG) ne’ebé Ita marka</h3>${Object.keys(m.sdg).sort((a, b) => m.sdg[b] - m.sdg[a]).map(k => `<span class="dbChip">ODS ${k} · ${E(sdgName(k))}<i>×${m.sdg[k]}</i></span>`).join('') || '<span class="muted">Seidauk marka.</span>'}</div>` : '';
     // ── Progresu júri
-    const jHtml = `<div class="card"><h3 class="dbH">👥 Progresu kada júri ${sel ? '(naran subar)' : ''}</h3>
+    const jHtml = `<div class="card"><h3 class="dbH">👥 Progresu kada juri ${sel ? '(naran subar)' : ''}</h3>
       ${d.jurors.map(j => bar(j.label, j.done, N, `${j.done}/${N}${j.drafts ? ' · ✏️' + j.drafts : ''}`, j.me ? 'g' : '', j.me)).join('')}
-      <p class="muted" style="font-size:12.5px;margin:8px 0 0">Média valór kada júri: ${d.jurors.map(j => `<b>${E(j.label.replace(' (Ita)', ''))}</b> ${f1(j.avg)}`).join(' · ')}</p></div>`;
+      <p class="muted" style="font-size:12.5px;margin:8px 0 0">Média valór kada juri: ${d.jurors.map(j => `<b>${E(j.label.replace(' (Ita)', ''))}</b> ${f1(j.avg)}`).join(' · ')}</p></div>`;
     // ── Top 10 live
     const tHtml = `<div class="card"><h3 class="dbH">🏆 Top ${d.top} agora ${d.closed ? '(FINÁL)' : '(seidauk finál – muda tuir valór foun)'}</h3>${d.tie ? '<p style="color:#b23b3b;font-size:13px">⚠️ Valór hanesan iha rank ' + d.top + ' no ' + (d.top + 1) + '.</p>' : ''}
       ${top.map(r => `<div class="dbT" data-dr="${E(r.id)}"><span class="rk ${r.rank === 1 ? 'r1' : ''}">${r.rank}</span><span class="tx"><b>${E(r.title)}</b><small>${E(r.school)} · ${E(r.levelLabel)} · ${E(r.discipline)}</small>
@@ -691,15 +691,15 @@
     const lv = cnt(top, 'levelLabel'), dc = cnt(top, 'discipline'), sd = d.sdgAll, sdK = Object.keys(sd).sort((a, b) => sd[b] - sd[a]), sdMax = sdK.length ? sd[sdK[0]] : 0;
     const cHtml = `<div class="dbG db2"><div class="card"><h3 class="dbH">Top ${d.top} tuir nivel no dixiplina</h3>${Object.keys(lv).map(k => bar(k, lv[k], top.length, lv[k], 'g')).join('')}<hr style="border:0;border-top:1px solid #e5e9e6">${Object.keys(dc).sort((a, b) => dc[b] - dc[a]).map(k => bar(k, dc[k], top.length, dc[k])).join('') || '<p class="muted">–</p>'}</div>
       <div class="card"><h3 class="dbH">Progresu tópiku tuir nivel</h3>${Object.keys(d.lvProg).map(k => bar(k, d.lvProg[k].scored, d.lvProg[k].total, d.lvProg[k].scored + '/' + d.lvProg[k].total, 'b')).join('')}
-        <h3 class="dbH" style="margin-top:12px">Média kada kritériu (júri hotu)</h3>${d.crit.map((c, i) => bar('K' + (i + 1) + ' ' + c, d.overall.kav[i] || 0, 5, f1(d.overall.kav[i]))).join('')}</div></div>
-      <div class="dbG db2"><div class="card"><h3 class="dbH">🌍 ODS (SDG) – marka husi júri hotu</h3>${sdK.slice(0, 12).map(k => bar('ODS ' + k + ' · ' + sdgName(k), sd[k], sdMax, sd[k], 'b')).join('') || '<p class="muted">Seidauk iha.</p>'}</div>
-      <div class="card"><h3 class="dbH">Eskala uza husi júri hotu (1–5)</h3>${distBars(d.overall.dist)}</div></div>`;
+        <h3 class="dbH" style="margin-top:12px">Média kada kritériu (juri hotu)</h3>${d.crit.map((c, i) => bar('K' + (i + 1) + ' ' + c, d.overall.kav[i] || 0, 5, f1(d.overall.kav[i]))).join('')}</div></div>
+      <div class="dbG db2"><div class="card"><h3 class="dbH">🌍 ODS (SDG) – marka husi juri hotu</h3>${sdK.slice(0, 12).map(k => bar('ODS ' + k + ' · ' + sdgName(k), sd[k], sdMax, sd[k], 'b')).join('') || '<p class="muted">Seidauk iha.</p>'}</div>
+      <div class="card"><h3 class="dbH">Eskala uza husi juri hotu (1–5)</h3>${distBars(d.overall.dist)}</div></div>`;
     // ── Tabela rank kompletu + valór kada júri
     let rows = d.rows.slice(); const q = DB.f.toLowerCase();
     if (q) rows = rows.filter(r => (r.title + ' ' + r.school + ' ' + r.discipline + ' ' + r.levelLabel).toLowerCase().includes(q));
     if (DB.sort === 'n') rows.sort((a, b) => a.n - b.n || (a.rank || 999) - (b.rank || 999));
     const L = d.labels;
-    const xHtml = `<div class="card"><h3 class="dbH">📋 Rank kompletu – valór kada júri (0–100)${sel ? ' · naran júri subar' : ''}</h3>
+    const xHtml = `<div class="card"><h3 class="dbH">📋 Rank kompletu – valór kada juri (0–100)${sel ? ' · naran júri subar' : ''}</h3>
       <div class="t10F" style="margin-bottom:8px"><input id="dbQ" placeholder="Buka tópiku / eskola…" value="${E(DB.f)}"><select id="dbS"><option value="rank">Tuir rank</option><option value="n" ${DB.sort === 'n' ? 'selected' : ''}>Júri menus liu uluk</option></select></div>
       <div class="dbLeg"><span style="--c:#cfe3b8">≥90</span><span style="--c:#e3efd3">75–89</span><span style="--c:#f4f1e6">60–74</span><span style="--c:#f7e0cf">45–59</span><span style="--c:#f3d6d3">&lt;45</span><span style="--c:#fff">KI = konflitu interese</span>${sel ? '<span style="--c:#C9A227">Ita-nia valór (legal)</span>' : ''}</div>
       <div class="dbX" id="dbTbl"><table><tr><th>#</th><th>Títulu ka Tópiku</th><th>Eskola</th><th>Nivel</th><th>Júri</th><th>Média</th>${sel ? '<th>Ita</th>' : ''}${L.map(l => `<th title="${E(l)}">${E(sel ? l.replace('Júri ', '').replace(' (Ita)', '★') : l.split(' ').slice(0, 2).join(' '))}</th>`).join('')}</tr>
@@ -710,7 +710,7 @@
       <div class="card top t10Hero"><h1 style="font-size:20px">📊 Rezultadu jerál – Selesaun Top ${d.top} LMSM</h1><p>${E(d.scope)} · ${d.closed ? '🔒 Selesaun taka (finál)' : '🟢 Selesaun loke – dadus atualiza automátiku kada minutu 1'}</p></div>
       <div class="dbG dbK"><div><b>${N}</b><small>Tópiku PASA</small></div><div><b>${d.nsel}</b><small>Júri selesionadór</small></div>
         <div>${ring(pct(d.nvals, need))}<small>Valór submete ${d.nvals}/${need}</small></div><div>${ring(pct(scored, N), '#9fd1c8')}<small>Tópiku ho valór ${scored}/${N}</small></div>
-        <div><b>${f1(d.overall.avg)}</b><small>Valór média jerál</small></div><div><b>${d.jurors.filter(j => j.done >= N && N).length}/${d.nsel}</b><small>Júri remata ona</small></div></div>
+        <div><b>${f1(d.overall.avg)}</b><small>Valór média jerál</small></div><div><b>${d.jurors.filter(j => j.done >= N && N).length}/${d.nsel}</b><small>Juri remata ona</small></div></div>
       <div class="dbG db2" style="margin-top:10px"><div>${tHtml}</div><div>${jHtml}</div></div>${cHtml}${xHtml}</div>`;
     dbBind();
     w.querySelectorAll('[data-dr]').forEach(b => b.onclick = () => { DB.f = (d.rows.find(r => r.id === b.dataset.dr) || {}).title || ''; dbDraw(); const t = document.querySelector('#t10Db .dbX'); if (t) t.scrollIntoView({ behavior: 'smooth' }); });
@@ -823,8 +823,8 @@
   function galPst() {
     clearInterval(PS.t); PS.play = false; PS.i = -1;
     const w = document.getElementById('t10Pst'), d = PS.d;
-    w.innerHTML = `<div class="pBar"><h2>🖼️ Poster automátiku Top 10 – LMSM ${E(d.tinan)}<small>Versaun formál 08-12 · dadus to’o ${E(d.asof)} · klik poster ida atu hatudu iha ekran boot · <b style="color:#f3dd93">Versaun T10-1717</b></small></h2>
-      ${S.boot && S.boot.role === 'ADMIN' && !window.LMSM_RO ? '<button id="psShare" style="background:#C9A227;color:#2B3612;border-color:#f3dd93">🔗 Link preview (fahe)</button>' : ''}${langBtn()}<button id="psRe" title="Karrega fali dadus foun (naran, foto, valór)">↻ Atualiza dadus</button><button id="psPlay">▶ Hatudu hotu (10 → 1)</button><button id="psOut" title="Orientasaun ba PDF / imajen / imprime">${PS.outLand ? '▭ Horizontál' : '▯ Vertikál'}</button><button id="psPdfAll">📕 PDF hotu (10)</button><button id="psZip">🖼️ Imajen hotu (ZIP)</button><button id="psPrint">🖨️ Imprime</button><button id="psFs">⛶ Ekran tomak</button><button id="psX">✕ Taka</button></div>
+    w.innerHTML = `<div class="pBar"><h2>🖼️ Poster automátiku Top 10 – LMSM ${E(d.tinan)}<small>Versaun formál 08-12 · dadus to’o ${E(d.asof)} · klik poster ida atu hatudu iha ekrán boot · <b style="color:#f3dd93">Versaun T10-1717</b></small></h2>
+      ${S.boot && S.boot.role === 'ADMIN' && !window.LMSM_RO ? '<button id="psShare" style="background:#C9A227;color:#2B3612;border-color:#f3dd93">🔗 Link preview (fahe)</button>' : ''}${langBtn()}<button id="psRe" title="Karrega fali dadus foun (naran, foto, valór)">↻ Atualiza dadus</button><button id="psPlay">▶ Hatudu hotu (10 → 1)</button><button id="psOut" title="Orientasaun ba PDF / imajen / imprime">${PS.outLand ? '▭ Horizontál' : '▯ Vertikál'}</button><button id="psPdfAll">📕 PDF hotu (10)</button><button id="psZip">🖼️ Imajen hotu (ZIP)</button><button id="psPrint">🖨️ Imprime</button><button id="psFs">⛶ Ekrán tomak</button><button id="psX">✕ Taka</button></div>
       <div class="pGal">${ordPst().map(t => `<div class="pThumb" data-pi="${E(t.id)}"><div class="pS-h">${posterHtml(t, false)}</div></div>`).join('')}</div>`;
     w.querySelectorAll('.pThumb').forEach(b => { const fit = () => { const k = b.clientWidth / 1080; b.querySelector('.pS').style.transform = `scale(${k})`; b.querySelector('.pS').classList.add('pS'); }; fit();
       b.querySelector('.pS').style.position = 'absolute'; b.querySelector('.pS').style.transformOrigin = '0 0'; b.onclick = () => goPst(ordPst().findIndex(t => t.id === b.dataset.pi)); });
@@ -837,8 +837,8 @@
   function fitPst() { const w = document.getElementById('t10Pst'), p = w && w.querySelector('.pStage .pS'); if (!p) return; const W = p.offsetWidth, H = p.offsetHeight, k = Math.min((w.clientHeight - 120) / H, (w.clientWidth - 140) / W); p.style.transform = `scale(${k})`; p.parentNode.style.width = W * k + 'px'; p.parentNode.style.height = H * k + 'px'; p.parentNode.style.marginTop = '20px'; }
   function goPst(i) {
     const L = ordPst(), w = document.getElementById('t10Pst'); if (!w) return; i = (i + L.length) % L.length; PS.i = i; const t = L[i];
-    w.innerHTML = `<div class="pBar"><h2>Rank ${t.rank} · ${E(t.title)}<small>${E(t.school)} · ← → troka · P auto · F ekran tomak · Esc fila</small></h2>
-      <button id="psPlay" class="${PS.play ? 'on' : ''}">${PS.play ? '⏸ Para' : '▶ Auto'}</button><button id="psOr" title="Troka orientasaun (ekran / poster)">${isLand() ? '▯ Poster vertikál' : '▭ Ekran horizontál'}</button>${langBtn()}<button id="psPng">🖼️ Imajen (PNG)</button><button id="psPdf">📕 PDF</button><button aria-label="Ekran tomak" id="psFs">⛶</button><button id="psG">▦ Galeria</button><button aria-label="Taka" id="psX">✕</button></div>
+    w.innerHTML = `<div class="pBar"><h2>Rank ${t.rank} · ${E(t.title)}<small>${E(t.school)} · ← → troka · P auto · F ekrán tomak · Esc fila</small></h2>
+      <button id="psPlay" class="${PS.play ? 'on' : ''}">${PS.play ? '⏸ Para' : '▶ Auto'}</button><button id="psOr" title="Troka orientasaun (ekrán / poster)">${isLand() ? '▯ Poster vertikál' : '▭ Ekrán horizontál'}</button>${langBtn()}<button id="psPng">🖼️ Imajen (PNG)</button><button id="psPdf">📕 PDF</button><button aria-label="Ekrán tomak" id="psFs">⛶</button><button id="psG">▦ Galeria</button><button aria-label="Taka" id="psX">✕</button></div>
       <button aria-label="Molok" class="pNav l" id="psL">‹</button><button aria-label="Tuir mai" class="pNav r" id="psR">›</button>
       <div class="pStage"><div style="position:relative">${posterHtml(t, true, isLand())}</div></div>
       <div class="pDots">${L.map((x, j) => `<i class="${j === i ? 'on' : ''}" data-pj="${j}">${x.rank}</i>`).join('')}</div>`;
@@ -920,7 +920,7 @@
     w.appendChild(p);
     const draw = (sh, msg) => {
       p.innerHTML = `<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:16px;color:#0b5d55">🔗 Link preview poster Top 10</b><button aria-label="Taka" id="spX" class="btn ghost sm">✕</button></div>
-        <p style="margin:6px 0 10px;color:#56645f">Ema ne’ebé iha link bele haree poster iha ekran tomak (laiha login). Sira <b>la iha butaun download / imprime</b>. Dadus atualiza automátiku.</p>
+        <p style="margin:6px 0 10px;color:#56645f">Ema ne’ebé iha link bele haree poster iha ekrán tomak (laiha login). Sira <b>la iha butaun download / imprime</b>. Dadus atualiza automátiku.</p>
         ${sh && sh.on ? `<div style="background:#e3f4e8;border-radius:10px;padding:10px;margin-bottom:10px"><b style="color:#1F7A3D">🟢 Link LOKE</b>${sh.exp ? ' · remata ' + E(sh.exp) : ' · to’o Ita taka'}${sh.photos ? '' : ' · laiha foto kanorin'}${sh.naranKompletu ? ' · naran kompletu' : ' · naran badak'}
             <input id="spL" readonly value="${E(sh.link)}" style="width:100%;margin-top:8px;font-size:12.5px;padding:7px;border:1px solid #cfd8d4;border-radius:8px">
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" id="spC">📋 Kopia link</button><a class="btn ghost sm" href="${E(sh.link)}" target="_blank" rel="noopener">👁 Loke</a>
@@ -930,7 +930,7 @@
           <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="spF" ${sh && sh.photos === true ? 'checked' : ''}> Hatudu foto kanorin iha link (de'it se inan-aman autoriza foto)</label>
           <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="spN" ${sh && sh.naranKompletu === true ? 'checked' : ''}> Hatudu naran kompletu kanorin (default: "Maria S.")</label>
           <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" id="spOn">${sh && sh.on ? '🔄 Atualiza tempu / foto' : '🔗 Loke link'}</button>${sh && sh.link ? '<button class="btn ghost sm" id="spNew" title="Link tuan sei la funsiona tan">🔑 Link foun</button>' : ''}</div></div>
-        <p style="margin:10px 0 0;font-size:12px;color:#8a7228">⚠️ Aplikasaun web la bele hapara 100% screenshot ka video husi telemóvel/kámera. Link ne’e subar butaun download, bloke imprime / klik-loos, no hatudu marka-bee “PREVIEW” ho data/oras iha poster.</p>
+        <p style="margin:10px 0 0;font-size:12px;color:#8a7228">⚠️ Aplikasaun web la bele hapara 100% screenshot ka vídeo husi telemóvel/kámera. Link ne’e subar butaun download, bloke imprime / klik-loos, no hatudu marka-bee “PREVIEW” ho data/oras iha poster.</p>
         <p id="spM" style="margin:6px 0 0;font-size:13px">${msg || ''}</p>`;
       p.querySelector('#spX').onclick = () => p.remove();
       const act = async (a, o) => { const m = p.querySelector('#spM'); m.textContent = 'Hein…'; try { const r = await api('t10Share', a, o); if (A.d) A.d.share = r; draw(r, a === 'off' ? '⛔ Link taka ona.' : '✅ Grava ona.'); } catch (e) { m.style.color = '#b23b3b'; m.textContent = '⚠️ ' + ((e && e.message) || e); } };
@@ -964,7 +964,7 @@
     const L = ordPst(), w = document.getElementById('t10View'); if (!w || !L.length) return; i = (i + L.length) % L.length; VW.i = i; const t = L[i];
     const land = window.innerWidth > window.innerHeight * 1.1, now = new Date(), stamp = 'PREVIEW · LMSM ' + E(PS.d.tinan) + ' · ' + now.toLocaleDateString('pt') + ' ' + now.toTimeString().slice(0, 5);
     w.innerHTML = `<div class="pBar"><h2>🏆 Top 10 LMSM ${E(PS.d.tinan)} · Rank ${t.rank}<small>Preview – haree de'it · ← → troka</small></h2>
-        <button id="vwP" class="${VW.play ? 'on' : ''}">${VW.play ? '⏸ Para' : '▶ Auto'}</button><button aria-label="Ekran tomak" id="vwF">⛶</button></div>
+        <button id="vwP" class="${VW.play ? 'on' : ''}">${VW.play ? '⏸ Para' : '▶ Auto'}</button><button aria-label="Ekrán tomak" id="vwF">⛶</button></div>
       <button aria-label="Molok" class="pNav l" id="vwL">‹</button><button aria-label="Tuir mai" class="pNav r" id="vwR">›</button>
       <div class="pStage"><div style="position:relative">${posterHtml(t, !keepAnim, land)}<div class="vwWm">${Array.from({ length: 24 }, () => `<span>${stamp}</span>`).join('')}</div></div></div>
       <div class="pDots">${L.map((x, j) => `<i class="${j === i ? 'on' : ''}" data-vj="${j}">${x.rank}</i>`).join('')}</div>`;

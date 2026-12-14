@@ -112,7 +112,7 @@
       <div class="dhDocs">${DOCS.map(([k, l, s, ok]) => { const can = ok(con); return `<label class="${!can ? 'off' : H.docs[k] ? 'on' : ''}"><input type="checkbox" data-hd="${k}" ${can && H.docs[k] ? 'checked' : ''} ${can ? '' : 'disabled'}><div><b>${l}</b><span>${s}</span></div></label>`; }).join('')}</div>
       ${H.docs.lista ? `<div class="dhOpt">
         <div style="grid-column:1/-1"><label>Títulu lista</label><input id="dhTt" type="text" value="${E(H.title || autoTitle())}"></div>
-        <div><label>Formatu</label><select id="dhFm"><option value="pdf" ${H.fmt === 'pdf' ? 'selected' : ''}>📕 PDF</option><option value="docx" ${H.fmt === 'docx' ? 'selected' : ''}>📝 Word (bele hadia)</option></select></div>
+        <div><label>Formatu</label><select id="dhFm"><option value="pdf" ${H.fmt === 'pdf' ? 'selected' : ''}>📕 PDF</option><option value="docx" ${H.fmt === 'docx' ? 'selected' : ''}>📝 Word (bele hadi’a)</option></select></div>
         <div><label>Agrupa tuir</label><select id="dhGr">${[['auto', 'Automátiku'], ['none', 'Laiha (lista ida)'], ['grpsite', 'Grupu + Sítiu Field Visit'], ['school', 'Eskola'], ['cat', 'Kategoria'], ['lvl', 'Nivel'], ['disc', 'Dixiplina'], ['mun', 'Munisípiu']].map(o => `<option value="${o[0]}" ${H.grp === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div>
         <div><label>Koluna asinatura</label><select id="dhSg">${[['none', 'Laiha'], ['one', 'Asinatura (1)'], ['fv', 'Partida + Fila (Field Visit)'], ['days', 'Dezembru Loron 2 – 5']].map(o => `<option value="${o[0]}" ${H.sign === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div>
         <div><label>Liña mamuk iha okos</label><select id="dhBl">${[0, 3, 5, 10].map(n => `<option ${H.blank === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
@@ -120,9 +120,9 @@
     </div>
     <div class="card"><div class="dhStep"><b class="n">3</b><b>Download</b></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="dhGo" ${ch.length ? '' : 'disabled'}>📦 Download dokumentu hili (${ch.length} ema)</button>
-        ${H.docs.lista ? '<button class="btn ghost" id="dhLs">👁 Haree / hadia lista de’it</button>' : ''}<span id="dhMsg" class="muted"></span></div>
+        ${H.docs.lista ? '<button class="btn ghost" id="dhLs">👁 Haree / hadi’a lista de’it</button>' : ''}<span id="dhMsg" class="muted"></span></div>
       <div class="mdProg" id="dhPr" style="display:none"><i></i></div>
-      <p class="muted" style="font-size:12.5px;margin:8px 0 0">Dokumentu ida de’it → loke iha janela haree (bele hadia / imprime). Dokumentu barak → ZIP ida ho folder ba kada tipu.</p></div>`;
+      <p class="muted" style="font-size:12.5px;margin:8px 0 0">Dokumentu ida de’it → loke iha janela haree (bele hadi’a / imprime). Dokumentu barak → ZIP ida ho folder ba kada tipu.</p></div>`;
     if (typeof bindAdminTabs === 'function') bindAdminTabs(); addTab();
     scrollTo(0, y);
     const $ = id => document.getElementById(id);

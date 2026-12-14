@@ -156,7 +156,7 @@
       <div class="card top"><h2 style="margin-top:0">🔐 Asesu no seguransa</h2>
         <div class="akKpi"><div><b>${pend.length}</b><span>Pedidu hein aprovasaun</span></div><div><b>${on}</b><span>Online agora</span></div>
           <div><b>${d.pedidu.filter(x => x.status === 'APROVA').length}</b><span>Pedidu aprova ona</span></div><div><b style="color:${fails ? '#b23b3b' : '#0b5d55'}">${fails}</b><span>Login falla (150 ikus)</span></div></div>
-        <p class="muted" style="margin:0">Dadus to'o ${E(d.asof)}. Ema foun husu asesu iha ekran login ▸ "Husu asesu". ${d.appUrl ? '' : '⚠️ Link aplikasaun la hetan – email aprovasaun sei la iha butaun "Loke aplikasaun".'}</p></div>
+        <p class="muted" style="margin:0">Dadus to'o ${E(d.asof)}. Ema foun husu asesu iha ekrán login ▸ "Husu asesu". ${d.appUrl ? '' : '⚠️ Link aplikasaun la hetan – email aprovasaun sei la iha butaun "Loke aplikasaun".'}</p></div>
       <div class="card"><h2 style="margin-top:0">📝 Pedidu asesu</h2>
         <div class="akSeg" id="akSeg">${[['all', 'Hotu'], ['PENDENTE', 'Pendente'], ['APROVA', 'Aprova'], ['REJEITA', 'Rejeita']].map(s => `<button data-s="${s[0]}" class="${A.seg === s[0] ? 'on' : ''}">${s[1]} (${s[0] === 'all' ? d.pedidu.length : d.pedidu.filter(x => x.status === s[0]).length})</button>`).join('')}</div>
         <div id="akPedList"></div></div>
@@ -183,7 +183,7 @@
     const o = A.d.online;
     if (!o.length) { el.innerHTML = '<p class="muted">Seidauk iha ema online desde aplikasaun atualiza (dadus online rai to\'o minutu 30).</p>'; return; }
     const ago = s => s < 60 ? 'agora' : s < 3600 ? Math.round(s / 60) + ' min liu ba' : Math.round(s / 3600) + ' oras liu ba';
-    el.innerHTML = `<div class="akWrap"><table class="akTbl"><tr><th>Status</th><th>Ema</th><th>Papél</th><th>Ekran</th><th>Hahú</th><th>Aparellu</th></tr>${o.map(x => {
+    el.innerHTML = `<div class="akWrap"><table class="akTbl"><tr><th>Status</th><th>Ema</th><th>Papél</th><th>Ekrán</th><th>Hahú</th><th>Aparellu</th></tr>${o.map(x => {
       const st = x.ago < 150 ? 'on' : x.ago < 900 ? 'idle' : 'off';
       return `<tr><td><span class="akDot ${st}"></span>${st === 'on' ? 'Online' : st === 'idle' ? 'Hein' : 'Offline'}<br><span class="muted">${ago(x.ago)}</span></td>
         <td><b>${E(x.name)}</b><br><span class="muted">${E(x.email)}</span></td><td>${E(ROLE(x.role))}${x.disc && x.role === 'JURI' ? '<br><span class="muted">' + E(x.disc) + '</span>' : ''}</td>
@@ -197,7 +197,7 @@
     el.innerHTML = rows.map(p => {
       const cls = p.status === 'APROVA' ? 'ok' : p.status === 'REJEITA' ? 'no' : '';
       const ed = p.status === 'PENDENTE' ? `<div class="akEd">
-          <select data-r="${E(p.id)}"><option value="JURI" ${p.role === 'JURI' ? 'selected' : ''}>Júri</option><option value="OC" ${p.role === 'OC' ? 'selected' : ''}>Komisaun (KO)</option></select>
+          <select data-r="${E(p.id)}"><option value="JURI" ${p.role === 'JURI' ? 'selected' : ''}>Juri</option><option value="OC" ${p.role === 'OC' ? 'selected' : ''}>Komisaun (KO)</option></select>
           <input data-dc="${E(p.id)}" value="${E(p.discipline)}" placeholder="Dixiplina (ezemplu: Fízika, Kímika)">
           <select data-g="${E(p.id)}"><option value="ESK" ${/ESK/.test(p.groups) && !/UNI/.test(p.groups) ? 'selected' : ''}>Eskola</option><option value="UNI" ${/UNI/.test(p.groups) && !/ESK/.test(p.groups) ? 'selected' : ''}>Universitáriu</option><option value="ESK,UNI" ${/ESK/.test(p.groups) && /UNI/.test(p.groups) ? 'selected' : ''}>Eskola + Universitáriu</option></select>
           <input data-n="${E(p.id)}" placeholder="Nota (opsionál)"></div>
@@ -206,7 +206,7 @@
       return `<div class="akPed ${cls}"><h3>${E(p.name)} <span class="muted" style="font-size:13px;font-weight:500">· ${E(p.date)}</span></h3>
         <div class="m">📧 ${E(p.email)} · 📱 ${E(p.phone)}<br>💼 ${E(p.profession)} · 🏛 ${E(p.institution)}<br>
         🎯 Husu: <b>${E(ROLE(p.role))}</b>${p.discipline ? ' · ' + E(p.discipline) : ''}${p.groups ? ' · ' + E(p.groups) : ''}<br>💬 ${E(p.reason)}</div>
-        ${p.flag ? `<div class="akFlag">⚠️ Konflitu interese? ${E(p.flag)}<br><span style="font-weight:500">Ema ne'ebé partisipa (kanorin ka manorin) labele sai júri ba tópiku sira-nian.</span></div>` : ''}
+        ${p.flag ? `<div class="akFlag">⚠️ Konflitu interese? ${E(p.flag)}<br><span style="font-weight:500">Ema ne'ebé partisipa (kanorin ka manorin) labele sai juri ba tópiku sira-nian.</span></div>` : ''}
         ${p.juri && p.status === 'PENDENTE' ? '<div class="akOkJ">ℹ️ Email ne\'e iha ona tab Juri (bele konta blokeia). Aprova sei ativa fali no fó kódigu foun.</div>' : ''}
         ${ed}</div>`;
     }).join('');

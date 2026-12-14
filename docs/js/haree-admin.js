@@ -20,7 +20,7 @@
       <p style="margin:8px 0 0">🔗 Link: <a href="${E(d.link)}" target="_blank" rel="noopener">${E(d.link)}</a></p></div>
 
     <div class="card"><h2>🖼️ Album Galeria públiku</h2>
-      <p class="muted">⚠️ Ema hotu iha internet bele haree. Foto iha kanorin (labarik menor) – hili de'it album ne'ebé Ita kontente atu hatudu ba públiku.</p>
+      <p class="muted">⚠️ Ema hotu iha internét bele haree. Foto iha kanorin (labarik menór) – hili de'it album ne'ebé Ita kontente atu hatudu ba públiku.</p>
       <div id="hrAlb" style="display:grid;gap:6px">${d.albums.map(a => `<label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" value="${E(a.id)}" ${d.album.indexOf(a.id) > -1 ? 'checked' : ''} style="width:20px;height:20px"> ${E(a.name)}</label>`).join('') || '<p class="muted">Laiha album iha Drive ▸ Galeria LMSM.</p>'}</div>
       <button class="btn sm" id="hrAlbSv" style="margin-top:10px">💾 Rai album</button></div>
 
@@ -30,7 +30,7 @@
 
     <div class="card"><h2>🗓️ Planu LMSM 2027</h2><p class="muted" style="margin:0">Hakerek planu iha Google Sheet rezultadu ▸ tab <b>“${E(d.planuTab)}”</b> (koluna: Bainhira · Atividade · Fatin · Nota). Públiku haree kedas. Tab mamuk → “Sei prepara hela”.</p></div>`;
     el.querySelector('#hrT10').onchange = async ev => {
-      if (ev.target.checked && !confirm('Hatudu poster ho naran no foto kanorin ba ema hotu iha internet?')) { ev.target.checked = false; return; }
+      if (ev.target.checked && !confirm('Hatudu poster ho naran no foto kanorin ba ema hotu iha internét?')) { ev.target.checked = false; return; }
       ev.target.disabled = true; try { d = await call('hareeUtilKonfig', { t10: ev.target.checked }); paint(el, d); } catch (x) { alert(x.message); ev.target.disabled = false; } };
     el.querySelector('#hrAlbSv').onclick = async ev => {
       const ids = Array.from(el.querySelectorAll('#hrAlb input:checked')).map(i => i.value);

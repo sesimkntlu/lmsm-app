@@ -267,7 +267,7 @@
         <p class="muted" style="margin:0 0 8px">Dadus to’o ${E2(D.asof)} · Tópiku ${D.total} · Pasa ${D.pasa} · ${(D.rate || 0).toFixed(1)}% · pájina ${all.length}: poster 1 + lista tópiku pasa ${lp.length}. Pájina hotu iha watermark LMSM.</p>
         <div style="display:grid;gap:8px;margin:10px 0">
           <button class="btn full" id="annPdf">📄 Download dadus hotu iha PDF ida (poster + lista tópiku pasa)</button>
-          <button class="btn full" id="annDocx">📝 Download infográfiku iha formatu MS Word – bele hadia</button>
+          <button class="btn full" id="annDocx">📝 Download infográfiku iha formatu MS Word – bele hadi’a</button>
           <button class="btn ghost full" id="annDocPdf">📑 Download PDF infográfiku (hanesan Word)</button>
           <button class="btn ghost full" id="annZip">🖼 Download imajen hotu ba WhatsApp (ZIP ida)</button>
         </div>

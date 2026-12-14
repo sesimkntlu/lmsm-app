@@ -154,10 +154,10 @@
   const shown = kind => { const q = Z.q.toLowerCase(); return Z.d[kind].filter(x => !q || (x.name + ' ' + x.orig + ' ' + x.school + ' ' + x.mun + ' ' + x.title).toLowerCase().indexOf(q) > -1); };
   function rows(kind) {
     const L = shown(kind);
-    return `<table class="seTbl"><tr><th>No</th><th style="width:34%">Naran iha sertifikadu (bele hadia)</th><th>${kind === 'kanorin' ? 'Eskola / Tópiku' : 'Eskola'}</th><th>Sertifikadu</th></tr>` +
+    return `<table class="seTbl"><tr><th>No</th><th style="width:34%">Naran iha sertifikadu (bele hadi’a)</th><th>${kind === 'kanorin' ? 'Eskola / Tópiku' : 'Eskola'}</th><th>Sertifikadu</th></tr>` +
       L.map((x, i) => `<tr class="${x.edited ? 'ed' : ''}" data-k="${E(x.key)}"><td>${i + 1}</td>
         <td><input value="${E(x.name)}" data-k="${E(x.key)}" data-v="${E(x.name)}" maxlength="80" aria-label="Naran ${E(x.orig)}">
-          ${x.edited ? `<div class="seOrig">✏️ Hadia ona · Formuláriu Rejistrasaun: ${E(x.orig)}</div>` : ''}</td>
+          ${x.edited ? `<div class="seOrig">✏️ Hadi’a ona · Formuláriu Rejistrasaun: ${E(x.orig)}</div>` : ''}</td>
         <td>${E(x.school)}<div class="seSub">${E(x.mun || '')}${kind === 'kanorin' ? ' · ' + E(x.title) : ''}</div></td>
         <td class="seBtns"><button class="btn sm" data-sv="${E(x.key)}" title="Rai naran">💾</button>${x.edited ? ` <button class="btn ghost sm" data-rs="${E(x.key)}" title="Fila fali ba naran Formuláriu Rejistrasaun">↺</button>` : ''}
           <button class="btn ghost sm" data-one="${kind}|pdf|${E(x.key)}">📕 PDF</button> <button class="btn ghost sm" data-one="${kind}|docx|${E(x.key)}">📝 Word</button> <button class="btn ghost sm" data-one="${kind}|id|${E(x.key)}">🪪 ID</button></td></tr>`).join('') +
@@ -167,9 +167,9 @@
     const d = Z.d, app = document.getElementById('app'), nE = d.kanorin.concat(d.manorin).filter(x => x.edited).length;
     app.innerHTML = (typeof roleTabs === 'function' ? roleTabs('sert') : '') + `
       <div class="card top seHead"><h1>🎓 Sertifikadu no ID Kartaun LMSM 2026</h1>
-        <p>Kanorin manán na’in (tópiku PASA) no manorin akompañante, husi Formuláriu Rejistrasaun (sempre foun). Template sertifikadu no ID kartaun orijinál la muda. ID kartaun ho Naran Kompleitu no Naran Eskola (A4, kartaun 4 kada pájina, ho liña koa).</p>
-        <p style="font-size:13px"><b>Hadia naran:</b> se kanorin ka manorin konfirma naran loos, hakerek iha kaixa naran no klik 💾 (ka Enter). Naran foun rai iha tab “Sertifikadu Naran” iha Google Sheet rezultadu – Formuláriu Rejistrasaun la muda. ↺ = fila fali ba naran orijinál.</p>
-        <p style="font-size:13px;opacity:.85">Sertifikadu kanorin ${d.kanorin.length} · manorin ${d.manorin.length} · naran hadia ona ${nE} · dadus to’o ${E(d.asof)}</p></div>
+        <p>Kanorin manán na’in (tópiku PASA) no manorin akompañante, husi Formuláriu Rejistrasaun (sempre foun). Template sertifikadu no ID kartaun orijinál la muda. ID kartaun ho Naran Kompleitu no Naran Eskola (A4, kartaun 4 kada pájina, ho liña ko’a).</p>
+        <p style="font-size:13px"><b>Hadi’a naran:</b> se kanorin ka manorin konfirma naran loos, hakerek iha kaixa naran no klik 💾 (ka Enter). Naran foun rai iha tab “Sertifikadu Naran” iha Google Sheet rezultadu – Formuláriu Rejistrasaun la muda. ↺ = fila fali ba naran orijinál.</p>
+        <p style="font-size:13px;opacity:.85">Sertifikadu kanorin ${d.kanorin.length} · manorin ${d.manorin.length} · naran hadi’a ona ${nE} · dadus to’o ${E(d.asof)}</p></div>
       <div class="card"><b>⬇ Download (tuir buka / filtru)</b>
         <div class="kaBar" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
           <button class="btn sm" data-all="kanorin|pdf">📕 PDF kanorin hotu</button><button class="btn sm" data-all="manorin|pdf">📕 PDF manorin hotu</button>

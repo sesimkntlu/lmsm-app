@@ -10,7 +10,7 @@
   const adm = () => S.boot && S.boot.role === 'ADMIN';
   const CATS = [{ k: 'all', i: '📋', l: 'Lista Rejistu (hotu)' }, { k: 'manan', i: '🏆', l: 'Manán Na’in', one: 'kanorin' },
     { k: 'manorin', i: '👩‍🏫', l: 'Manorin Akompañante', one: 'manorin' }, { k: 'oc', i: '🗂️', l: 'KO', one: 'membru KO' },
-    { k: 'staff', i: '🏛️', l: 'Staff TLNCU', one: 'staff' }, { k: 'juri', i: '⚖️', l: 'Júri', one: 'júri' }, { k: 'vol', i: '🤝', l: 'Voluntáriu', one: 'voluntáriu' }];
+    { k: 'staff', i: '🏛️', l: 'Staff TLNCU', one: 'staff' }, { k: 'juri', i: '⚖️', l: 'Juri', one: 'juri' }, { k: 'vol', i: '🤝', l: 'Voluntáriu', one: 'voluntáriu' }];
   const LV = { EBC: 'EBC', ESGP: 'ESGP', UNI: 'Universidade' };
   const LVN = { EBC: 'Ensinu Báziku Siklu 3 (EBC)', ESGP: 'Ensinu Sekundáriu (ESGP)', UNI: 'Ensinu Superiór (Universidade)' };
   const COLS = {
@@ -22,12 +22,12 @@
     juri: [['name', 'Naran Kompletu'], ['sex', 'Seksu'], ['unit', 'Profisaun'], ['disc', 'Dixiplina'], ['n', 'Avalia'], ['kontaktu', 'Kontaktu'], ['email', 'Email']]
   };
   const DESC = {
-    manan: 'Kanorin husi tópiku PASA (Formuláriu Rejistrasaun) + kanorin ne’ebé Admin aumenta. Naran ne’ebé hadia iha ne’e uza iha sertifikadu, ID kartaun, karta, Field Visit, lista prezensa, poster no relatóriu. Dixiplina tuir tópiku PASA (Biolojia, Fízika, Jeolojia, Kímika, Matemátika) – Admin bele troka iha ✏️.',
-    manorin: 'Manorin akompañante husi tópiku PASA (Formuláriu Rejistrasaun, la inklui manorin universidade) + manorin ne’ebé Admin aumenta. Naran ne’ebé hadia uza iha fatin hotu (sertifikadu, ID kartaun, karta, Field Visit, prezensa).',
+    manan: 'Kanorin husi tópiku PASA (Formuláriu Rejistrasaun) + kanorin ne’ebé Admin aumenta. Naran ne’ebé hadi’a iha ne’e uza iha sertifikadu, ID kartaun, karta, Field Visit, lista prezensa, poster no relatóriu. Dixiplina tuir tópiku PASA (Biolojia, Fízika, Jeolojia, Kímika, Matemátika) – Admin bele troka iha ✏️.',
+    manorin: 'Manorin akompañante husi tópiku PASA (Formuláriu Rejistrasaun, la inklui manorin universidade) + manorin ne’ebé Admin aumenta. Naran ne’ebé hadi’a uza iha fatin hotu (sertifikadu, ID kartaun, karta, Field Visit, prezensa).',
     oc: 'Komisaun Organizadora – lista hanesan iha 🧭 Field Visit, 📋 Prezensa no 🏅 Sertifikadu & ID KO (tab “Field Visit – Staff”).',
     staff: 'Staff TLNCU – lista hanesan iha 🧭 Field Visit, 📋 Prezensa no 🏅 Sertifikadu & ID OC.',
     vol: 'Voluntáriu – lista hanesan iha 🧭 Field Visit, 📋 Prezensa no 🏅 Sertifikadu & ID OC.',
-    juri: 'Júri ne’ebé avalia tópiku + júri ativu iha tab “Juri”. Naran no profisaun ne’ebé hadia mós atualiza tab “Juri” (karta júri uza naran foun). Email no dixiplina asesu aplikasaun la muda iha ne’e.'
+    juri: 'Júri ne’ebé avalia tópiku + juri ativu iha tab “Juri”. Naran no profisaun ne’ebé hadi’a mós atualiza tab “Juri” (karta juri uza naran foun). Email no dixiplina asesu aplikasaun la muda iha ne’e.'
   };
   const K = { d: null, at: 0, cat: 'manan', q: '', sx: '', sub: '', dc: '', pending: null, f: {}, so: null, st: '' };
   // filtru adisionál (hanesan Lista Rejistu) – koluna ho valór
@@ -98,7 +98,7 @@
   }
   function cell(x, f) {
     if (f === 'name') return x.blank ? '<span class="pkPh">(naran seidauk iha)</span>' : `<b>${E(x.name)}</b>` +
-      (x.edited ? ` <span class="pkTag" title="Naran orijinál: ${E(x.orig)}">✏️ hadia</span>` : '') + (x.src === 'extra' || x.src === 'manual' ? ' <span class="pkTag n">➕ foun</span>' : '');
+      (x.edited ? ` <span class="pkTag" title="Naran orijinál: ${E(x.orig)}">✏️ hadi’a</span>` : '') + (x.src === 'extra' || x.src === 'manual' ? ' <span class="pkTag n">➕ foun</span>' : '');
     if (f === 'titles') return (x.titles || []).length ? E(x.titles.join(' · ')) : '<span class="pkPh">–</span>';
     if (f === 'lvl') return x.lvl ? E(LV[x.lvl] || x.lvl) : '<span class="pkPh">–</span>';
     if (f === 'n') return x.src === 'manual' ? '<span class="pkPh">–</span>' : E(x.n) + (x.pasa ? ` <span class="pkTag n">PASA ${E(x.pasa)}</span>` : '');
@@ -116,7 +116,7 @@
     L.forEach(x => {
       const g = grp(x);
       if (g && g !== g0) { g0 = g; rows += `<tr class="pkG"><td colspan="${cols.length + 2}">${E(g)} · ${L.filter(z => grp(z) === g).length}</td></tr>`; }
-      rows += `<tr class="${isNew(x) ? 'lmNew' : x.edited ? 'lmEd' : ''}"><td class="pkAct lmNoPrint">${adm() ? `<button type="button" class="btn ghost sm" data-ped="${E(x.key)}" title="Hadia">✏️</button>` : ''}</td><td>${++n}</td>${cols.map(([f]) => `<td>${cell(x, f)}</td>`).join('')}</tr>`;
+      rows += `<tr class="${isNew(x) ? 'lmNew' : x.edited ? 'lmEd' : ''}"><td class="pkAct lmNoPrint">${adm() ? `<button type="button" class="btn ghost sm" data-ped="${E(x.key)}" title="Hadi’a">✏️</button>` : ''}</td><td>${++n}</td>${cols.map(([f]) => `<td>${cell(x, f)}</td>`).join('')}</tr>`;
     });
     app.innerHTML = (typeof roleTabs === 'function' ? roleTabs('part') : '') + bar(K.cat) + `
     <div class="card top"><h1>${c.i} ${E(c.l)}</h1>
@@ -136,19 +136,19 @@
         ${K.cat === 'manan' ? `<div><label for="pkDc">Dixiplina</label><select id="pkDc"><option value="">Hotu</option>${(K.d.discs || DISCS).map(o => `<option ${K.dc === o ? 'selected' : ''}>${E(o)}</option>`).join('')}<option value="-" ${K.dc === '-' ? 'selected' : ''}>Seidauk iha</option></select></div>` : ''}
         ${(FX[K.cat] || []).map(([f, l]) => { const ov = [...new Set(all.map(x => String(x[f] || '')).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt', { numeric: true }));
           return ov.length > 1 ? `<div><label>${E(l)}</label><select data-pkf="${f}" class="${K.f[f] ? 'filled' : ''}"><option value="">Hotu</option>${ov.map(o => `<option ${K.f[f] === o ? 'selected' : ''}>${E(o)}</option>`).join('')}</select></div>` : ''; }).join('')}
-        <div><label for="pkSt">Status dadus</label><select id="pkSt" class="${K.st ? 'filled' : ''}">${[['', 'Hotu'], ['new', '➕ Foun (aumenta)'], ['ed', '✏️ Hadia ona'], ['orig', 'Orijinál']].map(o => `<option value="${o[0]}" ${K.st === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div>
+        <div><label for="pkSt">Status dadus</label><select id="pkSt" class="${K.st ? 'filled' : ''}">${[['', 'Hotu'], ['new', '➕ Foun (aumenta)'], ['ed', '✏️ Hadi’a ona'], ['orig', 'Orijinál']].map(o => `<option value="${o[0]}" ${K.st === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div>
         ${groups.length > 1 ? `<div><label for="pkSub">${K.cat === 'oc' ? 'Komisaun' : 'Nivel'}</label><select id="pkSub"><option value="">Hotu</option>${groups.map(g => `<option ${K.sub === g ? 'selected' : ''}>${E(g)}</option>`).join('')}</select></div>` : ''}
       </div>
       <div class="ptTools">
         ${adm() ? `<button type="button" class="btn sm" id="pkAdd">➕ Aumenta ${E(c.one)}</button>
           <button type="button" class="btn ghost sm" data-pkx="docx">📝 Word</button><button type="button" class="btn ghost sm" data-pkx="pdf">📕 PDF</button>
-          <button type="button" class="btn ghost sm" id="pkCsv">⬇ Excel / CSV</button>` : '<span class="muted">👁 Haree de’it – Admin mak bele hadia</span>'}
+          <button type="button" class="btn ghost sm" id="pkCsv">⬇ Excel / CSV</button>` : '<span class="muted">👁 Haree de’it – Admin mak bele hadi’a</span>'}
         <button type="button" class="btn sm" id="pkDh" title="Download lista + poster + dokumentu seluk ba ema hili">📦 Download hili</button>
         <button type="button" class="btn ghost sm" id="pkClr">✕ Hamoos filtru</button>
         <button type="button" class="btn ghost sm" id="pkRef">↻ Atualiza</button>
         <span class="muted" style="margin-left:auto;font-size:12px">Dadus to’o ${E(K.d.asof)}</span>
       </div>
-      <p class="muted" style="margin:10px 0 0"><b>${L.length}</b> liña husi ${all.length}${adm() ? ' · klik ✏️ atu hadia' : ''} · klik títulu koluna atu sorta · <span class="lmLeg lmNew">➕ foun</span> <span class="lmLeg lmEd">✏️ hadia ona</span> (kór la sai iha imprime / download)</p>
+      <p class="muted" style="margin:10px 0 0"><b>${L.length}</b> liña husi ${all.length}${adm() ? ' · klik ✏️ atu hadia' : ''} · klik títulu koluna atu sorta · <span class="lmLeg lmNew">➕ foun</span> <span class="lmLeg lmEd">✏️ hadi’a ona</span> (kór la sai iha imprime / download)</p>
       <div class="ptWrap"><table class="pt pkT"><thead><tr><th class="lmNoPrint">${adm() ? 'Hadia' : ''}</th><th>No</th>${cols.map(([f, h]) => `<th data-pks="${f}" style="cursor:pointer">${E(h)}${K.so && K.so[0] === f ? (K.so[1] > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead>
         <tbody>${rows || `<tr><td colspan="${cols.length + 2}" class="muted" style="text-align:center;padding:20px">Laiha dadus ba filtru ne’e.</td></tr>`}</tbody></table></div>
     </div>`;
@@ -197,7 +197,7 @@
     else if (!stu) h += inp('pkUnit', cat === 'oc' ? 'Komisaun' : cat === 'staff' ? 'Funsaun' : 'Instituisaun / Funsaun', x.unit, cat === 'oc' ? { list: 'pkUnits' } : {}) +
       (cat === 'oc' ? `<datalist id="pkUnits">${(K.d.units || []).map(u => `<option value="${E(u)}">`).join('')}</datalist>` : '');
     h += inp('pkTel', 'Númeru Kontaktu', x.kontaktu, { max: 60 }) + inp('pkMail', 'Email', x.email, { type: 'email', max: 120, ro: jur }) + inp('pkNota', 'Nota', x.nota, { max: 300 });
-    if (jur) h += '<p class="muted" style="font-size:12.5px;margin:0">Email no asesu júri muda iha 👤 Utilizadór de’it.</p>';
+    if (jur) h += '<p class="muted" style="font-size:12.5px;margin:0">Email no asesu juri muda iha 👤 Utilizadór de’it.</p>';
     if (stu && !rej) h += '<p class="muted" style="font-size:12.5px;margin:0">Ema foun tama mós iha 🧭 Field Visit no 📋 Prezensa (tab “Field Visit – Staff”).</p>';
     const M = document.getElementById('modal');
     M.innerHTML = `<div class="modal"><div class="box pkBox"><h2>${add ? '➕ Aumenta ' + E(c.one) : '✏️ Hadia'} – ${c.i} ${E(c.l)}</h2>${h}<p class="pkMsg" id="pkMsg"></p>

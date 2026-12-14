@@ -22,7 +22,7 @@
   function one(src) {
     return new Promise((res, rej) => {
       const s = document.createElement('script'); s.src = src; s.async = false;
-      s.onload = res; s.onerror = () => { s.remove(); rej(new Error('Biblioteka la karrega. Haree internet, depois koko fali.')); };
+      s.onload = res; s.onerror = () => { s.remove(); rej(new Error('Biblioteka la karrega. Haree internét, depois koko fali.')); };
       document.head.appendChild(s);
     });
   }
