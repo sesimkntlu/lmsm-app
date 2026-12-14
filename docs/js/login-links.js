@@ -26,7 +26,7 @@
       kuis: ['🧠', ['Kuíz Siénsia & Mat.', 'Science & Math quiz', 'Quiz de Ciência e Mat.'], ['Koko Ita-nia kbiit', 'Test your skills', 'Teste os seus conhecimentos'], 'kuis.html'],
       rez: ['📢', ['Rezultadu 2026', '2026 results', 'Resultados 2026'], ['Anúnsiu ofisiál no lista pasa', 'Official announcement and pass list', 'Anúncio oficial e lista de aprovados'], '#rez'],
       dad: ['📊', ['Sentru Dadus', 'Data Centre', 'Centro de Dados'], ['Admin no KO · dashboard', 'Admin & OC · dashboard', 'Admin e CO · painel'], 'dadus.html'],
-      app: ['📱', ['Aplikasaun LMSM', 'LMSM app', 'Aplicação LMSM'], ['Júri, KO no Admin', 'Jury, OC and Admin', 'Júri, CO e Admin'], 'index.html']
+      app: ['📱', ['Aplikasaun LMSM', 'LMSM app', 'Aplicação LMSM'], ['Juri, KO no Admin', 'Jury, OC and Admin', 'Júri, CO e Admin'], 'index.html']
     },
     fact: ['💡 Ita hatene ka lae?', '💡 Did you know?', '💡 Sabia que?'], next: ['⟳ Seluk', '⟳ Another', '⟳ Outro'],
     show: ['Hatudu kódigu', 'Show code', 'Mostrar código'], hide: ['Subar kódigu', 'Hide code', 'Ocultar código'],

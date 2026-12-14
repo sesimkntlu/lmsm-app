@@ -37,7 +37,7 @@
     none: ['Laiha tópiku avalia ona ba tinan ne\'e iha Sentru Dadus.', 'There are no evaluated topics for this year in the Data Centre.', 'Não há tópicos avaliados para este ano no Centro de Dados.'],
     page: ['Pájina', 'Page', 'Página'],
     syncT: ['🔄 Sentru Dadus = dadus ofisiál', '🔄 Data Centre = official data', '🔄 Centro de Dados = dados oficiais'],
-    syncH: ['Troka grava tinan ne\'e iha Sentru Dadus tuir lista ofisiál: kanorin no manorin (Lista Partisipante ofisiál husi formuláriu rejistrasaun), rezultadu júri no Top 10. Ema ne\'ebé la iha lista ka rejista dala rua ba Lixu. Haree mudansa hotu uluk molok rai.', 'Replaces this year\'s Data Centre records with the official list: students and teachers (official participant list from the registration form), jury results and the Top 10. People not on the list or registered twice go to Lixu. You see every change before saving.', 'Substitui os registos deste ano pela lista oficial: alunos e professores, resultados do júri e Top 10. Quem não está na lista ou está duplicado vai para o Lixo. Vê todas as alterações antes de guardar.'],
+    syncH: ['Troka grava tinan ne\'e iha Sentru Dadus tuir lista ofisiál: kanorin no manorin (Lista Partisipante ofisiál husi formuláriu rejistrasaun), rezultadu juri no Top 10. Ema ne\'ebé la iha lista ka rejista dala rua ba Lixu. Haree mudansa hotu uluk molok rai.', 'Replaces this year\'s Data Centre records with the official list: students and teachers (official participant list from the registration form), jury results and the Top 10. People not on the list or registered twice go to Lixu. You see every change before saving.', 'Substitui os registos deste ano pela lista oficial: alunos e professores, resultados do júri e Top 10. Quem não está na lista ou está duplicado vai para o Lixo. Vê todas as alterações antes de guardar.'],
     syncB: ['🔄 Haree no troka ba dadus ofisiál', '🔄 Preview and replace with official data', '🔄 Pré-visualizar e substituir'], icia: ['Hatudu logo ICIA (parseiru internasionál)', 'Show the ICIA logo (international partner)', 'Mostrar o logótipo ICIA (parceiro internacional)'],
     src: ['Fonte dadus', 'Data source', 'Fonte dos dados'], srcOf: ['✅ Ofisiál finál', '✅ Official final', '✅ Oficial final'], srcDb: ['🗂️ Sentru Dadus agora', '🗂️ Data Centre now', '🗂️ Centro de Dados agora'],
     cmpT: ['🔍 Kompara Sentru Dadus ho dadus ofisiál', '🔍 Compare the Data Centre with official data', '🔍 Comparar o Centro de Dados com os dados oficiais'],
@@ -432,7 +432,7 @@
     // dalan ba manán-na'in
     sec(c, P('DALAN BA MANÁN-NA\'IN', 'THE ROAD TO THE WINNERS'), cy); cy += 22;
     const nb = d.nivPass, ch = [[d.reg, P('Tópiku rejistu', 'Topics registered'), P(d.kanReg + ' kanorin · ' + d.munAll + ' munisípiu', d.kanReg + ' students · ' + d.munAll + ' municipalities'), NV.navy],
-      [d.ev, P('Pasa verifikasaun', 'Passed verification'), P('Tama avaliasaun júri', 'Sent to jury evaluation'), '#1565c0'],
+      [d.ev, P('Pasa verifikasaun', 'Passed verification'), P('Tama avaliasaun juri', 'Sent to jury evaluation'), '#1565c0'],
       [d.pa, P('Tópiku pasa', 'Topics passed'), [P('Báziku ', 'Basic ') + (nb.B || 0), P('Sek. ', 'Sec. ') + (nb.S || 0), 'Univ. ' + (nb.U || 0)].join(' · '), '#169b8f'],
       [d.win, P('Kanorin manán-na\'in', 'Winning students'), P('Husi munisípiu ' + d.munWin, 'From ' + d.munWin + ' municipalities'), '#ef8a2e'], [d.t10.length, P('Projetu Top 10', 'Top 10 projects'), P('Hetan prémiu', 'Received awards'), '#dc4450']];
     const cw = (W - 88) / ch.length, chh = 118;

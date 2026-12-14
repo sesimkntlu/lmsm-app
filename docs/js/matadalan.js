@@ -12,7 +12,7 @@
 
   const CH = [
     { k: 'br', l: '🌐 Uza iha browser' }, { k: 'in', l: '📲 Instala aplikasaun' }, { k: 'pu', l: '👋 Ekrán hahú (públiku)' },
-    { k: 'ju', l: '⚖️ Júri – avaliasaun' }, { k: 'ad', l: '🛠️ KO no Admin' }, { k: 'sd', l: '📊 Sentru Dadus' }];
+    { k: 'ju', l: '⚖️ Juri – avaliasaun' }, { k: 'ad', l: '🛠️ KO no Admin' }, { k: 'sd', l: '📊 Sentru Dadus' }];
 
   // ───────── slide sira ─────────  hl = [x, y, w, h] (parte husi imajen, 0–1)
   const SL = [
@@ -28,14 +28,14 @@
     // ── Públiku ──
     { c: 'pu', img: '01-login-leten', t: 'Ekrán hahú', p: ['Banner LMSM 2014 – 2026 ho slogan SESIM.', '"LMSM 2026 iha númeru": tópiku avalia, pasa, taxa pasa, kanorin no munisípiu.', 'Logo Ministériu Edukasaun no KNTLU, naran eventu, fatin no tinan.'], hl: [[.04, .25, .92, .17]] },
     { c: 'pu', img: '02-login-formulariu', t: 'Tama (login)', p: ['Hili lian: Tetun, Português ka English.', 'Email no Kódigu Asesu ne\'ebé organizadór fó (letra no númeru).', '👁 hatudu / subar kódigu. Avizu mosu se Caps Lock ativu.', 'Klik 🔑 Tama. Kódigu sala dala 3 → blokeia; kontaktu Admin.'], hl: [[.04, .07, .92, .21], [.04, .31, .92, .065]] },
-    { c: 'pu', img: '04-husu-asesu', t: 'Husu asesu (rejistu)', p: ['Seidauk iha kódigu? Klik "📝 La iha asesu? Husu asesu".', 'Prense email, naran, profisaun, instituisaun, WhatsApp, papél (Júri / KO) no dixiplina.', 'Admin verifika no aprova; kódigu asesu sei to\'o iha Ita-nia email.'], hl: [[.04, .06, .92, .1]] },
+    { c: 'pu', img: '04-husu-asesu', t: 'Husu asesu (rejistu)', p: ['Seidauk iha kódigu? Klik "📝 La iha asesu? Husu asesu".', 'Prense email, naran, profisaun, instituisaun, WhatsApp, papél (Juri / KO) no dixiplina.', 'Admin verifika no aprova; kódigu asesu sei to\'o iha Ita-nia email.'], hl: [[.04, .06, .92, .1]] },
     { c: 'pu', img: '03-login-esplora', t: 'Esplora – ba ema hotu', p: ['La presiza login.', '🗺️ Istória LMSM · 🧠 Kuíz · 📢 Rezultadu 2026 · 📊 Sentru Dadus.', '💡 "Ita hatene ka lae?": faktu siénsia muda rasik; klik ⟳ Seluk.', 'Tema 2026 husi UNESCO.'], hl: [[.04, .245, .92, .205], [.04, .49, .92, .08]] },
     { c: 'pu', img: '05-rezultadu', t: '📢 Rezultadu 2026', p: ['Poster no lista ofisiál tópiku pasa – públiku.', 'Klik imajen atu haree boot; 🖨 Imprime.', '🔒 Poster ofisiál (ho naran no foto kanorin) Admin no KO de\'it mak haree.'], hl: [[.07, .25, .86, .085]] },
     { c: 'pu', img: '06-istoria', t: '🗺️ Istória LMSM', p: ['Mapa edisaun LMSM 2014 – 2026.', 'Klik númeru iha mapa ka ▶️ atu haree istória kada tinan.', '← App atu fila ba aplikasaun.'], hl: [[.07, .22, .86, .18], [.07, .455, .86, .5]] },
     { c: 'pu', img: '07-kuis', t: '🧠 Kuíz Siénsia no Matemátika', p: ['Hili matéria (Matemátika, Siénsia, Mistura) no nivel.', 'Pergunta 10, segundu 20 kada pergunta; responde lalais hetan bónus.', 'Pontu di\'ak liu rai iha telefone.'], hl: [[.07, .25, .86, .23], [.07, .555, .86, .065]] },
     { c: 'pu', img: '08-aparensia', t: 'Aa – Aparénsia', p: ['Butaun "Aa" iha sorin karuk.', '🌞 Loron / 🌙 Kalan: kór ekrán.', 'A · A+ · A++: tamañu letra boot liu atu lee fasil.'], hl: [[.09, .38, .56, .2]] },
     // ── Júri ──
-    { c: 'ju', img: '10-juri-hahu', t: 'Ekrán júri', p: ['Leten: naran no dixiplina · lian · 📅 Ajenda · ↻ Atualiza · "Sai".', 'Hili grupu: 🏫 Eskola ka 🎓 Universitáriu.', 'Kada grupu hatudu tópiku hira no hira mak submete ona (barra progresu).'], hl: [[0, .065, 1, .06], [.02, .29, .96, .29]] },
+    { c: 'ju', img: '10-juri-hahu', t: 'Ekrán juri', p: ['Leten: naran no dixiplina · lian · 📅 Ajenda · ↻ Atualiza · "Sai".', 'Hili grupu: 🏫 Eskola ka 🎓 Universitáriu.', 'Kada grupu hatudu tópiku hira no hira mak submete ona (barra progresu).'], hl: [[0, .065, 1, .06], [.02, .29, .96, .29]] },
     { c: 'ju', img: '25-ajenda', t: '📅 Ajenda', p: ['Data, fatin, partisipante no tema.', 'Klik LORON 1, 2, 3… atu haree programa kada loron.', '✕ Taka atu fila.'], hl: [[.03, .09, .94, .3]] },
     { c: 'ju', img: '11-juri-eskola', t: 'Pasu 4 avaliasaun', p: ['Númeru: tópiku hotu · submete ona · sei falta.', '① Hili tópiku → ② Lee dokumentu → ③ Prienxe avaliasaun → ④ Submete.', '"‹ Troka" atu muda grupu.'], hl: [[.05, .28, .9, .1], [.05, .39, .9, .09]] },
     { c: 'ju', img: '12-juri-hili-topiku', t: '① Hili tópiku', p: ['Hili Nivel Eskola, depois Títulu tópiku.', '✓ = Ita submete ona (la bele avalia dala rua).'], hl: [[.05, .61, .9, .21]] },
@@ -46,11 +46,11 @@
     { c: 'ad', img: '16-admin-hahu', t: 'Ekrán KO no Admin', p: ['Kategoria: 📊 Avaliasaun · 👥 Partisipante & Atividade · 📄 Dokumentu · 📑 Relatóriu · 🎬 Media · ⚙️ Admin & Sistema.', '🔎 Buka ferramenta: hakerek naran tab.', 'Kartaun prazu no númeru avaliasaun.'], hl: [[.02, .13, .96, .055], [.02, .2, .96, .065], [.05, .51, .9, .2]] },
     { c: 'ad', d: 'cats', t: 'Kategoria no tab', p: [] },
     { c: 'ad', img: '24-ko-hahu', t: 'Komisaun Organizadora (KO): haree de\'it', p: ['KO haree dadus hotu, maibé la bele troka, download ka imprime.', 'Marka-bee "KONFIDENSIÁL" ho naran no email iha ekrán.'], hl: [[0, .47, 1, .055]] },
-    { c: 'ad', img: '17-admin-filtru', t: 'Filtru no download', p: ['Buka tópiku; filtru júri, dixiplina, nivel, munisípiu, estatus, rezultadu, eskola.', '⬇ Lista tópiku (Excel / CSV) tuir filtru.', 'Formuláriu hotu no lista tópiku-júri – Word ka PDF.'], hl: [[.04, .22, .92, .45], [.04, .675, .6, .3]] },
-    { c: 'ad', img: '19-admin-topiku', t: 'Kartaun tópiku', p: ['Rezultadu: Pasa ✅, La pasa, Seidauk avalia, Hanesan – presiza deside.', 'Júri ne\'ebé avalia no sira-nia desizaun.', 'Loke Dokumentu · Word / PDF fixa avaliasaun · 🏆 Poster · Haree detalle.'], hl: [[.04, .265, .84, .057], [.68, .6, .29, .03]] },
+    { c: 'ad', img: '17-admin-filtru', t: 'Filtru no download', p: ['Buka tópiku; filtru juri, dixiplina, nivel, munisípiu, estatus, rezultadu, eskola.', '⬇ Lista tópiku (Excel / CSV) tuir filtru.', 'Formuláriu hotu no lista tópiku-júri – Word ka PDF.'], hl: [[.04, .22, .92, .45], [.04, .675, .6, .3]] },
+    { c: 'ad', img: '19-admin-topiku', t: 'Kartaun tópiku', p: ['Rezultadu: Pasa ✅, La pasa, Seidauk avalia, Hanesan – presiza deside.', 'Juri ne\'ebé avalia no sira-nia desizaun.', 'Loke Dokumentu · Word / PDF fixa avaliasaun · 🏆 Poster · Haree detalle.'], hl: [[.04, .265, .84, .057], [.68, .6, .29, .03]] },
     { c: 'ad', img: '22-admin-poster', t: '🏆 Poster', p: ['Poster parabéns ba kada tópiku pasa (filtru hanesan).', '⬇ ZIP poster hotu · poster A4 · pakote poster + fixa + ajenda.', '📢 Poster Anúnsiu Rezultadu no 🏁 Poster finál · Jera automátiku.'], hl: [[.04, .63, .92, .3]] },
     { c: 'ad', img: '23-poster-jera', t: 'Jera poster automátiku', p: ['Lian poster: Tetun ka English.', 'Tipu: Anúnsiu rezultadu · Poster finál rekapitulasaun · Kalendáriu no fatin.', 'Hadi’a testu, aumenta foto, ⬇ PNG / PDF; ☁️ Rai iha Drive; 🗂️ Poster rai ona.'], hl: [[.06, .275, .88, .235]] },
-    { c: 'ad', img: '18-admin-partisipante', t: '👥 Partisipante', p: ['Lista rejistu hotu, Manán Na\'in, Manorin, KO, Staff TLNCU, Júri, Voluntáriu.', 'Download lista; Field Visit no Prezensa iha tab sorin.'], hl: [[.02, .28, .85, .17]] },
+    { c: 'ad', img: '18-admin-partisipante', t: '👥 Partisipante', p: ['Lista rejistu hotu, Manán Na\'in, Manorin, KO, Staff TLNCU, Juri, Voluntáriu.', 'Download lista; Field Visit no Prezensa iha tab sorin.'], hl: [[.02, .28, .85, .17]] },
     { c: 'ad', img: '20-admin-utilizador', t: '👥 Utilizadór (Admin)', p: ['➕ Aumenta utilizadór / troka dadus.', 'Kada ema: papél, Kódigu Asesu, estatus Ativu.', '🔁 Kódigu foun · ⛔ Blokeia · ✏️ Hadi’a.'], hl: [[.02, .58, .96, .057], [.02, .65, .96, .145]] },
     { c: 'ad', img: '21-admin-ferramenta', t: '⚙️ Ferramenta (Admin)', p: ['Download lista partisipante; tópiku tuir dixiplina.', '↻ Atualiza lista tópiku · 🔓 Fó asesu ba dokumentu · 📄 Google Sheet.', '🗑 Hamoos avaliasaun hotu – kuidadu, la bele fila fali.'], hl: [[.04, .845, .85, .057]] },
     { c: 'ad', img: '26-sai', t: '"Sai" (logout)', p: ['Klik "Sai" iha leten, depois konfirma "Sai".', 'Rascunho seidauk submete rai hela.', 'Seguransa: se la uza aplikasaun minutu barak, sei sai rasik (avizu mosu uluk).'], hl: [[.04, .395, .92, .21]] },

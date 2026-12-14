@@ -203,7 +203,7 @@
 
     // 2 – rezumu
     s = pp.addSlide(); await hdr(s, LL('Rezumu LMSM ', 'LMSM summary ') + t);
-    const K = [[LL('Projetu', 'Projects'), RA.kpi.projetu], [LL('Avalia husi júri', 'Evaluated'), RA.kpi.avalia], [LL('Projetu pasa', 'Passed'), RA.kpi.pasa], [LL('Partisipante', 'Participants'), RA.kpi.partisipante], [LL('Eskola', 'Schools'), RA.kpi.eskola]];
+    const K = [[LL('Projetu', 'Projects'), RA.kpi.projetu], [LL('Avalia husi juri', 'Evaluated'), RA.kpi.avalia], [LL('Projetu pasa', 'Passed'), RA.kpi.pasa], [LL('Partisipante', 'Participants'), RA.kpi.partisipante], [LL('Eskola', 'Schools'), RA.kpi.eskola]];
     K.forEach((k, i) => { const x = 0.5 + i * 2.5;
       s.addShape(pp.ShapeType.rect, { x, y: 1.5, w: 2.3, h: 1.7, fill: { color: C.bg }, line: { color: C.br, width: 1 }, rectRadius: 0.1 });
       s.addText(fmt(k[1] || 0), { x, y: 1.65, w: 2.3, h: 0.9, fontSize: 40, bold: true, color: C.br, align: 'center' });
@@ -267,7 +267,7 @@
     // 8 – agradesimentu
     s = pp.addSlide(); s.background = { color: C.br };
     s.addText(LL('Obrigadu barak!', 'Thank you!'), { x: 0.5, y: 1.2, w: 12.3, h: 1.2, fontSize: 48, bold: true, color: 'FFFFFF', align: 'center' });
-    s.addText(LL('Ba eskola, manorin, kanorin, júri, Komisaun Organizadora no parseiru sira hotu.', 'To all schools, teachers, students, jury, the Organizing Committee and partners.'), { x: 0.5, y: 2.4, w: 12.3, h: 0.6, fontSize: 18, color: 'FFFFFF', align: 'center' });
+    s.addText(LL('Ba eskola, manorin, kanorin, juri, Komisaun Organizadora no parseiru sira hotu.', 'To all schools, teachers, students, jury, the Organizing Committee and partners.'), { x: 0.5, y: 2.4, w: 12.3, h: 0.6, fontSize: 18, color: 'FFFFFF', align: 'center' });
     s.addShape(pp.ShapeType.rect, { x: 1.5, y: 3.5, w: 10.3, h: 2.6, fill: { color: 'FFFFFF' }, rectRadius: 0.15 });
     s.addText(LL('Parseiru no apoiu', 'Partners and support'), { x: 1.5, y: 3.55, w: 10.3, h: 0.4, fontSize: 13, color: C.mu, align: 'center' });
     if (L.lmsm) await logoAt(s, L.lmsm, W - 1.3, 0.25, 1.0);
