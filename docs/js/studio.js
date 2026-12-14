@@ -18,7 +18,7 @@
     { k: 'part', s: 'Partisipante', i: '👥', l: () => L('Partisipante', 'Participants', 'Participantes'), sel: ['[data-pt]', '[data-fv]', '[data-pz]'] },
     { k: 'dadus', s: 'Dadus', i: '🗂️', l: () => 'Sentru Dadus', dadus: true },
     { k: 'kol', s: 'Kolega', i: '👥', l: () => L('Kolega', 'Colleagues', 'Colegas'), mod: 'lmsmKolega', adm: true, pages: [['kol', () => '👥 ' + L('Kolega (haree de\'it)', 'Colleagues (view only)', 'Colegas (só ver)')], ['ped', () => '📥 ' + L('Pedidu download', 'Download requests', 'Pedidos de download')]] },
-    { k: 'hr', s: 'Utilizadór', i: '👁', l: () => L('Utilizadór (haree)', 'Viewers', 'Utilizadores (ver)'), mod: 'lmsmHareeAdm', adm: true, pages: [['hr', () => '👁 ' + L('Utilizadór LMSM Haree', 'LMSM Viewer users', 'Utilizadores LMSM Ver')]] },
+    { k: 'hr', s: 'Públiku', i: '👁', l: () => L('Pájina públiku', 'Public page', 'Página pública'), mod: 'lmsmHareeAdm', adm: true, pages: [['hr', () => '👁 ' + L('Pájina públiku LMSM Haree', 'LMSM Haree public page', 'Página pública LMSM Haree')]] },
     { k: 'ai', s: 'AI', i: '🤖', l: () => L('AI pesoál', 'Personal AI', 'IA pessoal'), mod: 'lmsmAI', adm: true, pages: [['ai', () => '🤖 ' + L('AI pesoál', 'Personal AI', 'IA pessoal')]] },
     { k: 'doc', s: 'Dokumentu', i: '📄', l: () => L('Dokumentu', 'Documents', 'Documentos'), sel: ['[data-dh]', '[data-ka]', '[data-se]', '[data-sko]', '[data-rev]'] },
     { k: 'rel', s: 'Relatóriu', i: '📑', l: () => L('Relatóriu', 'Reports', 'Relatórios'), sel: ['[data-rf]', '[data-ra]'] },

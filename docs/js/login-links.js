@@ -26,7 +26,7 @@
       kuis: ['🧠', ['Kuíz Siénsia & Mat.', 'Science & Math quiz', 'Quiz de Ciência e Mat.'], ['Koko Ita-nia kbiit', 'Test your skills', 'Teste os seus conhecimentos'], 'kuis.html'],
       rez: ['📢', ['Rezultadu 2026', '2026 results', 'Resultados 2026'], ['Anúnsiu ofisiál no lista pasa', 'Official announcement and pass list', 'Anúncio oficial e lista de aprovados'], '#rez'],
       dad: ['📊', ['Sentru Dadus', 'Data Centre', 'Centro de Dados'], ['Admin no KO · dashboard', 'Admin & OC · dashboard', 'Admin e CO · painel'], 'dadus.html'],
-      hr: ['👁', ['LMSM Haree', 'LMSM Viewer', 'LMSM Ver'], ['Rejistu ho email · galeria, tópiku', 'Sign up with email · gallery, topics', 'Registo com email · galeria, tópicos'], 'haree.html'],
+      hr: ['👁', ['LMSM Haree', 'LMSM Viewer', 'LMSM Ver'], ['Galeria, tópiku, dashboard, poster', 'Gallery, topics, dashboard, posters', 'Galeria, tópicos, painel, cartazes'], 'haree.html'],
       app: ['📱', ['Aplikasaun LMSM', 'LMSM app', 'Aplicação LMSM'], ['Júri, KO no Admin', 'Jury, OC and Admin', 'Júri, CO e Admin'], 'index.html']
     },
     fact: ['💡 Ita hatene ka lae?', '💡 Did you know?', '💡 Sabia que?'], next: ['⟳ Seluk', '⟳ Another', '⟳ Outro'],

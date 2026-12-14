@@ -1,57 +1,19 @@
-/* LMSM – 👁 Haree (utilizadór rejistu ho email). Servidór: zz_Haree.gs (hrRejistu, hrLogin, hrLogout, hrDadus).
+/* LMSM – 👁 Haree: pájina públiku, la presiza login (desizaun Gab 14-12-2026). Servidór: zz_Haree.gs (hrPubliku).
  * Hatudu buat 8 de'it: Galeria · Lista tópiku · Dashboard · Planu LMSM 2027 · Formuláriu Rejistrasaun · Formatu LMSM ·
  * Poster Anúnsiu rezultadu 2026 · Tópiku 10 Klasifikasaun Di'ak.
- * Proteje: foto no poster hakerek iha <canvas> ho logo LMSM (marka-bee tama iha imajen rasik); marka-bee logo + email iha ekran;
- * bloke klik-loos, hili testu, kopia, imprime, rai pájina. Screenshot / foto telefone la bele bloke 100% – marka-bee hatudu se mak hasai. */
+ * Galeria: album ne'ebé Admin hili de'it. Poster Top 10: de'it se Admin loke (servidór kontrola).
+ * Proteje: foto no poster hakerek iha <canvas> ho logo LMSM (marka-bee tama iha imajen rasik); marka-bee logo LMSM iha ekran;
+ * bloke klik-loos, hili testu, kopia, imprime, rai pájina. Screenshot / foto telefone la bele bloke 100%. */
 (function () {
   'use strict';
   const $ = s => document.querySelector(s);
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = n => (Number(n) || 0).toLocaleString('pt-PT');
-  const KEY = 'lmsmHr';
-  const S = { tok: '', email: '', naran: '', view: 'home', cache: {} };
+  const S = { view: 'home', cache: {}, menu: { gal: true, t10: false } };
 
   // ───── servidór ─────
   async function api(fn, ...args) { return window.LMSM_API.call(fn, args); }
-  async function dadus(k, a, b) {
-    try { return await api('hrDadus', S.tok, k, a, b); }
-    catch (e) { if (/SESAUN_REMATA/.test(e.message)) { sai(true); throw new Error('Sesaun remata. Tama fali.'); } throw e; }
-  }
-
-  // ───── login / rejistu ─────
-  function tab(rej) {
-    $('#tbTama').setAttribute('aria-selected', String(!rej)); $('#tbRej').setAttribute('aria-selected', String(rej));
-    $('#fTama').hidden = rej; $('#fRej').hidden = !rej;
-    (rej ? $('#rEmail') : $('#lEmail')).focus();
-  }
-  async function tama(ev) {
-    ev.preventDefault();
-    const b = ev.submitter || $('#fTama .btn'), m = $('#lMsg'); m.textContent = ''; b.disabled = true;
-    try {
-      const r = await api('hrLogin', $('#lEmail').value, $('#lCode').value);
-      S.tok = r.token; S.email = r.email; S.naran = r.naran;
-      try { sessionStorage.setItem(KEY, JSON.stringify({ t: S.tok, e: S.email, n: S.naran })); } catch (e) { }
-      $('#lCode').value = ''; abre();
-    } catch (e) { m.textContent = e.message; }
-    b.disabled = false;
-  }
-  async function rejistu(ev) {
-    ev.preventDefault();
-    const b = ev.submitter || $('#fRej .btn'), m = $('#rMsg'); m.textContent = ''; m.className = 'err'; b.disabled = true;
-    try {
-      const r = await api('hrRejistu', { email: $('#rEmail').value, naran: $('#rNaran').value, inst: $('#rInst').value, website: $('#rWeb').value });
-      m.className = 'ok';
-      m.textContent = r.estadu === 'haruka' ? '✅ Kódigu asesu haruka ona ba ' + $('#rEmail').value.trim() + '. Haree Ita-nia email (inklui pasta Spam), depois klik "Tama".'
-        : '✅ Rejistu simu ona. Admin sei aprova, depois Ita simu kódigu iha email.';
-      $('#lEmail').value = $('#rEmail').value.trim();
-    } catch (e) { m.textContent = e.message; }
-    b.disabled = false;
-  }
-  function sai(silent) {
-    if (S.tok && !silent) api('hrLogout', S.tok).catch(() => { });
-    S.tok = ''; S.cache = {}; try { sessionStorage.removeItem(KEY); } catch (e) { }
-    $('#vApp').hidden = true; $('#vLogin').hidden = false; ['wm', 'wmBar', 'lbx'].forEach(id => { const x = document.getElementById(id); if (x) x.remove(); });
-  }
+  async function dadus(k, a, b) { return api('hrPubliku', k, a, b); }
 
   // ───── marka-bee ─────
   const LOGO = new Image(); LOGO.src = 'img/lmsm.png';
@@ -59,12 +21,12 @@
   async function wmLayer() {
     let w = document.getElementById('wm'); if (!w) { w = document.createElement('div'); w.id = 'wm'; document.body.appendChild(w); }
     let b = document.getElementById('wmBar'); if (!b) { b = document.createElement('div'); b.id = 'wmBar'; document.body.appendChild(b); }
-    b.textContent = '🔒 LMSM · haree de\'it · ' + S.email;
+    b.textContent = '🔒 © LMSM · haree de\'it – la bele download';
     await logoOk();
     const c = document.createElement('canvas'); c.width = 360; c.height = 300; const x = c.getContext('2d');
     if (LOGO.naturalWidth) x.drawImage(LOGO, 145, 30, 70, 70 * LOGO.naturalHeight / LOGO.naturalWidth);
     x.translate(180, 175); x.rotate(-0.33); x.font = '600 14px system-ui,sans-serif'; x.fillStyle = '#0b2b27'; x.textAlign = 'center';
-    x.fillText(S.email + ' · ' + new Date().toISOString().slice(0, 10), 0, 0);
+    x.fillText('© LMSM · KNTLU · SESIM', 0, 0);
     w.style.background = 'url("' + c.toDataURL() + '") repeat';
   }
   /** Imajen → canvas ho logo LMSM no email (marka-bee iha imajen rasik). */
@@ -83,7 +45,7 @@
     }
     x.globalAlpha = 0.6; const fs = Math.max(10, Math.round(c.width / 70));
     x.font = '600 ' + fs + 'px system-ui,sans-serif'; x.fillStyle = '#fff'; x.strokeStyle = 'rgba(0,0,0,.6)'; x.lineWidth = Math.max(2, fs / 5);
-    const t = '© LMSM · ' + S.email; x.strokeText(t, 10, c.height - 10); x.fillText(t, 10, c.height - 10);
+    const t = '© LMSM · KNTLU · SESIM'; x.strokeText(t, 10, c.height - 10); x.fillText(t, 10, c.height - 10);
     x.globalAlpha = 1;
     c.setAttribute('role', 'img');
     return c;
@@ -91,19 +53,18 @@
 
   // ───── proteje ─────
   function proteje() {
-    const no = e => { if (!$('#vApp').hidden) { e.preventDefault(); return false; } };
+    const no = e => { e.preventDefault(); return false; };
     ['contextmenu', 'copy', 'cut', 'dragstart', 'selectstart'].forEach(t => document.addEventListener(t, e => {
-      if ($('#vApp').hidden || (e.target && /^(INPUT|SELECT)$/.test(e.target.tagName) && t !== 'contextmenu')) return; no(e);
+      if ((e.target && /^(INPUT|SELECT)$/.test(e.target.tagName) && t !== 'contextmenu')) return; no(e);
     }, true));
     document.addEventListener('keydown', e => {
-      if ($('#vApp').hidden) return;
       const k = String(e.key || '').toLowerCase(), m = e.ctrlKey || e.metaKey;
       if ((m && ['s', 'p', 'c', 'x', 'u', 'a'].indexOf(k) > -1 && !(k === 'a' && /^(INPUT)$/.test(e.target.tagName))) || (m && e.shiftKey && ['i', 'j', 's'].indexOf(k) > -1) || k === 'f12') { e.preventDefault(); toast('🔒 La permite.'); }
-      if (k === 'printscreen') { blur(); try { navigator.clipboard.writeText('LMSM – la permite'); } catch (x) { } toast('🔒 Screenshot la permite. Marka-bee hatudu Ita-nia email.'); }
+      if (k === 'printscreen') { blur(); try { navigator.clipboard.writeText('LMSM – la permite'); } catch (x) { } toast('🔒 Screenshot la permite.'); }
     }, true);
     window.addEventListener('beforeprint', () => { document.documentElement.classList.add('blur'); });
     window.addEventListener('afterprint', () => { document.documentElement.classList.remove('blur'); });
-    window.addEventListener('blur', () => { if (!$('#vApp').hidden) blur(); });
+    window.addEventListener('blur', blur);
     window.addEventListener('focus', () => document.documentElement.classList.remove('blur'));
   }
   function blur() { document.documentElement.classList.add('blur'); setTimeout(() => { if (document.hasFocus()) document.documentElement.classList.remove('blur'); }, 1500); }
@@ -123,9 +84,10 @@
     ['fmt', '📐', 'Formatu LMSM', 'Guia Atividade Prátika & Mellor Prátika'],
     ['anu', '📢', 'Poster Anúnsiu rezultadu 2026', 'Rezultadu ofisiál'],
     ['t10', '🏅', 'Tópiku 10 Klasifikasaun Di\'ak', 'Poster tópiku 10 di\'ak liu LMSM 2026']];
+  const vis = () => MENU.filter(m => (m[0] !== 'gal' || S.menu.gal) && (m[0] !== 't10' || S.menu.t10));
   function nav() {
     $('#nav').innerHTML = '<button type="button" data-v="home"' + (S.view === 'home' ? ' aria-current="page"' : '') + '>🏠 Inísiu</button>' +
-      MENU.map(m => '<button type="button" data-v="' + m[0] + '"' + (S.view === m[0] ? ' aria-current="page"' : '') + '>' + m[1] + ' ' + E(m[2]) + (m[0] === 'rej' ? rejTag() : '') + '</button>').join('');
+      vis().map(m => '<button type="button" data-v="' + m[0] + '"' + (S.view === m[0] ? ' aria-current="page"' : '') + '>' + m[1] + ' ' + E(m[2]) + (m[0] === 'rej' ? rejTag() : '') + '</button>').join('');
     $('#nav').querySelectorAll('[data-v]').forEach(b => b.onclick = () => go(b.dataset.v));
   }
   const rejTag = () => S.cache.rej ? (S.cache.rej.loke ? ' 🟢' : ' 🔴') : '';
@@ -139,8 +101,8 @@
   const fail = (M, e) => { M.innerHTML = '<div class="card"><p class="err">⚠️ ' + E(e.message || e) + '</p></div>'; };
 
   function home(M) {
-    M.innerHTML = '<div class="card"><h2>Bemvindu, ' + E(S.naran || '') + '</h2><p class="muted" style="margin:0">Hili ida husi menu. Foto, lista no poster iha ne\'e <b>haree de\'it</b> – la bele download, imprime ka fahe.</p></div>' +
-      '<div class="home">' + MENU.map(m => '<button type="button" data-v="' + m[0] + '"><i aria-hidden="true">' + m[1] + '</i><b>' + E(m[2]) + '</b><span>' +
+    M.innerHTML = '<div class="card"><h2>Bemvindu ba LMSM</h2><p class="muted" style="margin:0">Loron Mundiál Siénsia no Matemátika. Hili ida husi menu. Foto, lista no poster iha ne\'e <b>haree de\'it</b> – la bele download, imprime ka fahe.</p></div>' +
+      '<div class="home">' + vis().map(m => '<button type="button" data-v="' + m[0] + '"><i aria-hidden="true">' + m[1] + '</i><b>' + E(m[2]) + '</b><span>' +
         (m[0] === 'rej' ? (S.cache.rej ? (S.cache.rej.loke ? '<span class="tag g">🟢 Loke</span>' : '<span class="tag r">🔴 Taka</span>') : 'Estadu rejistu') : E(m[3])) + '</span></button>').join('') + '</div>';
     M.querySelectorAll('[data-v]').forEach(b => b.onclick = () => go(b.dataset.v));
   }
@@ -272,8 +234,8 @@
       const r = S.cache.rej || (S.cache.rej = await dadus('rejistu')); nav();
       if (S.view !== 'rej') return;
       M.innerHTML = '<div class="card"><h2>📝 Formuláriu Rejistrasaun ' + (r.loke ? '<span class="tag g">🟢 Loke</span>' : '<span class="tag r">🔴 Taka</span>') + '</h2>' +
-        (r.loke ? '<p>Formuláriu rejistrasaun LMSM ' + E(r.tinan || '') + ' loke ona' + (r.taka ? ' to\'o ' + E(r.taka) : '') + '.</p><a class="btn" href="rejistu.html" target="_blank" rel="noopener">📝 Loke formuláriu</a>'
-          : '<p>Formuláriu rejistrasaun taka hela. Ita sei bele rejistu bainhira LMSM foun loke.</p>') + '</div>';
+        (r.loke ? '<p>Rejistrasaun LMSM ' + E(r.tinan || '') + ' loke ona' + (r.taka ? ' to\'o ' + E(r.taka) : '') + '. Prienxe formuláriu atu rejistu Ita-nia tópiku.</p><a class="btn" href="rejistu.html" target="_blank" rel="noopener">📝 Rejistu ba LMSM ' + E(r.tinan || '') + '</a>'
+          : '<p>Formuláriu rejistrasaun taka hela. Bainhira LMSM 2027 loke, formuláriu sei mosu iha ne\'e no Ita bele rejistu.</p>') + '</div>';
     } catch (e) { fail(M, e); }
   }
 
@@ -316,20 +278,12 @@
   }
 
   // ───── hahú ─────
-  function abre() {
-    $('#vLogin').hidden = true; $('#vApp').hidden = false;
-    $('#who').textContent = (S.naran ? S.naran + ' · ' : '') + S.email;
-    wmLayer();
-    dadus('rejistu').then(r => { S.cache.rej = r; nav(); if (S.view === 'home') home($('#main')); }).catch(() => { });
+  function init() {
+    proteje(); wmLayer();
     const v = location.hash.replace('#', '');
     go(MENU.some(m => m[0] === v) ? v : 'home');
-  }
-  function init() {
-    $('#tbTama').onclick = () => tab(false); $('#tbRej').onclick = () => tab(true);
-    $('#fTama').onsubmit = tama; $('#fRej').onsubmit = rejistu; $('#bSai').onclick = () => sai(false);
-    proteje();
-    try { const s = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (s && s.t) { S.tok = s.t; S.email = s.e; S.naran = s.n; abre(); return; } } catch (e) { }
-    if (/[?&]rejistu\b/.test(location.search)) tab(true);
+    dadus('menu').then(m => { S.menu = m; if (!vis().some(x => x[0] === S.view) && S.view !== 'home') go('home'); else { nav(); if (S.view === 'home') home($('#main')); } }).catch(() => { });
+    dadus('rejistu').then(r => { S.cache.rej = r; nav(); if (S.view === 'home') home($('#main')); }).catch(() => { });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

@@ -8,9 +8,8 @@
 <link rel="icon" href="img/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="google" content="notranslate">
-<meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b5d55">
-<!-- 👁 LMSM ba utilizadór (rejistu ho email): buat 8 de'it. Download, imprime no kopia bloke; marka-bee logo LMSM. -->
+<!-- 👁 LMSM Haree – pájina públiku (la presiza login): buat 8 de'it. Download, imprime no kopia bloke; marka-bee logo LMSM. -->
 <style>
   :root{--bg:#eef3f1;--card:#fff;--ink:#17201e;--muted:#56645f;--line:#d9e1de;--brand:#0b5d55;--brand-d:#07443e;--brand-2:#e3f1ee;--gold:#c99a2e;--bad:#b3261e;--good:#1f7a3d}
   *{box-sizing:border-box}
@@ -29,21 +28,7 @@
   input,select{width:100%;min-height:44px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
   input:focus,select:focus{outline:2px solid var(--brand);border-color:transparent}
 
-  /* ── login / rejistu ── */
-  #vLogin{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(150deg,#0b5d55,#07443e 60%,#062f2b)}
-  .lgBox{width:100%;max-width:430px;background:#fff;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden}
-  .lgHd{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:3px solid var(--gold)}
-  .lgHd img{height:54px;width:auto}
-  .lgHd h1{margin:0;font-size:20px;color:var(--brand);line-height:1.2} .lgHd p{margin:2px 0 0}
-  .lgTabs{display:flex;border-bottom:1px solid var(--line)}
-  .lgTabs button{flex:1;min-height:48px;border:0;background:#f6faf9;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent}
-  .lgTabs button[aria-selected=true]{background:#fff;color:var(--brand);border-bottom-color:var(--brand)}
-  .lgBody{padding:6px 20px 20px}
-  .lgBody .btn{width:100%;margin-top:16px}
-  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-
   /* ── app ── */
-  #vApp[hidden],#vLogin[hidden]{display:none!important}
   header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:3px solid var(--brand);box-shadow:0 2px 10px rgba(0,0,0,.08)}
   .hd{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:8px 14px}
   .hd img{height:40px;width:auto}
@@ -108,39 +93,13 @@
 </style>
 <script src="config.js?v=20261212a" defer></script>
 <script src="js/bridge.js?v=20261213s" defer></script>
-<script src="js/haree.js?v=20261214a" defer></script>
+<script src="js/haree.js?v=20261214b" defer></script>
 </head>
 <body>
-<section id="vLogin">
-  <div class="lgBox">
-    <div class="lgHd"><img src="img/lmsm.png" alt="LMSM"><div><h1>LMSM · Haree</h1><p class="muted">Galeria, tópiku, dashboard no poster LMSM</p></div></div>
-    <div class="lgTabs" role="tablist">
-      <button role="tab" id="tbTama" aria-selected="true" aria-controls="fTama">Tama</button>
-      <button role="tab" id="tbRej" aria-selected="false" aria-controls="fRej">Rejistu ho email</button>
-    </div>
-    <form id="fTama" class="lgBody" autocomplete="on">
-      <label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="username" required placeholder="naran@email.com">
-      <label for="lCode">Kódigu asesu</label><input id="lCode" type="password" inputmode="numeric" autocomplete="current-password" required placeholder="••••••">
-      <button class="btn" type="submit">Tama →</button>
-      <p class="err" id="lMsg" role="alert"></p>
-      <p class="muted">Seidauk iha kódigu? Klik <b>Rejistu ho email</b>. Kódigu lakon? Rejistu fali ho email hanesan – kódigu sei haruka fali.</p>
-    </form>
-    <form id="fRej" class="lgBody" hidden>
-      <label for="rEmail">Email</label><input id="rEmail" type="email" autocomplete="email" required placeholder="naran@email.com">
-      <label for="rNaran">Naran kompletu</label><input id="rNaran" type="text" autocomplete="name" required maxlength="80">
-      <label for="rInst">Eskola / instituisaun <span class="muted">(opsionál)</span></label><input id="rInst" type="text" maxlength="120">
-      <div class="hp" aria-hidden="true"><label>Website <input id="rWeb" tabindex="-1" autocomplete="off"></label></div>
-      <button class="btn" type="submit">📧 Haruka kódigu ba email</button>
-      <p class="err" id="rMsg" role="alert"></p>
-      <p class="muted">Ita sei simu <b>kódigu asesu</b> iha email. Foto no dadus iha ne'e la bele download, imprime ka fahe.</p>
-    </form>
-  </div>
-</section>
-
-<div id="vApp" hidden>
+<div id="vApp">
   <header>
-    <div class="hd"><img src="img/lmsm.png" alt="LMSM"><div class="t"><b>LMSM · Haree</b><span id="who"></span></div>
-      <button class="btn ghost" id="bSai" type="button">Sai</button></div>
+    <div class="hd"><img src="img/lmsm.png" alt="LMSM"><div class="t"><b>LMSM · Haree</b><span id="who">Loron Mundiál Siénsia no Matemátika · KNTLU · SESIM</span></div>
+      <a class="btn ghost" href="index.html">↩ Aplikasaun</a></div>
     <nav id="nav" aria-label="Menu"></nav>
   </header>
   <main id="main" tabindex="-1"></main>
