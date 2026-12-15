@@ -16,11 +16,11 @@
   function fotos() {
     if (F.items && !F.items.length && S.token && !F.tok) { F.tok = 1; F.items = null; F.p = null; }
     if (F.items) return Promise.resolve(F.items);
-    try { const c = sessionStorage.getItem('lmsmFoto2'); if (c) { F.items = JSON.parse(c); if (F.items.length) return Promise.resolve(F.items); } } catch (e) { }
+    try { const c = sessionStorage.getItem('lmsmFoto2'); if (c) { F.items = JSON.parse(c); if (F.items.length) return Promise.resolve(F.items); } } catch (e) { self.lmsmErr && lmsmErr(e, 'main-22:19'); }
     if (F.p) return F.p;
     F.p = call('getFotoLMSM', S.token || '').then(r => {
       F.items = (r && r.items) || [];
-      try { if (F.items.length) sessionStorage.setItem('lmsmFoto2', JSON.stringify(F.items)); } catch (e) { }
+      try { if (F.items.length) sessionStorage.setItem('lmsmFoto2', JSON.stringify(F.items)); } catch (e) { self.lmsmErr && lmsmErr(e, 'main-22:23'); }
       return F.items;
     }).catch(() => { F.items = []; return []; });
     return F.p;
@@ -70,13 +70,13 @@
     const tabs = app.querySelector('.tabs'), ref = tabs ? tabs.nextSibling : app.firstChild;
     if (banOff() || (innerWidth < 760 && !banAgora && !banHusu && banHaree())) {
       const b = document.createElement('button'); b.className = 'lmBanOff'; b.textContent = '📸 Hatudu foto LMSM';
-      b.onclick = () => { banHusu = true; try { localStorage.setItem('lmsmBan', '1'); } catch (e) { } b.remove(); banner(); };
+      b.onclick = () => { banHusu = true; try { localStorage.setItem('lmsmBan', '1'); } catch (e) { self.lmsmErr && lmsmErr(e, 'main-22:73'); } b.remove(); banner(); };
       app.insertBefore(b, ref); return;
     }
-    if (innerWidth < 760) { banAgora = true; try { localStorage.setItem('lmsmBanDia', banDia); } catch (e) { } }
+    if (innerWidth < 760) { banAgora = true; try { localStorage.setItem('lmsmBanDia', banDia); } catch (e) { self.lmsmErr && lmsmErr(e, 'main-22:76'); } }
     const d = document.createElement('div'); d.id = 'lmBan'; d.className = 'lmBan';
     d.innerHTML = `<div class="sh"></div><div class="tx"><b>📸 Momentu LMSM uluk</b><span>Kaer rasik, Koko rasik, Buka rasik mak foin Hatene loos!</span><small data-cap></small></div><button title="Taka foto" aria-label="Taka">✕</button>`;
-    d.querySelector('button').onclick = () => { try { localStorage.setItem('lmsmBan', '0'); } catch (e) { } d.remove(); banner(); };
+    d.querySelector('button').onclick = () => { try { localStorage.setItem('lmsmBan', '0'); } catch (e) { self.lmsmErr && lmsmErr(e, 'main-22:79'); } d.remove(); banner(); };
     app.insertBefore(d, ref);
     fotos().then(it => {
       if (!d.isConnected) return;
@@ -96,7 +96,7 @@
         t.querySelectorAll('.btn').forEach(b => b.classList.toggle('tfHide', !!q && b.textContent.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').indexOf(q) < 0)); };
       i.onkeydown = e => { if (e.key === 'Enter') { const b = t.querySelector('.btn:not(.tfHide)'); if (b) b.click(); } };
       t.insertBefore(i, t.firstChild);
-      const on = t.querySelector('.btn:not(.ghost)'); if (on && on.scrollIntoView && innerWidth < 760) try { on.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { }
+      const on = t.querySelector('.btn:not(.ghost)'); if (on && on.scrollIntoView && innerWidth < 760) try { on.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { self.lmsmErr && lmsmErr(e, 'main-22:99'); }
     });
   }
 
@@ -132,11 +132,11 @@
     const cand = Array.from(app.querySelectorAll('button')).filter(b => b.offsetParent && !b.disabled && b.onclick &&
       (/(^|\s)↻|^🔄|karrega fali|atualiza dadus|atualiza lista|^atualiza$/i.test(b.textContent.trim()) || /Ref$|Reload$/.test(b.id || '')) && !/sinkron|sync|drive|rai /i.test(b.textContent));
     if (cand.length && ['oc', 'poster', 'people', 'tools', 'home', 'start', 'done'].indexOf(S.view) < 0) {
-      try { await cand[0].onclick(fakeEv(cand[0])); fresh('🔄 Dadus foun – ekrán atualiza ona'); } catch (e) { }
+      try { await cand[0].onclick(fakeEv(cand[0])); fresh('🔄 Dadus foun – ekrán atualiza ona'); } catch (e) { self.lmsmErr && lmsmErr(e, 'main-22:135'); }
       return;
     }
     if (['oc', 'poster', 'people', 'tools', 'home', 'start', 'done'].indexOf(S.view) > -1) {
-      const b = document.getElementById('btnRefresh'); if (b && b.onclick) try { await b.onclick(fakeEv(b)); } catch (e) { }
+      const b = document.getElementById('btnRefresh'); if (b && b.onclick) try { await b.onclick(fakeEv(b)); } catch (e) { self.lmsmErr && lmsmErr(e, 'main-22:139'); }
     }
   }
   async function poll() {

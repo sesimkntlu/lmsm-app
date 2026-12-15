@@ -2,7 +2,7 @@
  * Júri no públiku la download (Studio, AI, Pájina públiku, Notísia). Orden hanesan uluk. */
 (function () {
   'use strict';
-  const FILES = ['js/ai.js?v=20261215t','js/haree-admin.js?v=20261215p','js/notisia-admin.js?v=20261215n','js/studio.js?v=20261215n'];
+  const FILES = ['js/ai.js?v=20261215log','js/haree-admin.js?v=20261215log','js/notisia-admin.js?v=20261215log','js/studio.js?v=20261215log'];
   let done = false, t = 0;
   function staff() { try { return typeof S !== 'undefined' && !!S.token && !!S.boot && (S.boot.role === 'ADMIN' || S.boot.role === 'OC'); } catch (e) { return false; } }
   function go() {

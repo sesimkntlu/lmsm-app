@@ -11,7 +11,7 @@
   const isDadus = !!document.getElementById('v-login');
   function li() {
     let l = 'tet';
-    try { l = (typeof LANG !== 'undefined' && LANG) || localStorage.getItem('lmsm_lang') || 'tet'; } catch (e) { }
+    try { l = (typeof LANG !== 'undefined' && LANG) || localStorage.getItem('lmsm_lang') || 'tet'; } catch (e) { self.lmsmErr && lmsmErr(e, 'login-links:14'); }
     return l === 'en' ? 1 : l === 'pt' ? 2 : 0;
   }
   const T = {
@@ -155,7 +155,7 @@
     b.onclick = () => { const sh = code.type === 'password'; code.type = sh ? 'text' : 'password'; b.textContent = sh ? '🙈' : '👁'; const l = sh ? T.hide[li()] : T.show[li()]; b.title = l; b.setAttribute('aria-label', l); b.setAttribute('aria-pressed', String(sh)); code.focus(); };
     w.appendChild(b);
     const c = document.createElement('div'); c.className = 'lpCaps'; c.textContent = T.caps[i]; w.after(c);
-    const caps = e => { try { c.classList.toggle('on', !!(e.getModifierState && e.getModifierState('CapsLock'))); } catch (x) { } };
+    const caps = e => { try { c.classList.toggle('on', !!(e.getModifierState && e.getModifierState('CapsLock'))); } catch (x) { self.lmsmErr && lmsmErr(x, 'login-links:158'); } };
     code.addEventListener('keydown', caps); code.addEventListener('keyup', caps);
     if (email) email.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); code.focus(); } });
   }

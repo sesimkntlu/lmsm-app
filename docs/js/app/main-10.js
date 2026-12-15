@@ -40,7 +40,7 @@
         try {
           const r = await call('rejistuStatus', em.trim().toLowerCase());
           le.textContent = R(r.status === 'PENDENTE' ? 'pend' : r.status === 'REJEITA' ? 'rej' : 'notReg');
-        } catch (e) { } finally { setTimeout(() => { delete le.dataset.busy; }, 50); }
+        } catch (e) { self.lmsmErr && lmsmErr(e, 'main-10:43'); } finally { setTimeout(() => { delete le.dataset.busy; }, 50); }
       }).observe(le, { childList: true, characterData: true, subtree: true });
     }
   }
@@ -62,7 +62,7 @@
     if (!S.token || document.hidden) return;
     if (!force && Date.now() - lastSig < 55000 && S.view === lastView) return;
     lastSig = Date.now(); lastView = S.view;
-    call('sinalOnline', S.token, S.view || '', dev).catch(() => { });
+    call('sinalOnline', S.token, S.view || '', dev).catch(e => { self.lmsmErr && lmsmErr(e, 'main-10:65'); });
   }
   setInterval(() => sinal(false), 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) sinal(true); });
@@ -83,7 +83,7 @@
   let lastPN = 0;
   async function pollPend() {
     if (!adm() || Date.now() - lastPN < 120000) return; lastPN = Date.now();
-    try { const n = await api('getPedNum'); if (n > A.npend && typeof toast === 'function') toast('🔔 Pedidu asesu foun: ' + n + ' hein aprovasaun'); A.npend = n; setBadge(); } catch (e) { }
+    try { const n = await api('getPedNum'); if (n > A.npend && typeof toast === 'function') toast('🔔 Pedidu asesu foun: ' + n + ' hein aprovasaun'); A.npend = n; setBadge(); } catch (e) { self.lmsmErr && lmsmErr(e, 'main-10:88'); }
   }
   setInterval(() => { if (adm() && !document.hidden) { lastPN = 0; pollPend(); } }, 180000);
 
@@ -99,7 +99,7 @@
     A.timer = setInterval(async () => {
       if (S.view !== 'akses') { clearInterval(A.timer); return; }
       if (document.hidden || document.querySelector('#modal .modal')) return;
-      try { const o = await api('getOnline'); if (S.view === 'akses') { A.d.online = o.online; drawOnline(); } } catch (e) { }
+      try { const o = await api('getOnline'); if (S.view === 'akses') { A.d.online = o.online; drawOnline(); } } catch (e) { self.lmsmErr && lmsmErr(e, 'main-10:105'); }
     }, 30000);
   }
   const ROLE = r => r === 'ADMIN' ? 'Admin' : r === 'OC' ? 'Komisaun (KO)' : 'Júri';

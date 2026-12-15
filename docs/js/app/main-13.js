@@ -45,7 +45,7 @@
       app.innerHTML = tabs + '<div class="card center"><div class="spin"></div>Karrega relatóriu…</div>';
       if (typeof bindAdminTabs === 'function') bindAdminTabs(); addTabBtn();
       try {
-        const [d, a] = await Promise.all([api('getRelatoriuFinal'), R.wm ? Promise.resolve(null) : api('getPosterAssets').catch(() => null)]);
+        const [d, a] = await Promise.all([api('getRelatoriuFinal'), R.wm ? Promise.resolve(null) : api('getPosterAssets').catch(e => { self.lmsmErr && lmsmErr(e, 'main-13:48'); return null; })]);
         R.d = d; R.at = Date.now(); if (a && a.watermark) R.wm = a.watermark;
       } catch (e) { app.innerHTML = tabs + '<div class="card hint">' + E((e && e.message) || e) + '</div>'; if (typeof bindAdminTabs === 'function') bindAdminTabs(); addTabBtn(); return; }
       if (S.view !== 'rel') return;

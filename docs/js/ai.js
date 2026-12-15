@@ -5,13 +5,13 @@
 (function () {
   if (window.lmsmAI) return;
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const tok = () => { try { if (typeof S !== 'undefined' && S && S.token) return S.token; } catch (e) { } return (window.LMSM_D && LMSM_D.S && LMSM_D.S.token) || ''; };
+  const tok = () => { try { if (typeof S !== 'undefined' && S && S.token) return S.token; } catch (e) { self.lmsmErr && lmsmErr(e, 'ai:8'); } return (window.LMSM_D && LMSM_D.S && LMSM_D.S.token) || ''; };
   const call = (fn, ...a) => window.LMSM_API.call(fn, [tok()].concat(a));
   const Lx = (t, e, p) => { try { return typeof L === 'function' ? L(t, e, p) : t; } catch (x) { return t; } };
   const KEY = 'lmsmAIchat';
   const A = { msgs: [], busy: false, st: null, el: null };
   try { A.msgs = JSON.parse(sessionStorage.getItem(KEY) || '[]'); } catch (e) { A.msgs = []; }
-  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(A.msgs.slice(-40))); } catch (e) { } };
+  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(A.msgs.slice(-40))); } catch (e) { self.lmsmErr && lmsmErr(e, 'ai:14'); } };
 
   const css = `.aiW{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
 .aiH{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.aiH h2{margin:0;color:#0b5d55}
@@ -58,7 +58,7 @@
     el.querySelector('#aiDadus').onchange = e => { A.dadus = e.target.checked; };
     el.querySelector('[data-novu]').onclick = () => { A.msgs = []; save(); paint(); };
     el.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const s = SUJ[+b.dataset.q]; if (s[2]) A.dadus = true; husu(s[1]()); });
-    el.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => { try { navigator.clipboard.writeText(A.msgs[+b.dataset.cp].text); b.textContent = '✅'; } catch (e) { } });
+    el.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => { try { navigator.clipboard.writeText(A.msgs[+b.dataset.cp].text); b.textContent = '✅'; } catch (e) { self.lmsmErr && lmsmErr(e, 'ai:61'); } });
     const lg = el.querySelector('.aiLog'); if (lg && lg.lastElementChild) lg.lastElementChild.scrollIntoView({ block: 'nearest' });
   }
 
@@ -78,7 +78,7 @@
 
   async function render(el) {
     addCss(); A.el = el;
-    try { if (typeof S !== 'undefined' && S) S.view = 'ai'; } catch (e) { }
+    try { if (typeof S !== 'undefined' && S) S.view = 'ai'; } catch (e) { self.lmsmErr && lmsmErr(e, 'ai:81'); }
     paint();
     try { A.st = await call('aiStatus'); } catch (e) { A.st = { xave: true, modelu: '', uza: '?', limite: '?' }; }
     if (A.el === el) paint();

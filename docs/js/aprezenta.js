@@ -16,7 +16,7 @@
     const srt = o => Object.entries(o).sort((a, b) => b[1] - a[1]);
     let photos = [];
     try { const al = ((await api('galAlbums')).albums || []).filter(a => String(a.name).indexOf(String(d.tinan)) > -1 && a.n);
-      for (const a of al) { if (photos.length >= 6) break; const r = await api('galFotos', a.id, 0); r.items.slice(0, 6 - photos.length).forEach(i => photos.push(i)); } } catch (e) { }
+      for (const a of al) { if (photos.length >= 6) break; const r = await api('galFotos', a.id, 0); r.items.slice(0, 6 - photos.length).forEach(i => photos.push(i)); } } catch (e) { self.lmsmErr && lmsmErr(e, 'aprezenta:19'); }
     const ord = { "MANÁN-NA'IN": 0, 'TOP 10': 1, 'PASA': 2 };
     const Wn = P.filter(p => p.rezultadu in ord).sort((a, b) => ord[a.rezultadu] - ord[b.rezultadu] || String(a.titulu).localeCompare(String(b.titulu)));
     const H = d.istoria.filter(r => r.projetu || r.partisipante);
@@ -65,7 +65,7 @@
     if (s.charts) s.charts.forEach((c, i) => st.charts.push(chartOn(box.querySelector('#apc' + i), c)));
     box.querySelectorAll('.ap-kpi b[data-n]').forEach(b => { const to = Number(b.dataset.n); if (!to) return; const t0 = performance.now();
       (function f(n) { const p = Math.min(1, (n - t0) / 900); b.textContent = fmt(Math.round(to * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(f); })(t0); });
-    box.querySelectorAll('.ap-fotos img[data-id]').forEach(im => api('galFoto', im.dataset.id, 1280).then(r => { if (r && r.src) im.src = r.src; }).catch(() => { }));
+    box.querySelectorAll('.ap-fotos img[data-id]').forEach(im => api('galFoto', im.dataset.id, 1280).then(r => { if (r && r.src) im.src = r.src; }).catch(e => { self.lmsmErr && lmsmErr(e, 'aprezenta:68'); }));
     st.el.querySelector('.ap-n').textContent = (st.i + 1) + ' / ' + st.slides.length;
     st.el.querySelector('.ap-prog i').style.width = (100 * (st.i + 1) / st.slides.length) + '%';
     fit();
@@ -75,7 +75,7 @@
   function key(e) { if (!st) return; if (['ArrowRight', 'PageDown', ' ', 'Enter'].indexOf(e.key) > -1) { e.preventDefault(); go(st.i + 1); } else if (['ArrowLeft', 'PageUp', 'Backspace'].indexOf(e.key) > -1) { e.preventDefault(); go(st.i - 1); }
     else if (e.key === 'Home') go(0); else if (e.key === 'End') go(st.slides.length - 1); else if (e.key === 'Escape') close(); else if (e.key === 'f' || e.key === 'F') fs(); }
   function fs() { const el = st && st.el; if (!el) return; if (!document.fullscreenElement) (el.requestFullscreen || el.webkitRequestFullscreen || function () { }).call(el); else (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
-  function close() { if (!st) return; (st.charts || []).forEach(c => c.destroy()); if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); st.el.remove(); document.removeEventListener('keydown', key); window.removeEventListener('resize', fit); st = null; document.body.style.overflow = ''; }
+  function close() { if (!st) return; (st.charts || []).forEach(c => c.destroy()); if (document.fullscreenElement) document.exitFullscreen().catch(e => { self.lmsmErr && lmsmErr(e, 'aprezenta:78'); }); st.el.remove(); document.removeEventListener('keydown', key); window.removeEventListener('resize', fit); st = null; document.body.style.overflow = ''; }
 
   async function open(t, lang) {
     const data = await build(t, lang === 'en' ? 'en' : 'tet');

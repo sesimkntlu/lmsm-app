@@ -133,7 +133,7 @@ body.stu #app .tabs,body.stu .tgBar,body.stu #lmsmDadusLink{display:none!importa
     if (w && w.dataset.tok !== String(S.token || '')) { w.remove(); w = null; }   // login foun: loke fali ho sesaun foun
     if (!w) {
       // Sesaun hanesan (tab ida-ne'e): Sentru Dadus tama kedas
-      try { sessionStorage.setItem('lmsmDadus', JSON.stringify({ t: S.token, r: S.boot.role, e: S.boot.email || '' })); } catch (e) { }
+      try { sessionStorage.setItem('lmsmDadus', JSON.stringify({ t: S.token, r: S.boot.role, e: S.boot.email || '' })); } catch (e) { self.lmsmErr && lmsmErr(e, 'studio:136'); }
       w = document.createElement('div'); w.id = 'stuDadus'; w.dataset.tok = String(S.token || '');
       w.innerHTML = `<div class="sdBar"><b>🗂️ Sentru Dadus</b><span id="sdV"></span><button type="button" id="sdX" title="Taka">✕</button></div><iframe title="Sentru Dadus" src="dadus.html?emb=1#${encodeURIComponent(v)}"></iframe>`;
       document.body.appendChild(w);
@@ -142,7 +142,7 @@ body.stu #app .tabs,body.stu .tgBar,body.stu #lmsmDadusLink{display:none!importa
       // Sentru Dadus nakloke ona (subar de'it): troka ekran laran, la karrega fali pájina tomak
       w.hidden = false;
       try { const cw = w.querySelector('iframe').contentWindow;
-        if (decodeURIComponent(cw.location.hash.slice(1)) === v && cw.LMSM_D && cw.LMSM_D.show) cw.LMSM_D.show(v); else cw.location.hash = v; } catch (e) { }
+        if (decodeURIComponent(cw.location.hash.slice(1)) === v && cw.LMSM_D && cw.LMSM_D.show) cw.LMSM_D.show(v); else cw.location.hash = v; } catch (e) { self.lmsmErr && lmsmErr(e, 'studio:145'); }
     }
     const d = DADUS.find(x => x[0] === v); w.querySelector('#sdV').textContent = d ? d[1] + ' ' + d[2] : '';
     document.body.classList.add('sdOpen');
@@ -154,10 +154,10 @@ body.stu #app .tabs,body.stu .tgBar,body.stu #lmsmDadusLink{display:none!importa
   // ───── 🏠 Studio (pájina inisiu) ─────
   function home() {
     closeDadus(); closeSheet(); ST.home = true;
-    if (typeof hideBar === 'function') try { hideBar(); } catch (e) { }
+    if (typeof hideBar === 'function') try { hideBar(); } catch (e) { self.lmsmErr && lmsmErr(e, 'studio:157'); }
     S.view = 'studio';
     // Web públiku taka (2026-12-13): dala ida, server hasai post hotu no taka fali file ne'ebé loke ona
-    if (isAdm() && !localStorage.getItem('lmsmWebTaka') && typeof api === 'function') api('takaWebPubliku').then(r => { if (r && r.ok) localStorage.setItem('lmsmWebTaka', '1'); }).catch(() => { });
+    if (isAdm() && !localStorage.getItem('lmsmWebTaka') && typeof api === 'function') api('takaWebPubliku').then(r => { if (r && r.ok) localStorage.setItem('lmsmWebTaka', '1'); }).catch(e => { self.lmsmErr && lmsmErr(e, 'studio:160'); });
     const nm = (S.boot.juror && S.boot.juror.name) || '';
     app.innerHTML = `<div class="card top stuHero"><h1>🏠 Studio LMSM</h1>
       <p class="muted" style="margin:0">${E(L('Bondia', 'Welcome', 'Bem-vindo'))}${nm ? ', <b>' + E(nm) + '</b>' : ''} · ${isAdm() ? 'Admin' : L('Komisaun Organizadora', 'Organizing Committee', 'Comissão Organizadora')}</p>

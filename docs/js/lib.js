@@ -36,7 +36,7 @@
   /** Ba funsaun la'ós async: se biblioteka seidauk iha, hahú karrega no fó mensajen "koko fali". */
   lib.need = function (name, label) {
     if (HAS[name] && HAS[name]()) return true;
-    lib(name).catch(() => { });
+    lib(name).catch(e => { self.lmsmErr && lmsmErr(e, 'lib:39'); });
     throw new Error('Biblioteka ' + (label || name) + ' hela karrega… Koko fali iha segundu balun.');
   };
   lib.has = name => !!(HAS[name] && HAS[name]());
@@ -48,6 +48,6 @@
   window.addEventListener('load', () => setTimeout(function next() {
     const n = IDLE.shift(); if (!n) return;
     if (navigator.connection && navigator.connection.saveData) return;
-    idle(() => lib(n).catch(() => { }).then(() => setTimeout(next, 300)));
+    idle(() => lib(n).catch(e => { self.lmsmErr && lmsmErr(e, 'lib:51'); }).then(() => setTimeout(next, 300)));
   }, 6000));
 })();

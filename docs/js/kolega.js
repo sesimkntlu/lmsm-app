@@ -8,7 +8,7 @@
 (function () {
   if (window.lmsmKolega) return;
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const tok = () => { try { if (typeof S !== 'undefined' && S && S.token) return S.token; } catch (e) { } return (window.LMSM_D && LMSM_D.S && LMSM_D.S.token) || ''; };
+  const tok = () => { try { if (typeof S !== 'undefined' && S && S.token) return S.token; } catch (e) { self.lmsmErr && lmsmErr(e, 'kolega:11'); } return (window.LMSM_D && LMSM_D.S && LMSM_D.S.token) || ''; };
   const call = (fn, ...a) => window.LMSM_API.call(fn, [tok()].concat(a));
   const K = { on: false, email: '', tok: '', busy: false };
 
@@ -146,7 +146,7 @@ html.lmsmVw .vwRO{background:#f3f6f5!important;color:#3c5852!important;border-st
   const A = { l: null, p: null, k: null };
   async function render(el, pg) {
     addCss(); if (typeof S !== 'undefined') S.view = pg === 'ped' ? 'kolPed' : 'kolega';
-    if (typeof hideBar === 'function') try { hideBar(); } catch (e) { }
+    if (typeof hideBar === 'function') try { hideBar(); } catch (e) { self.lmsmErr && lmsmErr(e, 'kolega:149'); }
     el.innerHTML = '<div class="card"><p class="muted">Karrega…</p></div>'; scrollTo(0, 0);
     try { if (pg === 'ped') A.p = await call('kolegaPedLista'); else A.l = await call('kolegaLista'); }
     catch (e) { el.innerHTML = '<div class="card hint">⚠️ ' + E((e && e.message) || e) + '</div>'; return; }

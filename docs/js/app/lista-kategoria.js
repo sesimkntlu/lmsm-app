@@ -65,7 +65,7 @@
       if (app.querySelector('#pkBar')) return;
       const tabs = app.querySelector('.tabs'); if (!tabs) return;
       tabs.insertAdjacentHTML('afterend', bar('all')); bindBar(app);
-      if (!K.d && !K.pending) load().then(() => { const b = document.getElementById('pkBar'); if (b && S.view === 'part') { b.outerHTML = bar('all'); bindBar(document.getElementById('app')); } }).catch(() => { });
+      if (!K.d && !K.pending) load().then(() => { const b = document.getElementById('pkBar'); if (b && S.view === 'part') { b.outerHTML = bar('all'); bindBar(document.getElementById('app')); } }).catch(e => { self.lmsmErr && lmsmErr(e, 'lista-kategoria:68'); });
     } else if (S.view === 'partK') {
       const b = app.querySelector('[data-pt]'); if (b && b.classList.contains('ghost')) b.classList.remove('ghost');
     }
@@ -82,7 +82,7 @@
       if (S.view !== 'partK') return;
     }
     draw();
-    if (Date.now() - K.at > 60000) load(true).then(() => { if (S.view === 'partK' && !document.getElementById('modal').innerHTML) draw(true); }).catch(() => { });
+    if (Date.now() - K.at > 60000) load(true).then(() => { if (S.view === 'partK' && !document.getElementById('modal').innerHTML) draw(true); }).catch(e => { self.lmsmErr && lmsmErr(e, 'lista-kategoria:85'); });
   }
   function list() {
     const q = key(K.q);
@@ -210,7 +210,7 @@
       const ok = document.getElementById('pkOk'), t0 = ok.textContent; ok.textContent = 'Rai hela…';
       try {
         K.d = await api('savePartKat', { act: act, cat: cat, key: x.key, f: f }); K.at = Date.now();
-        M.innerHTML = ''; if (S.view === 'partK') draw(true); if (K.onSaved) { const cb = K.onSaved; K.onSaved = null; try { cb(act, f); } catch (z) { } } if (typeof toast === 'function') toast(act === 'del' ? '🗑 Hamoos ona' : '✅ Rai ona – fatin hotu atualiza');
+        M.innerHTML = ''; if (S.view === 'partK') draw(true); if (K.onSaved) { const cb = K.onSaved; K.onSaved = null; try { cb(act, f); } catch (z) { self.lmsmErr && lmsmErr(z, 'lista-kategoria:213'); } } if (typeof toast === 'function') toast(act === 'del' ? '🗑 Hamoos ona' : '✅ Rai ona – fatin hotu atualiza');
       } catch (e) { msg('⚠️ ' + (e.message || e)); lock(false); ok.textContent = t0; }
     };
     document.getElementById('pkNo').onclick = () => { M.innerHTML = ''; K.onSaved = null; };

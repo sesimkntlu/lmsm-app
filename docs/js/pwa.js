@@ -29,7 +29,7 @@
     try { var t = +localStorage.getItem(KEY) || 0; return Date.now() - t < DAYS * 864e5; } catch (e) { return false; }
   }
   function hide(box) {
-    try { localStorage.setItem(KEY, String(Date.now())); } catch (e) { }
+    try { localStorage.setItem(KEY, String(Date.now())); } catch (e) { self.lmsmErr && lmsmErr(e, 'pwa:32'); }
     if (box) box.remove();
   }
   function pill(html, onYes) {

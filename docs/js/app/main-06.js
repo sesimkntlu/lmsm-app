@@ -62,14 +62,14 @@
     c.strokeStyle = 'rgba(255,248,231,.35)'; c.lineWidth = 1; c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); c.stroke();
   }
   async function loadFonts() {
-    if (typeof posterFonts === 'function') { try { await posterFonts(); } catch (e) { } }
-    try { await Promise.race([Promise.all(['italic 700 40px Fraunces', '700 60px Fraunces', '800 20px Montserrat', '600 20px Montserrat', '500 20px Montserrat'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 3000))]); } catch (e) { }
+    if (typeof posterFonts === 'function') { try { await posterFonts(); } catch (e) { self.lmsmErr && lmsmErr(e, 'main-06:65'); } }
+    try { await Promise.race([Promise.all(['italic 700 40px Fraunces', '700 60px Fraunces', '800 20px Montserrat', '600 20px Montserrat', '500 20px Montserrat'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 3000))]); } catch (e) { self.lmsmErr && lmsmErr(e, 'main-06:66'); }
   }
   async function draw(cv, D) {
     PM = D.pending ? '±' : '';
     await loadFonts();
     let banner = null, wm = null;
-    if (typeof posterImages === 'function') { try { const im = await posterImages(); banner = im.banner; wm = im.wm; } catch (e) { } }
+    if (typeof posterImages === 'function') { try { const im = await posterImages(); banner = im.banner; wm = im.wm; } catch (e) { self.lmsmErr && lmsmErr(e, 'main-06:72'); } }
     cv.width = W; cv.height = H;
     const c = cv.getContext('2d'), cx = W / 2; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
     let g = c.createRadialGradient(540, 600, 0, 540, 600, 900); g.addColorStop(0, '#6a8139'); g.addColorStop(.45, OL); g.addColorStop(1, '#3f5121');
@@ -179,7 +179,7 @@
     const rows = T.rows || []; if (!rows.length) return [];
     await loadFonts();
     let banner = null, wm = null;
-    if (typeof posterImages === 'function') { try { const im = await posterImages(); banner = im.banner; wm = im.wm; } catch (e) { } }
+    if (typeof posterImages === 'function') { try { const im = await posterImages(); banner = im.banner; wm = im.wm; } catch (e) { self.lmsmErr && lmsmErr(e, 'main-06:182'); } }
     const K = (S.boot && S.boot.cfg) || {}, TIN = K.tinan || '2026';
     const mc = document.createElement('canvas').getContext('2d'), LH = 17, FONT = `600 14px ${FM}`;
     mc.font = FONT;

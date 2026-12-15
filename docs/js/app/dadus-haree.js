@@ -137,7 +137,7 @@
     $('dhNone').onclick = () => { L.forEach(r => H.off[r.id] = 1); draw(); };
     $('dhAllCk').onchange = e => { L.forEach(r => { if (e.target.checked) delete H.off[r.id]; else H.off[r.id] = 1; }); draw(); };
     $('dhClr').onclick = () => { H.f = {}; H.q = ''; H.off = {}; H.cols = null; H.title = ''; draw(); };
-    $('dhRef').onclick = async () => { try { await load(true); } catch (e) { } draw(); };
+    $('dhRef').onclick = async () => { try { await load(true); } catch (e) { self.lmsmErr && lmsmErr(e, 'dadus-haree:140'); } draw(); };
     if ($('dhTt')) { $('dhTt').oninput = e => { H.title = e.target.value; }; $('dhFm').onchange = e => { H.fmt = e.target.value; }; $('dhGr').onchange = e => { H.grp = e.target.value; };
       $('dhSg').onchange = e => { H.sign = e.target.value; H.cols = H.cols || null; draw(); }; $('dhBl').onchange = e => { H.blank = Number(e.target.value); }; }
     $('dhGo').onclick = () => go(false);
@@ -188,7 +188,7 @@
         if (!T.length) warn.push('Laiha tópiku PASA ba kanorin hili');
         if (docs.a4) {
           if (typeof window.lmsmPosterA4 !== 'function') warn.push('Poster A4: bloku poster A4 la iha');
-          else { if (typeof ensureStudents === 'function') { try { await ensureStudents(); } catch (e) { } }
+          else { if (typeof ensureStudents === 'function') { try { await ensureStudents(); } catch (e) { self.lmsmErr && lmsmErr(e, 'dadus-haree:191'); } }
             const cv = document.createElement('canvas');
             for (let i = 0; i < T.length; i++) { msg('🖼 Poster A4 ' + (i + 1) + ' / ' + T.length + '…'); prog(st + i / T.length, steps.length);
               try { await window.lmsmPosterA4(cv, T[i]); files.push({ name: 'Poster A4 - ' + safe(T[i].school + ' - ' + T[i].title) + '.png', mime: 'image/png', u8: await blobU8(await new Promise(r => cv.toBlob(r, 'image/png'))), dir: '2. Poster A4' }); }

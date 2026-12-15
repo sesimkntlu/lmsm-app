@@ -79,7 +79,7 @@
   async function refreshBg() {
     if (P.busy || document.getElementById('modal').innerHTML) return;
     P.busy = true;
-    try { const before = JSON.stringify(P.rows); await load(true); if (S.view === 'part') { if (JSON.stringify(P.rows) !== before) draw(true); else stamp(); } } catch (e) { }
+    try { const before = JSON.stringify(P.rows); await load(true); if (S.view === 'part') { if (JSON.stringify(P.rows) !== before) draw(true); else stamp(); } } catch (e) { self.lmsmErr && lmsmErr(e, 'main-08:82'); }
     P.busy = false;
   }
   function stamp() { const s = document.getElementById('ptStamp'); if (s) s.textContent = 'Dadus to’o ' + P.asof; }
@@ -145,7 +145,7 @@
     const qi = document.getElementById('ptQ'); qi.oninput = e => { P.q = e.target.value; const pos = e.target.selectionStart; clearTimeout(P.qt); P.qt = setTimeout(() => { draw(true); const n = document.getElementById('ptQ'); n.focus(); n.setSelectionRange(pos, pos); }, 250); };
     document.getElementById('ptU').onchange = e => { P.uniq = e.target.checked; draw(true); };
     document.getElementById('ptClr').onclick = () => { P.f = {}; P.q = ''; P.uniq = false; draw(true); };
-    document.getElementById('ptRef').onclick = async e => { e.target.disabled = true; try { await load(true); } catch (x) { } draw(true); };
+    document.getElementById('ptRef').onclick = async e => { e.target.disabled = true; try { await load(true); } catch (x) { self.lmsmErr && lmsmErr(x, 'main-08:148'); } draw(true); };
     if (own()) document.getElementById('ptCsv').onclick = () => {
       const rows = [['No'].concat(ORD.map(i => H[i]))].concat(filtered().map((x, n) => [n + 1].concat(ORD.map(i => x[i]))));
       const txt = '﻿' + rows.map(r => r.map(v => { v = String(v == null ? '' : v); return /[",;\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(',')).join('\r\n');
@@ -153,7 +153,7 @@
     };
     if (own()) document.getElementById('ptPdf').onclick = e => pdf(e.target);
     if (own()) {
-      const after = () => { load(true).then(() => { if (S.view === 'part') draw(true); }).catch(() => { }); };
+      const after = () => { load(true).then(() => { if (S.view === 'part') draw(true); }).catch(e => { self.lmsmErr && lmsmErr(e, 'main-08:156'); }); };
       const add = c => { if (!window.lmsmPk) { if (typeof toast === 'function') toast('⚠️ Presiza bloku lista kategoria'); return; } window.lmsmPk.open(c, null, after); };
       document.getElementById('ptAddK').onclick = () => add('manan');
       document.getElementById('ptAddM').onclick = () => add('manorin');
@@ -180,7 +180,7 @@
       if (!window.jspdf) await lib('vendor/jspdf@2.5.1/jspdf.umd.min.js');
       if (!window.jspdf.jsPDF.API.autoTable) await lib('vendor/jspdf-autotable@3.8.2/jspdf.plugin.autotable.min.js');
       let banner = null, wm = null;
-      if (typeof posterImages === 'function') { try { const im = await posterImages(); banner = toData(im.banner); wm = toData(im.wm, 0.10); } catch (x) { } }
+      if (typeof posterImages === 'function') { try { const im = await posterImages(); banner = toData(im.banner); wm = toData(im.wm, 0.10); } catch (x) { self.lmsmErr && lmsmErr(x, 'main-08:184'); } }
       const list = filtered(), st = uniqCount(list, 'Kanorin'), tc = uniqCount(list, 'Manorin');
       const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' }), W = 297, Hh = 210;
       const head = () => {
@@ -222,7 +222,7 @@
     if (GN) return GN;
     const d = document.createElement('details'); d.className = 'card galCard'; d.id = 'galCard';
     d.innerHTML = '<summary style="cursor:pointer;font-weight:700">📸 Momentu LMSM 2025 <span class="muted" style="font-weight:500" id="galSub">· klik atu haree foto</span></summary><div id="galBody"></div>';
-    d.addEventListener('toggle', () => { try { sessionStorage.setItem('lmsmGal', d.open ? '1' : '0'); } catch (e) { } if (d.open) fill(); });
+    d.addEventListener('toggle', () => { try { sessionStorage.setItem('lmsmGal', d.open ? '1' : '0'); } catch (e) { self.lmsmErr && lmsmErr(e, 'main-08:226'); } if (d.open) fill(); });
     GN = d; return d;
   }
   async function fill() {

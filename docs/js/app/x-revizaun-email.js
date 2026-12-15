@@ -69,13 +69,13 @@
       const row = +b.dataset.sv, v = app.querySelector(`[data-sel="${row}"]`).value;
       if (!v) { alert('Hili tópiku uluk.'); return; }
       b.disabled = true; b.textContent = '⏳';
-      try { R.d = await api('adminRevizaunSet', row, v); R.msg = R.d.msg || ''; if (typeof OC !== 'undefined') { try { OC.rows = await api('getOverview'); } catch (e2) { } } draw(); }
+      try { R.d = await api('adminRevizaunSet', row, v); R.msg = R.d.msg || ''; if (typeof OC !== 'undefined') { try { OC.rows = await api('getOverview'); } catch (e2) { self.lmsmErr && lmsmErr(e2, 'x-revizaun-email:72'); } } draw(); }
       catch (e) { b.disabled = false; b.textContent = '💾 Rai'; alert((e && e.message) || e); }
     });
     const go = document.getElementById('revGo');
     if (go) go.onclick = async () => {
       R.busy = true; go.disabled = true; go.textContent = '⏳ Hein… (minutu 1–5)'; document.getElementById('revMsg').textContent = 'Lee email no grava dokumentu sira iha Drive…';
-      try { R.d = await api('adminRevizaunEmail'); R.msg = R.d.msg || ''; if (typeof OC !== 'undefined') { try { OC.rows = await api('getOverview'); } catch (e2) { } } }
+      try { R.d = await api('adminRevizaunEmail'); R.msg = R.d.msg || ''; if (typeof OC !== 'undefined') { try { OC.rows = await api('getOverview'); } catch (e2) { self.lmsmErr && lmsmErr(e2, 'x-revizaun-email:78'); } } }
       catch (e) { R.msg = '⚠️ ' + ((e && e.message) || e); }
       R.busy = false; if (S.view === 'rev') draw();
     };

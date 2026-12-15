@@ -155,7 +155,7 @@
       document.head.appendChild(l);
     }
     const want = ['800 60px Fraunces', 'italic 700 34px Fraunces', '500 18px Montserrat', '600 18px Montserrat', '700 18px Montserrat', '800 18px Montserrat'];
-    fontsP = Promise.race([Promise.all(want.map(f => document.fonts.load(f))).catch(() => { }), new Promise(r => setTimeout(r, 6000))]);
+    fontsP = Promise.race([Promise.all(want.map(f => document.fonts.load(f))).catch(e => { self.lmsmErr && lmsmErr(e, 'poster-rezultadu:158'); }), new Promise(r => setTimeout(r, 6000))]);
     return fontsP;
   }
   const imgs = {};
@@ -774,12 +774,12 @@
         const out = B.querySelector('#prOut'); out.innerHTML = '<p class="msg">' + esc(t('making')) + '</p>';
         const cvs = await render(applyOv(st.d));
         // blob: (la'ós data:) – imajen boot ho foto (MB barak) la bele download liuhusi link data: iha Chrome
-        (st.srcs || []).forEach(u => { if (/^blob:/.test(u)) { try { URL.revokeObjectURL(u); } catch (e) { } delete imgs[u]; } });
+        (st.srcs || []).forEach(u => { if (/^blob:/.test(u)) { try { URL.revokeObjectURL(u); } catch (e) { self.lmsmErr && lmsmErr(e, 'poster-rezultadu:778'); } delete imgs[u]; } });
         st.srcs = await Promise.all(cvs.map(cv => new Promise(r => cv.toBlob(b => r(b ? URL.createObjectURL(b) : cv.toDataURL('image/png')), 'image/png'))));
         out.innerHTML = gallery(st.srcs, true); bindGallery(out);
         try { const blobs = await Promise.all(st.srcs.map(u => fetch(u).then(r => r.blob()))); await kvPut(lastKey(), { blobs, time: Date.now(), fp: fpOf(st.d) + '|' + JSON.stringify(st.ov || {}).length + ':' + JSON.stringify(st.ov || {}).split('').reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 3) });
-          driveSync().catch(() => { }); await kvPut('f:' + st.year + ':' + (st.plang === 'en' ? 'en' : 'tet'), Object.assign({}, f));
-          const sv = B.querySelector('#prSv'); if (sv) sv.textContent = t('autoSaved'); } catch (e) { }
+          driveSync().catch(e => { self.lmsmErr && lmsmErr(e, 'poster-rezultadu:781'); }); await kvPut('f:' + st.year + ':' + (st.plang === 'en' ? 'en' : 'tet'), Object.assign({}, f));
+          const sv = B.querySelector('#prSv'); if (sv) sv.textContent = t('autoSaved'); } catch (e) { self.lmsmErr && lmsmErr(e, 'poster-rezultadu:785'); }
       };
       B.querySelector('#prRe').onclick = go;
       B.querySelector('#prPdf').onclick = () => preview('pdf'); B.querySelector('#prPr').onclick = () => preview('print');
@@ -799,11 +799,11 @@
         const n = B.querySelector('#prFotosN'); if (n) n.textContent = st.photos.filter(Boolean).length + ' ' + t('fotosN'); go(); };
       const last = await kvGet(lastKey());
       if (last && last.blobs && last.blobs.length && last.fp === fpOf(st.d) + '|' + JSON.stringify(st.ov || {}).length + ':' + JSON.stringify(st.ov || {}).split('').reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 3)) {   // dadus la muda → hatudu poster rai ona; muda → kria fali
-        (st.srcs || []).forEach(u => { if (/^blob:/.test(u)) { try { URL.revokeObjectURL(u); } catch (e) { } } });
+        (st.srcs || []).forEach(u => { if (/^blob:/.test(u)) { try { URL.revokeObjectURL(u); } catch (e) { self.lmsmErr && lmsmErr(e, 'poster-rezultadu:803'); } } });
         st.srcs = last.blobs.map(b => URL.createObjectURL(b)); const out = B.querySelector('#prOut');
         out.innerHTML = '<p class="hint" style="background:#eef7f4;border:1px solid #cfe3dd;border-radius:10px;padding:8px 10px">' + esc(t('savedAt')) + ' · ' + esc(new Date(last.time).toLocaleString()) + '. ' + esc(t('savedHint')) + '</p>' + gallery(st.srcs, true); bindGallery(out);
       } else await go();
-      staleSync().catch(() => { });
+      staleSync().catch(e => { self.lmsmErr && lmsmErr(e, 'poster-rezultadu:806'); });
     } catch (e) { B.innerHTML = '<p class="msg">⚠ ' + esc((e && e.message) || e) + '</p>'; }
   }
   // poster ofisiál husi servidór (Admin / KO). PDF: Admin de'it.
@@ -831,7 +831,7 @@
   let dbP = null;
   function idb() { if (dbP) return dbP; dbP = new Promise((ok, no) => { try { const r = indexedDB.open('lmsmPoster', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } }); return dbP; }
   async function kvGet(k) { try { const db = await idb(); return await new Promise(ok => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ok(null); }); } catch (e) { return null; } }
-  async function kvPut(k, v) { try { const db = await idb(); await new Promise(ok => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = ok; tx.onerror = ok; }); } catch (e) { } }
+  async function kvPut(k, v) { try { const db = await idb(); await new Promise(ok => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = ok; tx.onerror = ok; }); } catch (e) { self.lmsmErr && lmsmErr(e, 'poster-rezultadu:836'); } }
   const LAYOUT_V = '20261213e';   // troka bainhira dezeñu poster muda → poster rai iha aparellu / Drive kria fali
   const fpOf = d => { const x = Object.assign({ lay: LAYOUT_V, src: st.src || '', reg: st.reg || null, icia: st.icia !== false, ik: st.kind }, d); delete x.f; delete x.fl; delete x.ed; return JSON.stringify(x).length + ':' + JSON.stringify(x).split('').reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7); };
   const NUMK = [['ev', 'Tópiku avalia ona'], ['pa', 'Tópiku pasa'], ['la', 'Tópiku la pasa'], ['esk', 'Eskola / instituisaun'], ['kan', 'Kanorin partisipa'], ['man', 'Manorin akompañante'], ['mun', 'Munisípiu'], ['dix', 'Dixiplina'],
@@ -1020,7 +1020,7 @@
     try {
       let todo = [];
       const layOld = (await kvGet('lay')) !== LAYOUT_V;   // dezeñu foun: poster hotu iha Drive kria fali
-      try { todo = (await st.api('docAutoLista')).filter(x => x.fn === 'posterRai' && (layOld || !x.atual)).map(x => { let m = {}; try { m = JSON.parse(x.par || '{}'); } catch (e) { } return m; })
+      try { todo = (await st.api('docAutoLista')).filter(x => x.fn === 'posterRai' && (layOld || !x.atual)).map(x => { let m = {}; try { m = JSON.parse(x.par || '{}'); } catch (e) { self.lmsmErr && lmsmErr(e, 'poster-rezultadu:1025'); } return m; })
         .filter(m => String(m.tinan) === String(st.year)); }
       catch (e) {   // servidór seidauk iha rejistu dokumentu: poster ne'e de'it, se kópia Drive tuan liu poster agora
         const L = await st.api('posterLista'), n0 = fname(0, (st.srcs || []).length || 1), f0 = L.find(x => x.naran === n0), last = await kvGet(lastKey());

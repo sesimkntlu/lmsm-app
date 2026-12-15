@@ -27,8 +27,8 @@
   function topDados() {
     if (S.cache.top) return Promise.resolve(S.cache.top);
     if (S.topP) return S.topP;
-    try { const j = JSON.parse(sessionStorage.getItem('lmsmHrTop') || 'null'); if (j && Date.now() - j.t < 600000) { S.cache.top = soAvalia(j.d); return Promise.resolve(S.cache.top); } } catch (e) { }
-    S.topP = dadus('topiku').then(d => { d = soAvalia(d); S.cache.top = d; S.topP = null; try { sessionStorage.setItem('lmsmHrTop', JSON.stringify({ t: Date.now(), d: d })); } catch (e) { } return d; },
+    try { const j = JSON.parse(sessionStorage.getItem('lmsmHrTop') || 'null'); if (j && Date.now() - j.t < 600000) { S.cache.top = soAvalia(j.d); return Promise.resolve(S.cache.top); } } catch (e) { self.lmsmErr && lmsmErr(e, 'haree:30'); }
+    S.topP = dadus('topiku').then(d => { d = soAvalia(d); S.cache.top = d; S.topP = null; try { sessionStorage.setItem('lmsmHrTop', JSON.stringify({ t: Date.now(), d: d })); } catch (e) { self.lmsmErr && lmsmErr(e, 'haree:31'); } return d; },
       e => { S.topP = null; throw e; });
     return S.topP;
   }
@@ -107,7 +107,7 @@
     document.addEventListener('keydown', e => {
       const k = String(e.key || '').toLowerCase(), m = e.ctrlKey || e.metaKey;
       if ((m && ['s', 'p', 'c', 'x', 'u', 'a'].indexOf(k) > -1 && !(k === 'a' && /^(INPUT)$/.test(e.target.tagName))) || (m && e.shiftKey && ['i', 'j', 's'].indexOf(k) > -1) || k === 'f12') { e.preventDefault(); toast('🔒 La permite.'); }
-      if (k === 'printscreen') { blur(); try { navigator.clipboard.writeText('LMSM – la permite'); } catch (x) { } toast('🔒 Screenshot la permite.'); }
+      if (k === 'printscreen') { blur(); try { navigator.clipboard.writeText('LMSM – la permite'); } catch (x) { self.lmsmErr && lmsmErr(x, 'haree:110'); } toast('🔒 Screenshot la permite.'); }
     }, true);
     window.addEventListener('beforeprint', () => { document.documentElement.classList.add('blur'); });
     window.addEventListener('afterprint', () => { document.documentElement.classList.remove('blur'); });
@@ -144,8 +144,8 @@
     const muda = S.view !== v; S.view = v; nav(); scrollTo(0, 0);
     const M = $('#main');
     ({ home, gal, top, dash, plan, rej, fmt: formatu, anu, t10 }[v] || home)(M);
-    try { if (!noPush && muda && location.hash !== '#' + v) history.pushState({ v: v }, '', '#' + v); else history.replaceState({ v: v }, '', '#' + v); } catch (e) { }
-    const c = $('#nav [aria-current=page]'); if (c && c.scrollIntoView) try { c.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { }
+    try { if (!noPush && muda && location.hash !== '#' + v) history.pushState({ v: v }, '', '#' + v); else history.replaceState({ v: v }, '', '#' + v); } catch (e) { self.lmsmErr && lmsmErr(e, 'haree:147'); }
+    const c = $('#nav [aria-current=page]'); if (c && c.scrollIntoView) try { c.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { self.lmsmErr && lmsmErr(e, 'haree:148'); }
   }
   const spin = t => '<div class="card spin">⏳ ' + E(t || 'Karrega…') + '</div>';
   const fail = (M, e) => { M.innerHTML = '<div class="card"><p class="err">⚠️ ' + E(e.message || e) + '</p></div>'; };
@@ -201,7 +201,7 @@
         const b = document.createElement('button'); b.type = 'button'; b.className = 'alb';
         b.innerHTML = '<span class="ph"></span><div><b>' + E(a.name) + '</b><span class="muted">' + fmt(a.n) + ' foto</span></div>';
         b.onclick = () => album(M, a, 0); box.appendChild(b);
-        if (a.cover) wmCanvas(a.cover).then(c => b.replaceChild(c, b.firstChild)).catch(() => { });
+        if (a.cover) wmCanvas(a.cover).then(c => b.replaceChild(c, b.firstChild)).catch(e => { self.lmsmErr && lmsmErr(e, 'haree:204'); });
       }
     } catch (e) { fail(M, e); }
   }
@@ -220,7 +220,7 @@
       r.items.forEach((f, i) => {
         const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Foto ' + (r.page * 24 + i + 1)); box.appendChild(b);
         b.onclick = () => lbx(r.items, i);
-        if (f.thumb) wmCanvas(f.thumb).then(c => b.appendChild(c)).catch(() => { });
+        if (f.thumb) wmCanvas(f.thumb).then(c => b.appendChild(c)).catch(e => { self.lmsmErr && lmsmErr(e, 'haree:223'); });
       });
     } catch (e) { fail(M, e); }
   }
@@ -407,7 +407,7 @@
   async function anu(M) {
     M.innerHTML = '<div class="card"><h2>📢 Poster Anúnsiu rezultadu 2026</h2><p class="muted" style="margin:0">Anúnsiu ofisiál rezultadu LMSM 2026 (23 Novembru 2026).</p></div><div class="pimgs" id="pim"></div>';
     for (let i = 1; i <= 5; i++) {
-      try { const c = await wmCanvas('img/rezultadu-2026/anunsiu-rezultadu-2026-' + i + '.jpg', 1400); c.setAttribute('aria-label', 'Poster anúnsiu rezultadu 2026 – pájina ' + i); if (S.view !== 'anu') return; $('#pim').appendChild(c); } catch (e) { }
+      try { const c = await wmCanvas('img/rezultadu-2026/anunsiu-rezultadu-2026-' + i + '.jpg', 1400); c.setAttribute('aria-label', 'Poster anúnsiu rezultadu 2026 – pájina ' + i); if (S.view !== 'anu') return; $('#pim').appendChild(c); } catch (e) { self.lmsmErr && lmsmErr(e, 'haree:414'); }
     }
   }
 
@@ -429,7 +429,7 @@
   // ───── ferramenta: tamañu letra, fahe link, fila ba leten ─────
   function tools() {
     const hd = document.querySelector('.hd'), z0 = Number(localStorage.getItem('lmsmHrZ')) || 1;
-    const setZ = z => { z = Math.min(1.4, Math.max(0.9, Math.round(z * 10) / 10)); document.documentElement.style.setProperty('--z', z); try { localStorage.setItem('lmsmHrZ', z); } catch (e) { } return z; };
+    const setZ = z => { z = Math.min(1.4, Math.max(0.9, Math.round(z * 10) / 10)); document.documentElement.style.setProperty('--z', z); try { localStorage.setItem('lmsmHrZ', z); } catch (e) { self.lmsmErr && lmsmErr(e, 'haree:434'); } return z; };
     let z = setZ(z0);
     const t = document.createElement('div'); t.className = 'tl';
     t.innerHTML = '<button type="button" class="tb" id="zM" aria-label="Letra ki\'ik liu">A−</button><button type="button" class="tb" id="zP" aria-label="Letra boot liu">A+</button>' +
@@ -453,8 +453,8 @@
     proteje(); wmLayer(); tools();
     const v = location.hash.replace('#', '');
     go(MENU.some(m => m[0] === v) ? v : 'home', true);
-    dadus('menu').then(m => { S.menu = m; if (!vis().some(x => x[0] === S.view) && S.view !== 'home') go('home'); else { nav(); if (S.view === 'home') home($('#main')); } }).catch(() => { });
-    dadus('rejistu').then(r => { S.cache.rej = r; nav(); if (S.view === 'home') home($('#main')); }).catch(() => { });
+    dadus('menu').then(m => { S.menu = m; if (!vis().some(x => x[0] === S.view) && S.view !== 'home') go('home'); else { nav(); if (S.view === 'home') home($('#main')); } }).catch(e => { self.lmsmErr && lmsmErr(e, 'haree:456'); });
+    dadus('rejistu').then(r => { S.cache.rej = r; nav(); if (S.view === 'home') home($('#main')); }).catch(e => { self.lmsmErr && lmsmErr(e, 'haree:457'); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

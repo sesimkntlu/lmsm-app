@@ -79,7 +79,7 @@
   }
   const prevSaved = D.onSaved;
   D.onSaved = (col, rec) => {
-    if (prevSaved) try { prevSaved(col, rec); } catch (e) { }
+    if (prevSaved) try { prevSaved(col, rec); } catch (e) { self.lmsmErr && lmsmErr(e, 'dadus-lista:82'); }
     if (!L.A || !rec) return;
     const arr = col === 'Partisipante' ? L.A : col === 'Projetu' ? L.P : null; if (!arr) return;
     const i = arr.findIndex(x => x.id === rec.id); if (i > -1) arr[i] = Object.assign({}, arr[i], rec); else arr.push(rec);
