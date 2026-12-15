@@ -19,6 +19,7 @@
     { k: 'dadus', s: 'Dadus', i: '🗂️', l: () => 'Sentru Dadus', dadus: true },
     { k: 'kol', s: 'Kolega', i: '👥', l: () => L('Kolega', 'Colleagues', 'Colegas'), mod: 'lmsmKolega', adm: true, pages: [['kol', () => '👥 ' + L('Kolega (haree de\'it)', 'Colleagues (view only)', 'Colegas (só ver)')], ['ped', () => '📥 ' + L('Pedidu download', 'Download requests', 'Pedidos de download')]] },
     { k: 'hr', s: 'Públiku', i: '👁', l: () => L('Pájina públiku', 'Public page', 'Página pública'), mod: 'lmsmHareeAdm', adm: true, pages: [['hr', () => '👁 ' + L('Pájina públiku LMSM Haree', 'LMSM Haree public page', 'Página pública LMSM Haree')]] },
+    { k: 'not', s: 'Notísia', i: '📰', l: () => L('Notísia', 'News', 'Notícias'), mod: 'lmsmNotisiaAdm', adm: true, pages: [['not', () => '📰 ' + L('Notísia divizaun siénsia', 'Science division news', 'Notícias da divisão de ciências')]] },
     { k: 'ai', s: 'AI', i: '🤖', l: () => L('AI pesoál', 'Personal AI', 'IA pessoal'), mod: 'lmsmAI', adm: true, pages: [['ai', () => '🤖 ' + L('AI pesoál', 'Personal AI', 'IA pessoal')]] },
     { k: 'doc', s: 'Dokumentu', i: '📄', l: () => L('Dokumentu', 'Documents', 'Documentos'), sel: ['[data-dh]', '[data-ka]', '[data-se]', '[data-sko]', '[data-rev]'] },
     { k: 'rel', s: 'Relatóriu', i: '📑', l: () => L('Relatóriu', 'Reports', 'Relatórios'), sel: ['[data-rf]', '[data-ra]'] },
@@ -114,7 +115,7 @@ body.stu #app .tabs,body.stu .tgBar,body.stu #lmsmDadusLink{display:none!importa
   async function go(id) {
     closeSheet();
     if (id.indexOf('d:') === 0) return dadus(id.slice(2));
-    if (id.indexOf('p:') === 0) { closeDadus(); ST.home = false; if (window.lmsmKolega && (id === 'p:kol' || id === 'p:ped')) window.lmsmKolega.render(app, id.slice(2)); else if (window.lmsmAI && id === 'p:ai') window.lmsmAI.render(app); else if (window.lmsmHareeAdm && id === 'p:hr') window.lmsmHareeAdm.render(app); return paint(); }
+    if (id.indexOf('p:') === 0) { closeDadus(); ST.home = false; if (window.lmsmKolega && (id === 'p:kol' || id === 'p:ped')) window.lmsmKolega.render(app, id.slice(2)); else if (window.lmsmAI && id === 'p:ai') window.lmsmAI.render(app); else if (window.lmsmHareeAdm && id === 'p:hr') window.lmsmHareeAdm.render(app); else if (window.lmsmNotisiaAdm && id === 'p:not') window.lmsmNotisiaAdm.render(app); return paint(); }
     closeDadus(); ST.home = false;
     let b = app.querySelector('.tabs ' + id);
     // Butaun tab seidauk iha (ex. husi 🏠 Studio): hatudu bar tab de'it atu módulu sira tau sira-nia butaun, depois klik.

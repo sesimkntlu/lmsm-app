@@ -126,7 +126,8 @@
     ['rej', '📝', 'Formuláriu Rejistrasaun', ''],
     ['fmt', '📐', 'Formatu LMSM', 'Guia Atividade Prátika & Mellor Prátika'],
     ['anu', '📢', 'Poster Anúnsiu rezultadu 2026', 'Rezultadu ofisiál'],
-    ['t10', '🏅', 'Tópiku 10 Klasifikasaun Di\'ak', 'Poster tópiku 10 di\'ak liu LMSM 2026']];
+    ['t10', '🏅', 'Tópiku 10 Klasifikasaun Di\'ak', 'Poster tópiku 10 di\'ak liu LMSM 2026'],
+    ['not', '📰', 'Notísia divizaun siénsia', 'Atividade no anúnsiu: bainhira, iha ne\'ebé, se mak']];   // 'not' = pájina seluk (notisia.html)
   const vis = () => MENU.filter(m => (m[0] !== 'gal' || S.menu.gal) && (m[0] !== 't10' || S.menu.t10));
   function nav() {
     $('#nav').innerHTML = '<button type="button" data-v="home"' + (S.view === 'home' ? ' aria-current="page"' : '') + '>🏠 Inísiu</button>' +
@@ -135,6 +136,7 @@
   }
   const rejTag = () => S.cache.rej ? (S.cache.rej.loke ? ' 🟢' : ' 🔴') : '';
   function go(v, noPush) {
+    if (v === 'not') { location.href = 'notisia.html'; return; }
     const muda = S.view !== v; S.view = v; nav(); scrollTo(0, 0);
     const M = $('#main');
     ({ home, gal, top, dash, plan, rej, fmt: formatu, anu, t10 }[v] || home)(M);
