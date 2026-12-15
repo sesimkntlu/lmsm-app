@@ -330,7 +330,7 @@ function startIdleTimer(){
   const mins=(S.boot&&S.boot.idleMinutes)||15;
   const reset=()=>{
     if(S.loggedOut) return;
-    clearTimeout(idleT);clearTimeout(warnT);clearInterval(countT);$('#idleWarn').classList.add('hide');$('#idleSr').textContent='';
+    clearTimeout(idleT);clearTimeout(warnT);clearInterval(countT);$('#idleWarn').classList.add('hide');($('#idleSr')||{}).textContent='';
     warnT=setTimeout(showIdleWarning,Math.max(0,(mins*60-60))*1000);
     idleT=setTimeout(()=>logout(true),mins*60*1000);
   };
@@ -340,7 +340,7 @@ function startIdleTimer(){
 function showIdleWarning(){
   saveDraftNow();
   let s=60;$('#idleSec').textContent=s;$('#idleWarn').classList.remove('hide');
-  $('#idleSr').textContent=$('#idleTxt').textContent+' '+s+' s.';   // lee dala ida ba screen reader (la lee kada segundu)
+  {const sr=$('#idleSr');if(sr)sr.textContent=$('#idleTxt').textContent+' '+s+' s.';}   // lee dala ida ba screen reader (la lee kada segundu)
   countT=setInterval(()=>{s--;$('#idleSec').textContent=Math.max(s,0);},1000);
 }
 $('#idleStay').onclick=e=>{e.preventDefault();window.__resetIdle&&window.__resetIdle();};
@@ -350,7 +350,7 @@ function logout(auto){
   try{sessionStorage.removeItem('lmsmDadus');sessionStorage.removeItem('lmsmDadusSnap');}catch(e){}
   S.token='';S.loggedOut=true;S.projectId='';S.level='';S.group='';curP=null;
   clearTimeout(idleT);clearTimeout(warnT);clearInterval(countT);clearTimeout(draftT);clearInterval(autoT);
-  $('#idleWarn').classList.add('hide');$('#idleSr').textContent='';$('#modal').innerHTML='';
+  $('#idleWarn').classList.add('hide');($('#idleSr')||{}).textContent='';$('#modal').innerHTML='';
   renderLogin(auto?t('sessionEnd'):t('loggedOut'));scrollTo(0,0);
 }
 $('#btnLogout').onclick=()=>confirmBox(t('logoutQ'),`<p class="muted">${t('logoutBody')}</p>`,'⏻ '+t('logout'),()=>logout(false));
