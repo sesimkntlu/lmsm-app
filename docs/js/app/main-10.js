@@ -1,42 +1,24 @@
 (function () {
-  const DISC = ['Biolojia', 'Fízika', 'Kímika', 'Matemátika'];
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const adm = () => S.token && S.boot && S.boot.role === 'ADMIN';
   const A = { d: null, timer: null, seg: 'all', npend: 0 };
 
   // ───── 1. Rejistu iha ekran login ─────
+  // 2026-12-15 (Gab): ema foun ne'ebé "rejista" ba LMSM 2027 de'it (formuláriu rejistu.html), la'ós husu asesu ba dadus.
+  // Asesu kompletu ba ema ne'ebé Admin SESIM fahe ona liu husi email (Juri / KO / Kolega). Ema seluk haree pájina públiku (haree.html).
   // Testu hotu iha lian 3: [Tetun, English, Português] – tuir lian ne'ebé ema hili.
   const RJ = {
-    pend: ['⏳ Ita-nia pedidu asesu sei hein aprovasaun husi Admin. Bainhira aprova, Ita sei simu email ho Kódigu Asesu.', '⏳ Your access request is waiting for Admin approval. Once it is approved, you will receive an email with your access code.', '⏳ O seu pedido de acesso aguarda a aprovação do Admin. Após a aprovação, receberá um email com o código de acesso.'],
-    rej: ['⛔ Pedidu asesu ba email ne\'e la aprova. Kontaktu Admin.', '⛔ The access request for this email was not approved. Contact the Admin.', '⛔ O pedido de acesso deste email não foi aprovado. Contacte o Admin.'],
-    notReg: ['👉 Email ne\'e seidauk rejistu. Klik "Husu asesu (Rejistu)" iha okos.', '👉 This email is not registered yet. Tap "Request access (Registration)" below.', '👉 Este email ainda não está registado. Toque em "Pedir acesso (Registo)" abaixo.'],
-    link: ['📝 La iha asesu? Husu asesu (Rejistu)', '📝 No access? Request access (Registration)', '📝 Sem acesso? Pedir acesso (Registo)'],
-    title: ['📝 Husu asesu – LMSM', '📝 Request access – LMSM', '📝 Pedir acesso – LMSM'],
-    intro: ['Prienxe formuláriu. Admin sei verifika no aprova. Bainhira aprova, Ita sei simu <b>Kódigu Asesu</b> iha Ita nia email.', 'Fill in the form. The Admin will review and approve your request. Once it is approved, you will receive your <b>access code</b> by email.', 'Preencha o formulário. O Admin vai verificar e aprovar o seu pedido. Após a aprovação, receberá o <b>código de acesso</b> no seu email.'],
-    email: ['Email (ne\'ebé Ita uza beibeik) *', 'Email (the one you use regularly) *', 'Email (o que usa habitualmente) *'],
-    name: ['Naran Kompletu *', 'Full name *', 'Nome completo *'],
-    prof: ['Profisaun *', 'Profession *', 'Profissão *'],
-    profPh: ['ezemplu: Dosente, Profesór, Inspetór', 'example: Lecturer, Teacher, Inspector', 'exemplo: Docente, Professor, Inspetor'],
-    inst: ['Instituisaun / Fatin serbisu *', 'Institution / Workplace *', 'Instituição / Local de trabalho *'],
-    phone: ['Númeru Kontaktu (WhatsApp) *', 'Contact number (WhatsApp) *', 'Número de contacto (WhatsApp) *'],
-    role: ['Papél ne\'ebé Ita husu *', 'Requested role *', 'Função pretendida *'],
-    roleJ: ['Júri (avalia tópiku)', 'Jury (evaluates topics)', 'Júri (avalia tópicos)'],
-    roleO: ['Komisaun Organizadór (haree de\'it)', 'Organizing Committee (view only)', 'Comissão Organizadora (apenas visualização)'],
-    disc: ['Dixiplina *', 'Discipline *', 'Disciplina *'],
-    grp: ['Parte ne\'ebé Ita avalia *', 'Category you will evaluate *', 'Categoria que vai avaliar *'],
-    esk: ['Eskola (Ensinu Báziku + Ensinu Sekundáriu)', 'School (Basic + Secondary education)', 'Escola (Ensino Básico + Ensino Secundário)'],
-    uni: ['Universitáriu', 'University', 'Ensino Universitário'],
-    why: ['Razaun / Se mak konvida Ita? *', 'Reason / Who invited you? *', 'Motivo / Quem fez o convite? *'],
-    whyPh: ['ezemplu: Konvida husi Komisaun LMSM liu husi karta nú. ...', 'example: Invited by the LMSM Committee in letter no. ...', 'exemplo: Convite da Comissão LMSM através da carta n.º ...'],
-    req: ['Prienxe informasaun hotu ho marka *.', 'Fill in all fields marked *.', 'Preencha todos os campos marcados com *.'],
-    cancel: ['Kansela', 'Cancel', 'Cancelar'],
-    send: ['📨 Haruka pedidu', '📨 Send request', '📨 Enviar pedido'],
-    sending: ['Prosesa hela…', 'Sending…', 'A enviar…'],
-    thanks: ['Obrigadu!', 'Thank you!', 'Obrigado!'],
-    already: ['✅ Email ne\'e rejistu ona. Uza Kódigu Asesu ne\'ebé Ita simu iha email. Haluha kódigu? Kontaktu Admin.', '✅ This email is already registered. Use the access code you received by email. Forgot it? Contact the Admin.', '✅ Este email já está registado. Use o código de acesso que recebeu por email. Esqueceu-o? Contacte o Admin.'],
-    sent: ['✅ Pedidu haruka ona. Admin sei verifika. Bainhira aprova, Ita simu email ho Kódigu Asesu (haree mós folder Spam).', '✅ Request sent. The Admin will review it. Once it is approved, you will receive an email with your access code (please also check your Spam folder).', '✅ Pedido enviado. O Admin vai analisá-lo. Após a aprovação, receberá um email com o código de acesso (verifique também a pasta de Spam).']
+    pend: ['⏳ Ita-nia pedidu asesu uluk sei hein Admin. Atu partisipa iha LMSM 2027, klik "Rejista ba LMSM 2027" iha okos.', '⏳ Your earlier access request is still with the Admin. To take part in LMSM 2027, tap "Register for LMSM 2027" below.', '⏳ O seu pedido de acesso anterior ainda está com o Admin. Para participar no LMSM 2027, toque em "Inscrever-se no LMSM 2027" abaixo.'],
+    rej: ['⛔ Email ne\'e la iha asesu ba dadus. Atu partisipa iha LMSM 2027, klik "Rejista ba LMSM 2027" iha okos.', '⛔ This email has no access to the data. To take part in LMSM 2027, tap "Register for LMSM 2027" below.', '⛔ Este email não tem acesso aos dados. Para participar no LMSM 2027, toque em "Inscrever-se no LMSM 2027" abaixo.'],
+    notReg: ['👉 Email ne\'e la iha asesu. Atu partisipa iha LMSM 2027, klik "Rejista ba LMSM 2027" iha okos.', '👉 This email has no access. To take part in LMSM 2027, tap "Register for LMSM 2027" below.', '👉 Este email não tem acesso. Para participar no LMSM 2027, toque em "Inscrever-se no LMSM 2027" abaixo.'],
+    link: ['📝 Rejista ba LMSM 2027', '📝 Register for LMSM 2027', '📝 Inscrever-se no LMSM 2027'],
+    title: ['📝 Rejista ba LMSM 2027', '📝 Register for LMSM 2027', '📝 Inscrever-se no LMSM 2027'],
+    intro: ['Atu partisipa iha LMSM 2027, prienxe formuláriu rejistrasaun.', 'To take part in LMSM 2027, fill in the registration form.', 'Para participar no LMSM 2027, preencha o formulário de inscrição.'],
+    form: ['📝 Loke formuláriu LMSM 2027', '📝 Open the LMSM 2027 form', '📝 Abrir o formulário LMSM 2027'],
+    pub: ['👁 Haree informasaun LMSM (públiku)', '👁 See LMSM information (public)', '👁 Ver informação LMSM (pública)'],
+    note: ['Atu haree informasaun, uza pájina públiku – la presiza login. Asesu ba dadus kompletu: ema ne\'ebé SESIM konvida liu husi email de\'it.', 'To see information, use the public page – no login needed. Full data access is only for people SESIM invited by email.', 'Para ver informação, use a página pública – não precisa de login. O acesso completo aos dados é só para quem a SESIM convidou por email.'],
+    close: ['Taka', 'Close', 'Fechar']
   };
-  const DISC_L = { 'Biolojia': ['Biolojia', 'Biology', 'Biologia'], 'Fízika': ['Fízika', 'Physics', 'Física'], 'Kímika': ['Kímika', 'Chemistry', 'Química'], 'Matemátika': ['Matemátika', 'Mathematics', 'Matemática'] };
   const li = () => (typeof LANG !== 'undefined' && LANG === 'en') ? 1 : (typeof LANG !== 'undefined' && LANG === 'pt') ? 2 : 0;
   const R = k => RJ[k][li()] || RJ[k][0];
   function loginHook() {
@@ -62,40 +44,15 @@
       }).observe(le, { childList: true, characterData: true, subtree: true });
     }
   }
+  // La iha formuláriu "Husu asesu" ona: ema foun ba formuláriu LMSM 2027 ka pájina públiku.
   function signup() {
-    const em = ((document.getElementById('lEmail') || {}).value || '').trim();
-    const chk = (n, arr, vals) => `<div class="rjChk">${arr.map((x, i) => `<label><input type="checkbox" name="${n}" value="${E(vals ? vals[i] : x)}"> ${E(x)}</label>`).join('')}</div>`;
-    const discLbl = DISC.map(d => (DISC_L[d] || [d])[li()] || d);
-    document.getElementById('modal').innerHTML = `<div class="modal"><div class="box rjBox"><h2>${E(R('title'))}</h2>
-      <p class="muted" style="margin-top:0">${R('intro')}</p>
-      <div class="q"><label>${E(R('email'))}</label><input id="rjEmail" type="email" autocapitalize="off" value="${E(em)}"></div>
-      <div class="q"><label>${E(R('name'))}</label><input id="rjName" maxlength="80"></div>
-      <div class="q"><label>${E(R('prof'))}</label><input id="rjProf" maxlength="80" placeholder="${E(R('profPh'))}"></div>
-      <div class="q"><label>${E(R('inst'))}</label><input id="rjInst" maxlength="120"></div>
-      <div class="q"><label>${E(R('phone'))}</label><input id="rjPhone" inputmode="tel" maxlength="30" placeholder="+670 7..."></div>
-      <div class="q"><label>${E(R('role'))}</label><select id="rjRole"><option value="JURI">${E(R('roleJ'))}</option><option value="OC">${E(R('roleO'))}</option></select></div>
-      <div id="rjJ"><div class="q"><label>${E(R('disc'))}</label>${chk('rjDisc', discLbl, DISC)}</div>
-      <div class="q"><label>${E(R('grp'))}</label>${chk('rjGrp', [R('esk'), R('uni')], ['ESK', 'UNI'])}</div></div>
-      <div class="q"><label>${E(R('why'))}</label><textarea id="rjWhy" rows="3" maxlength="400" placeholder="${E(R('whyPh'))}"></textarea></div>
-      <input class="rjHp" id="rjWeb" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div id="rjErr" class="hint"></div>
-      <div class="row2"><button class="btn ghost" id="rjNo">${E(R('cancel'))}</button><button class="btn" id="rjOk">${E(R('send'))}</button></div></div></div>`;
-    const $m = s => document.querySelector(s);
-    $m('#rjRole').onchange = e => { $m('#rjJ').style.display = e.target.value === 'OC' ? 'none' : ''; };
-    $m('#rjNo').onclick = () => document.getElementById('modal').innerHTML = '';
-    $m('#rjOk').onclick = async () => {
-      const vals = n => Array.from(document.querySelectorAll('input[name="' + n + '"]:checked')).map(x => x.value);
-      const d = { email: $m('#rjEmail').value, name: $m('#rjName').value, profession: $m('#rjProf').value, institution: $m('#rjInst').value,
-        phone: $m('#rjPhone').value, role: $m('#rjRole').value, discipline: vals('rjDisc'), groups: vals('rjGrp'), reason: $m('#rjWhy').value, website: $m('#rjWeb').value };
-      if (!d.email || !d.name || !d.profession || !d.institution || !d.phone || !d.reason) { $m('#rjErr').textContent = R('req'); return; }
-      $m('#rjOk').disabled = true; $m('#rjOk').textContent = R('sending');
-      try {
-        const r = await call('rejistuPedidu', d);
-        const msg = R(r.status === 'REJISTU_ONA' ? 'already' : 'sent');
-        document.querySelector('#modal .box').innerHTML = `<h2>${E(R('thanks'))}</h2><p style="font-size:16px">${E(msg)}</p><button class="btn full" id="rjClose">OK</button>`;
-        document.getElementById('rjClose').onclick = () => document.getElementById('modal').innerHTML = '';
-      } catch (e) { $m('#rjErr').textContent = (e && e.message) || String(e); $m('#rjOk').disabled = false; $m('#rjOk').textContent = R('send'); }
-    };
+    document.getElementById('modal').innerHTML = `<div class="modal"><div class="box rjBox" role="dialog" aria-modal="true" aria-labelledby="rjT"><h2 id="rjT">${E(R('title'))}</h2>
+      <p style="margin-top:0;font-size:16px">${E(R('intro'))}</p>
+      <a class="btn full" href="rejistu.html" style="display:block;text-align:center;text-decoration:none;margin-bottom:10px">${E(R('form'))}</a>
+      <a class="btn ghost full" href="haree.html" style="display:block;text-align:center;text-decoration:none;margin-bottom:10px">${E(R('pub'))}</a>
+      <p class="muted" style="font-size:14px">${E(R('note'))}</p>
+      <button class="btn ghost full" id="rjNo" type="button">${E(R('close'))}</button></div></div>`;
+    document.getElementById('rjNo').onclick = () => document.getElementById('modal').innerHTML = '';
   }
 
   // ───── 2. Sinál online (kada minutu ida, ekran nakloke de'it) ─────
