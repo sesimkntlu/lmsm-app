@@ -357,3 +357,11 @@ html.emb #lmApTab{display:none!important}
 
 :where(h1,h2,h3):not(.pS *,#t10Show *,#t10Pst *,#t10View *){font-family:var(--fh);letter-spacing:.005em}
 button,input,select,textarea{font-family:inherit}
+/* Rejistu ▸ lista dokumentu + email lembra (15-12-2026) */
+.rjPre { border: 1px solid #d9e1de; border-radius: 10px; padding: 8px 12px; } .rjPre legend { font-weight: 600; padding: 0 4px; }
+#rjPresiza { display: flex; flex-wrap: wrap; gap: 6px 16px; } #rjPresiza label { display: flex; align-items: center; gap: 6px; min-height: 40px; }
+.rjDk { display: inline-block; margin: 1px 4px 1px 0; padding: 1px 8px; border-radius: 10px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.rjDk.y { background: #dff3e8; color: #1f7a3d; } .rjDk.n { background: #fdeeee; color: #b3261e; }
+#dlgLembra { width: min(720px, 94vw); } .lmLista { max-height: 160px; overflow: auto; border: 1px solid #d9e1de; border-radius: 8px; padding: 6px 10px; font-size: 14px; }
+.lmF { display: block; margin-top: 10px; font-weight: 600; } .lmF input, .lmF textarea { display: block; width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; font-weight: 400; padding: 8px 10px; margin-top: 4px; border: 1.5px solid #c9d3cf; border-radius: 8px; }
+.lmPv { white-space: pre-wrap; background: #f6faf9; border-radius: 8px; padding: 10px; font: 14px/1.45 system-ui, sans-serif; }

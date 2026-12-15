@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="Sentru Dadus">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script src="js/pwa.js?v=20261214f" defer></script>
-<link rel="stylesheet" href="css/dadus.css?v=20261215f">
+<link rel="stylesheet" href="css/dadus.css?v=20261215o2">
 <!-- Velosidade: script hotu "defer" (pájina hatudu kedas, script roda tuir orden bainhira pájina prontu).
      Biblioteka esporta (CSV, imajen, PowerPoint, Word, PDF, Excel) "async": karrega iha kotuk, la hein. -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
@@ -172,11 +172,13 @@
       <label class="verbox"><input type="checkbox" id="rjLoke"> Loke ba públiku</label>
       <label>Data taka <input id="rjTaka" type="date"></label>
       <label class="wide">Tema (UNESCO) <input id="rjTema" maxlength="150" placeholder="Tema Loron Mundiál Siénsia tinan ne'e"></label>
+      <fieldset class="wide rjPre"><legend>Dokumentu ne'ebé eskola <b>tenke</b> haruka (lista ✔ / ✖)</legend><div id="rjPresiza"></div></fieldset>
       <button id="rjKonfig" class="pri">💾 Rai konfigurasaun</button></div>
-      <p class="muted">Link públiku formuláriu: <a id="rjLink" target="_blank" rel="noopener"></a> <button id="rjCopy">📋 Kopia</button> – fahe ba eskola liuhusi WhatsApp / Facebook.</p></div>
-    <div class="card"><div class="bar"><select id="rjFiltru"><option value="">Status hotu</option><option>Foun</option><option>Haree</option><option>Aprova</option><option>Rejeita</option></select>
+      <p class="muted">Link públiku formuláriu: <a id="rjLink" target="_blank" rel="noopener"></a> <button id="rjCopy">📋 Kopia</button> – fahe ba eskola liuhusi WhatsApp / Facebook.</p>
+      <p class="muted">Konfigurasaun ne'e rai iha Google Sheet ▸ tab <b>Konfigurasaun</b> (rejistu_loke, rejistu_tinan, rejistu_taka, rejistu_tema). Dokumentu hotu tama iha folder Drive ida: <a id="rjFolder" target="_blank" rel="noopener">📁 Folder dokumentu rejistu</a>. Rejista la fó asesu ba aplikasaun.</p></div>
+    <div class="card"><div class="bar"><select id="rjFiltru"><option value="">Status hotu</option><option>Foun</option><option>Haree</option><option>Aprova</option><option>Rejeita</option><option value="falta">✖ Falta dokumentu</option></select>
       <label class="verbox"><input type="checkbox" id="rjSoTinan" checked> Tinan ne'e de'it</label><input id="rjBusk" placeholder="🔎 Buka kódigu, eskola, títulu…"><span class="muted" id="rjSum"></span><span class="sp"></span>
-      <button id="rjHaree">👁 Marka "Haree"</button><button id="rjRejeita" class="danger">✖ Rejeita</button><button id="rjAprova" class="pri">✔ Aprova → Sentru Dadus</button></div>
+      <button id="rjLembra" title="Prepara email ba manorin eskola ne'ebé seidauk haruka dokumentu hotu">📧 Lembra eskola</button><button id="rjHaree">👁 Marka "Haree"</button><button id="rjRejeita" class="danger">✖ Rejeita</button><button id="rjAprova" class="pri">✔ Aprova → Sentru Dadus</button></div>
       <div id="rjTbl" class="tblwrap"></div></div>
   </section>
 
@@ -265,6 +267,13 @@
 </footer>
 
 <!-- GALERIA: album / foto / vídeo -->
+<dialog id="dlgLembra" class="dlg" aria-labelledby="lmT"><h3 id="lmT">📧 Email lembra ba eskola</h3>
+  <p class="muted" id="lmKen"></p><div id="lmLista" class="lmLista"></div>
+  <label class="lmF">Asuntu<input id="lmAs" maxlength="150"></label>
+  <label class="lmF">Testu <small class="muted">{eskola} {kodigu} {titulu} {manorin} {falta} {link} {tinan} sei troka ba eskola ida-idak nia dadus.</small><textarea id="lmTx" rows="12" maxlength="4000"></textarea></label>
+  <details><summary>👁 Haree email ba eskola dahuluk</summary><pre id="lmPv" class="lmPv"></pre></details>
+  <p class="muted">Email sai husi konta Google aplikasaun LMSM ba email manorin ne'ebé hakerek iha formuláriu. Laiha email ida sai to'o Ita klik "Haruka".</p>
+  <menu><button id="lmKans" type="button">Kansela</button><button id="lmHaruka" type="button" class="pri">📧 Haruka</button></menu></dialog>
 <dialog id="dlgAlb"><form id="aForm" method="dialog"><h3>＋ Album foun</h3>
   <label>Tinan <input id="aTinan" inputmode="numeric" maxlength="4" required></label>
   <label>Atividade <select id="aAtiv"></select></label>
@@ -310,7 +319,7 @@
 <script src="js/soundtrack.js?v=20261212b" defer></script>
 <script src="js/dadus-media.js?v=20261215t" defer></script>
 <script src="js/aprezenta.js?v=20261215t" defer></script>
-<script src="js/rejistu-admin.js?v=20261213L" defer></script>
+<script src="js/rejistu-admin.js?v=20261215o" defer></script>
 <script src="js/dadus-lista.js?v=20261215p" defer></script>
 <script src="js/versaun.js?v=20261210u" defer></script>
 <script src="js/oc-haree-deit.js?v=20261210a"></script>
