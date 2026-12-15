@@ -14,7 +14,11 @@
   const fmt = n => (Number(n) || 0).toLocaleString('pt-PT');
   const S = { view: 'home', cache: {}, menu: { gal: true, t10: false }, preset: null };
   const nk = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-  const AVS = [['TOP 10', 't10', '🏅 TOP 10'], ['PASA', 'pa', '✅ PASA'], ['La pasa', 'lp', '✖ La pasa'], ['La avalia', 'la', '… La avalia']];
+  const AVS = [['TOP 10', 't10', '🏅 TOP 10'], ['PASA', 'pa', '✅ PASA'], ['La pasa', 'lp', '✖ La pasa']];
+  /** Pájina públiku hatudu de'it tópiku ne'ebé júri avalia ona (TOP 10, PASA, La pasa).
+      Tópiku "La avalia" / "Seidauk avalia" la tama iha lista, gráfiku ka númeru (desizaun Gab 15-12-2026). */
+  const AV_OK = new Set(AVS.map(a => a[0]));
+  const soAvalia = d => (d && Array.isArray(d.rows) ? Object.assign({}, d, { rows: d.rows.filter(x => AV_OK.has(String(x.aval || '').trim())) }) : d);
 
   // ───── servidór ─────
   async function api(fn, ...args) { return window.LMSM_API.call(fn, args); }
@@ -23,8 +27,8 @@
   function topDados() {
     if (S.cache.top) return Promise.resolve(S.cache.top);
     if (S.topP) return S.topP;
-    try { const j = JSON.parse(sessionStorage.getItem('lmsmHrTop') || 'null'); if (j && Date.now() - j.t < 600000) { S.cache.top = j.d; return Promise.resolve(j.d); } } catch (e) { }
-    S.topP = dadus('topiku').then(d => { S.cache.top = d; S.topP = null; try { sessionStorage.setItem('lmsmHrTop', JSON.stringify({ t: Date.now(), d: d })); } catch (e) { } return d; },
+    try { const j = JSON.parse(sessionStorage.getItem('lmsmHrTop') || 'null'); if (j && Date.now() - j.t < 600000) { S.cache.top = soAvalia(j.d); return Promise.resolve(S.cache.top); } } catch (e) { }
+    S.topP = dadus('topiku').then(d => { d = soAvalia(d); S.cache.top = d; S.topP = null; try { sessionStorage.setItem('lmsmHrTop', JSON.stringify({ t: Date.now(), d: d })); } catch (e) { } return d; },
       e => { S.topP = null; throw e; });
     return S.topP;
   }
@@ -120,13 +124,14 @@
   // ───── menu ─────
   const MENU = [
     ['gal', '🖼️', 'Galeria', 'Foto atividade LMSM'],
-    ['top', '📋', 'Lista tópiku', 'Tópiku rejistu tinan hotu no avaliasaun júri'],
+    ['top', '📋', 'Lista tópiku', 'Tópiku ne\'ebé júri avalia ona, tinan hotu'],
     ['dash', '📊', 'Dashboard', 'LMSM iha númeru (tinan hotu)'],
     ['plan', '🗓️', 'Planu LMSM 2027', 'Sei prepara hela'],
     ['rej', '📝', 'Formuláriu Rejistrasaun', ''],
     ['fmt', '📐', 'Formatu LMSM', 'Guia Atividade Prátika & Mellor Prátika'],
     ['anu', '📢', 'Poster Anúnsiu rezultadu 2026', 'Rezultadu ofisiál'],
-    ['t10', '🏅', 'Tópiku 10 Klasifikasaun Di\'ak', 'Poster tópiku 10 di\'ak liu LMSM 2026']];
+    ['t10', '🏅', 'Tópiku 10 Klasifikasaun Di\'ak', 'Poster tópiku 10 di\'ak liu LMSM 2026'],
+    ['not', '📰', 'Notísia divizaun siénsia', 'Atividade no anúnsiu: bainhira, iha ne\'ebé, se mak']];   // 'not' = pájina seluk (notisia.html)
   const vis = () => MENU.filter(m => (m[0] !== 'gal' || S.menu.gal) && (m[0] !== 't10' || S.menu.t10));
   function nav() {
     $('#nav').innerHTML = '<button type="button" data-v="home"' + (S.view === 'home' ? ' aria-current="page"' : '') + '>🏠 Inísiu</button>' +
@@ -135,6 +140,7 @@
   }
   const rejTag = () => S.cache.rej ? (S.cache.rej.loke ? ' 🟢' : ' 🔴') : '';
   function go(v, noPush) {
+    if (v === 'not') { location.href = 'notisia.html'; return; }
     const muda = S.view !== v; S.view = v; nav(); scrollTo(0, 0);
     const M = $('#main');
     ({ home, gal, top, dash, plan, rej, fmt: formatu, anu, t10 }[v] || home)(M);
@@ -160,7 +166,7 @@
       if (S.view !== 'home' || !$('#hc')) return;
       const R = d.rows, ys = new Set(R.map(x => x.tinan).filter(Boolean)), es = new Set(R.map(x => nk(x.eskola)).filter(Boolean)), ms = new Set(R.map(x => x.munisipiu).filter(Boolean));
       $('#hc').innerHTML = ybars(R) + legenda();
-      $('#hnum').innerHTML = [['🔬', R.length, 'tópiku rejistu'], ['🏫', es.size, 'eskola no universidade'], ['📍', ms.size, 'munisípiu'], ['🗓️', ys.size, 'edisaun']]
+      $('#hnum').innerHTML = [['🔬', R.length, 'tópiku avalia ona'], ['🏫', es.size, 'eskola no universidade'], ['📍', ms.size, 'munisípiu'], ['🗓️', ys.size, 'edisaun']]
         .map(k => '<div><i aria-hidden="true">' + k[0] + '</i><b data-n="' + k[1] + '">' + fmt(k[1]) + '</b><span>' + k[2] + '</span></div>').join('');
       konta1($('#hnum'));
       ligaFiltru($('#hc'));
@@ -244,7 +250,7 @@
   }
 
   // 2. Lista tópiku
-  const AV = { 'TOP 10': 't10', 'PASA': 'pa', 'La pasa': 'lp', 'La avalia': 'la' };
+  const AV = { 'TOP 10': 't10', 'PASA': 'pa', 'La pasa': 'lp' };
   const KOL = [['munisipiu', 'Munisípiu'], ['nivel', 'Nivel eskola'], ['eskola', 'Naran eskola'], ['topiku', 'Tópiku atividade'], ['tinan', 'Tinan aplika'], ['aval', 'Avaliasaun júri']];
   const FL = [['fT', 'tinan', 'Tinan aplika'], ['fM', 'munisipiu', 'Munisípiu'], ['fN', 'nivel', 'Nivel eskola'], ['fA', 'aval', 'Avaliasaun júri']];
   async function top(M) {
@@ -254,7 +260,7 @@
       if (S.view !== 'top') return;
       const R = r.rows, uniq = k => Array.from(new Set(R.map(x => String(x[k] || '')).filter(String))).sort((a, b) => k === 'tinan' ? b - a : a.localeCompare(b));
       const sel = (id, l, k) => '<label for="' + id + '">' + l + '<select id="' + id + '"><option value="">Hotu</option>' + uniq(k).map(v => '<option>' + E(v) + '</option>').join('') + '</select></label>';
-      M.innerHTML = '<div class="card"><h2>📋 Lista tópiku rejistu</h2><p class="muted" style="margin:0">Tópiku hotu ne\'ebé rejistu iha LMSM, tinan hotu. Klik naran eskola atu haree eskola ne\'e nia istória. Dadus husi Sentru Dadus LMSM (atualiza ' + E(r.atualiza) + ').</p>' +
+      M.innerHTML = '<div class="card"><h2>📋 Lista tópiku avalia ona</h2><p class="muted" style="margin:0">Tópiku hotu ne\'ebé júri avalia ona iha LMSM, tinan hotu. Klik naran eskola atu haree eskola ne\'e nia istória. Dadus husi Sentru Dadus LMSM (atualiza ' + E(r.atualiza) + ').</p>' +
         '<div class="flt">' + FL.map(f => sel(f[0], f[2], f[1])).join('') +
         '<label for="fQ">Buka<input id="fQ" type="search" placeholder="Eskola ka tópiku…"></label></div>' +
         '<div class="chips" id="fChips"></div><p class="muted" id="fInfo" aria-live="polite" style="margin:0"></p></div>' +

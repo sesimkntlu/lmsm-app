@@ -1,10 +1,10 @@
 /* ═════════ LMSM – Tambahan: tab "✉️ Karta" – KARTA HUB (Admin) ═════════
    Karta HOTU iha fatin ida, fahe tuir kategoria (klik kategoria iha leten ka buka):
-     🏫 Diretór Eskola · 🎓 Inan-aman Universidade · 👪 Inan-aman KO (FOUN) · ⚖️ Júri (avaliasaun finál + konvite eventu prinsipál)
+     🏫 Diretór Eskola · 🎓 Inan-aman Universidade · 👪 Inan-aman KO (FOUN)
      🚓 PNTL · 🏛️ Konvite Espozisaun · 📋 Formuláriu · 📁 Arkivu (karta ne'ebé rai ona iha Google Drive)
    Butaun 👁 Haree = loke karta iha janela haree (lee, ✏️ hadia testu, 🖨 imprime, ⬇ download Word ka PDF).
    Dadus atualiza rasik bainhira dadus foun tama (zz_KartaHub.gs ▸ dataVersion).
-   Needs Karta.gs, KartaKonvite.gs, zz_KartaJuri.gs, zz_KartaHub.gs, Cetak.gs. Júri no Komisaun la haree tab ne'e.
+   Needs Karta.gs, KartaKonvite.gs, zz_KartaHub.gs, Cetak.gs. Júri no Komisaun la haree tab ne'e.
    (Troka blokú "Tambahan: tab ✉️ Karta" tuan.) */
 (function () {
   if (typeof S === 'undefined' || typeof api !== 'function') return;
@@ -29,13 +29,12 @@
     if (K.ag === null) { try { const r = await api('getAgendaPdf'); K.ag = r && r.b64 ? r.b64 : ''; } catch (e) { K.ag = ''; } }
     return K.ag;
   }
-  /** Karta ida. o.kind: eskola | inanaman | pntl | espozisaun | formulariu | juri (o.jk avalia/konvite, o.email) | oc (o.name / o.custom). */
+  /** Karta ida. o.kind: eskola | inanaman | pntl | espozisaun | formulariu | oc (o.name / o.custom). */
   async function make(o, fmt) {
     let r;
-    if (o.kind === 'juri') r = await api('exportKartaJuri', { kind: o.jk, email: o.email, fmt: fmt });
-    else if (o.kind === 'oc') r = await api('exportKartaOc', Object.assign({}, o, { fmt: fmt }));
+    if (o.kind === 'oc') r = await api('exportKartaOc', Object.assign({}, o, { fmt: fmt }));
     else r = await api('exportKarta', Object.assign({}, o, { fmt: fmt }));
-    if (fmt !== 'pdf' || r.ajenda || o.kind === 'juri' || o.kind === 'oc') return { name: r.name, mime: r.mime, u8: b64u8(r.b64) };
+    if (fmt !== 'pdf' || r.ajenda || o.kind === 'oc') return { name: r.name, mime: r.mime, u8: b64u8(r.b64) };
     const ag = await agenda();
     if (!ag) return { name: r.name, mime: r.mime, u8: b64u8(r.b64) };
     if (typeof PDFLib === 'undefined') await loadScript(PDFLIB);
@@ -132,18 +131,6 @@
         <td>${btns({ kind: 'oc', name: p.name })}</td></tr>`).join('') || '<tr><td colspan="5" class="hint">Laiha naran. Aumenta naran KO iha 🧭 Field Visit ▸ Staff ka iha ➕ leten.</td></tr>'}</table>
       <p class="muted" style="font-size:12px;margin:6px 0 0">Naran KO / Voluntáriu mai husi lista Field Visit – Staff (hanesan Sertifikadu KO). Naran ne’ebé hadi’a iha ne'ebá, karta atualiza rasik.</p></div>`;
   }
-  function juriSection(q) {
-    const h = K.h || {};
-    if (!h.juriOk) return `<div class="card hint">⚠️ Karta Juri presiza script file <b>zz_KartaJuri.gs</b> no <b>zz_KartaHub.gs</b>.</div>`;
-    const L = (h.juri || []).filter(j => !q || (j.name + ' ' + j.disc + ' ' + j.prof).toLowerCase().indexOf(q) > -1);
-    return `<div class="card kaSch" style="border-left-color:#1F3864"><div class="top"><div><h3>⚖️ Karta ba Juri</h3>
-        <div class="meta">Karta rua ba juri ida-idak: (1) Konvite ba Avaliasaun Finál – Loron 3 dadeer · (2) Konvite ba Eventu Prinsipál – Loron 3 lokraik. Aneksu: lista tópiku PASA ne’ebé juri avalia + ajenda.</div>
-        <div class="kaNum"><span>Juri ${(h.juri || []).length}</span></div></div>
-        <div class="kaBtns" style="flex-direction:column;align-items:stretch"><b style="font-size:13px">Juri hotu (file ida):</b>${btns({ kind: 'juri', jk: 'avalia', email: '*' }, ' – Avaliasaun')}${btns({ kind: 'juri', jk: 'konvite', email: '*' }, ' – Konvite')}</div></div>
-      <table class="kaTbl" style="margin-top:8px"><tr><th>No</th><th>Juri</th><th>Dixiplina</th><th>Avalia / PASA</th><th>1. Avaliasaun Finál</th><th>2. Konvite Eventu</th></tr>
-      ${L.map((j, i) => `<tr><td>${i + 1}</td><td><b>${E(j.name)}</b><br><span class="muted" style="font-size:12px">${E(j.prof || '')}</span></td><td>${E(j.disc || '–')}</td><td>${j.n} / ${j.pasa}</td>
-        <td>${btns({ kind: 'juri', jk: 'avalia', email: j.email })}</td><td>${btns({ kind: 'juri', jk: 'konvite', email: j.email })}</td></tr>`).join('') || '<tr><td colspan="6" class="hint">Laiha juri.</td></tr>'}</table></div>`;
-  }
   const pntlCard = (d, T) => `<div class="card kaSch"><div class="top"><div><h3>🚓 Karta ba Komandante PNTL ${E(d.cfg.mun || 'Lautém')}</h3>
       <div class="meta">${E(d.cfg.pntl || '')} · husu prezensa seguransa no jestaun tráfiku · Aneksu: ajenda</div>
       <div class="kaNum"><span>Partisipante ±${E(d.cfg.pntlPart || '')}</span><span>Eskola ${T.eskola ?? '–'}</span><span>Munisípiu ${T.mun ?? '–'}</span></div></div>${btns({ kind: 'pntl' })}</div></div>`;
@@ -169,8 +156,8 @@
     const d = K.d, app = document.getElementById('app'), q = K.q.toLowerCase().trim();
     const hit = s => !q || (s.school + ' ' + s.mun + ' ' + (s.students || []).map(x => x.name).join(' ')).toLowerCase().indexOf(q) > -1;
     const sch = d.schools.filter(s => !s.uni), uni = d.schools.filter(s => s.uni), T = d.totals || {}, h = K.h || {};
-    const nSt = uni.reduce((a, u) => a + (u.students || []).length, 0), nOc = h.oc ? h.oc.people.length : 0, nJ = (h.juri || []).length;
-    const CATS = [['', 'Hotu', ''], ['eskola', '🏫 Diretór Eskola', sch.length], ['uni', '🎓 Inan-aman Universidade', nSt], ['oc', '👪 Inan-aman KO', nOc], ['juri', '⚖️ Juri', nJ],
+    const nSt = uni.reduce((a, u) => a + (u.students || []).length, 0), nOc = h.oc ? h.oc.people.length : 0;
+    const CATS = [['', 'Hotu', ''], ['eskola', '🏫 Diretór Eskola', sch.length], ['uni', '🎓 Inan-aman Universidade', nSt], ['oc', '👪 Inan-aman KO', nOc],
       ['pntl', '🚓 PNTL', 1], ['espo', '🏛️ Espozisaun', 1], ['form', '📋 Formuláriu', 2], ['ark', '📁 Arkivu', K.ark ? K.ark.files.length : '']];
     const on = k => !K.cat || K.cat === k;
     const ls = sch.filter(hit), lu = uni.filter(hit);
@@ -179,17 +166,16 @@
     if (on('eskola')) body += `<h2 style="margin:18px 4px 6px">🏫 Karta ba Diretór Eskola (${ls.length})</h2>` + (ls.map(schCard).join('') || '<div class="card muted">Laiha eskola.</div>');
     if (on('uni')) body += `<h2 style="margin:18px 4px 6px">🎓 Karta ba Inan-aman – Universidade (${lu.length})</h2>` + (lu.map(u => uniCard(u, q)).join('') || '<div class="card muted">Laiha universidade.</div>');
     if (on('oc')) body += `<h2 style="margin:18px 4px 6px">👪 Karta ba Inan-aman – KO</h2>` + ocSection(q);
-    if (on('juri')) body += `<h2 style="margin:18px 4px 6px">⚖️ Karta ba Juri</h2>` + juriSection(q);
     if (on('pntl')) body += `<h2 style="margin:18px 4px 6px">🚓 Karta PNTL</h2>` + pntlCard(d, T);
     if (on('espo')) body += `<h2 style="margin:18px 4px 6px">🏛️ Konvite Espozisaun</h2>` + espoCard(d);
     if (on('form')) body += `<h2 style="margin:18px 4px 6px">📋 Formuláriu</h2>` + formCard();
     if (K.cat === 'ark') body += arkSection(q);
     app.innerHTML = (typeof roleTabs === 'function' ? roleTabs('karta') : '') + `
       <div class="card top kaHead"><h1>✉️ Karta LMSM ${E(d.cfg.tinan || '')}</h1>
-        <p>Karta hotu iha fatin ida. Dadus mai automátiku husi rezultadu avaliasaun, Formuláriu Rejistrasaun no lista KO / Juri – atualiza rasik bainhira dadus foun tama.</p>
-        <p style="font-size:13px;opacity:.85">Eskola ${sch.length} · estudante universidade ${nSt} · KO ${nOc} · juri ${nJ} · kanorin ${T.kanorin ?? '–'} · manorin ${T.manorin ?? '–'} · dadus to'o ${E(d.asof)}</p></div>
+        <p>Karta hotu iha fatin ida. Dadus mai automátiku husi rezultadu avaliasaun, Formuláriu Rejistrasaun no lista KO – atualiza rasik bainhira dadus foun tama.</p>
+        <p style="font-size:13px;opacity:.85">Eskola ${sch.length} · estudante universidade ${nSt} · KO ${nOc} · kanorin ${T.kanorin ?? '–'} · manorin ${T.manorin ?? '–'} · dadus to'o ${E(d.asof)}</p></div>
       <div class="card"><div class="kaCats">${CATS.map(c => `<button data-kc="${c[0]}" class="${K.cat === c[0] ? 'on' : ''}">${E(c[1])}${c[2] !== '' ? `<b>${c[2]}</b>` : ''}</button>`).join('')}</div>
-        <div class="filters"><div><label for="kaQ">🔎 Buka eskola / munisípiu / estudante / KO / juri / file</label><input id="kaQ" type="text" value="${E(K.q)}" placeholder="Hakerek naran…"></div></div>
+        <div class="filters"><div><label for="kaQ">🔎 Buka eskola / munisípiu / estudante / KO / file</label><input id="kaQ" type="text" value="${E(K.q)}" placeholder="Hakerek naran…"></div></div>
         <div class="kaBar"><button class="btn ghost sm" id="kaRef">↻ Atualiza dadus</button><button class="btn sm" id="kaZipW">📦 Word hotu (ZIP)</button><button class="btn sm" id="kaZipP">📦 PDF hotu ho ajenda (ZIP)</button>
           <button class="btn ghost sm" id="kaAllW">📝 Word ida ho eskola hotu</button><button class="btn sm" id="kaDrive">💾 Rai karta hotu iha Google Drive (troka tuan)</button></div>
         <div class="kaHelp">👁 <b>Haree / Hadi’a</b> loke karta iha janela haree: lee pájina hotu, klik <b>✏️ Hadi’a testu</b> atu hadi’a, <b>🖨 Imprime</b> direta, ka <b>⬇ Download</b> Word / <b>📕 Halo PDF</b>. Ref. Nú., data, kontaktu, asinatura: ⚙️ Ferramenta ▸ Konfigurasaun (liña “Karta”).</div>
@@ -203,7 +189,7 @@
     const la = document.getElementById('kaArkLoad'); if (la) la.onclick = () => loadArk();
     app.querySelectorAll('[data-kark]').forEach(b => b.onclick = () => busy(b, async () => { const r = await api('kartaArkivuFile', b.dataset.kark); show({ name: r.name, mime: r.mime, u8: b64u8(r.b64) }); }));
     document.getElementById('kaDrive').onclick = e => busy(e.target, async () => {
-      if (!confirm('Rai karta foun hotu (Word + PDF) iha Google Drive ▸ LMSM 2026 ▸ Karta Koñesimentu LMSM 2026 (inklui Juri no Inan-aman KO), no haruka karta tuan ba lixu (Trash)?')) return;
+      if (!confirm('Rai karta foun hotu (Word + PDF) iha Google Drive ▸ LMSM 2026 ▸ Karta Koñesimentu LMSM 2026 (inklui Inan-aman KO), no haruka karta tuan ba lixu (Trash)?')) return;
       const fn = K.h && !K.h.err ? 'kartaHubDrive' : 'kartaDrive', Jb = await api(fn + 'Jobs'); let i = 0;
       for (const j of Jb.jobs) { i++; msg('💾 Rai ' + i + ' / ' + Jb.jobs.length + ': ' + j.lbl + ' (Word + PDF)…'); await api(fn + 'Save', j); }
       msg('Hamoos karta tuan…'); const r = await api(fn + 'Limpa', Jb.start);
@@ -240,7 +226,6 @@
       const jobs = [{ o: { kind: 'pntl' }, dir: '3. PNTL', lbl: 'Karta PNTL' }, { o: { kind: 'espozisaun' }, dir: '4. Konvite Espozisaun', lbl: 'Karta Konvite Espozisaun' }];
       sch.forEach(s => jobs.push({ o: { kind: 'eskola', school: s.school }, dir: '1. Diretor Eskola', lbl: s.school }));
       uni.forEach(u => (u.students || []).forEach(x => jobs.push({ o: { kind: 'inanaman', school: u.school, student: x.name }, dir: '2. Inan-aman Universidade', lbl: x.name })));
-      ((K.h && K.h.juri) || []).forEach(j => ['avalia', 'konvite'].forEach(k => jobs.push({ o: { kind: 'juri', jk: k, email: j.email }, dir: '5. Juri', lbl: j.name + (k === 'avalia' ? ' - Avaliasaun' : ' - Konvite') })));
       ((K.h && K.h.oc && K.h.oc.people) || []).forEach(p => jobs.push({ o: { kind: 'oc', name: p.name }, dir: '6. Inan-aman KO', lbl: p.name }));
       const z = new JSZip(), bad = [], cnt = {};
       for (let i = 0; i < jobs.length; i++) {

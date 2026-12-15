@@ -365,11 +365,35 @@
 
   // ═════════ 📝 RELATÓRIU AUTOMÁTIKU ═════════
   const RT = { final: ['📘 Relatóriu Finál', 'Relatóriu kompletu LMSM ba Ministériu / parseiru'], loron: ['📅 Relatóriu Loroloron', 'Relatóriu ba loron ida (2 – 5 Dezembru)'],
-    fv: ['🧭 Relatóriu Field Visit', 'Grupu, sítiu no aprendizajen iha Parke Nino Konis Santana'], juri: ['⚖️ Relatóriu Avaliasaun Júri', 'Tópiku, rezultadu no júri avaliadór'] };
+    fv: ['🧭 Relatóriu Field Visit', 'Grupu, sítiu no aprendizajen iha Parke Nino Konis Santana'], juri: ['⚖️ Relatóriu Avaliasaun Júri', 'Tópiku, rezultadu no júri avaliadór'],
+    doador: ['🤝 Relatóriu ba Parseiru', 'Ba doadór / parseiru: númeru, tabela, tinan ba tinan, susesu internasionál'], xefe: ['🧾 Rezumu Ezekutivu', 'Pájina 1–2 ba xefe: númeru xave, komparasaun, pedidu desizaun'],
+    kAgradese: ['💌 Karta Agradesimentu', 'Karta formál obrigadu ba parseiru, doadór ka eskola'], kHatoo: ['📨 Karta Hato’o Relatóriu', 'Karta formál atu hato’o relatóriu / dokumentu ba xefe'],
+    kLivre: ['✉️ Karta Formál', 'Karta livre ho kop KNTLU: Ita hakerek asuntu no testu'] };
   function fields(t, d) {
     const p = d.p || {}, fvG = (d.fv || []).map(g => g.name);
     const ta = (id, l, ph, def, w) => ({ id, l, ph, def: def || '', ta: true, w: w !== false });
     const inp = (id, l, def, ph) => ({ id, l, def: def || '', ph: ph || '' });
+    const sel = (id, l, opts, def) => ({ id, l, sel: opts, def: def });
+    const me = S.boot && S.boot.juror ? S.boot.juror.name : '';
+    if (t === 'doador') return [inp('ba', 'Hato’o ba (parseiru / doadór)', '', 'Naran parseiru'), inp('projetu', 'Projetu / apoiu <small>(opsionál)</small>', ''),
+      ta('rezumu', 'Informasaun adisionál ba rezumu <small>(opsionál)</small>', ''), ta('apoiu', 'Oinsá apoiu uza <small>(ida kada liña)</small>', 'Transporte kanorin husi munisípiu…'),
+      ta('rezultadu', 'Rezultadu husi apoiu <small>(ida kada liña)</small>', ''), ta('dezafiu', 'Dezafiu <small>(ida kada liña)</small>', ''),
+      ta('planu', 'Planu ba tinan oin <small>(ida kada liña)</small>', ''), ta('agradese', 'Agradesimentu <small>(opsionál)</small>', '')];
+    if (t === 'xefe') return [inp('ba', 'Ba', 'Sekretáriu Ezekutivu KNTLU'), inp('husi', 'Husi (naran)', me), inp('husiPozisaun', 'Pozisaun', ''),
+      ta('pontu', 'Pontu importante <small>(ida kada liña)</small>', ''), ta('pedidu', 'Pedidu desizaun <small>(ida kada liña)</small>', 'Aprova planu LMSM…')];
+    if (t[0] === 'k') {
+      const top = [inp('ref', 'Ref. <small>(opsionál)</small>', '', 'KNTLU/____/XII/' + (d.tinan || '')), inp('data', 'Data', '', 'Dili, loron ohin (automátiku)'),
+        ta('ba', 'Ba <small>(naran, pozisaun, instituisaun – ida kada liña)</small>', 'Exmo. Sr. …\nDiretór …'), inp('cc', 'CC <small>(opsionál)</small>', '')];
+      const end = [inp('despedida', 'Despedida', 'Ho respeitu,'), inp('asina', 'Naran ne’ebé asina', me), inp('pozisaun', 'Pozisaun', '')];
+      const sau = inp('saudasaun', 'Saudasaun', 'Exmo. Sr. / Exma. Sra.,');
+      if (t === 'kAgradese') return top.concat([inp('asuntu', 'Asuntu <small>(opsionál)</small>', ''), sau, ta('testu', 'Testu karta <small>(parágrafu ida kada liña)</small>', 'Ami hato’o agradesimentu ba…'),
+        sel('numeru', 'Tau númeru LMSM husi dadus?', [['SIM', 'Sin – tau númeru husi aplikasaun'], ['LAE', 'Lae']], 'SIM'), ta('testu2', 'Testu ikus <small>(opsionál)</small>', '')], end);
+      if (t === 'kHatoo') return top.concat([inp('dokumentu', 'Dokumentu ne’ebé hato’o', 'Relatóriu Finál LMSM ' + (d.tinan || '')), inp('asuntu', 'Asuntu <small>(opsionál)</small>', ''), sau,
+        ta('testu', 'Testu karta <small>(parágrafu ida kada liña)</small>', 'Ho karta ne’e, ami hato’o…'), sel('numeru', 'Tau númeru LMSM husi dadus?', [['SIM', 'Sin – tau númeru husi aplikasaun'], ['LAE', 'Lae']], 'SIM'),
+        ta('aneksu', 'Aneksu <small>(ida kada liña)</small>', '')], end);
+      return top.concat([inp('asuntu', 'Asuntu', ''), sau, ta('testu', 'Testu karta <small>(parágrafu ida kada liña)</small>', ''),
+        sel('numeru', 'Tau númeru LMSM husi dadus?', [['LAE', 'Lae'], ['SIM', 'Sin – tau númeru husi aplikasaun']], 'LAE')], end);
+    }
     if (t === 'final') return [ta('konteztu', 'Kontestu adisionál <small>(opsionál – parágrafu ida kada liña)</small>', ''),
       ta('objetivu', 'Objetivu <small>(ida kada liña)</small>', '', 'Hasa’e interese kanorin ba siénsia no matemátika liuhusi atividade prátika\nFó fatin ba kanorin atu aprezenta no fahe sira-nia projetu\nLiga aprendizajen iha eskola ho natureza no komunidade liuhusi estudu kampo'),
       ta('loron2', 'Kuarta, 2 Dezembru <small>(atividade ida kada liña)</small>', 'Partisipante to’o iha Fuiloro\nRejistu no fahe ID kartaun…', '', false), ta('loron3', 'Kinta, 3 Dezembru', 'Field visit ba Tutuala…', '', false),
@@ -406,20 +430,20 @@
       <div class="card"><h3 style="margin:0 0 10px">${RT[t][0]} – informasaun</h3><div class="raF">
         ${F.map(f => `<div class="${f.ta && f.w ? 'w' : ''}"><label for="ra_${f.id}">${f.l}</label>${f.sel ? `<select id="ra_${f.id}" data-rf="${f.id}">${f.sel.map(o => `<option value="${o[0]}" ${val(f) === o[0] ? 'selected' : ''}>${E(o[1])}</option>`).join('')}</select>`
           : f.ta ? `<textarea id="ra_${f.id}" data-rf="${f.id}" placeholder="${E(f.ph || '')}">${E(val(f))}</textarea>` : `<input type="text" id="ra_${f.id}" data-rf="${f.id}" value="${E(val(f))}" placeholder="${E(f.ph || '')}">`}</div>`).join('')}
-        <div class="w"><label>📷 Foto dokumentasaun <small>(máximu 8)</small></label><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        ${t[0] === 'k' ? '' : `<div class="w"><label>📷 Foto dokumentasaun <small>(máximu 8)</small></label><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           ${M.sel.slice(0, 8).map(x => `<img alt="" src="${x.thumb}" style="width:64px;height:64px;object-fit:cover;border-radius:8px">`).join('')}
-          <span class="muted">${M.sel.length ? M.sel.length + ' foto hili' : 'Seidauk hili foto'}</span><button class="btn sm ghost" id="raFt">🖼 Hili foto husi Galeria</button>${M.sel.length ? '<button aria-label="Taka" class="btn sm ghost" id="raFc">✕</button>' : ''}</div></div>
+          <span class="muted">${M.sel.length ? M.sel.length + ' foto hili' : 'Seidauk hili foto'}</span><button class="btn sm ghost" id="raFt">🖼 Hili foto husi Galeria</button>${M.sel.length ? '<button aria-label="Taka" class="btn sm ghost" id="raFc">✕</button>' : ''}</div></div>`}
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn" data-rg="docx">👁 Haree / Hadi’a (Word)</button><button class="btn ghost" data-rg="pdf">📕 PDF</button><button class="btn ghost" id="raRs">↺ Hamoos formuláriu</button>
         <span id="raM" class="muted"></span></div>
       <p class="muted" style="font-size:12.5px;margin:8px 0 0">Kópia rai iha Drive ▸ LMSM 2026 ▸ “Relatóriu Automátiku LMSM 2026”. Testu hakerek tuir dadus no informasaun ne’ebé Ita hatama – lee no hadi’a iha Word molok asina.</p></div>`;
     B.querySelectorAll('[data-rt]').forEach(b => b.onclick = () => { R.tipu = b.dataset.rt; LS.set('raTipu', R.tipu); drawRA(); });
     B.querySelectorAll('[data-rf]').forEach(el => el.oninput = el.onchange = () => LS.set('ra_' + t + '_' + el.dataset.rf, el.value));
-    document.getElementById('raFt').onclick = () => { M.selMode = true; M.sub = 'gal'; renderMedia('gal'); };
+    const ft = document.getElementById('raFt'); if (ft) ft.onclick = () => { M.selMode = true; M.sub = 'gal'; renderMedia('gal'); };
     const fc = document.getElementById('raFc'); if (fc) fc.onclick = () => { M.sel.length = 0; drawRA(); };
     document.getElementById('raRs').onclick = () => { if (!confirm('Hamoos testu hotu iha formuláriu ne’e?')) return; F.forEach(f => { try { localStorage.removeItem('lmsm_ra_' + t + '_' + f.id); } catch (e) { } }); drawRA(); };
     B.querySelectorAll('[data-rg]').forEach(b => b.onclick = async () => {
-      const o = { tipu: t, fmt: b.dataset.rg, foto: M.sel.slice(0, 8).map(x => x.id) }; F.forEach(f => { const el = document.getElementById('ra_' + f.id); o[f.id] = el ? el.value : ''; });
+      const o = { tipu: t, fmt: b.dataset.rg, foto: t[0] === 'k' ? [] : M.sel.slice(0, 8).map(x => x.id) }; F.forEach(f => { const el = document.getElementById('ra_' + f.id); o[f.id] = el ? el.value : ''; });
       const m = document.getElementById('raM'), t0 = b.textContent; b.disabled = true; b.textContent = '⏳ Hakerek relatóriu…'; m.textContent = '';
       try {
         const r = await api('relAuto', o), u8 = b64u8(r.b64);

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="tet" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notísia – Divizaun Siénsia</title>
+<meta name="description" content="Notísia no anúnsiu atividade divizaun siénsia: bainhira, iha ne'ebé, se mak partisipa.">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="icon" href="img/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="google" content="notranslate">
+<meta name="theme-color" content="#0b5d55">
+<!-- 📰 Notísia divizaun siénsia – pájina públiku (la presiza login, la iha rejistu). Admin publika iha Studio ▸ 📰 Notísia.
+     Foto: notísia PÚBLIKU de'it, hakerek iha <canvas> ho marka-bee logo LMSM. Download, imprime no kopia bloke. -->
+<style>
+  :root{--fb:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--fh:'Crimson Pro',Georgia,'Times New Roman',serif;--gold-t:#7A5F0E;--bg:#f5f8f7;--card:#fff;--ink:#17201e;--muted:#4b5a56;--line:#d9e1de;--brand:#0b5d55;--brand-d:#07443e;--brand-2:#e3f1ee;--gold:#c99a2e;--bad:#b3261e;--good:#1f7a3d}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb)}
+  a{color:var(--brand)}
+  button,input,select{font:inherit}
+  :focus-visible{outline:3px solid #e2c066;outline-offset:2px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;background:var(--brand);color:#fff;text-decoration:none}
+  .btn:hover{background:var(--brand-d)} .btn.ghost{background:#fff;color:var(--brand);border:1.5px solid var(--brand)} .btn.ghost:hover{background:var(--brand-2)}
+  .muted{color:var(--muted);font-size:14px}
+  .err{color:var(--bad);font-weight:600}
+  header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:3px solid var(--brand);box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  .hd{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:8px 14px}
+  .hd img{height:40px;width:auto}
+  .hd .t{flex:1;min-width:0;line-height:1.2} .hd .t b{display:block;color:var(--brand);font-size:17px} .hd .t span{font-size:13px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hd .btn{min-height:40px;padding:6px 12px;font-size:14px}
+  .tl{display:flex;gap:4px}
+  .tb{min-width:40px;min-height:40px;border:1.5px solid #cfe0db;background:#fff;border-radius:10px;font-weight:800;color:var(--brand);cursor:pointer;padding:0 8px}
+  .tb:hover{background:var(--brand-2)}
+  @media (max-width:560px){.hd{gap:6px;padding:8px 10px}.hd .t span{display:none}.hd .t b{font-size:15px}.hd a.btn .lb{display:none}.hd img{height:32px}}
+  main{max-width:980px;margin:0 auto;padding:16px 14px 90px;zoom:var(--z,1)}
+  .hero{background:var(--brand);color:#fff;border-radius:18px;padding:22px 24px;margin-bottom:14px;position:relative;overflow:hidden}
+  .hero:before{content:"";position:absolute;right:-60px;top:-80px;width:240px;height:240px;border-radius:50%;border:30px solid rgba(201,154,46,.18);pointer-events:none}
+  .hero h1{font-size:clamp(24px,3.4vw,32px);line-height:1.15;margin:0 0 8px}
+  .hero p{margin:0;color:#d7ece7;max-width:60ch}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+  .chip{min-height:40px;border:1.5px solid #cfe0db;background:#fff;border-radius:999px;padding:4px 14px;font-size:14px;font-weight:700;color:var(--brand);cursor:pointer}
+  .chip[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .sec{font-size:18px;color:var(--brand);margin:18px 2px 10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(11,93,85,.07)}
+  .card.mai{border-left:6px solid var(--gold)}
+  .tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;background:var(--brand-2);color:var(--brand)}
+  .tag.mai{background:#fbf1d9;color:var(--gold-t)}
+  .card h2{font-size:20px;line-height:1.25;margin:8px 0 8px;color:var(--ink)}
+  .fx{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0 0 10px;font-size:15px}
+  .fx dt{font-weight:700;color:var(--muted)} .fx dd{margin:0}
+  .tx{white-space:pre-line;margin:0 0 10px;max-width:70ch}
+  .fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+  .fotos button{padding:0;border:0;border-radius:10px;overflow:hidden;cursor:zoom-in;background:#dfe8e5;aspect-ratio:4/3}
+  .fotos canvas{display:block;width:100%;height:100%;object-fit:cover}
+  .spin{padding:30px;text-align:center;color:var(--muted)}
+  .lee{background:none;border:0;color:var(--brand);font-weight:700;cursor:pointer;padding:6px 0;min-height:40px}
+  #lbx{position:fixed;inset:0;z-index:100;background:rgba(5,20,18,.92);display:flex;align-items:center;justify-content:center;padding:12px}
+  #lbx canvas{max-width:100%;max-height:calc(100vh - 80px);border-radius:8px}
+  #lbx .x{position:absolute;top:10px;right:10px} #lbx .pv{position:absolute;left:10px;top:50%} #lbx .nx{position:absolute;right:10px;top:50%}
+  #lbx .btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.4)}
+  #lbx .cnt{position:absolute;bottom:54px;left:50%;transform:translateX(-50%);color:#fff;font:600 14px var(--fb);background:rgba(0,0,0,.4);padding:4px 12px;border-radius:999px}
+  /* ── proteje: la bele hili / kopia / imprime ── */
+  #vApp,#vApp *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  canvas,img{-webkit-user-drag:none;user-drag:none}
+  #wm{position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.1}
+  #wmBar{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;z-index:91;background:var(--brand);color:#fff;border-radius:999px;padding:6px 14px;font:600 12px var(--fb);pointer-events:none;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html.blur #vApp main{filter:blur(16px)}
+  @media print{body>*{display:none!important}body:after{content:"🔒 LMSM: imprime la permite.";display:block;font:20px sans-serif;padding:40px}}
+  .skip{position:absolute;left:-999px;top:8px;z-index:300;background:#fff;padding:8px 14px;border-radius:8px}
+  .skip:focus{left:8px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  :where(h1,h2,h3){font-family:var(--fh);letter-spacing:.005em}
+  button,input,select,textarea{font-family:inherit}
+</style>
+<script src="config.js?v=20261212a" defer></script>
+<script src="js/bridge.js?v=20261215p" defer></script>
+<script src="js/notisia.js?v=20261215n" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Crimson+Pro:wght@600;700&display=swap">
+</head>
+<body>
+<a class="skip" href="#main">Bá konteúdu</a>
+<div id="vApp">
+  <header>
+    <div class="hd"><img src="img/lmsm.png" alt="LMSM"><div class="t"><b>Notísia · Divizaun Siénsia</b><span>Atividade no anúnsiu · KNTLU · SESIM</span></div>
+      <a class="btn ghost" href="haree.html" aria-label="Fila ba LMSM Haree">👁<span class="lb"> LMSM Haree</span></a></div>
+  </header>
+  <main id="main" tabindex="-1"><div class="card spin">⏳ Karrega notísia…</div></main>
+</div>
+</body>
+</html>

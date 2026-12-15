@@ -1,6 +1,6 @@
-:root{--bg:#eef3f1;--card:#fff;--ink:#17201e;--muted:#56645f;--line:#d9e1de;--brand:#0b5d55;--brand-d:#07443e;--brand-2:#e3f1ee;--olive:#808000;--gold:#c99a2e;--bad:#b3261e}
+:root{--fb:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--fh:'Crimson Pro',Georgia,'Times New Roman',serif;--gold-t:#7A5F0E;--bg:#f5f8f7;--card:#fff;--ink:#17201e;--muted:#4b5a56;--line:#d9e1de;--brand:#0b5d55;--brand-d:#07443e;--brand-2:#e3f1ee;--olive:#808000;--gold:#c99a2e;--bad:#b3261e}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+body{margin:0;font:16px/1.5 var(--fb);background:var(--bg);color:var(--ink)}
 .top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 14px;background:var(--brand);color:#fff}
 .top .brand{font-size:16px}
 .top nav{display:flex;flex-wrap:wrap;gap:4px}
@@ -65,7 +65,7 @@ dialog menu{display:flex;justify-content:flex-end;gap:8px;padding:0;margin:14px 
 .doc .wm::before{content:"LMSM";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 140px sans-serif;color:#0b5d5510;transform:rotate(-30deg);pointer-events:none}
 /* Infografiku */
 .infowrap{overflow:auto;padding:8px;background:#cfd8d5;border-radius:10px}
-.info{display:flex;flex-direction:column;margin:0 auto;background:linear-gradient(160deg,#f6f6ea 0%,#e8ecd2 100%);color:#203020;font-family:system-ui,sans-serif;position:relative;overflow:hidden;padding:36px}
+.info{display:flex;flex-direction:column;margin:0 auto;background:linear-gradient(160deg,#f6f6ea 0%,#e8ecd2 100%);color:#203020;font-family:var(--fb);position:relative;overflow:hidden;padding:36px}
 .info.v{width:794px;min-height:1123px}.info.h{width:1280px;height:720px}.info.s{width:1080px;height:1080px}
 .info .hd{background:var(--olive);color:#fff;margin:-36px -36px 24px;padding:26px 36px}
 .info .hd h1{margin:0;font-size:34px;letter-spacing:.5px}.info .hd p{margin:4px 0 0;opacity:.9}
@@ -262,7 +262,7 @@ footer.parseiru { position: relative; }
 /* ═════ Aprezentasaun ekran tomak ═════ */
 .ap-wrap { position: fixed; inset: 0; z-index: 100000; background: radial-gradient(circle at 30% 20%, #0e6f64, #062f2b 75%); overflow: hidden; }
 .ap-stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: center; }
-.ap-slide { position: absolute; inset: 0; background: #fff; border-radius: 6px; box-shadow: 0 20px 60px rgba(0,0,0,.4); overflow: hidden; animation: apIn .45s ease; font-family: system-ui, "Segoe UI", sans-serif; color: #1d2b28; }
+.ap-slide { position: absolute; inset: 0; background: #fff; border-radius: 6px; box-shadow: 0 20px 60px rgba(0,0,0,.4); overflow: hidden; animation: apIn .45s ease; font-family: var(--fb); color: #1d2b28; }
 @keyframes apIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
 .ap-hd { height: 92px; background: linear-gradient(90deg, #07443e, #0b5d55 55%, #0e6f64); display: flex; align-items: center; gap: 22px; padding: 0 26px; }
 .ap-hd h2 { flex: 1; color: #fff; margin: 0; font-size: 34px; letter-spacing: .3px; }
@@ -292,7 +292,7 @@ footer.parseiru { position: relative; }
 .ap-rec { background: #fff8e3; border-radius: 14px; padding: 14px 20px; } .ap-rec h3 { margin: 0 0 8px; color: #0b5d55; font-size: 24px; }
 .ap-partners { position: absolute; left: 50%; bottom: 90px; transform: translateX(-50%); display: flex; gap: 26px; align-items: center; background: #fff; border-radius: 18px; padding: 18px 30px; } .ap-partners img { height: 90px; }
 .ap-prog { position: fixed; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,.15); } .ap-prog i { display: block; height: 100%; background: #f3d68a; transition: width .3s; }
-.ap-ctl { position: fixed; right: 16px; bottom: 14px; display: flex; gap: 6px; align-items: center; background: rgba(0,0,0,.45); padding: 6px 10px; border-radius: 12px; color: #fff; font: 600 14px system-ui; opacity: .35; transition: opacity .2s; }
+.ap-ctl { position: fixed; right: 16px; bottom: 14px; display: flex; gap: 6px; align-items: center; background: rgba(0,0,0,.45); padding: 6px 10px; border-radius: 12px; color: #fff; font: 600 14px var(--fb); opacity: .35; transition: opacity .2s; }
 .ap-ctl:hover { opacity: 1; } .ap-ctl button { background: transparent; border: 0; color: #fff; font-size: 18px; cursor: pointer; padding: 4px 8px; } .ap-n { min-width: 56px; text-align: center; }
 
 /* Rejistu */
@@ -337,8 +337,8 @@ button.tog.on { background: #0b5d55; color: #fff; }
 .vt { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 4px; cursor: grab; user-select: none; }
 .vt.drag { opacity: .4 } .vt.over { outline: 3px dashed var(--brand); }
 .vt img { width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: 7px; display: block; pointer-events: none; }
-.vt .n { position: absolute; left: 8px; top: 8px; background: rgba(11,93,85,.9); color: #fff; font: 800 12px system-ui; border-radius: 999px; padding: 1px 7px; }
-.vt .k { position: absolute; right: 8px; top: 8px; background: rgba(0,0,0,.6); color: #fff; font: 700 11px system-ui; border-radius: 6px; padding: 1px 5px; }
+.vt .n { position: absolute; left: 8px; top: 8px; background: rgba(11,93,85,.9); color: #fff; font: 800 12px var(--fb); border-radius: 999px; padding: 1px 7px; }
+.vt .k { position: absolute; right: 8px; top: 8px; background: rgba(0,0,0,.6); color: #fff; font: 700 11px var(--fb); border-radius: 6px; padding: 1px 5px; }
 .vt .b { display: flex; justify-content: space-between; gap: 4px; margin-top: 4px; }
 .vt .b button { flex: 1; padding: 2px 0; font-size: 13px; min-height: 28px; }
 /* Definisaun indikadór (dashboard) */
@@ -355,6 +355,8 @@ html.emb header.top,html.emb footer.parseiru{display:none!important}
 html.emb main{padding-top:10px}
 html.emb #lmApTab{display:none!important}
 
+:where(h1,h2,h3):not(.pS *,#t10Show *,#t10Pst *,#t10View *){font-family:var(--fh);letter-spacing:.005em}
+button,input,select,textarea{font-family:inherit}
 /* Rejistu ▸ lista dokumentu + email lembra (15-12-2026) */
 .rjPre { border: 1px solid #d9e1de; border-radius: 10px; padding: 8px 12px; } .rjPre legend { font-weight: 600; padding: 0 4px; }
 #rjPresiza { display: flex; flex-wrap: wrap; gap: 6px 16px; } #rjPresiza label { display: flex; align-items: center; gap: 6px; min-height: 40px; }
