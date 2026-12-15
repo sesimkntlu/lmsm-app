@@ -13,10 +13,10 @@
 <!-- 📰 Notísia divizaun siénsia – pájina públiku (la presiza login, la iha rejistu). Admin publika iha Studio ▸ 📰 Notísia.
      Foto: notísia PÚBLIKU de'it, hakerek iha <canvas> ho marka-bee logo LMSM. Download, imprime no kopia bloke. -->
 <style>
-  :root{--bg:#eef3f1;--card:#fff;--ink:#17201e;--muted:#56645f;--line:#d9e1de;--brand:#0b5d55;--brand-d:#07443e;--brand-2:#e3f1ee;--gold:#c99a2e;--bad:#b3261e;--good:#1f7a3d}
+  :root{--fb:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--fh:'Crimson Pro',Georgia,'Times New Roman',serif;--gold-t:#7A5F0E;--bg:#f5f8f7;--card:#fff;--ink:#17201e;--muted:#4b5a56;--line:#d9e1de;--brand:#0b5d55;--brand-d:#07443e;--brand-2:#e3f1ee;--gold:#c99a2e;--bad:#b3261e;--good:#1f7a3d}
   *{box-sizing:border-box}
   html,body{margin:0}
-  body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb)}
   a{color:var(--brand)}
   button,input,select{font:inherit}
   :focus-visible{outline:3px solid #e2c066;outline-offset:2px}
@@ -45,7 +45,7 @@
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(11,93,85,.07)}
   .card.mai{border-left:6px solid var(--gold)}
   .tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;background:var(--brand-2);color:var(--brand)}
-  .tag.mai{background:#fbf1d9;color:#7a5a0f}
+  .tag.mai{background:#fbf1d9;color:var(--gold-t)}
   .card h2{font-size:20px;line-height:1.25;margin:8px 0 8px;color:var(--ink)}
   .fx{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0 0 10px;font-size:15px}
   .fx dt{font-weight:700;color:var(--muted)} .fx dd{margin:0}
@@ -59,21 +59,24 @@
   #lbx canvas{max-width:100%;max-height:calc(100vh - 80px);border-radius:8px}
   #lbx .x{position:absolute;top:10px;right:10px} #lbx .pv{position:absolute;left:10px;top:50%} #lbx .nx{position:absolute;right:10px;top:50%}
   #lbx .btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.4)}
-  #lbx .cnt{position:absolute;bottom:54px;left:50%;transform:translateX(-50%);color:#fff;font:600 14px system-ui;background:rgba(0,0,0,.4);padding:4px 12px;border-radius:999px}
+  #lbx .cnt{position:absolute;bottom:54px;left:50%;transform:translateX(-50%);color:#fff;font:600 14px var(--fb);background:rgba(0,0,0,.4);padding:4px 12px;border-radius:999px}
   /* ── proteje: la bele hili / kopia / imprime ── */
   #vApp,#vApp *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   canvas,img{-webkit-user-drag:none;user-drag:none}
   #wm{position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.1}
-  #wmBar{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;z-index:91;background:var(--brand);color:#fff;border-radius:999px;padding:6px 14px;font:600 12px system-ui;pointer-events:none;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #wmBar{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;z-index:91;background:var(--brand);color:#fff;border-radius:999px;padding:6px 14px;font:600 12px var(--fb);pointer-events:none;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   html.blur #vApp main{filter:blur(16px)}
   @media print{body>*{display:none!important}body:after{content:"🔒 LMSM: imprime la permite.";display:block;font:20px sans-serif;padding:40px}}
   .skip{position:absolute;left:-999px;top:8px;z-index:300;background:#fff;padding:8px 14px;border-radius:8px}
   .skip:focus{left:8px}
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  :where(h1,h2,h3){font-family:var(--fh);letter-spacing:.005em}
+  button,input,select,textarea{font-family:inherit}
 </style>
 <script src="config.js?v=20261212a" defer></script>
 <script src="js/bridge.js?v=20261215p" defer></script>
 <script src="js/notisia.js?v=20261215n" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Crimson+Pro:wght@600;700&display=swap">
 </head>
 <body>
 <a class="skip" href="#main">Bá konteúdu</a>

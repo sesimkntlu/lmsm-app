@@ -11,10 +11,10 @@
 <meta name="theme-color" content="#0b5d55">
 <!-- 👁 LMSM Haree – pájina públiku (la presiza login): buat 8 de'it. Download, imprime no kopia bloke; marka-bee logo LMSM. -->
 <style>
-  :root{--bg:#eef3f1;--card:#fff;--ink:#17201e;--muted:#56645f;--line:#d9e1de;--brand:#0b5d55;--brand-d:#07443e;--brand-2:#e3f1ee;--gold:#c99a2e;--bad:#b3261e;--good:#1f7a3d}
+  :root{--fb:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--fh:'Crimson Pro',Georgia,'Times New Roman',serif;--gold-t:#7A5F0E;--bg:#f5f8f7;--card:#fff;--ink:#17201e;--muted:#4b5a56;--line:#d9e1de;--brand:#0b5d55;--brand-d:#07443e;--brand-2:#e3f1ee;--gold:#c99a2e;--bad:#b3261e;--good:#1f7a3d}
   *{box-sizing:border-box}
   html,body{margin:0}
-  body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--fb)}
   a{color:var(--brand)}
   button,input,select{font:inherit}
   :focus-visible{outline:3px solid #e2c066;outline-offset:2px}
@@ -86,7 +86,7 @@
   #vApp input,#vApp select{-webkit-user-select:text;user-select:text}
   canvas,img{-webkit-user-drag:none;user-drag:none}
   #wm{position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.1}
-  #wmBar{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;z-index:91;background:var(--brand);color:#fff;border-radius:999px;padding:6px 14px;font:600 12px system-ui;pointer-events:none;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+  #wmBar{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;z-index:91;background:var(--brand);color:#fff;border-radius:999px;padding:6px 14px;font:600 12px var(--fb);pointer-events:none;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 14px rgba(0,0,0,.2)}
   html.blur #vApp main{filter:blur(16px)}
   @media print{body>*{display:none!important}body:after{content:"🔒 LMSM: imprime la permite.";display:block;font:20px sans-serif;padding:40px}}
 
@@ -154,15 +154,18 @@
   .enum div{background:var(--brand-2);border-radius:12px;padding:10px 12px} .enum b{display:block;font-size:24px;color:var(--brand)} .enum span{font-size:13px;color:var(--muted)}
   .ebox h3{margin:14px 0 6px;color:var(--brand)}
   .elst{list-style:none;margin:0;padding:0} .elst li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #eef1f0} .elst b{white-space:nowrap}
-  #lbx .cnt{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);color:#fff;font:600 14px system-ui;background:rgba(0,0,0,.4);padding:4px 12px;border-radius:999px}
+  #lbx .cnt{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);color:#fff;font:600 14px var(--fb);background:rgba(0,0,0,.4);padding:4px 12px;border-radius:999px}
   #up{position:fixed;right:14px;bottom:54px;z-index:92;width:48px;height:48px;border-radius:50%;padding:0;font-size:20px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
   .skip{position:absolute;left:-999px;top:8px;z-index:300;background:#fff;padding:8px 14px;border-radius:8px}
   .skip:focus{left:8px}
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+:where(h1,h2,h3):not(.pS *,#t10Show *,#t10Pst *,#t10View *){font-family:var(--fh);letter-spacing:.005em}
+button,input,select,textarea{font-family:inherit}
 </style>
 <script src="config.js?v=20261212a" defer></script>
 <script src="js/bridge.js?v=20261215p" defer></script>
 <script src="js/haree.js?v=20261215n" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Crimson+Pro:wght@600;700&display=swap">
 </head>
 <body>
 <a class="skip" href="#main">Bá konteúdu</a>
