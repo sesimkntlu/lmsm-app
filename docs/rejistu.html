@@ -43,9 +43,13 @@
   .ok { text-align: center; padding: 30px 10px; } .ok .code { font-size: 32px; font-weight: 800; color: var(--br); letter-spacing: 2px; background: #f3faf8; border-radius: 12px; padding: 10px 18px; display: inline-block; margin: 10px 0; }
   .note { background: #fff8e3; border-left: 4px solid var(--go); border-radius: 8px; padding: 10px 12px; font-size: 14px; }
   .hp { position: absolute; left: -9999px; }
+  .dok { display: grid; grid-template-columns: 220px 1fr 44px; gap: 8px; align-items: end; border: 1px dashed var(--bd); border-radius: 12px; padding: 10px; margin-bottom: 8px; }
+  .dok .x { min-height: 44px; padding: 0; background: #f6e4e2; color: #8c1d18; } .dok small { grid-column: 1 / -1; color: var(--mu); }
+  #dokAdd { margin-top: 4px; } #upSt { margin-top: 10px; text-align: left; } #upSt li { margin: 2px 0; } .upok { color: #0b5d55; } .upno { color: #b3261e; }
+  button { min-height: 44px; } button:focus-visible, a:focus-visible { outline: 3px solid #9fe3c9; outline-offset: 2px; }
   .rev dl { display: grid; grid-template-columns: 170px 1fr; gap: 4px 12px; margin: 0; } .rev dt { color: var(--mu); } .rev dd { margin: 0; font-weight: 600; }
   footer { text-align: center; color: var(--mu); font-size: 13px; padding: 10px 10px 30px; } footer img { height: 34px; margin: 0 8px; vertical-align: middle; }
-  @media (max-width: 640px) { .g { grid-template-columns: 1fr; } .hd h1 { font-size: 19px; } .lg img { height: 34px; } .lmsm { height: 48px; } .rev dl { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .dok { grid-template-columns: 1fr 44px; } .dok label:first-child { grid-column: 1 / -1; } .g { grid-template-columns: 1fr; } .hd h1 { font-size: 19px; } .lg img { height: 34px; } .lmsm { height: 48px; } .rev dl { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -54,7 +58,8 @@
   <img class="lmsm" src="img/lmsm.png" alt="LMSM"></div></header>
 <main>
   <div class="card" id="load"><p>Karrega formuláriu…</p></div>
-  <div class="card" id="taka" hidden><h2>Rejistu taka</h2><p class="sub">Formuláriu rejistrasaun LMSM seidauk loke ka taka ona. Favór kontaktu Komisaun Organizadora (KNTLU – Divizaun Siénsia).</p></div>
+  <div class="card" id="taka" hidden><h2>Rejistu taka</h2><p class="sub">Formuláriu rejistrasaun LMSM seidauk loke ka taka ona. Favór kontaktu Komisaun Organizadora (KNTLU – Divizaun Siénsia).</p>
+    <p class="sub">Atu haree informasaun LMSM, loke <a href="haree.html">pájina públiku LMSM Haree</a>.</p></div>
   <form class="card" id="f" hidden autocomplete="on" novalidate>
     <div class="steps" id="steps"><span>1 · Eskola</span><span>2 · Tópiku</span><span>3 · Kanorin</span><span>4 · Manorin</span><span>5 · Dokumentu</span><span>6 · Konfirma</span></div>
     <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -74,17 +79,19 @@
       <label class="req">Seksu<select name="m_seksu" required><option value="">–</option><option>Feto</option><option>Mane</option></select></label>
       <label class="req">Númeru kontaktu<input name="m_telefone" type="tel" maxlength="25" required placeholder="+670 7…"></label>
       <label class="req">Email<input name="m_email" type="email" maxlength="100" required></label></div></section>
-    <section data-s="4" hidden><h2>5. Dokumentu atividade</h2><p class="sub">Upload dokumentu atividade prátika (PDF ka Word, máximu 8 MB) <b>ka</b> fó link (Canva, YouTube, Google Drive).</p><div class="g">
-      <label class="w">Dokumentu (PDF / Word)<input type="file" name="dok" accept=".pdf,.doc,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword"></label>
-      <label class="w">Link (opsionál)<input name="link" type="url" maxlength="300" placeholder="https://"></label></div>
-      <p class="note">Dokumentu rai iha Google Drive Komisaun ho asesu privadu – Admin no Komisaun Organizadora de'it mak bele haree.</p></section>
+    <section data-s="4" hidden><h2>5. Dokumentu</h2><p class="sub">Upload dokumentu grupu nian: atividade prátika, relatóriu, poster, foto atividade, karta eskola… (PDF, Word, PowerPoint, JPG ka PNG, máximu <span class="dMB">10</span> MB kada file, to'o <span class="dMax">8</span> file). Ka fó link (Canva, YouTube, Google Drive).</p>
+      <div id="doks"></div><button type="button" id="dokAdd">➕ Aumenta dokumentu</button>
+      <div class="g" style="margin-top:12px"><label class="w">Link (opsionál)<input name="link" type="url" maxlength="300" placeholder="https://"></label></div>
+      <p class="note">Dokumentu hotu tama iha folder privadu Google Drive Komisaun nian. Admin no Komisaun Organizadora de'it mak bele haree. Rejista la fó asesu ba dadus aplikasaun LMSM.</p></section>
     <section data-s="5" hidden><h2>6. Konfirma</h2><p class="sub">Haree fali informasaun, depois haruka.</p><div class="rev" id="rev"></div>
       <label style="display:flex;align-items:flex-start;gap:8px;margin-top:14px;font-weight:400"><input type="checkbox" name="konsente"> Ha'u konfirma katak informasaun loos, no manorin / inan-aman konkorda ho partisipasaun kanorin no uza dadus ba organizasaun LMSM de'it.</label></section>
-    <p class="err" id="err"></p>
+    <p class="err" id="err" role="alert" aria-live="assertive"></p>
     <div class="nav"><button type="button" id="bPrev">← Fila</button><button type="button" class="pri" id="bNext">Tuir mai →</button></div>
   </form>
   <div class="card ok" id="ok" hidden><h2>✔ Rejistu susesu!</h2><p>Ita-nia kódigu rejistu:</p><div class="code" id="kode"></div>
-    <p class="sub">Rai kódigu ne'e. Komisaun sei kontaktu manorin liuhusi email / telefone.</p><button type="button" class="pri" onclick="location.reload()">Rejistu tópiku seluk</button></div>
+    <p class="sub">Rai kódigu ne'e. Komisaun sei kontaktu manorin liuhusi email / telefone.</p>
+    <div id="upRes" aria-live="polite"></div>
+    <button type="button" class="pri" onclick="location.reload()">Rejistu tópiku seluk</button></div>
 </main>
 <footer><img src="img/moe.png" alt=""><img src="img/tlncu.png" alt=""> · Ho apoiu husi <img src="img/santos.png" alt="SANTOS" onerror="this.replaceWith('SANTOS')"><img src="img/bayu-undan.png" alt="Bayu-Undan" onerror="this.replaceWith('Bayu-Undan')"><br>Komisaun Nasionál Timor-Leste ba UNESCO – Divizaun Siénsia (SESIM)</footer>
 <script src="config.js?v=20261210a"></script>
@@ -100,6 +107,27 @@
     <label class="${i === 1 ? 'req' : ''} w">Naran kompletu<input name="k${i}_naran" maxlength="80" ${i === 1 ? 'required' : ''}></label>
     <label class="${i === 1 ? 'req' : ''}">Seksu<select name="k${i}_seksu"><option value="">–</option><option>Feto</option><option>Mane</option></select></label>
     <label>Klase / Semestre<input name="k${i}_klase" maxlength="20" placeholder="ex. Klase 8 / Semestre 4"></label></div></div>`).join('');
+  // Dokumentu (file barak): kada liña = tipu + file. Servidór foun: rejistuDokumentu (file ida kada pedidu).
+  const MIME = { pdf: 'application/pdf', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png' };
+  const ACC = Object.keys(MIME).map(x => '.' + x).join(',');
+  const mimeOf = f => { const m = f.name.match(/\.([a-z0-9]+)$/i); return (m && MIME[m[1].toLowerCase()]) || f.type || ''; };
+  let dokN = 0;
+  const lim = () => ({ max: (info && info.dokTipu && info.dokMax) || 1, mb: (info && info.dokMB) || 8, tipu: (info && info.dokTipu) || ['Atividade prátika'] });
+  function dokRow() {
+    const L = lim(), n0 = $$('#doks .dok').length; if (n0 >= L.max) return;
+    const n = ++dokN, d = document.createElement('div'); d.className = 'dok';
+    d.innerHTML = `<label>Tipu dokumentu<select class="dTipu">${L.tipu.map(t => '<option>' + t + '</option>').join('')}</select></label>
+      <label>File<input type="file" class="dFile" accept="${ACC}" aria-describedby="dS${n}"></label>
+      <button type="button" class="x" aria-label="Hasai dokumentu ne'e" title="Hasai">✕</button><small id="dS${n}"></small>`;
+    d.querySelector('.dTipu').selectedIndex = Math.min(L.tipu.length - 1, n0);
+    d.querySelector('.x').onclick = () => { d.parentNode.removeChild(d); if (!$$('#doks .dok').length) dokRow(); dokBtn(); };
+    d.querySelector('.dFile').onchange = e => { const f = e.target.files[0]; d.querySelector('small').textContent = f ? f.name + ' · ' + (f.size / 1048576).toFixed(1) + ' MB' : ''; };
+    $('#doks').appendChild(d); dokBtn();
+  }
+  function dokBtn() { $('#dokAdd').hidden = $$('#doks .dok').length >= lim().max; }
+  const doks = () => $$('#doks .dok').map(d => ({ tipu: d.querySelector('.dTipu').value, f: d.querySelector('.dFile').files[0] })).filter(x => x.f);
+  $('#dokAdd').onclick = dokRow;
   function show(n) {
     step = n; $$('section[data-s]').forEach(s => s.hidden = Number(s.dataset.s) !== n);
     $$('#steps span').forEach((s, i) => { s.className = i === n ? 'on' : (i < n ? 'ok' : ''); });
@@ -114,23 +142,47 @@
     if (n === 1 && v('titulu').length < 6) return 'Hakerek títulu tópiku kompletu.';
     if (n === 2) for (const i of [2, 3]) if (v('k' + i + '_naran') && !v('k' + i + '_seksu')) return 'Hili seksu kanorin ' + i + '.';
     if (n === 3) { if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('m_email'))) return 'Email la válidu.'; if (!/^[+\d][\d\s-]{6,}$/.test(v('m_telefone'))) return 'Númeru kontaktu la válidu.'; }
-    if (n === 4) { const f = F.elements.dok.files[0]; if (f && f.size > 8 * 1024 * 1024) return 'Dokumentu boot liu (máximu 8 MB).'; if (v('link') && !/^https:\/\//.test(v('link'))) return 'Link tenke hahú ho https://'; }
+    if (n === 4) { const L = lim(), ok = (info && info.dokMime) || ['application/pdf', 'application/msword', MIME.docx];
+      for (const x of doks()) { if (x.f.size > L.mb * 1048576) return x.f.name + ': boot liu (máximu ' + L.mb + ' MB).'; if (ok.indexOf(mimeOf(x.f)) < 0) return x.f.name + ': tipu file la simu (PDF, Word, PowerPoint, JPG, PNG).'; }
+      if (v('link') && !/^https:\/\//.test(v('link'))) return 'Link tenke hahú ho https://'; }
     if (n === 5 && !F.elements.konsente.checked) return 'Favór marka konfirmasaun.';
     return '';
   }
   function review() {
     const e = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
     const kan = [1, 2, 3].filter(i => v('k' + i + '_naran')).map(i => v('k' + i + '_naran') + ' (' + v('k' + i + '_seksu') + (v('k' + i + '_klase') ? ', ' + v('k' + i + '_klase') : '') + ')');
-    const f = F.elements.dok.files[0];
+    const ds = doks();
     $('#rev').innerHTML = '<dl>' + [['Munisípiu', v('munisipiu') + (v('postu') ? ' · ' + v('postu') : '')], ['Nivel', v('nivel')], ['Eskola', v('eskola')], ['Dixiplina', v('dixiplina')], ['Títulu', v('titulu')],
-      ['Kanorin', kan.join('; ')], ['Manorin', v('m_naran') + ' · ' + v('m_telefone') + ' · ' + v('m_email')], ['Dokumentu', (f ? f.name : '–') + (v('link') ? ' · ' + v('link') : '')]].map(x => '<dt>' + x[0] + '</dt><dd>' + e(x[1] || '–') + '</dd>').join('') + '</dl>';
+      ['Kanorin', kan.join('; ')], ['Manorin', v('m_naran') + ' · ' + v('m_telefone') + ' · ' + v('m_email')], ['Dokumentu', (ds.length ? ds.map(x => x.tipu + ': ' + x.f.name).join('; ') : '–') + (v('link') ? ' · ' + v('link') : '')]].map(x => '<dt>' + x[0] + '</dt><dd>' + e(x[1] || '–') + '</dd>').join('') + '</dl>';
   }
   const b64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
+  const dokObj = async x => ({ nome: x.f.name, tipu: mimeOf(x.f), kategoria: x.tipu, b64: await b64(x.f) });
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let pend = [], rej = null;
   async function send() {
     const d = {}; Array.from(F.elements).forEach(el => { if (el.name && el.type !== 'file' && el.type !== 'checkbox') d[el.name] = el.value.trim(); });
-    const f = F.elements.dok.files[0]; if (f) d.dok = { nome: f.name, tipu: f.type || (/\.pdf$/i.test(f.name) ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'), b64: await b64(f) };
-    const r = await call('rejistuHatama', d);
+    const ds = doks(), novu = !!(info && info.dokTipu);
+    if (!novu && ds[0]) d.dok = await dokObj(ds[0]);                  // servidór tuan: dokumentu ida iha rejistu rasik
+    const r = await call('rejistuHatama', d); rej = r;
+    pend = novu && r.up ? ds : [];
     F.hidden = true; $('#ok').hidden = false; $('#kode').textContent = r.kode;
+    if (pend.length) await upload();
+  }
+  // Upload file ida-idak. Se file ida la tama, rejistu rai ona – bele koko fali (oras 6) ka haruka ba Komisaun.
+  async function upload() {
+    const box = $('#upRes'), st = pend.map(x => ({ x: x, ok: false, err: '' }));
+    const draw = i => { box.innerHTML = '<ul id="upSt">' + st.map((s, j) => '<li class="' + (s.ok ? 'upok' : s.err ? 'upno' : '') + '">' + (s.ok ? '✔ ' : s.err ? '✖ ' : (j === i ? '⏳ ' : '• ')) +
+      esc(s.x.tipu + ': ' + s.x.f.name) + (s.err ? ' – ' + esc(s.err) : '') + '</li>').join('') + '</ul>'; };
+    for (let i = 0; i < st.length; i++) {
+      draw(i);
+      try { await call('rejistuDokumentu', rej.kode, rej.up, await dokObj(st[i].x)); st[i].ok = true; } catch (e) { st[i].err = e.message || String(e); }
+    }
+    draw(-1);
+    pend = st.filter(s => !s.ok).map(s => s.x);
+    box.insertAdjacentHTML('beforeend', pend.length
+      ? '<p class="err">Dokumentu ' + pend.length + ' seidauk tama. Rejistu rai ona.</p><button type="button" id="upKoko">↻ Koko fali upload</button>'
+      : '<p class="upok"><b>✔ Dokumentu hotu (' + st.length + ') tama ona.</b></p>');
+    const b = $('#upKoko'); if (b) b.onclick = async () => { b.disabled = true; b.textContent = 'Upload…'; await upload(); };
   }
   $('#bPrev').onclick = () => show(Math.max(0, step - 1));
   $('#bNext').onclick = async () => {
@@ -145,6 +197,8 @@
     if (!i.loke) { $('#taka').hidden = false; return; }
     opt(F.elements.munisipiu, i.munisipiu); opt(F.elements.nivel, i.nivel); opt(F.elements.dixiplina, i.dixiplina);
     $('#lEsk').innerHTML = (i.eskola || []).map(x => '<option value="' + x.replace(/"/g, '&quot;') + '">').join('');
+    $$('.dMB').forEach(x => { x.textContent = lim().mb; }); $$('.dMax').forEach(x => { x.textContent = lim().max; });
+    dokRow();
     if (i.taka) $('.steps').insertAdjacentHTML('beforebegin', '<p class="note">Rejistu taka iha <b>' + i.taka + '</b>.</p>');
     F.hidden = false; show(0);
   }).catch(e => { $('#load').innerHTML = '<p class="err">' + (e.message || e) + '</p>'; });
