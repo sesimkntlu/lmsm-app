@@ -157,8 +157,8 @@ button,input,select,textarea{font-family:inherit}
   <button class="btn" id="bSubmit"></button>
 </div></div>
 <div id="modal"></div>
-<script src="config.js?v=20261212a"></script>
-<script src="js/bridge.js?v=20261215p"></script>
+<script src="config.js?v=20261212a" defer></script>
+<script src="js/bridge.js?v=20261215p" defer></script>
 <script>
 
 (function(){
@@ -183,228 +183,11 @@ button,input,select,textarea{font-family:inherit}
 })();
 </script>
 
-<script src="js/google-login.js?v=20261215t"></script>
-<script src="js/app/main-02.js?v=20261215vendor"></script>
-<script>
-/* ═════════ LMSM 2026 – Tambahan: Poster + Fixa Avaliasaun iha file ida (Admin de'it) ═════════
-   Paste this whole block INSIDE Index.html, right BEFORE the line </body> (after everything else).
-   Nothing else in Index.html changes. Needs the new Cetak.gs (function exportPackage).
-   Adds, for the admin only:
-     • in the poster window:  "📦 Poster + Fixa Avaliasaun (PDF)"   – one PDF: poster on page 1, then the evaluation
-     • in the Poster tab:     "📦 Download poster + fixa avaliasaun hotu (ZIP)" – one such PDF per topic, all in a ZIP
-   v2: the "Ajenda LMSM 2026" PDF is added at the END of every file (poster → fixa avaliasaun → ajenda).
-       The agenda is read from the Drive folder "Ajenda LMSM 2026" (newest PDF named AJENDA ATIVIDADE LMSM 2026…). */
-(function(){
-  if (typeof D === 'undefined' || typeof openPoster !== 'function' || typeof renderPosters !== 'function') {
-    console.warn('LMSM Tambahan Paket: paste this block in Index.html right before </body>.'); return;
-  }
-  Object.assign(D, {
-    pkgOne:  ['📦 Poster + Fixa Avaliasaun + Ajenda (PDF)', '📦 Poster + evaluation + agenda (PDF)', '📦 Cartaz + avaliação + agenda (PDF)'],
-    pkgAll:  ['📦 Download poster + fixa avaliasaun + ajenda hotu (ZIP)', '📦 Download all posters + evaluations + agenda (ZIP)', '📦 Transferir cartazes + avaliações + agenda (ZIP)'],
-    pkgMaking: ['Kria poster + fixa avaliasaun…', 'Creating poster + evaluation…', 'A criar cartaz + avaliação…'],
-    pkgFailed: ['La konsege ba tópiku sira:', 'Failed for topics:', 'Falhou para os tópicos:'],
-    pkgNoAgenda: ['Ajenda PDF la hetan iha folder "Ajenda LMSM 2026" (Google Drive) – file la iha ajenda.', 'Agenda PDF not found in Google Drive – files made without agenda.', 'PDF da agenda não encontrado no Google Drive – ficheiros sem agenda.']
-  });
-  const isAdm = () => S.boot && S.boot.role === 'ADMIN';
-
-  async function posterJpeg(p) {
-    const cv = await drawPoster(document.createElement('canvas'), p);
-    return cv.toDataURL('image/jpeg', 0.92).split(',')[1];
-  }
-  // agenda PDF (read once from Drive) is added at the end of each file with pdf-lib
-  let agenda = null, agendaWarned = false;
-  async function agendaBytes() {
-    if (agenda === null) {
-      try { const r = await api('getAgendaPdf'); agenda = r && r.b64 ? r.b64 : ''; } catch (e) { agenda = ''; }
-      if (!agenda && !agendaWarned) { agendaWarned = true; toast(t('pkgNoAgenda')); }
-    }
-    return agenda;
-  }
-  async function withAgenda(r) {
-    const ag = await agendaBytes();
-    if (!ag) return r;
-    if (typeof PDFLib === 'undefined') await loadScript('vendor/pdf-lib@1.17.1/pdf-lib.min.js');
-    const out = await PDFLib.PDFDocument.load(r.b64), extra = await PDFLib.PDFDocument.load(ag);
-    (await out.copyPages(extra, extra.getPageIndices())).forEach(pg => out.addPage(pg));
-    return Object.assign({}, r, { name: r.name.replace(/^Poster no Fixa Avaliasaun/, 'Poster, Fixa Avaliasaun no Ajenda'), b64: await out.saveAsBase64() });
-  }
-  // poster (pájina 1) + fixa avaliasaun ho watermark (Word → PDF iha servidór) + ajenda, iha PDF ida
-  async function makePkg(p) {
-    const fx = await api('exportDocs', { kind: 'forms', ids: [p.id], fmt: 'pdf' });
-    if (typeof PDFLib === 'undefined') await loadScript('vendor/pdf-lib@1.17.1/pdf-lib.min.js');
-    const out = await PDFLib.PDFDocument.create(), jpg = await out.embedJpg(Uint8Array.from(atob(await posterJpeg(p)), c => c.charCodeAt(0)));
-    const pg = out.addPage([595.28, 841.89]), sz = 520; pg.drawImage(jpg, { x: (595.28 - sz) / 2, y: (841.89 - sz) / 2, width: sz, height: sz });
-    const f = await PDFLib.PDFDocument.load(fx.b64); (await out.copyPages(f, f.getPageIndices())).forEach(x => out.addPage(x));
-    const nm = ('Poster no Fixa Avaliasaun – ' + p.school + ' – ' + p.title).replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').slice(0, 120) + '.pdf';
-    return withAgenda({ name: nm, mime: 'application/pdf', b64: await out.saveAsBase64() });
-  }
-
-  window.lmsmPkg = makePkg;   // 📦 Download hili
-  // poster window: one combined PDF for this topic
-  const baseOpen = openPoster;
-  openPoster = async function (p) {
-    await baseOpen(p);
-    if (!isAdm() || !$('#pDl') || $('#pPkg')) return;
-    const b = document.createElement('button');
-    b.className = 'btn ghost full'; b.id = 'pPkg'; b.style.marginTop = '8px'; b.textContent = t('pkgOne');
-    $('#pDl').after(b);
-    b.onclick = async () => {
-      const old = b.textContent; b.disabled = true; b.textContent = t('pkgMaking');
-      try { showFiles([await makePkg(p)]); }
-      catch (e) { toast(msgOf(e)); b.disabled = false; b.textContent = old; }
-    };
-  };
-
-  // Poster tab: every topic in the list as its own combined PDF, all in one ZIP
-  const baseRender = renderPosters;
-  renderPosters = function (quiet) {
-    baseRender(quiet);
-    if (!isAdm() || !$('#psZip') || $('#psPkg')) return;
-    const list = posterList(), b = document.createElement('button');
-    b.className = 'btn sm'; b.id = 'psPkg'; b.disabled = !list.length; b.textContent = t('pkgAll') + ' (' + list.length + ')';
-    $('#psZip').after(b);
-    b.onclick = () => pkgZip(list, b);
-  };
-
-  async function pkgZip(list, b) {
-    const msg = $('#psMsg'); b.disabled = true;
-    try {
-      if (typeof JSZip === 'undefined') await loadScript('vendor/jszip@3.10.1/jszip.min.js');
-      const zip = new JSZip(), used = {}, bad = [];
-      for (let i = 0; i < list.length; i++) {
-        if ($('#psMsg')) $('#psMsg').textContent = t('pkgMaking') + ' ' + (i + 1) + ' / ' + list.length;
-        try {
-          const r = await makePkg(list[i]);
-          const raw = String(r.b64 || '').replace(/^data:[^,]*,/, '');
-          if (!raw || atob(raw.slice(0, 8)).indexOf('%PDF') !== 0) throw new Error('PDF la kompletu');
-          zip.file(zipName(i, list[i].school + ' - ' + list[i].title, 'pdf'), raw, { base64: true });
-        } catch (e) { bad.push(list[i].title); }
-      }
-      if ($('#psMsg')) $('#psMsg').textContent = t('posterZipping');
-      const url = URL.createObjectURL(await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 }, platform: 'DOS', mimeType: 'application/zip' }));
-      const nm = 'LMSM2026_Paket_' + (list.length - bad.length) + '.zip';
-      if ($('#psMsg')) $('#psMsg').textContent = bad.length ? t('pkgFailed') + ' ' + bad.join(' | ') : '';
-      $('#modal').innerHTML = `<div class="modal"><div class="box"><h2>✅ ${t('docReady')}</h2><p class="muted">${esc(nm)}</p>
-        ${bad.length ? `<p class="hint">${t('pkgFailed')} ${esc(bad.join(' | '))}</p>` : ''}
-        <a class="btn full" href="${url}" download="${esc(nm)}">${t('docDownload')}</a>
-        <div class="row2"><button class="btn ghost" id="mNo">${t('back')}</button></div></div></div>`;
-      $('#mNo').onclick = () => $('#modal').innerHTML = '';
-    } catch (e) { if ($('#psMsg')) $('#psMsg').textContent = msgOf(e); }
-    b.disabled = false;
-  }
-
-  if (S.view === 'poster') renderPosters(true);
-})();
-</script>
-<script>
-/* ═════════ LMSM 2026 – Tambahan: filtru "Naran Eskola" (Rezultadu no Poster) – v2 ═════════
-   Paste this whole block INSIDE Index.html, right BEFORE the last line </body>, after the other added blocks.
-   (If you pasted the first version of this block, delete it and keep only this one.)
-   Nothing else in Index.html changes. Only the Results and Poster tabs (Admin and Organizing Committee) use it;
-   the jury screens are not touched. */
-(function(){
-  if (typeof D === 'undefined' || typeof OC === 'undefined' || typeof PS === 'undefined') {
-    console.warn('LMSM Tambahan Eskola: paste this block in Index.html right before </body>.'); return;
-  }
-  D.schoolF = ['Naran Eskola', 'School name', 'Nome da escola'];
-  if (OC.school === undefined) OC.school = '';
-  if (PS.school === undefined) PS.school = '';
-
-  const schoolSelect = (id, rows, cur) => {
-    const ss = [...new Set(rows.map(p => p.school).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-    if (cur && ss.indexOf(cur) < 0) ss.unshift(cur);
-    return `<div><label for="${id}">🏫 ${t('schoolF')}</label><select id="${id}" class="${cur ? 'filled' : ''}"><option value="">${t('all')}</option>` +
-      ss.map(s => `<option value="${esc(s)}" ${cur === s ? 'selected' : ''}>${esc(s)}</option>`).join('') + `</select></div>`;
-  };
-  const without = (st, fn) => { const k = st.school; st.school = ''; try { return fn(); } finally { st.school = k; } };
-
-  function addSelect() {
-    const box = document.querySelector('#app .filters');
-    if (!box) return;
-    if (S.view === 'oc' && !document.getElementById('ocSchool')) {
-      box.insertAdjacentHTML('beforeend', schoolSelect('ocSchool', without(OC, () => ocFiltered()), OC.school));
-      document.getElementById('ocSchool').onchange = e => { OC.school = e.target.value; renderOC(); };
-    }
-    if (S.view === 'poster' && !document.getElementById('psSchool')) {
-      box.insertAdjacentHTML('beforeend', schoolSelect('psSchool', without(PS, () => posterList()), PS.school));
-      document.getElementById('psSchool').onchange = e => { PS.school = e.target.value; renderPosters(); };
-    }
-  }
-
-  // wraps the list functions and the two screens; done again if another block replaces them later
-  function install() {
-    let changed = false;
-    if (typeof ocFiltered === 'function' && !ocFiltered.__esk) {
-      const f = ocFiltered; ocFiltered = function (JS) { return f(JS).filter(p => !OC.school || p.school === OC.school); };
-      ocFiltered.__esk = true; changed = true;
-    }
-    if (typeof filterLabel === 'function' && !filterLabel.__esk) {
-      const f = filterLabel; filterLabel = function () { const l = f(); return OC.school ? (l ? l + ' · ' : '') + OC.school : l; };
-      filterLabel.__esk = true;
-    }
-    if (typeof posterList === 'function' && !posterList.__esk) {
-      const f = posterList; posterList = function () { return f().filter(p => !PS.school || p.school === PS.school); };
-      posterList.__esk = true; changed = true;
-    }
-    if (typeof renderOC === 'function' && !renderOC.__esk) {
-      const f = renderOC; renderOC = function (q) { f(q); addSelect(); }; renderOC.__esk = true; changed = true;
-    }
-    if (typeof renderPosters === 'function' && !renderPosters.__esk) {
-      const f = renderPosters; renderPosters = function (q) { f(q); addSelect(); }; renderPosters.__esk = true; changed = true;
-    }
-    if (changed && (S.view === 'oc' || S.view === 'poster')) S.view === 'oc' ? renderOC(true) : renderPosters(true);
-  }
-  install();
-  window.addEventListener('DOMContentLoaded', () => setTimeout(install, 0));
-  window.addEventListener('load', () => setTimeout(install, 0));
-  // safety net: whenever the Results / Poster screen is drawn without the dropdown, add it
-  new MutationObserver(() => { install(); addSelect(); }).observe(document.getElementById('app'), { childList: true });
-})();
-</script>
-<script>
-/* ═════════ LMSM 2026 – Tambahan: progresu júri ho tópiku espesífiku (Admin) – v2 ═════════
-   Tópiku ne'ebé iha tab "Júri Espesífiku" konta ba júri ne'e de'it (ezemplu tópiku adisional ba Caetano).
-   Needs zz_JuriEspesifiku.gs (getJespMap). Jury screens are not touched. */
-(function(){
-  if (typeof juriStats !== 'function' || typeof OC === 'undefined') return;
-  let JM = {}, last = 0, busy = false;
-  const jespOf = p => JM[p.id] || p.jesp || '';
-  const base = juriStats;
-  juriStats = function () {
-    const F0 = S.boot.final;
-    return base().map(x => {
-      const mineE = p => p.evals.find(e => lc(e.email) === x.em);
-      const mine = OC.rows.filter(p => (jespOf(p) ? jespOf(p) === x.em : x.mine.indexOf(p) > -1) || mineE(p));
-      const evs = mine.map(mineE).filter(Boolean);
-      return Object.assign(x, { mine, done: evs.length, total: mine.length,
-        pasa: evs.filter(e => e.final === F0[0]).length, lapasa: evs.filter(e => e.final === F0[1]).length });
-    });
-  };
-  let note = '⏳ Juri espesífiku: karrega…';
-  function showNote() {
-    if (S.view !== 'oc') return;
-    const top = document.querySelector('#app .card.top');
-    if (!top) return;
-    let el = document.getElementById('jespNote');
-    if (!el) { el = document.createElement('p'); el.id = 'jespNote'; el.className = 'muted'; el.style.margin = '6px 0 0'; top.querySelector('h1') && top.querySelector('h1').after(el); }
-    if (el.textContent !== note) el.textContent = note;
-  }
-  async function refresh() {
-    showNote();
-    if (busy || !S.token || !S.boot || S.boot.role === 'JURI' || last) return;
-    busy = true;
-    try {
-      const m = await api('getJespMap'), changed = JSON.stringify(m || {}) !== JSON.stringify(JM);
-      JM = m || {}; last = Date.now();
-      note = '👤 Tópiku ho juri espesífiku: ' + Object.keys(JM).length + ' (v20-11)';
-      if (changed && S.view === 'oc' && !$('#modal').innerHTML) renderOC(true);
-    } catch (e) { last = Date.now(); note = '⚠️ Juri espesífiku la karrega: ' + msgOf(e); }
-    busy = false;
-    showNote();
-  }
-  setInterval(refresh, 1500);
-})();
-</script>
+<script src="js/google-login.js?v=20261215t" defer></script>
+<script src="js/app/main-02.js?v=20261215vendor" defer></script>
+<script src="js/app/x-poster-fixa.js?v=20261215defer" defer></script>
+<script src="js/app/x-filtru-eskola.js?v=20261215defer" defer></script>
+<script src="js/app/x-juri-progresu.js?v=20261215defer" defer></script>
 <style id="lmsm3d">
 /* ═════════ LMSM 2026 – Tambahan: layout 3D (kór, tamañu no testu la muda – de'it profundidade) ═════════ */
 body{background:radial-gradient(circle at 50% 0%,#f6faf9 0%,#eaf1ef 55%,#dfe9e6 100%) fixed}
@@ -440,7 +223,7 @@ input[type=text],input[type=email],input[type=password],input[type=date],select,
 .modal .box{box-shadow:0 6px 0 #c5d6d1,0 24px 60px rgba(0,0,0,.35)}
 .bar{box-shadow:0 -3px 0 #d3e0dc,0 -6px 14px rgba(0,0,0,.08)}
 </style>
-<script src="js/app/main-06.js?v=20261215vendor"></script>
+<script src="js/app/main-06.js?v=20261215vendor" defer></script>
 <style id="lmsmTools">
 /* ═════════ LMSM 2026 – Tambahan: ferramenta interativa ═════════ */
 .cdBar{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
@@ -467,126 +250,7 @@ input[type=text],input[type=email],input[type=password],input[type=date],select,
   background:linear-gradient(180deg,#127a6f,#0b5d55);box-shadow:0 4px 0 #064039,0 8px 16px rgba(0,0,0,.25);display:none}
 .toTop.show{display:block}.toTop:active{transform:translateY(3px);box-shadow:0 1px 0 #064039}
 </style>
-<script>
-/* ═════════ LMSM 2026 – Tambahan: ferramenta interativa ═════════
-   • Kontajen ba prazu revizaun no loron LMSM 2026 (Admin / Komisaun)
-   • Gráfiku interativu iha Rezultadu: klik gráfiku → filtru nivel / dixiplina
-   • Download lista tópiku (Excel/CSV) tuir filtru
-   • Ferramenta: download Lista Partisipante (kanorin + manorin)
-   • Númeru anima (count-up) no botaun "⬆" atu sa'e lalais
-   Júri nia formuláriu no botaun la muda. */
-(function(){
-  if (typeof S === 'undefined') return;
-  const C = () => (S.boot && S.boot.cfg) || {};
-  const dt = (v, def) => { const m = String(v || '').match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})/); return new Date(m ? m[1] + 'T' + m[2] + ':00+09:00' : def); };
-  const staff = () => S.boot && (S.boot.role === 'ADMIN' || S.boot.role === 'OC');
-  const adm = () => S.boot && S.boot.role === 'ADMIN';
-  const esc2 = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const days = d => Math.ceil((d - Date.now()) / 86400000);
-  let chOpen = false;
-
-  // 1. kontajen
-  function countdown() {
-    if (!staff() || ['oc', 'poster', 'people', 'tools', 'part'].indexOf(S.view) < 0) return;
-    const tabs = document.querySelector('#app .tabs');
-    if (!tabs || document.getElementById('cdBar')) return;
-    const c = C(), r = days(dt(c.prazu_revizaun_data, '2026-11-30T23:59:00+09:00')), e = days(dt(c.data_eventu_hahu, '2026-12-02T06:30:00+09:00'));
-    const box = document.createElement('div'); box.className = 'cdBar' + (r < 0 && e <= -4 ? ' done' : ''); box.id = 'cdBar';   // remata hotu: liña ki'ik
-    box.innerHTML = `<div class="dl"><small>📝 Prazu revizaun dokumentu (${esc2(c.prazu_revizaun_testu || '30 Novembru 2026')})</small><b>${r > 0 ? 'Loron ' + r : r === 0 ? 'Ohin!' : 'Remata ona'}</b></div>` +
-      `<div class="ev"><small>🎉 LMSM ${esc2(c.tinan || '2026')} · ${esc2(c.munisipiu_eventu || 'Lautém')} (${esc2(c.data_eventu_testu || '2 – 5 Dezembru 2026')})</small><b>${e > 0 ? 'Loron ' + e : e > -4 ? 'Hahú ona!' : 'Remata ona'}</b></div>`;
-    tabs.after(box);
-  }
-
-  // 2. gráfiku interativu
-  function charts() {
-    if (!staff() || S.view !== 'oc' || typeof ocFiltered !== 'function' || document.getElementById('chBox')) return;
-    const top = document.querySelector('#app .card.top'); if (!top) return;
-    const F = S.boot.forms, P0 = S.boot.final[0], list = ocFiltered();
-    const grp = (key, lab) => { const m = {}; list.forEach(p => { const k = p[key] || '—'; const g = m[k] || (m[k] = { k, l: lab(k), t: 0, e: 0, p: 0 }); g.t++; if (p.n) g.e++; if (p.result === P0) g.p++; }); return Object.values(m); };
-    const lv = grp('level', k => (F[k] && F[k].label) || k).sort((a, b) => ({ SK3: 1, SEK: 2, UNI: 3 }[a.k] || 9) - ({ SK3: 1, SEK: 2, UNI: 3 }[b.k] || 9));
-    const ds = grp('discipline', k => typeof discT === 'function' ? discT(k) : k).sort((a, b) => b.t - a.t);
-    const mx = Math.max(1, ...lv.map(g => g.t), ...ds.map(g => g.t));
-    const row = (g, kind, on) => `<div class="chRow ${on ? 'on' : ''}" data-ch="${kind}" data-k="${esc2(g.k)}" title="Klik atu filtra">
-      <span>${esc2(g.l)}</span><div class="chTrack"><i class="e" style="width:${g.e / mx * 100}%"></i><i class="p" style="width:${g.p / mx * 100}%"></i></div>
-      <span class="chNum">${g.p} / ${g.e} / ${g.t}</span></div>`;
-    const d = document.createElement('details'); d.className = 'card chBox'; d.id = 'chBox'; d.open = chOpen;
-    d.innerHTML = `<summary style="cursor:pointer;font-weight:700">📊 Gráfiku interativu – klik gráfiku atu filtra</summary>
-      <h3>Tuir nivel ensinu</h3>${lv.map(g => row(g, 'level', OC.level === g.k)).join('')}
-      <h3>Tuir dixiplina</h3>${ds.map(g => row(g, 'disc', OC.disc === g.k)).join('')}
-      <div class="chLg"><span><i style="background:#c9a227"></i>Pasa</span><span><i style="background:#5aa898"></i>Avalia ona</span><span><i style="background:#e6eeeb;border:1px solid #ccc"></i>Totál</span><span class="muted">Númeru: Pasa / Avalia ona / Totál · klik fali atu hamoos filtru</span></div>`;
-    top.after(d);
-    d.addEventListener('toggle', () => { chOpen = d.open; });
-    d.querySelectorAll('[data-ch]').forEach(el => el.onclick = () => {
-      const k = el.dataset.k;
-      if (el.dataset.ch === 'level') OC.level = OC.level === k ? '' : k; else OC.disc = OC.disc === k ? '' : k;
-      chOpen = true; renderOC(); });
-  }
-
-  // 3. download lista tópiku (CSV ne'ebé Excel loke)
-  const csv = rows => '﻿' + rows.map(r => r.map(v => { v = String(v == null ? '' : v).replace(/\r?\n/g, ' '); return /[",;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(',')).join('\r\n');
-  const save = (name, text) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 500); };
-  const noE = s => String(s || '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}️]/gu, '').trim();
-  function exportBtn() {
-    if (!adm() || S.view !== 'oc' || document.getElementById('xCsv')) return;
-    const f = document.querySelector('#app .filters'); if (!f) return;
-    const b = document.createElement('button'); b.className = 'btn ghost sm'; b.id = 'xCsv'; b.style.marginTop = '12px';
-    b.textContent = '⬇ Download lista tópiku (Excel / CSV) tuir filtru';
-    b.onclick = () => {
-      const F = S.boot.forms, list = ocFiltered();
-      const rows = [['No', 'Títulu/Tópiku Atividade', 'Naran Eskola', 'Nivel Eskola', 'Dixiplina', 'Munisípiu', 'Totál avaliasaun', 'Pasa', 'La pasa', 'Rezultadu', 'Júri']]
-        .concat(list.map((p, i) => [i + 1, p.title, p.school, (F[p.level] && F[p.level].label) || p.level, p.discipline, p.municipality || '', p.n, p.pasa, p.lapasa,
-          noE(p.result), p.evals.map(e => e.name + ' (' + noE(e.final) + ')').join('; ')]));
-      save('Lista tópiku LMSM 2026 (' + list.length + ').csv', csv(rows));
-    };
-    f.after(b);
-  }
-
-  // 4. Ferramenta: lista partisipante
-  function partBox() {
-    if (!adm() || S.view !== 'tools' || document.getElementById('partBox')) return;
-    const top = document.querySelector('#app .card.top'); if (!top) return;
-    const d = document.createElement('div'); d.className = 'q'; d.id = 'partBox';
-    d.innerHTML = `<b>👥 Lista partisipante (kanorin + manorin)</b><p class="muted">Koluna: Munisípiu, Postu Administrativu, Nivel Eskola, Naran Eskola, Naran Kompletu, Seksu, Pozisaun (Kanorin / Manorin), Klase, Títulu, Kontaktu, Email, Rezultadu. Tab "Lista Partisipante" iha Google Sheet atualiza rasik kada minutu 15.</p>
-      <button class="btn" id="partDl">⬇ Download lista partisipante (Excel / CSV)</button> <span id="partMsg" class="muted"></span>`;
-    const h = top.querySelector('h1'); (h ? h.nextSibling : null) ? top.insertBefore(d, h.nextSibling) : top.appendChild(d);
-    document.getElementById('partDl').onclick = async e => {
-      const b = e.target, m = document.getElementById('partMsg'); b.disabled = true; m.textContent = 'Hein…';
-      try {
-        const r = await api('getListaPartisipante');
-        const uS = new Set(r.rows.filter(x => x[6] === 'Kanorin').map(x => String(x[4]).normalize('NFD').replace(/[^\w]/g, '').toLowerCase()));
-        const uT = new Set(r.rows.filter(x => x[6] === 'Manorin').map(x => String(x[4]).normalize('NFD').replace(/[^\w]/g, '').toLowerCase()));
-        save('Lista Partisipante LMSM 2026.csv', csv([r.head].concat(r.rows)));
-        m.textContent = 'Liña ' + r.rows.length + ' · kanorin úniku ' + uS.size + ' · manorin úniku ' + uT.size + ' (dadus to’o ' + r.asof + ')';
-      } catch (err) { m.textContent = String((err && err.message) || err); }
-      b.disabled = false;
-    };
-  }
-
-  // 5. númeru anima
-  function countUp() {
-    document.querySelectorAll('#app .stat b:not([data-cu])').forEach(b => {
-      const t = b.textContent.trim(), m = t.match(/^(\d+)(%?)$/);
-      b.setAttribute('data-cu', '1'); if (!m) return;
-      const v = Number(m[1]); b.dataset.v = v; if (v < 2 || !b.firstChild) return;
-      const node = b.firstChild, t0 = performance.now(), dur = 650;
-      const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); node.nodeValue = Math.round(v * e) + m[2]; if (k < 1) requestAnimationFrame(step); };
-      node.nodeValue = '0' + m[2]; requestAnimationFrame(step);
-    });
-  }
-
-  // 6. botaun sa'e
-  const tt = document.createElement('button'); tt.className = 'toTop'; tt.title = 'Fila ba leten'; tt.textContent = '⬆';
-  tt.onclick = () => scrollTo({ top: 0, behavior: 'smooth' }); document.body.appendChild(tt);
-  addEventListener('scroll', () => tt.classList.toggle('show', scrollY > 600), { passive: true });
-
-  function run() { try { countdown(); charts(); exportBtn(); partBox(); countUp(); } catch (e) { console.warn('LMSM tools', e); } }
-  const app = document.getElementById('app');
-  // dala ida kada frame (uluk kada mudansa ki'ik iha ekran – lista naruk iha telefone sai neineik)
-  let rq = 0; const runQ = () => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; run(); }); };
-  if (app) new MutationObserver(runQ).observe(app, { childList: true, subtree: true });
-  run();
-})();
-</script>
+<script src="js/app/x-ferramenta.js?v=20261215defer" defer></script>
 <style id="lmsmPart">
 /* ═════════ LMSM 2026 – Tambahan: tab Partisipante + Galeria ═════════ */
 .ptKpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-top:12px}
@@ -627,7 +291,7 @@ table.pt tbody tr:hover td{background:#fff8e0}
 .galDots{display:flex;justify-content:center;gap:6px;margin-top:10px;flex-wrap:wrap}
 .galDots i{width:10px;height:10px;border-radius:50%;background:#cfe0db;cursor:pointer;box-shadow:inset 0 1px 1px rgba(0,0,0,.2)}.galDots i.on{background:#0b5d55;transform:scale(1.25)}
 </style>
-<script src="js/app/main-08.js?v=20261215vendor"></script>
+<script src="js/app/main-08.js?v=20261215vendor" defer></script>
 <style id="lmsmMan">
 /* ═════════ LMSM – Tambahan: Manutensaun no seguransa ═════════ */
 .mnGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:12px}
@@ -645,102 +309,7 @@ table.pt tbody tr:hover td{background:#fff8e0}
 .closedBar{background:linear-gradient(180deg,#d0453b,#b3261e);color:#fff;font-weight:700;text-align:center;border-radius:12px;padding:10px 14px;margin-bottom:12px;box-shadow:0 4px 0 #7a1812}
 @media (max-width:560px){.mnCfg{grid-template-columns:1fr}}
 </style>
-<script>
-/* ═════════ LMSM – Tambahan: Manutensaun no seguransa (Admin ▸ Ferramenta) ═════════
-   Konfigurasaun tinan · Taka avaliasaun · Backup · Rotina automátika · Arkivu · Verifika partilla Google Drive.
-   Needs Manutensaun.gs. Júri haree de'it mensajen "Avaliasaun taka ona" bainhira admin taka. */
-(function(){
-  if (typeof S === 'undefined' || typeof api !== 'function') return;
-  const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const adm = () => S.boot && S.boot.role === 'ADMIN';
-  const M = { d: null, share: null, busy: false };
-  const msg = t => { const m = document.getElementById('mnMsg'); if (m) m.textContent = t; };
-  function act(fn, args, done, confirmText) {
-    if (confirmText) {
-      if (typeof confirmBox === 'function') return confirmBox('⚠️ Konfirma', '<p>' + E(confirmText) + '</p>', 'Sim, kontinua', () => run2(fn, args, done));
-      if (!confirm(confirmText)) return;
-    }
-    return run2(fn, args, done);
-  }
-  async function run2(fn, args, done) {
-    if (M.busy) return; M.busy = true; msg('Hein…');
-    try { const r = await api(fn, ...(args || [])); if (done) done(r); else { M.d = r; paint(); } if (!done) msg('✅ Halo ona.'); }
-    catch (e) { msg('⚠️ ' + ((e && e.message) || e)); }
-    M.busy = false;
-  }
-  function paint() {
-    const box = document.getElementById('mnCard'); if (!box || !M.d) return;
-    const d = M.d, c = {}; d.cfg.forEach(x => c[x.k] = x.v);
-    const auto = { folder_backup: 1, backup_ikus: 1, rotina_ikus: 1, avaliasaun_taka: 1 };
-    const sh = M.share;
-    box.innerHTML = `<h2 style="margin:0">🛡️ Manutensaun no seguransa</h2>
-      <p class="muted" style="margin:4px 0 0">Ferramenta atu uza aplikasaun ba tinan barak ho seguru. <span id="mnMsg"></span></p>
-      <div class="mnGrid">
-        <div class="mnBox"><h3>🔒 Avaliasaun</h3>
-          <p>Estatus: ${d.closed ? '<span class="mnSt no">TAKA – juri la bele submete</span>' : '<span class="mnSt ok">LOKE – juri bele avalia</span>'}</p>
-          <p class="muted">Taka bainhira rezultadu finál ona. Juri sei haree mensajen no la bele submete tan.</p>
-          ${d.closed ? '<button class="btn ghost sm" id="mnOpen">🔓 Loke fali avaliasaun</button>' : '<button class="btn danger sm" id="mnClose">🔒 Taka avaliasaun</button>'}</div>
-        <div class="mnBox"><h3>💾 Backup</h3>
-          <p>Backup ikus: <b>${E(c.backup_ikus || 'seidauk')}</b></p>
-          <p class="muted">Kópia Google Sheet rezultadu kada loron (oras 2 dadeer). Rai ${E(c.backup_rai || '14')} ikus.</p>
-          <button class="btn sm" id="mnBak">💾 Backup agora</button> ${d.backupFolder ? `<a class="btn ghost sm" href="${E(d.backupFolder)}" target="_blank" rel="noopener">📁 Folder backup</a>` : ''}</div>
-        <div class="mnBox"><h3>⏱ Rotina automátika</h3>
-          <p>${d.rotina.rotina ? '<span class="mnSt ok">ATIVU – timer ida kada minutu 15</span>' : '<span class="mnSt wa">LA ATIVU</span>'} ${d.rotina.backup ? '<span class="mnSt ok">backup kada loron</span>' : ''}</p>
-          ${d.rotina.outros ? `<p class="hint">Timer tuan ${d.rotina.outros} sei iha – klik “Instala” atu troka ho timer ida de'it.</p>` : ''}
-          <p class="muted">Ikus: ${E(c.rotina_ikus || '–')}</p>
-          <button class="btn sm" id="mnRot">⏱ Instala / reinstala rotina</button> <button class="btn ghost sm" id="mnStop">⏸ Para rotina (hafoin eventu)</button></div>
-        <div class="mnBox"><h3>🗄️ Arkivu tinan ${E(c.tinan)}</h3>
-          <p class="muted">Kópia sheet rezultadu, lista tópiku, rejistrasaun no relatóriu PDF ba folder “LMSM ${E(c.tinan)} – Arkivu” (privadu).</p>
-          <button class="btn sm" id="mnArc">🗄️ Arkiva agora</button> <span id="mnArcOut"></span></div>
-      </div>
-      <div class="mnBox" style="margin-top:14px"><h3>🔍 Partilla Google Drive (dadus pesoál)</h3>
-        <p class="muted">Buka file / folder iha folder LMSM ne'ebé loke ba “ema hotu ho link”. Taka hotu hafoin taka avaliasaun (juri presiza loke dokumentu).</p>
-        <button class="btn sm" id="mnScan">🔍 Verifika agora</button>
-        ${sh && sh.items.length ? `<button class="btn danger sm" id="mnShutAll" ${d.closed ? '' : 'disabled title="Taka avaliasaun uluk"'}>🔒 Taka partilla hotu (${sh.items.length})</button>` : ''}
-        ${sh ? `<p style="margin-top:8px"><b>${sh.items.length}</b> loke · verifika ${sh.scanned} item${sh.partial ? ' (la kompletu – tempu remata, klik fali)' : ''} · ${E(sh.asof)}</p>
-          <div class="mnList">${sh.items.map(x => `<div><span class="mnSt ${/ANYONE/.test(x.access) ? 'no' : 'wa'}">${x.access === 'ANYONE_WITH_LINK' ? 'ho link' : E(x.access)}</span>
-            <span style="flex:1"><a href="${E(x.url)}" target="_blank" rel="noopener"><b>${E(x.name)}</b></a><br><span class="muted">${E(x.type)} · ${E(x.path)}</span></span>
-            <button class="btn ghost sm" data-shut="${E(x.id)}">🔒 Taka</button></div>`).join('') || '<div>✅ Laiha file loke.</div>'}</div>` : ''}
-      </div>
-      <div class="mnBox" style="margin-top:14px"><h3>⚙️ Konfigurasaun tinan (troka iha ne'e – la presiza troka kódigu)</h3>
-        <div class="mnCfg">${d.cfg.filter(x => !auto[x.k]).map(x => `<label for="cf_${x.k}">${E(x.label)}</label><input id="cf_${x.k}" data-cf="${x.k}" type="text" value="${E(x.v)}">`).join('')}</div>
-        <div style="margin-top:10px"><button class="btn sm" id="mnSave">💾 Rai konfigurasaun</button> <a class="btn ghost sm" href="${E(d.sheetUrl)}" target="_blank" rel="noopener">📄 Tab Konfigurasaun</a></div>
-        <p class="muted">La presiza deploy foun. Countdown, poster anúnsiu no dokumentu revizaun uza valór foun hafoin refresh aplikasaun (cache minutu 5).</p>
-      </div>`;
-    const on = (id, f) => { const el = document.getElementById(id); if (el) el.onclick = f; };
-    on('mnClose', () => act('setAvaliasaunTaka', [true], null, 'Taka avaliasaun? Juri sei la bele submete tan.'));
-    on('mnOpen', () => act('setAvaliasaunTaka', [false]));
-    on('mnBak', () => act('backupAgora', [], r => { msg('✅ Backup: ' + r.name); load(); }));
-    on('mnRot', () => act('rotinaInstala'));
-    on('mnStop', () => act('rotinaPara', [], null, 'Para timer automátiku hotu? (Uza hafoin eventu remata.)'));
-    on('mnArc', () => act('arkivaTinan', [], r => { msg('✅ Arkivu kria ona.'); const o = document.getElementById('mnArcOut'); if (o) o.innerHTML = `<a href="${E(r.url)}" target="_blank" rel="noopener">📁 Loke arkivu</a>`; }, 'Kria arkivu tinan ne’e agora?'));
-    on('mnScan', () => { msg('Verifika… (bele to’o minutu 4)'); act('verificaPartilha', [], r => { M.share = r; paint(); msg('✅ Verifika remata.'); }); });
-    on('mnShutAll', () => act('takaPartilha', [M.share.items.map(x => x.id), true], r => { msg('✅ Taka ona: ' + r.done); M.share = null; paint(); }, 'Taka partilla ba file / folder hotu iha lista? Link sira ne’ebé fahe ona sei la funsiona tan.'));
-    box.querySelectorAll('[data-shut]').forEach(b => b.onclick = () => act('takaPartilha', [[b.dataset.shut], false], r => { M.share.items = M.share.items.filter(x => x.id !== b.dataset.shut); paint(); msg('✅ Taka ona.'); },
-      d.closed ? '' : 'Avaliasaun sei loke: se file / folder ne’e iha dokumentu projetu, juri sei la bele loke tan. Kontinua?'));
-    on('mnSave', () => { const o = {}; box.querySelectorAll('[data-cf]').forEach(i => o[i.dataset.cf] = i.value); act('setKonfig', [o]); });
-  }
-  async function load() { try { M.d = await api('getManutensaun'); paint(); } catch (e) { const b = document.getElementById('mnCard'); if (b) b.innerHTML = '<h2>🛡️ Manutensaun</h2><p class="hint">' + E((e && e.message) || e) + ' – presiza Manutensaun.gs.</p>'; } }
-  function panel() {
-    if (!adm() || S.view !== 'tools' || document.getElementById('mnCard')) return;
-    const top = document.querySelector('#app .card.top'); if (!top) return;
-    const d = document.createElement('div'); d.className = 'card'; d.id = 'mnCard'; d.innerHTML = '<div class="center"><div class="spin"></div>Manutensaun…</div>';
-    top.parentNode.insertBefore(d, top); if (M.d) paint(); load();
-  }
-  function closedBar() {
-    const c = S.boot && S.boot.cfg; if (!c || !c.avaliasaun_taka || !S.token) return;
-    if (['start', 'home'].indexOf(S.view) < 0 || document.getElementById('closedBar')) return;
-    const app = document.getElementById('app'); if (!app.firstChild) return;
-    const d = document.createElement('div'); d.className = 'closedBar'; d.id = 'closedBar';
-    d.textContent = '🔒 Avaliasaun taka ona. Ita bele haree avaliasaun ne’ebé submete ona, maibé la bele submete foun.';
-    app.insertBefore(d, app.firstChild);
-  }
-  function run() { try { panel(); closedBar(); } catch (e) { console.warn('LMSM man', e); } }
-  const app = document.getElementById('app');
-  if (app) new MutationObserver(run).observe(app, { childList: true });
-  run();
-})();
-</script>
+<script src="js/app/x-manutensaun.js?v=20261215defer" defer></script>
 <!-- ===================== LMSM – ASESU: rejistu + aprovasaun + online + log (v20-11) ===================== -->
 <style>
 .rjLink{display:block;margin:12px auto 0;text-align:center;font-weight:700;color:#0b5d55;background:#e7f3f0;border:1px solid #b9d9d1;border-radius:12px;padding:11px;cursor:pointer;width:100%;font-size:15px}
@@ -769,7 +338,7 @@ table.pt tbody tr:hover td{background:#fff8e0}
 .akSeg button.on{background:#0b5d55;color:#fff;border-color:#0b5d55}
 @media (max-width:560px){.akEd{grid-template-columns:1fr}.akTbl{font-size:13px}}
 </style>
-<script src="js/app/main-10.js?v=20261215k1"></script>
+<script src="js/app/main-10.js?v=20261215k1" defer></script>
 <!-- ===================== LMSM – KOMISAUN (OC): haree de'it, la bele imprime / download / kaptura (v21-11) ===================== -->
 <style id="lmsmOcLock">
 body.ocLock #app,body.ocLock #modal,body.ocLock header{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -783,82 +352,8 @@ body.ocLock #partBox,body.ocLock a[download],body.ocLock #modal details,body.ocL
 .ocBadge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#fff4d6;color:#8a6a00;font-size:11px;font-weight:800;vertical-align:1px}
 @media print{body.ocLock>*{display:none!important}body.ocLock::after{content:"🔒 Imprime la permite ba Komisaun Organizadór – LMSM";display:block;padding:60px 20px;font:700 22px sans-serif;text-align:center}}
 </style>
-<script>
-(function () {
-  if (typeof S === 'undefined') return;
-  const isOC = () => S.token && S.boot && S.boot.role === 'OC';
-  let wm = null, sh = null, wmKey = '', shT = null;
-  const pad = n => String(n).padStart(2, '0');
-  function wmUrl() {
-    const d = new Date(), j = (S.boot && S.boot.juror) || {};
-    const txt = ('KONFIDENSIÁL · ' + (j.name || '') + ' · ' + (S.boot.email || '') + ' · ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()))
-      .replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="460" height="220"><text x="230" y="120" text-anchor="middle" transform="rotate(-24 230 110)" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0b3d38">${txt}</text></svg>`;
-    return 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
-  }
-  function log(kind) { try { if (isOC()) call('logKaptura', S.token, kind, S.view || '').catch(() => { }); } catch (e) { } }
-  function shield(on, ms, txt) {
-    if (!sh) return;
-    sh.textContent = txt || '🔒 Konteúdu subar. Komisaun bele haree de\'it – la bele kaptura, imprime ka download.';
-    sh.classList.toggle('on', on);
-    clearTimeout(shT); if (on && ms) shT = setTimeout(() => sh.classList.remove('on'), ms);
-  }
-  function apply() {
-    const on = isOC();
-    document.body.classList.toggle('ocLock', !!on);
-    if (!on) { if (wm) { wm.remove(); wm = null; } if (sh) { sh.remove(); sh = null; } return; }
-    if (!wm) { wm = document.createElement('div'); wm.id = 'ocWm'; document.body.appendChild(wm); }
-    if (!sh) { sh = document.createElement('div'); sh.id = 'ocShield'; document.body.appendChild(sh); }
-    const k = (S.boot.email || '') + new Date().getMinutes();
-    if (k !== wmKey) { wmKey = k; wm.style.backgroundImage = wmUrl(); }
-    const who = document.getElementById('who');
-    if (who && !who.querySelector('.ocBadge')) { const b = document.createElement('span'); b.className = 'ocBadge'; b.textContent = '👁 HAREE DE\'IT'; who.appendChild(b); }
-  }
-  setInterval(apply, 30000);
-
-  // teklado: imprime, rai, kopia, kaptura, ferramenta dezenvolvedór
-  document.addEventListener('keydown', e => {
-    if (!isOC()) return;
-    const k = String(e.key || '').toLowerCase(), mod = e.ctrlKey || e.metaKey;
-    let kind = '';
-    if (k === 'printscreen') kind = 'PrintScreen';
-    else if (mod && ['p', 's', 'c', 'x', 'a', 'u'].indexOf(k) > -1) kind = 'Ctrl+' + k.toUpperCase();
-    else if (k === 'f12' || (mod && e.shiftKey && ['i', 'j', 'c'].indexOf(k) > -1)) kind = 'DevTools';
-    else if (e.metaKey && e.shiftKey && ['3', '4', '5', 's'].indexOf(k) > -1) kind = 'Screenshot (Mac/Windows)';
-    if (!kind) return;
-    const tg = e.target && e.target.tagName;
-    if ((tg === 'INPUT' || tg === 'TEXTAREA') && /Ctrl\+[ACX]$/.test(kind)) return;   // buka / filtru
-    e.preventDefault(); e.stopPropagation();
-    shield(true, 2500); log(kind);
-    if (typeof toast === 'function') toast('🔒 Komisaun: haree de\'it. Asaun ne\'e la permite no rejistu ona.');
-  }, true);
-  document.addEventListener('keyup', e => {
-    if (!isOC() || String(e.key).toLowerCase() !== 'printscreen') return;
-    shield(true, 2500); log('PrintScreen');
-    try { navigator.clipboard && navigator.clipboard.writeText('LMSM – konteúdu konfidensiál'); } catch (x) { }
-  }, true);
-  ['contextmenu', 'copy', 'cut', 'dragstart', 'selectstart'].forEach(ev => document.addEventListener(ev, e => {
-    if (!isOC()) return;
-    const tg = e.target && e.target.tagName;
-    if (ev === 'selectstart' && (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT')) return;   // buka / filtru sei bele hakerek
-    e.preventDefault(); if (ev === 'copy' || ev === 'cut') log('Kopia');
-  }, true));
-  // imprime husi menu browser
-  window.addEventListener('beforeprint', () => { if (isOC()) { shield(true, 3000); log('Imprime'); } });
-  const basePrint = window.print;
-  window.print = function () { if (isOC()) { log('Imprime'); if (typeof toast === 'function') toast('🔒 Imprime la permite ba Komisaun.'); return; } return basePrint.apply(window, arguments); };
-  // sai husi janela (Snipping Tool, troka aplikasaun, gravasaun ekran) → subar konteúdu
-  window.addEventListener('blur', () => { if (isOC()) shield(true, 0, '🔒 Konteúdu subar bainhira Ita sai husi janela aplikasaun. Klik iha ne\'e atu kontinua.'); });
-  window.addEventListener('focus', () => { if (isOC()) shield(false); });
-  document.addEventListener('visibilitychange', () => { if (isOC()) shield(document.hidden, 0); });
-  document.addEventListener('click', () => { if (sh && sh.classList.contains('on') && document.hasFocus()) shield(false); }, true);
-
-  const app = document.getElementById('app');
-  if (app) new MutationObserver(apply).observe(app, { childList: true });
-  apply();
-})();
-</script>
-<script src="js/app/i18n.js?v=20261215p" id="lmsmI18n"></script>
+<script src="js/app/x-oc-marka.js?v=20261215defer" defer></script>
+<script src="js/app/i18n.js?v=20261215p" id="lmsmI18n" defer></script>
 <style id="lmsmRel">
 /* ═════════ LMSM – Tambahan: tab "📑 Relatóriu" (relatóriu finál formál + infográfiku) ═════════ */
 .rfHead{position:relative;overflow:hidden;background:linear-gradient(135deg,#556B2F 0%,#3f5121 100%)!important;color:#FFF8E7;border:1px solid #C9A227!important}
@@ -893,7 +388,7 @@ body.ocLock #partBox,body.ocLock a[download],body.ocLock #modal details,body.ocL
 .rfCon li{counter-increment:c;position:relative;padding:8px 10px 8px 46px;margin:6px 0;background:#f4f6ee;border-radius:10px;font-size:14px;line-height:1.5}
 .rfCon li::before{content:counter(c);position:absolute;left:10px;top:8px;width:26px;height:26px;border-radius:50%;background:#556B2F;color:#FFF8E7;font-weight:800;display:flex;align-items:center;justify-content:center}
 </style>
-<script src="js/app/main-13.js?v=20261215p" id="lmsmRelJs"></script>
+<script src="js/app/main-13.js?v=20261215p" id="lmsmRelJs" defer></script>
 <style id="lmsmRelJuri">
 .rfJt{width:100%;border-collapse:collapse;font-size:13.5px}.rfJt th{background:#556B2F;color:#FFF8E7;text-align:left;padding:6px 8px}
 .rfJt td{padding:6px 8px;border-bottom:1px solid #e6eadb;vertical-align:top}.rfJt .c{text-align:center}.rfJt tbody tr:nth-child(even) td{background:#f5f7ef}
@@ -926,7 +421,7 @@ body.ocLock #partBox,body.ocLock a[download],body.ocLock #modal details,body.ocL
 .kaOcCfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px}
 .kaOcCfg textarea{width:100%}
 </style>
-<script src="js/app/karta.js?v=20261215vendor" id="lmsmKartaJs"></script>
+<script src="js/app/karta.js?v=20261215vendor" id="lmsmKartaJs" defer></script>
 <style id="lmsmSertCss">
 .seHead{border-left:6px solid #C9A227}
 .seTbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.seTbl th{background:#556B2F;color:#FFF8E7;text-align:left;padding:5px 6px;position:sticky;top:0}
@@ -936,7 +431,7 @@ body.ocLock #partBox,body.ocLock a[download],body.ocLock #modal details,body.ocL
 .seOrig{font-size:11px;color:#8a6d00;margin-top:2px}.seSub{font-size:11.5px;color:#5A6350}
 .seBtns{white-space:nowrap}.seBtns .btn{padding:4px 8px}
 </style>
-<script src="js/app/sertifikadu.js?v=20261215vendor" id="lmsmSertJs"></script>
+<script src="js/app/sertifikadu.js?v=20261215vendor" id="lmsmSertJs" defer></script>
 <style id="lmsmFvCss">
 .tabs [data-fv],.tabs [data-pz]{white-space:nowrap}.pzCb{width:20px;height:20px;cursor:pointer;accent-color:#556B2F}
 .fvHero{background:linear-gradient(135deg,#2B3612 0%,#556B2F 55%,#7A8F3C 100%);color:#FFF8E7;border-radius:18px;padding:20px 22px 16px;margin-bottom:14px;box-shadow:0 10px 24px rgba(43,54,18,.25);position:relative;overflow:hidden}
@@ -968,7 +463,7 @@ body.ocLock #partBox,body.ocLock a[download],body.ocLock #modal details,body.ocL
 .fvMuted{font-size:13px;color:#56645f}
 @media print{.fvNoPrint,.tabs,header,#langSel{display:none!important}.fvScroll{max-height:none;overflow:visible}.fvHero{box-shadow:none}.fvGrp{page-break-before:always}}
 </style>
-<script src="js/app/field-visit.js?v=20261215p" id="lmsmFvJs"></script>
+<script src="js/app/field-visit.js?v=20261215p" id="lmsmFvJs" defer></script>
 <style id="lmsmSertKoCss">
 .tabs [data-sko]{white-space:nowrap}
 .skoHero{background:linear-gradient(135deg,#0A0A6B 0%,#1D1DA8 60%,#3C4FD1 100%);color:#fff;border-radius:18px;padding:18px 22px;margin-bottom:14px;box-shadow:0 10px 24px rgba(10,10,107,.25)}
@@ -991,7 +486,7 @@ body.ocLock #partBox,body.ocLock a[download],body.ocLock #modal details,body.ocL
 .skoModal canvas{max-width:100%;max-height:72vh;box-shadow:0 6px 20px rgba(0,0,0,.25);background:#fff}
 .skoModal .ft{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-top:1px solid #e3e6f0;align-items:center}
 </style>
-<script src="js/app/sertifikadu-ko.js?v=20261215vendor" id="lmsmSertKoJs"></script>
+<script src="js/app/sertifikadu-ko.js?v=20261215vendor" id="lmsmSertKoJs" defer></script>
 <style id="lmsmPkCss">
 /* ═════════ LMSM – Tambahan: lista partisipante tuir kategoria (tab 👥 Partisipante) ═════════ */
 .tabs{align-items:stretch}.tabs .btn{align-items:flex-start;text-align:center}   /* testu butaun tab hahú iha leten */
@@ -1012,9 +507,9 @@ table.pt.pkT tr.pkG td{background:#E9EEDD!important;font-weight:700;color:#2B361
 .pkBtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.pkBtns .btn{flex:1}
 .pkMsg{font-size:13px;min-height:1em;margin:6px 0 0;color:#b3261e}
 </style>
-<script src="js/app/lista-kategoria.js?v=20261215p" id="lmsmPkJs"></script>
-<script src="js/app/main-19.js?v=20261215vendor"></script>
-<script src="js/app/ajenda.js?v=25efc80d" id="lmsmAjenda"></script>
+<script src="js/app/lista-kategoria.js?v=20261215p" id="lmsmPkJs" defer></script>
+<script src="js/app/main-19.js?v=20261215vendor" defer></script>
+<script src="js/app/ajenda.js?v=25efc80d" id="lmsmAjenda" defer></script>
 <style>
 /* ═════════ LMSM 2026 – Tambahan: HAREE (preview) + EDITA molok DOWNLOAD ═════════ */
 #pvW{position:fixed;inset:0;z-index:10000;background:#e9efed;display:flex;flex-direction:column;color:#16211e;font-size:14px}
@@ -1078,7 +573,7 @@ table.pt.pkT tr.pkG td{background:#E9EEDD!important;font-weight:700;color:#2B361
 #pvW .pvImgBox img{max-width:100%}
 @media (max-width:640px){#pvW .pvBody{padding:8px}#pvW button{padding:6px 8px}}
 </style>
-<script src="js/app/main-21.js?v=20261215vendor"></script>
+<script src="js/app/main-21.js?v=20261215vendor" defer></script>
 
 <style id="lmsmUi2">
 /* ═════════ LMSM 2026 – Tambahan: INTERFASE FOUN (foto LMSM, buka ferramenta, atualiza automátiku) ═════════ */
@@ -1121,7 +616,7 @@ body.lmWide .pt{min-width:1380px}
 body.lmWide .pt td,body.lmWide .pt th{white-space:normal}
 .lmFresh{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:31;background:#0b5d55;color:#fff;border-radius:999px;padding:7px 14px;font:600 13px var(--fb);box-shadow:0 6px 18px rgba(0,0,0,.25);animation:fade .2s}
 </style>
-<script src="js/app/main-22.js?v=20261215p"></script>
+<script src="js/app/main-22.js?v=20261215p" defer></script>
 <style id="lmsmSesimCss">
 /* ═════════ LMSM - SESIM - KNTLU – Media, Galeria, Video, Formatu, Relatóriu Automátiku, kór dadus foun, telefone ═════════ */
 .lmNew>td{background:#e3f5e6!important}.lmEd>td{background:#fff3cf!important}
@@ -1187,7 +682,7 @@ body.lmWide .pt td,body.lmWide .pt th{white-space:normal}
   input,select,textarea{font-size:16px!important}
 }
 </style>
-<script src="js/app/sesim.js?v=20261215r" id="lmsmSesimJs"></script>
+<script src="js/app/sesim.js?v=20261215r" id="lmsmSesimJs" defer></script>
 
 <style id="lmsmDhCss">
 /* ═════════ LMSM – 📦 Download Hili ═════════ */
@@ -1204,7 +699,7 @@ body.lmWide .pt td,body.lmWide .pt th{white-space:normal}
 .dhOpt{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 12px;margin-top:10px}.dhOpt label{font-weight:700;font-size:13px;display:block}
 @media (max-width:760px){.dhDocs{grid-template-columns:1fr}.dhWrap{max-height:340px}}
 </style>
-<script src="js/app/dadus-haree.js?v=20261215vendor" id="lmsmDhJs"></script>
+<script src="js/app/dadus-haree.js?v=20261215vendor" id="lmsmDhJs" defer></script>
 
 <style id="lmsmTgCss">
 /* ═════════ LMSM – Tab tuir kategoria (grupu) ═════════ */
@@ -1221,61 +716,7 @@ body.lmWide .pt td,body.lmWide .pt th{white-space:normal}
 @media (max-width:760px){.tgBar{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}.tgBar button{flex:0 0 auto;padding:7px 11px;font-size:13.5px}#app .tabs.tgOn .tgLbl{display:none}}
 @media print{.tgBar{display:none!important}}
 </style>
-<script id="lmsmTgJs">
-/* ═════════ LMSM – Tab tuir kategoria ═════════
-   Tab hotu ne'ebé iha formatu no informasaun hanesan tama iha kategoria ida:
-   📊 Avaliasaun (Rezultadu, Poster) · 👥 Partisipante (Partisipante, Field Visit, Prezensa) · 📄 Dokumentu (Karta, Sertifikadu & ID, Sertifikadu & ID OC)
-   📑 Relatóriu (Relatóriu, Relatóriu Auto) · 🎬 Media · ⚙️ Admin (Utilizadór, Asesu, Ferramenta).
-   Butaun tab orijinál la muda (funsaun hanesan) – ida-ne'e hatudu de'it tab husi kategoria ne'ebé hili. Paste right BEFORE </body>. */
-(function () {
-  if (typeof S === 'undefined') return;
-  const CATS = [
-    { k: 'aval', i: '📊', l: 'Avaliasaun', sel: ['[data-at="res"]', '[data-at="poster"]'] },
-    { k: 'part', i: '👥', l: 'Partisipante & Atividade', sel: ['[data-pt]', '[data-fv]', '[data-pz]'] },
-    { k: 'doc', i: '📄', l: 'Dokumentu', sel: ['[data-dh]', '[data-ka]', '[data-se]', '[data-sko]', '[data-rev]'] },
-    { k: 'rel', i: '📑', l: 'Relatóriu', sel: ['[data-rf]', '[data-ra]'] },
-    { k: 'med', i: '🎬', l: 'Media', sel: ['[data-md]'] },
-    { k: 'adm', i: '⚙️', l: 'Admin & Sistema', sel: ['[data-at="people"]', '[data-ak]', '[data-at="tools"]'] }];
-  const TG = { cur: null };
-  const catOf = b => { for (const c of CATS) if (c.sel.some(s => b.matches(s))) return c; return null; };
-  function apply() {
-    document.querySelectorAll('#app .tabs').forEach(t => {
-      if (!t.querySelector('[data-at]')) return;
-      const btns = Array.from(t.children).filter(b => b.tagName === 'BUTTON');
-      if (btns.length < 5) return;                       // júri / tab ki'ik: la presiza grupu
-      t.classList.add('tgOn');
-      const act = btns.find(b => !b.classList.contains('ghost') && catOf(b));
-      if (act) TG.cur = catOf(act).k;
-      const have = CATS.filter(c => btns.some(b => catOf(b) === c));
-      if (!have.some(c => c.k === TG.cur)) TG.cur = have.length ? have[0].k : null;
-      // orden butaun tuir kategoria (CSS order) + subar ida-ne'ebé la'ós kategoria ativu
-      btns.forEach(b => { const c = catOf(b), ix = c ? CATS.indexOf(c) : 99, ib = c ? c.sel.findIndex(s => b.matches(s)) : 0;
-        b.style.order = String(10 + ix * 10 + ib); b.classList.toggle('tgHide', !!c && c.k !== TG.cur); });
-      const f = t.querySelector('.tfFind'); if (f) { f.style.order = '1'; if (!f.dataset.tg) { f.dataset.tg = '1'; f.addEventListener('input', () => t.classList.toggle('tgAll', !!f.value.trim())); } }
-      let lb = t.querySelector('.tgLbl'); if (!lb) { lb = document.createElement('span'); lb.className = 'tgLbl'; t.insertBefore(lb, t.firstChild); }
-      const cc = CATS.find(c => c.k === TG.cur); lb.style.order = '5'; lb.textContent = cc ? cc.l : '';
-      let bar = t.previousElementSibling;
-      if (!bar || !bar.classList.contains('tgBar')) { bar = document.createElement('div'); bar.className = 'tgBar'; t.parentNode.insertBefore(bar, t); }
-      const html = have.map(c => `<button type="button" data-tg="${c.k}" class="${c.k === TG.cur ? 'on' : ''}">${c.i} ${c.l}${c.sel.length > 1 ? `<i>${btns.filter(b => catOf(b) === c).length}</i>` : ''}</button>`).join('');
-      if (bar.dataset.h !== html) {
-        bar.dataset.h = html; bar.innerHTML = html;
-        bar.querySelectorAll('[data-tg]').forEach(x => x.onclick = () => {
-          const c = CATS.find(z => z.k === x.dataset.tg), cur = btns.find(b => !b.classList.contains('ghost'));
-          TG.cur = c.k;
-          if (cur && catOf(cur) === c) { apply(); return; }
-          const first = c.sel.map(s => t.querySelector(s)).find(Boolean);
-          if (first) first.click(); else apply();
-        });
-      }
-    });
-  }
-  let q = 0;
-  const run = () => { if (q) return; q = requestAnimationFrame(() => { q = 0; try { apply(); } catch (e) { console.warn('LMSM tab grupu', e); } }); };
-  const app = document.getElementById('app');
-  if (app) new MutationObserver(run).observe(app, { childList: true, subtree: true });
-  run();
-})();
-</script>
+<script src="js/app/x-tab-kategoria.js?v=20261215defer" id="lmsmTgJs" defer></script>
 
 <!-- ===================== LMSM 2026 – SELESAUN TOP 10 (selesionadór 10 · tópiku PASA hotu · eskala 1–5) ===================== -->
 <!-- Paste blokú tomak ne'e iha Index.html, LOOS molok liña </body> (hafoin buat hotu). Buat seluk iha Index.html la muda.
@@ -1600,7 +1041,7 @@ body.lmWide .pt td,body.lmWide .pt th{white-space:normal}
 #t10PstPrint .pS.pF{box-shadow:none}
 </style>
 
-<script src="js/app/top10.js?v=20261215mob" id="lmsmTop10"></script>
+<script src="js/app/top10.js?v=20261215defer" id="lmsmTop10" defer></script>
 
 <style id="lmsmRevEmailCss">
 .tabs [data-rev]{white-space:nowrap}
@@ -1620,95 +1061,7 @@ body.lmWide .pt td,body.lmWide .pt th{white-space:normal}
 .revSt.ok{background:#dff3e9;color:#11643c}.revSt.wait{background:#FFF4D6;color:#6B5200}.revSt.old{background:#eceff3;color:#57606a}.revSt.bad{background:#fde3e3;color:#9b1c1c}
 .revWrap{overflow-x:auto}
 </style>
-<script id="lmsmRevEmailJs">
-/* ═════════ LMSM – Tambahan: tab "📧 Revizaun Email" (Admin) ═════════
-   Butaun "📧 Atualiza husi email": lee email ho dokumentu revizaun, rai iha Drive (LMSM 2026 ▸ Dokumentu Revizaun LMSM 2026)
-   no atualiza dokumentu tópiku iha aplikasaun (dokumentu foun = "Loke dokumentu 1"). Lista hatudu dokumentu hotu ho status;
-   dokumentu ne'ebé aplikasaun la hatene tópiku: Admin hili tópiku → 💾 Rai. Needs zz_RevizaunEmail.gs. Paste right BEFORE </body>. */
-(function () {
-  if (typeof S === 'undefined' || typeof api !== 'function') return;
-  const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const adm = () => S.token && S.boot && S.boot.role === 'ADMIN';
-  const R = { d: null, f: 'all', msg: '', busy: false };
-  const ST = s => /✅/.test(s) ? 'ok' : /⚠️/.test(s) ? 'wait' : /☑️|⏭/.test(s) ? 'old' : /❌/.test(s) ? 'bad' : '';
-
-  function addTabBtn() {
-    if (!adm()) return;
-    document.querySelectorAll('#app .tabs').forEach(t => {
-      if (!t.querySelector('[data-at]') || t.querySelector('[data-rev]')) return;
-      const b = document.createElement('button'); b.className = 'btn ' + (S.view === 'rev' ? '' : 'ghost'); b.setAttribute('data-rev', '1'); b.textContent = '📧 Revizaun Email';
-      b.onclick = () => { render(); scrollTo(0, 0); };
-      const ref = t.querySelector('[data-sko]') || t.querySelector('[data-se]');
-      ref && ref.nextSibling ? t.insertBefore(b, ref.nextSibling) : t.appendChild(b);
-    });
-  }
-  const shell = inner => { const app = document.getElementById('app'); app.innerHTML = (typeof roleTabs === 'function' ? roleTabs('rev') : '') + inner;
-    if (typeof bindAdminTabs === 'function') bindAdminTabs(); addTabBtn(); return app; };
-  const errBox = e => '<div class="card hint">' + E((e && e.message) || e) + '<br><small>Presiza script file zz_RevizaunEmail.gs (Deploy ▸ Manage deployments ▸ ✏️ ▸ New version).</small></div>';
-
-  async function render(force) {
-    S.view = 'rev'; if (typeof hideBar === 'function') hideBar();
-    if (force || !R.d) {
-      shell('<div class="card center"><div class="spin"></div>Karrega lista revizaun…</div>');
-      try { R.d = await api('adminRevizaunList'); } catch (e) { shell(errBox(e)); return; }
-      if (S.view !== 'rev') return;
-    }
-    draw();
-  }
-
-  function draw() {
-    const d = R.d, rows = d.rows.slice().reverse();
-    const cnt = k => rows.filter(r => ST(r.status) === k).length;
-    const F = { all: ['Hotu', rows.length], wait: ['⚠️ Hein tópiku', cnt('wait')], ok: ['✅ Iha aplikasaun', cnt('ok')], old: ['☑️ Tuan / la uza', cnt('old')] };
-    const list = rows.filter(r => R.f === 'all' || ST(r.status) === R.f);
-    const opts = sel => '<option value="">— Hili tópiku —</option><option value="LAE"' + (sel === 'LAE' ? ' selected' : '') + '>⏭ La uza dokumentu ne\'e</option>' +
-      d.topics.map(p => `<option value="${E(p.id)}"${p.id === sel ? ' selected' : ''}>${E(p.title)} · ${E(p.school)}</option>`).join('');
-    const tr = list.map(r => {
-      const w = ST(r.status) === 'wait', pick = w ? (r.sug || '') : r.id;
-      return `<tr><td style="white-space:nowrap">${E(r.date)}</td>
-        <td><b>${E(r.from)}</b><br><small>${E(r.subject)}</small></td>
-        <td>${r.url ? `<a href="${E(r.url)}" target="_blank" rel="noopener">📄 ${E(r.file || 'Dokumentu')}</a>` : E(r.file)}</td>
-        <td>${w ? '' : `<div>${E(r.title || '')}</div><small>${E(r.school || '')}</small>`}
-          <div data-ed="${r.row}" style="${w ? '' : 'display:none;'}margin-top:4px"><select data-sel="${r.row}">${opts(pick)}</select>
-            <button class="btn sm" data-sv="${r.row}">💾 Rai</button>${w && r.sug ? ' <small>Sujestaun: ' + E(r.sugTitle || r.sug) + ' (' + E(r.score) + ')</small>' : ''}</div>
-          ${w ? '' : `<button class="btn sm ghost" data-tk="${r.row}" style="margin-top:4px">✏️ Troka tópiku</button>`}</td>
-        <td><span class="revSt ${ST(r.status)}">${E(r.status || '')}</span></td></tr>`;
-    }).join('');
-    shell(`<div class="revHero"><div class="k">LMSM 2026 · Dokumentu revizaun</div><h2>📧 Revizaun husi Email</h2>
-        <div class="sub">Lee email ${E(d.mailbox || '')} (desde ${E(d.desde)}) ho dokumentu ne'ebé hadi’a tuir feedback juri, rai iha Drive no troka dokumentu tópiku iha aplikasaun.
-          Dokumentu foun sai <b>Loke dokumentu 1</b>; dokumentu orijinál sai <b>dokumentu 2</b>. Karta, konfirmasaun, formuláriu no foto la uza.</div>
-        <div class="revBar"><button class="btn" id="revGo" ${R.busy ? 'disabled' : ''}>📧 Atualiza husi email</button>
-          ${d.folderUrl ? `<a class="btn ghost" href="${E(d.folderUrl)}" target="_blank" rel="noopener">📁 Folder Drive</a>` : ''}
-          ${d.logUrl ? `<a class="btn ghost" href="${E(d.logUrl)}" target="_blank" rel="noopener">📋 Tab "Revizaun Email"</a>` : ''}</div>
-        <div class="revMsg" id="revMsg">${E(R.msg)}</div></div>
-      <div class="card"><div class="revPills">${Object.keys(F).map(k => `<button data-f="${k}" class="${R.f === k ? 'on' : ''}">${F[k][0]} · ${F[k][1]}</button>`).join('')}</div>
-        ${list.length ? `<div class="revWrap"><table class="revTbl"><thead><tr><th style="width:120px">Data</th><th>Husi / Asuntu</th><th>Dokumentu</th><th style="min-width:260px">Tópiku</th><th>Status</th></tr></thead><tbody>${tr}</tbody></table></div>`
-          : `<p class="hint">${rows.length ? 'La iha dokumentu iha filtru ne\'e.' : 'Seidauk iha dokumentu. Klik "📧 Atualiza husi email".'}</p>`}</div>`);
-    const app = document.getElementById('app');
-    app.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { R.f = b.dataset.f; draw(); });
-    app.querySelectorAll('[data-tk]').forEach(b => b.onclick = () => { const x = app.querySelector(`[data-ed="${b.dataset.tk}"]`); if (x) x.style.display = ''; b.style.display = 'none'; });
-    app.querySelectorAll('[data-sv]').forEach(b => b.onclick = async () => {
-      const row = +b.dataset.sv, v = app.querySelector(`[data-sel="${row}"]`).value;
-      if (!v) { alert('Hili tópiku uluk.'); return; }
-      b.disabled = true; b.textContent = '⏳';
-      try { R.d = await api('adminRevizaunSet', row, v); R.msg = R.d.msg || ''; if (typeof OC !== 'undefined') { try { OC.rows = await api('getOverview'); } catch (e2) { } } draw(); }
-      catch (e) { b.disabled = false; b.textContent = '💾 Rai'; alert((e && e.message) || e); }
-    });
-    const go = document.getElementById('revGo');
-    if (go) go.onclick = async () => {
-      R.busy = true; go.disabled = true; go.textContent = '⏳ Hein… (minutu 1–5)'; document.getElementById('revMsg').textContent = 'Lee email no grava dokumentu sira iha Drive…';
-      try { R.d = await api('adminRevizaunEmail'); R.msg = R.d.msg || ''; if (typeof OC !== 'undefined') { try { OC.rows = await api('getOverview'); } catch (e2) { } } }
-      catch (e) { R.msg = '⚠️ ' + ((e && e.message) || e); }
-      R.busy = false; if (S.view === 'rev') draw();
-    };
-  }
-
-  function run() { try { addTabBtn(); } catch (e) { console.warn('LMSM rev', e); } }
-  const app = document.getElementById('app');
-  if (app) new MutationObserver(run).observe(app, { childList: true });
-  run();
-})();
-</script>
+<script src="js/app/x-revizaun-email.js?v=20261215defer" id="lmsmRevEmailJs" defer></script>
 
 
 <footer id="lmsmParseiru" style="max-width:860px;margin:24px auto 70px;padding:14px;text-align:center;font:13px var(--fb);color:#56645f;border-top:1px solid #d9e1de">
@@ -1720,17 +1073,14 @@ body.lmWide .pt td,body.lmWide .pt th{white-space:normal}
   </div>
   <div id="lmsmVer" style="margin-top:6px;font-size:12px"></div>
 </footer>
-<script src="js/versaun.js?v=20261210u"></script>
-<script src="js/oc-haree-deit.js?v=20261210a"></script>
+<script src="js/versaun.js?v=20261210u" defer></script>
+<script src="js/oc-haree-deit.js?v=20261210a" defer></script>
 <script src="js/matadalan.js?v=20261215a11y" defer></script>
 <script src="js/poster-rezultadu.js?v=20261215vendor" defer></script>
 <a id="lmsmDadusLink" href="dadus.html" style="display:none;position:fixed;left:12px;bottom:12px;z-index:9999;background:#0b5d55;color:#fff;padding:8px 12px;border-radius:20px;font:600 13px var(--fb);text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)">📊 Sentru Dadus</a>
 <script>setInterval(function(){try{var r=(typeof S!=='undefined'&&S.boot&&S.boot.role)||'';document.getElementById('lmsmDadusLink').style.display=(r==='ADMIN'||r==='OC')?'block':'none';}catch(e){}},1500);</script>
-<script src="js/kolega.js?v=20261215p"></script>
-<script src="js/telefone.js?v=20261213b"></script>
-<script src="js/ai.js?v=20261215t"></script>
-<script src="js/haree-admin.js?v=20261215p"></script>
-<script src="js/notisia-admin.js?v=20261215n"></script>
-<script src="js/studio.js?v=20261215n"></script>
+<script src="js/staff-load.js?v=20261215defer" defer></script>
+<script src="js/kolega.js?v=20261215p" defer></script>
+<script src="js/telefone.js?v=20261213b" defer></script>
 </body>
 </html>

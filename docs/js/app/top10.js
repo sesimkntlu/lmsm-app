@@ -234,7 +234,8 @@
         b.innerHTML = '👁 <b>Modu HAREE DE’IT</b> – Ita bele haree dadus hotu, maibé la bele hadi’a, aumenta ka hamoos buat ida.'; document.body.appendChild(b); }
     }).catch(() => { });
   }, 1500);
-  try { if (window.google && google.script && google.script.url) google.script.url.getLocation(loc => { if (loc && loc.parameter && loc.parameter.t10view) { openView(String(loc.parameter.t10view)); return; } if (T10_LOGIN_LOKE && loc && loc.parameter && ('top10' in loc.parameter)) setTimeout(open, 400); }); } catch (e) { }
+  // setTimeout: hein to'o script hotu karrega (VW, openView… define iha okos)
+  setTimeout(() => { try { if (window.google && google.script && google.script.url) google.script.url.getLocation(loc => { if (loc && loc.parameter && loc.parameter.t10view) { openView(String(loc.parameter.t10view)); return; } if (T10_LOGIN_LOKE && loc && loc.parameter && ('top10' in loc.parameter)) setTimeout(open, 400); }); } catch (e) { } }, 0);
 
   // ───────── tab "🏆 Top 10" (Admin + Komisaun) ─────────
   const A = { d: null, at: 0, q: '', lv: '' };
