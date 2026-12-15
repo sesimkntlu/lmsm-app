@@ -15,9 +15,10 @@
   "from": "npm docx@8.5.0 (sha512-4SbcbedPXTciySXiSnNNLuJXpvxFe5nqivbiEHXyL8P/w0wx2uW7YXNjnYgjW0e2e6vy+L/tMISU/oAiXCl57Q==)"
  },
  "echarts-gl@2.0.9/echarts-gl.min.js": {
-  "bytes": 640694,
-  "sha384": "sha384-f4gAUkb5Y6LE9n50CbiH1hCBCw7021OeJu0ZrgRpgW6G1CZjPR8cu33e8rCFLqCl",
-  "from": "npm echarts-gl@2.0.9 (sha512-oKeMdkkkpJGWOzjgZUsF41DOh6cMsyrGGXimbjK2l6Xeq/dBQu4ShG2w2Dzrs/1bD27b2pLTGSaUzouY191gzA==)"
+  "bytes": 641031,
+  "sha384": "sha384-ZOimKjAbFmt5AzdxzCB0Ey3hvHX4yeq8n+tGDI8huLgkbEo31j714filXEViJ2Cg",
+  "from": "npm echarts-gl@2.0.9 (sha512-oKeMdkkkpJGWOzjgZUsF41DOh6cMsyrGGXimbjK2l6Xeq/dBQu4ShG2w2Dzrs/1bD27b2pLTGSaUzouY191gzA==)",
+  "patched": "echarts-gl reads its size formulas, such as expr(width * 1.0 / 16), with new Function, which the Content-Security-Policy blocks. This reads the same simple formulas without eval."
  },
  "echarts@5.5.0/echarts.min.js": {
   "bytes": 1029203,
