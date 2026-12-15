@@ -97,8 +97,8 @@ button,input,select,textarea{font-family:inherit}
     <p class="mapNote" id="mapNote"></p>
     <div class="ctl">
       <button class="btn" id="play" type="button"></button>
-      <button class="btn ghost" id="prev" type="button" aria-label="◀">◀</button>
-      <button class="btn ghost" id="next" type="button" aria-label="▶">▶</button>
+      <button class="btn ghost" id="prev" type="button" aria-label="Edisaun antes" title="Edisaun antes"><span aria-hidden="true">◀</span></button>
+      <button class="btn ghost" id="next" type="button" aria-label="Edisaun tuir mai" title="Edisaun tuir mai"><span aria-hidden="true">▶</span></button>
       <button class="btn ghost" id="all" type="button"></button>
     </div>
     <div class="prog" aria-hidden="true"><span id="prog"></span></div>
@@ -178,6 +178,8 @@ button,input,select,textarea{font-family:inherit}
     play: ['▶️ Halimar istória', '▶️ Play the story', '▶️ Reproduzir'],
     stop: ['⏸ Para', '⏸ Pause', '⏸ Pausa'],
     all: ['🗺️ Haree hotu', '🗺️ Show all', '🗺️ Ver tudo'],
+    prev: ['Edisaun antes', 'Previous edition', 'Edição anterior'],
+    next: ['Edisaun tuir mai', 'Next edition', 'Edição seguinte'],
     venue: ['Fatin', 'Venue', 'Local'], mun: ['Munisípiu', 'Municipality', 'Município'], date: ['Data', 'Dates', 'Datas'],
     theme: ['Tema UNESCO', 'UNESCO theme', 'Tema da UNESCO'],
     ed: ['Edisaun', 'Edition', 'Edição'],
@@ -214,10 +216,11 @@ button,input,select,textarea{font-family:inherit}
     $('#mapNote').textContent = T('mapNote'); $('#all').textContent = T('all'); $('#lHead').textContent = T('list');
     $('#cHead').textContent = T('cta'); $('#cQuiz').textContent = T('quiz'); $('#cApp').textContent = T('app'); $('#foot').textContent = T('foot');
     $('#play').textContent = S.play ? T('stop') : T('play');
+    ['prev', 'next'].forEach(k => { const b = $('#' + k); b.setAttribute('aria-label', T(k)); b.title = T(k); });
     const nums = [ED.length, munN, venN, ED[ED.length - 1].y - ED[0].y + 1];
     $('#stats').innerHTML = TX.st.map((l, k) => `<div><b data-n="${nums[k]}">0</b><small>${esc(L(l))}</small></div>`).join('');
     $('#stats').querySelectorAll('b').forEach(b => count(b, +b.dataset.n));
-    $('#years').innerHTML = ED.map((e, k) => `<button class="yr${k === ED.length - 1 ? ' now' : ''}" role="tab" type="button" data-k="${k}">${e.y}</button>`).join('');
+    $('#years').innerHTML = ED.map((e, k) => `<button class="yr${k === ED.length - 1 ? ' now' : ''}" role="tab" type="button" aria-controls="det" data-k="${k}">${e.y}</button>`).join('');
     $('#years').querySelectorAll('.yr').forEach(b => b.onclick = () => { stop(); show(+b.dataset.k, true); });
     $('#list').innerHTML = ED.map((e, k) => `<li data-k="${k}" tabindex="0"><b class="y">${e.y}</b><div><b>${esc(e.venue)}</b><br><span class="muted">${esc(pm(e))}</span></div></li>`).join('');
     $('#list').querySelectorAll('li').forEach(li => {
