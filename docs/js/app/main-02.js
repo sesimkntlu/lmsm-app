@@ -355,10 +355,19 @@ function logout(auto){
 }
 $('#btnLogout').onclick=()=>confirmBox(t('logoutQ'),`<p class="muted">${t('logoutBody')}</p>`,'⏻ '+t('logout'),()=>logout(false));
 function confirmBox(title,body,okText,onOk){
-  $('#modal').innerHTML=`<div class="modal"><div class="box"><h2>${title}</h2><div>${body}</div>
-    <div class="row2"><button class="btn ghost" id="mNo">${t('no')}</button><button class="btn" id="mOk">${okText}</button></div></div></div>`;
-  $('#mNo').onclick=()=>$('#modal').innerHTML='';
+  const back=document.activeElement;   // fokus fila ba fatin uluk bainhira taka
+  $('#modal').innerHTML=`<div class="modal"><div class="box" role="dialog" aria-modal="true" aria-labelledby="mTtl" aria-describedby="mBody"><h2 id="mTtl">${title}</h2><div id="mBody">${body}</div>
+    <div class="row2"><button class="btn ghost" id="mNo" type="button">${t('no')}</button><button class="btn" id="mOk" type="button">${okText}</button></div></div></div>`;
+  const close=()=>{$('#modal').innerHTML='';if(back&&document.contains(back))back.focus({preventScroll:true});};
+  $('#mNo').onclick=close;
   $('#mOk').onclick=()=>{$('#modal').innerHTML='';onOk();};
+  const box=$('#modal .box');
+  box.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){e.preventDefault();close();return;}
+    if(e.key==='Tab'){const f=[...box.querySelectorAll('button,a[href],input,select,textarea')].filter(x=>!x.disabled);if(!f.length)return;
+      const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}
+  });
+  $('#mNo').focus();   // fokus iha "Lae" (seguru): Enter la submete kedas
 }
 
 async function loadProjects(){
@@ -383,10 +392,10 @@ function renderStart(){
     <h2 style="margin:18px 4px 10px">${t('chooseEval')}</h2>
     ${allowedGroups().map(g=>{const G=GROUPS[g],ps=S.projects.filter(p=>G.levels.includes(p.level)),d=ps.filter(p=>p.evaluated).length;
       return `<button class="card top click" data-g="${g}" style="width:100%;text-align:left;font:inherit;color:inherit;display:flex;gap:14px;align-items:center" ${ps.length?'':'disabled'}>
-        <span style="font-size:42px">${G.icon}</span><span style="flex:1"><b style="font-size:19px">${G.label[LI()]}</b><br>
+        <span style="font-size:42px" aria-hidden="true">${G.icon}</span><span style="flex:1"><b style="font-size:19px">${G.label[LI()]}</b><br>
         <span class="muted">${G.sub[LI()]}</span><br><span class="muted"><b>${ps.length}</b> ${t('topics')} · <b>${d}</b> ${t('submitted').toLowerCase()}${ps.length?'':' · '+t('noTopicsYet')}</span>
         ${ps.length?`<span style="display:block;height:6px;background:var(--brand-2);border-radius:4px;margin-top:8px"><span style="display:block;height:6px;border-radius:4px;background:var(--brand);width:${Math.round(d/ps.length*100)}%"></span></span>`:''}</span>
-        <span style="font-size:26px;color:var(--brand)">›</span></button>`;}).join('')}`;
+        <span style="font-size:26px;color:var(--brand)" aria-hidden="true">›</span></button>`;}).join('')}`;
   $$('[data-g]').forEach(b=>b.onclick=()=>{S.group=b.dataset.g;S.level='';renderHome();scrollTo(0,0);});
 }
 function renderHome(){
@@ -398,7 +407,7 @@ function renderHome(){
   const done=gp.filter(p=>p.evaluated).length,list=gp.filter(p=>p.level===S.level);
   $('#app').innerHTML=`
   <div class="card top">
-    ${allowedGroups().length>1?`<a href="#" id="back" style="font-size:14px">${t('switchGroup')}</a>`:''}
+    ${allowedGroups().length>1?`<a href="#" id="back" role="button" style="font-size:14px">${t('switchGroup')}</a>`:''}
     <h1 style="margin-top:6px">${G.icon} ${t('evaluation')}${LANG==='tet'?' ':' – '}${G.label[LI()]}</h1>
     <p class="muted" style="margin:0">${G.sub[LI()]} · ${t('discipline')}: <b>${esc(discT(j.discipline))}</b></p>
     <div class="stat"><div><b>${gp.length}</b>${t('Topics')}</div><div><b>${done}</b>${t('submitted')}</div><div><b>${gp.length-done}</b>${t('left')}</div></div>
@@ -422,6 +431,7 @@ function renderHome(){
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${docButtons(p,true)}</div></div>`).join('')}
   </details>`;
   if($('#back'))$('#back').onclick=e=>{e.preventDefault();saveDraftNow();S.group='';curP=null;renderStart();scrollTo(0,0);};
+  if($('#back'))$('#back').onkeydown=e=>{if(e.key===' '){e.preventDefault();$('#back').click();}};
   $('#selLevel').onchange=e=>{saveDraftNow();S.level=e.target.value;S.projectId='';curP=null;renderHome();};
   $('#selTopic').onchange=e=>{saveDraftNow();S.projectId=e.target.value;curP=null;openTopic();};
   hideBar();
@@ -480,10 +490,10 @@ function renderForm(p,prev,docCard){
     <div class="muted"><b>${esc(levelT(F.label))}</b> · <span class="req">*</span> ${t('requiredNote')}</div>
     <p class="muted" style="margin:8px 0 0">💾 ${t('autosaveNote')}</p></div>
   <div class="card">
-    <div class="q"><label>${num()}${esc(T.email)} ${R()}</label><input type="text" readonly value="${esc(B.email)}"></div>
-    <div class="q"><label>${num()}${esc(T.title)} ${R()}${sub2('title')}</label><input type="text" readonly value="${esc(p.title)}"></div>
-    ${F.showDiscipline?`<div class="q"><label>${num()}${esc(T.discipline)} ${R()}${sub2('discipline')}</label><input type="text" readonly value="${esc(discT(p.discipline))}"></div>`:''}
-    <div class="q"><label>${num()}${esc(T.school)} ${R()}${sub2('school')}</label><input type="text" readonly value="${esc(p.school)}"></div>
+    <div class="q"><label for="roEmail">${num()}${esc(T.email)} ${R()}</label><input id="roEmail" type="text" readonly value="${esc(B.email)}"></div>
+    <div class="q"><label for="roTitle">${num()}${esc(T.title)} ${R()}${sub2('title')}</label><input id="roTitle" type="text" readonly value="${esc(p.title)}"></div>
+    ${F.showDiscipline?`<div class="q"><label for="roDisc">${num()}${esc(T.discipline)} ${R()}${sub2('discipline')}</label><input id="roDisc" type="text" readonly value="${esc(discT(p.discipline))}"></div>`:''}
+    <div class="q"><label for="roSchool">${num()}${esc(T.school)} ${R()}${sub2('school')}</label><input id="roSchool" type="text" readonly value="${esc(p.school)}"></div>
   </div>
   <div class="sec">③ ${esc(T.s1)}${sub2('s1')}</div>
   <div class="card">${F.criteria.map((c,i)=>`
@@ -501,9 +511,10 @@ function renderForm(p,prev,docCard){
     <div class="q"><label for="fDate">${num()}${esc(T.date)} ${R()}${sub2('date')}</label><input id="fDate" type="date" value="${today()}"></div>
   </div>
   <button class="btn full" id="bSubmit2" style="padding:16px;font-size:18px">${t('submitBig')}</button>
-  <div id="fErr" class="hint" style="margin-top:8px"></div>`;
+  <div id="fErr" class="hint" role="alert" style="margin-top:8px"></div>`;
   const area=$('#formArea');
-  const changed=e=>{if(e.target.tagName==='SELECT')e.target.classList.toggle('filled',!!e.target.value);e.target.classList.remove('invalid');updateProgress();clearTimeout(draftT);draftT=setTimeout(saveDraftNow,1500);};
+  requiredFields().forEach(x=>x.setAttribute('aria-required','true'));   // * hatudu de'it ba matan
+  const changed=e=>{if(e.target.tagName==='SELECT')e.target.classList.toggle('filled',!!e.target.value);e.target.classList.remove('invalid');e.target.removeAttribute('aria-invalid');updateProgress();clearTimeout(draftT);draftT=setTimeout(saveDraftNow,1500);};
   area.addEventListener('change',changed);area.addEventListener('input',changed);
   area.querySelectorAll('.doc a').forEach(x=>x.addEventListener('click',saveDraftNow));
   $('#bSubmit2').onclick=()=>trySubmit(p);$('#bSubmit').onclick=()=>trySubmit(p);
@@ -567,8 +578,8 @@ function collect(p){
 }
 function trySubmit(p){
   const miss=requiredFields().filter(x=>!String(x.value).trim());
-  $$('.invalid').forEach(x=>x.classList.remove('invalid'));
-  if(miss.length){miss.forEach(x=>x.classList.add('invalid'));$('#fErr').textContent=t('fillMissing')+' '+miss.length;
+  $$('.invalid').forEach(x=>{x.classList.remove('invalid');x.removeAttribute('aria-invalid');});
+  if(miss.length){miss.forEach(x=>{x.classList.add('invalid');x.setAttribute('aria-invalid','true');});$('#fErr').textContent=t('fillMissing')+' '+miss.length;
     miss[0].scrollIntoView({block:'center'});miss[0].focus({preventScroll:true});return;}
   $('#fErr').textContent='';
   const d=collect(p),F=S.boot.forms[p.level];
@@ -583,20 +594,20 @@ async function doSubmit(p,d){
     await api('submitEvaluation',d);
     lsSet(localDraftK(p.id),null);
     p.evaluated=true;curP=null;hideBar();S.view='done';
-    $('#app').innerHTML=`<div class="card top center"><div style="font-size:54px">✅</div><h1>${t('thanks')}</h1>
+    $('#app').innerHTML=`<div class="card top center"><div style="font-size:54px" aria-hidden="true">✅</div><h1 tabindex="-1" id="doneH">${t('thanks')}</h1>
       <p>${t('evaluation')} “<b>${esc(p.title)}</b>” (${esc(p.school)}) <b>${t('submittedOk')}</b></p>
       <p class="muted">${t('result')}: ${esc(ratingT(d.final))} · ${esc(d.date)}</p>
       <div class="row2"><button class="btn" id="bNext">${t('next')}</button><button class="btn ghost" id="bOut">⏻ ${t('logout')}</button></div></div>`;
-    $('#bNext').onclick=()=>{S.projectId='';renderHome();scrollTo(0,0);};$('#bOut').onclick=()=>logout(false);scrollTo(0,0);
+    $('#bNext').onclick=()=>{S.projectId='';renderHome();scrollTo(0,0);};$('#bOut').onclick=()=>logout(false);scrollTo(0,0);$('#doneH').focus();
   }catch(e){
     if(S.loggedOut)return;
     if(netErr(e)){   // internet la iha → rai iha telefone, haruka depois
       const q=outbox().filter(x=>!(x.email===myEmail()&&x.d.projectId===p.id));q.push({email:myEmail(),d,at:Date.now()});lsSet(OUTBOX_K,q);
       p.evaluated=true;curP=null;hideBar();S.view='done';
-      $('#app').innerHTML=`<div class="card top center"><div style="font-size:54px">📶</div><h1>${t('thanks')}</h1>
+      $('#app').innerHTML=`<div class="card top center"><div style="font-size:54px" aria-hidden="true">📶</div><h1 tabindex="-1" id="doneH">${t('thanks')}</h1>
         <p><b>${esc(p.title)}</b> (${esc(p.school)})</p><p style="background:#fff4d6;border-radius:12px;padding:12px">${t('offQueued')}</p>
         <div class="row2"><button class="btn" id="bNext">${t('next')}</button></div></div>`;
-      $('#bNext').onclick=()=>{S.projectId='';renderHome();scrollTo(0,0);};scrollTo(0,0);outboxPill();return;
+      $('#bNext').onclick=()=>{S.projectId='';renderHome();scrollTo(0,0);};scrollTo(0,0);$('#doneH').focus();outboxPill();return;
     }
     $('#fErr').textContent=msgOf(e);btns.forEach(b=>b.disabled=false);$('#bSubmit').textContent=t('submitShort');}
 }
