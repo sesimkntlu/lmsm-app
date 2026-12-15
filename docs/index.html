@@ -3,6 +3,8 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
+<!-- Seguransa: browser karrega script de'it husi website ne'e (docs/vendor) no Google. Atu aumenta fatin foun, troka iha pájina hotu. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://script.google.com https://script.googleusercontent.com https://accounts.google.com/gsi/; frame-src 'self' blob: data: https://www.youtube.com https://drive.google.com https://accounts.google.com/gsi/; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LMSM - SESIM - KNTLU</title>
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
@@ -182,7 +184,7 @@ button,input,select,textarea{font-family:inherit}
 </script>
 
 <script src="js/google-login.js?v=20261215t"></script>
-<script src="js/app/main-02.js?v=20261215juri"></script>
+<script src="js/app/main-02.js?v=20261215vendor"></script>
 <script>
 /* ═════════ LMSM 2026 – Tambahan: Poster + Fixa Avaliasaun iha file ida (Admin de'it) ═════════
    Paste this whole block INSIDE Index.html, right BEFORE the line </body> (after everything else).
@@ -221,7 +223,7 @@ button,input,select,textarea{font-family:inherit}
   async function withAgenda(r) {
     const ag = await agendaBytes();
     if (!ag) return r;
-    if (typeof PDFLib === 'undefined') await loadScript(['https:', '', 'cdnjs.cloudflare.com', 'ajax', 'libs', 'pdf-lib', '1.17.1', 'pdf-lib.min.js'].join('/'));
+    if (typeof PDFLib === 'undefined') await loadScript('vendor/pdf-lib@1.17.1/pdf-lib.min.js');
     const out = await PDFLib.PDFDocument.load(r.b64), extra = await PDFLib.PDFDocument.load(ag);
     (await out.copyPages(extra, extra.getPageIndices())).forEach(pg => out.addPage(pg));
     return Object.assign({}, r, { name: r.name.replace(/^Poster no Fixa Avaliasaun/, 'Poster, Fixa Avaliasaun no Ajenda'), b64: await out.saveAsBase64() });
@@ -229,7 +231,7 @@ button,input,select,textarea{font-family:inherit}
   // poster (pájina 1) + fixa avaliasaun ho watermark (Word → PDF iha servidór) + ajenda, iha PDF ida
   async function makePkg(p) {
     const fx = await api('exportDocs', { kind: 'forms', ids: [p.id], fmt: 'pdf' });
-    if (typeof PDFLib === 'undefined') await loadScript(['https:', '', 'cdnjs.cloudflare.com', 'ajax', 'libs', 'pdf-lib', '1.17.1', 'pdf-lib.min.js'].join('/'));
+    if (typeof PDFLib === 'undefined') await loadScript('vendor/pdf-lib@1.17.1/pdf-lib.min.js');
     const out = await PDFLib.PDFDocument.create(), jpg = await out.embedJpg(Uint8Array.from(atob(await posterJpeg(p)), c => c.charCodeAt(0)));
     const pg = out.addPage([595.28, 841.89]), sz = 520; pg.drawImage(jpg, { x: (595.28 - sz) / 2, y: (841.89 - sz) / 2, width: sz, height: sz });
     const f = await PDFLib.PDFDocument.load(fx.b64); (await out.copyPages(f, f.getPageIndices())).forEach(x => out.addPage(x));
@@ -267,7 +269,7 @@ button,input,select,textarea{font-family:inherit}
   async function pkgZip(list, b) {
     const msg = $('#psMsg'); b.disabled = true;
     try {
-      if (typeof JSZip === 'undefined') await loadScript(['https:', '', 'cdnjs.cloudflare.com', 'ajax', 'libs', 'jszip', '3.10.1', 'jszip.min.js'].join('/'));
+      if (typeof JSZip === 'undefined') await loadScript('vendor/jszip@3.10.1/jszip.min.js');
       const zip = new JSZip(), used = {}, bad = [];
       for (let i = 0; i < list.length; i++) {
         if ($('#psMsg')) $('#psMsg').textContent = t('pkgMaking') + ' ' + (i + 1) + ' / ' + list.length;
@@ -438,7 +440,7 @@ input[type=text],input[type=email],input[type=password],input[type=date],select,
 .modal .box{box-shadow:0 6px 0 #c5d6d1,0 24px 60px rgba(0,0,0,.35)}
 .bar{box-shadow:0 -3px 0 #d3e0dc,0 -6px 14px rgba(0,0,0,.08)}
 </style>
-<script src="js/app/main-06.js?v=20261215p"></script>
+<script src="js/app/main-06.js?v=20261215vendor"></script>
 <style id="lmsmTools">
 /* ═════════ LMSM 2026 – Tambahan: ferramenta interativa ═════════ */
 .cdBar{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
@@ -625,7 +627,7 @@ table.pt tbody tr:hover td{background:#fff8e0}
 .galDots{display:flex;justify-content:center;gap:6px;margin-top:10px;flex-wrap:wrap}
 .galDots i{width:10px;height:10px;border-radius:50%;background:#cfe0db;cursor:pointer;box-shadow:inset 0 1px 1px rgba(0,0,0,.2)}.galDots i.on{background:#0b5d55;transform:scale(1.25)}
 </style>
-<script src="js/app/main-08.js?v=20261215p"></script>
+<script src="js/app/main-08.js?v=20261215vendor"></script>
 <style id="lmsmMan">
 /* ═════════ LMSM – Tambahan: Manutensaun no seguransa ═════════ */
 .mnGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:12px}
@@ -924,7 +926,7 @@ body.ocLock #partBox,body.ocLock a[download],body.ocLock #modal details,body.ocL
 .kaOcCfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px}
 .kaOcCfg textarea{width:100%}
 </style>
-<script src="js/app/karta.js?v=20261215kj" id="lmsmKartaJs"></script>
+<script src="js/app/karta.js?v=20261215vendor" id="lmsmKartaJs"></script>
 <style id="lmsmSertCss">
 .seHead{border-left:6px solid #C9A227}
 .seTbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.seTbl th{background:#556B2F;color:#FFF8E7;text-align:left;padding:5px 6px;position:sticky;top:0}
@@ -934,7 +936,7 @@ body.ocLock #partBox,body.ocLock a[download],body.ocLock #modal details,body.ocL
 .seOrig{font-size:11px;color:#8a6d00;margin-top:2px}.seSub{font-size:11.5px;color:#5A6350}
 .seBtns{white-space:nowrap}.seBtns .btn{padding:4px 8px}
 </style>
-<script src="js/app/sertifikadu.js?v=20261215p" id="lmsmSertJs"></script>
+<script src="js/app/sertifikadu.js?v=20261215vendor" id="lmsmSertJs"></script>
 <style id="lmsmFvCss">
 .tabs [data-fv],.tabs [data-pz]{white-space:nowrap}.pzCb{width:20px;height:20px;cursor:pointer;accent-color:#556B2F}
 .fvHero{background:linear-gradient(135deg,#2B3612 0%,#556B2F 55%,#7A8F3C 100%);color:#FFF8E7;border-radius:18px;padding:20px 22px 16px;margin-bottom:14px;box-shadow:0 10px 24px rgba(43,54,18,.25);position:relative;overflow:hidden}
@@ -989,7 +991,7 @@ body.ocLock #partBox,body.ocLock a[download],body.ocLock #modal details,body.ocL
 .skoModal canvas{max-width:100%;max-height:72vh;box-shadow:0 6px 20px rgba(0,0,0,.25);background:#fff}
 .skoModal .ft{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-top:1px solid #e3e6f0;align-items:center}
 </style>
-<script src="js/app/sertifikadu-ko.js?v=20261215p" id="lmsmSertKoJs"></script>
+<script src="js/app/sertifikadu-ko.js?v=20261215vendor" id="lmsmSertKoJs"></script>
 <style id="lmsmPkCss">
 /* ═════════ LMSM – Tambahan: lista partisipante tuir kategoria (tab 👥 Partisipante) ═════════ */
 .tabs{align-items:stretch}.tabs .btn{align-items:flex-start;text-align:center}   /* testu butaun tab hahú iha leten */
@@ -1011,7 +1013,7 @@ table.pt.pkT tr.pkG td{background:#E9EEDD!important;font-weight:700;color:#2B361
 .pkMsg{font-size:13px;min-height:1em;margin:6px 0 0;color:#b3261e}
 </style>
 <script src="js/app/lista-kategoria.js?v=20261215p" id="lmsmPkJs"></script>
-<script src="js/app/main-19.js?v=35807705"></script>
+<script src="js/app/main-19.js?v=20261215vendor"></script>
 <script src="js/app/ajenda.js?v=25efc80d" id="lmsmAjenda"></script>
 <style>
 /* ═════════ LMSM 2026 – Tambahan: HAREE (preview) + EDITA molok DOWNLOAD ═════════ */
@@ -1076,7 +1078,7 @@ table.pt.pkT tr.pkG td{background:#E9EEDD!important;font-weight:700;color:#2B361
 #pvW .pvImgBox img{max-width:100%}
 @media (max-width:640px){#pvW .pvBody{padding:8px}#pvW button{padding:6px 8px}}
 </style>
-<script src="js/app/main-21.js?v=20261215p"></script>
+<script src="js/app/main-21.js?v=20261215vendor"></script>
 
 <style id="lmsmUi2">
 /* ═════════ LMSM 2026 – Tambahan: INTERFASE FOUN (foto LMSM, buka ferramenta, atualiza automátiku) ═════════ */
@@ -1202,7 +1204,7 @@ body.lmWide .pt td,body.lmWide .pt th{white-space:normal}
 .dhOpt{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 12px;margin-top:10px}.dhOpt label{font-weight:700;font-size:13px;display:block}
 @media (max-width:760px){.dhDocs{grid-template-columns:1fr}.dhWrap{max-height:340px}}
 </style>
-<script src="js/app/dadus-haree.js?v=20261215p" id="lmsmDhJs"></script>
+<script src="js/app/dadus-haree.js?v=20261215vendor" id="lmsmDhJs"></script>
 
 <style id="lmsmTgCss">
 /* ═════════ LMSM – Tab tuir kategoria (grupu) ═════════ */
@@ -1594,7 +1596,7 @@ body.lmWide .pt td,body.lmWide .pt th{white-space:normal}
 #t10PstPrint .pS.pF{box-shadow:none}
 </style>
 
-<script src="js/app/top10.js?v=20261215p" id="lmsmTop10"></script>
+<script src="js/app/top10.js?v=20261215vendor" id="lmsmTop10"></script>
 
 <style id="lmsmRevEmailCss">
 .tabs [data-rev]{white-space:nowrap}
@@ -1717,7 +1719,7 @@ body.lmWide .pt td,body.lmWide .pt th{white-space:normal}
 <script src="js/versaun.js?v=20261210u"></script>
 <script src="js/oc-haree-deit.js?v=20261210a"></script>
 <script src="js/matadalan.js?v=20261215a11y" defer></script>
-<script src="js/poster-rezultadu.js?v=20261215p" defer></script>
+<script src="js/poster-rezultadu.js?v=20261215vendor" defer></script>
 <a id="lmsmDadusLink" href="dadus.html" style="display:none;position:fixed;left:12px;bottom:12px;z-index:9999;background:#0b5d55;color:#fff;padding:8px 12px;border-radius:20px;font:600 13px var(--fb);text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)">📊 Sentru Dadus</a>
 <script>setInterval(function(){try{var r=(typeof S!=='undefined'&&S.boot&&S.boot.role)||'';document.getElementById('lmsmDadusLink').style.display=(r==='ADMIN'||r==='OC')?'block':'none';}catch(e){}},1500);</script>
 <script src="js/kolega.js?v=20261215p"></script>

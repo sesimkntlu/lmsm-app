@@ -5,8 +5,8 @@
   if (typeof S === 'undefined' || typeof api !== 'function') return;
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const adm = () => S.token && S.boot && S.boot.role === 'ADMIN';
-  const PDFLIB = ['https:', '', 'cdnjs.cloudflare.com', 'ajax', 'libs', 'pdf-lib', '1.17.1', 'pdf-lib.min.js'].join('/');
-  const JSZIP = ['https:', '', 'cdnjs.cloudflare.com', 'ajax', 'libs', 'jszip', '3.10.1', 'jszip.min.js'].join('/');
+  const PDFLIB = 'vendor/pdf-lib@1.17.1/pdf-lib.min.js';
+  const JSZIP = 'vendor/jszip@3.10.1/jszip.min.js';
   const Z = { d: null, at: 0, q: '', tpl: {}, font: null };
   /* Kór grupu Field Visit iha ID kartaun (27-11-2026): sírkulu ki'ik iha kantu leten-loos.
      Mean = Lene Cece · Matak = Ili Kere-Kere · Kinur = Lene Hara. Presiza zz_FieldVisitKor.gs (getFvKor). */

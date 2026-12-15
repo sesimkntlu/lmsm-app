@@ -5,13 +5,13 @@
   'use strict';
   if (window.lmsmLib) return;
   const SRC = {
-    papa: ['https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js'],
-    xlsx: ['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'],
-    h2c: ['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'],
-    jspdf: ['https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'],
-    docx: ['https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js'],
-    pptx: ['https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js'],
-    echarts: ['https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js', 'https://cdn.jsdelivr.net/npm/echarts-gl@2.0.9/dist/echarts-gl.min.js']
+    papa: ['vendor/papaparse@5.4.1/papaparse.min.js'],
+    xlsx: ['vendor/xlsx@0.20.3/xlsx.full.min.js'],
+    h2c: ['vendor/html2canvas@1.4.1/html2canvas.min.js'],
+    jspdf: ['vendor/jspdf@2.5.1/jspdf.umd.min.js'],
+    docx: ['vendor/docx@8.5.0/index.umd.js'],
+    pptx: ['vendor/pptxgenjs@3.12.0/pptxgen.bundle.js'],
+    echarts: ['vendor/echarts@5.5.0/echarts.min.js', 'vendor/echarts-gl@2.0.9/echarts-gl.min.js']
   };
   const HAS = {
     papa: () => typeof window.Papa !== 'undefined', xlsx: () => typeof window.XLSX !== 'undefined', h2c: () => typeof window.html2canvas !== 'undefined',

@@ -1049,7 +1049,7 @@
   function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('La konsege karrega ' + src)); document.head.appendChild(s); }); }
   async function pdf(srcs) {
     if (blocked() || !srcs.length) return;
-    if (!window.jspdf) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    if (!window.jspdf) await loadScript('vendor/jspdf@2.5.1/jspdf.umd.min.js');
     let doc = null;
     for (let i = 0; i < srcs.length; i++) {
       const im = await img(srcs[i]), pw = 297, phh = Math.round(297 * im.height / im.width), sz = [pw, phh];

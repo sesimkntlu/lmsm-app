@@ -40,6 +40,12 @@ for (const { url, to } of LIST.url) {
   const dst = join(OUT, to); mkdirSync(dirname(dst), { recursive: true });
   sh('curl', ['-fsSL', '--retry', '3', '-o', dst, url]); sources[to] = url;
 }
+const patched = {};
+for (const { file, find, replace, why } of LIST.patch || []) {     // small, reviewed edits; each must match exactly once
+  const p = join(OUT, file), src = readFileSync(p, 'utf8'), n = src.split(find).length - 1;
+  if (n !== 1) throw new Error(`patch for ${file} matched ${n} times`);
+  writeFileSync(p, src.replace(find, () => replace)); patched[file] = why;
+}
 const manifest = {};
 (function walk(d) {
   for (const n of readdirSync(d).sort()) {
@@ -47,7 +53,7 @@ const manifest = {};
     const rel = p.slice(OUT.length + 1); if (rel === 'MANIFEST.json') continue;
     const buf = readFileSync(p);
     const src = Object.entries(sources).find(([k]) => rel === k || (k.endsWith('/') && rel.startsWith(k)));
-    manifest[rel] = { bytes: buf.length, sha384: 'sha384-' + createHash('sha384').update(buf).digest('base64'), from: src ? src[1] : '?' };
+    manifest[rel] = { bytes: buf.length, sha384: 'sha384-' + createHash('sha384').update(buf).digest('base64'), from: src ? src[1] : '?', ...(patched[rel] ? { patched: patched[rel] } : {}) };
   }
 })(OUT);
 writeFileSync(join(OUT, 'MANIFEST.json'), JSON.stringify(manifest, null, 1) + '\n');

@@ -12,8 +12,7 @@
   const adm = () => S.token && S.boot && S.boot.role === 'ADMIN';
   const K = { d: null, h: null, at: 0, q: '', cat: '', ag: null, ark: null, ocCat: '' };
   try { K.cat = sessionStorage.getItem('lmsmKaCat') || ''; } catch (e) { }
-  const CJ = (...p) => ['https:', '', 'cdnjs.cloudflare.com', 'ajax', 'libs'].concat(p).join('/');
-  const PDFLIB = CJ('pdf-lib', '1.17.1', 'pdf-lib.min.js'), JSZIP = CJ('jszip', '3.10.1', 'jszip.min.js');
+  const PDFLIB = 'vendor/pdf-lib@1.17.1/pdf-lib.min.js', JSZIP = 'vendor/jszip@3.10.1/jszip.min.js';
   if (window.lmsmTrDict) Object.assign(window.lmsmTrDict, {
     "✉️ Karta": ["✉️ Letters", "✉️ Cartas"], "Karrega karta…": ["Loading letters…", "A carregar cartas…"],
     "👁 Haree / Hadi’a": ["👁 View / Edit", "👁 Ver / Editar"], "📕 PDF": ["📕 PDF", "📕 PDF"], "Hotu": ["All", "Todos"],

@@ -253,7 +253,7 @@
         else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([f.u8], { type: f.mime })); a.download = f.name; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 800); }
       } else {
         msg('🗜 Kria ZIP…');
-        if (typeof JSZip === 'undefined') await loadScript(['https:', '', 'cdnjs.cloudflare.com', 'ajax', 'libs', 'jszip', '3.10.1', 'jszip.min.js'].join('/'));
+        if (typeof JSZip === 'undefined') await loadScript('vendor/jszip@3.10.1/jszip.min.js');
         const zip = new JSZip(), used = {};
         files.forEach(f => { let p = f.dir + '/' + safe(f.name.replace(/\.[^.]+$/, '')) + (f.name.match(/\.[^.]+$/) || [''])[0]; while (used[p]) p = p.replace(/(\.[^.]+)$/, '_$1'); used[p] = 1; zip.file(p, f.u8, { binary: true }); });
         if (warn.length) zip.file('LEE-HAU.txt', 'Nota:\r\n' + warn.join('\r\n'));

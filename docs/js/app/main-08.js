@@ -177,8 +177,8 @@
   async function pdf(btn) {
     const old = btn.textContent; btn.disabled = true; btn.textContent = 'Kria PDF…';
     try {
-      if (!window.jspdf) await lib(['https:', '', 'cdnjs.cloudflare.com', 'ajax', 'libs', 'jspdf', '2.5.1', 'jspdf.umd.min.js'].join('/'));
-      if (!window.jspdf.jsPDF.API.autoTable) await lib(['https:', '', 'cdnjs.cloudflare.com', 'ajax', 'libs', 'jspdf-autotable', '3.8.2', 'jspdf.plugin.autotable.min.js'].join('/'));
+      if (!window.jspdf) await lib('vendor/jspdf@2.5.1/jspdf.umd.min.js');
+      if (!window.jspdf.jsPDF.API.autoTable) await lib('vendor/jspdf-autotable@3.8.2/jspdf.plugin.autotable.min.js');
       let banner = null, wm = null;
       if (typeof posterImages === 'function') { try { const im = await posterImages(); banner = toData(im.banner); wm = toData(im.wm, 0.10); } catch (x) { } }
       const list = filtered(), st = uniqCount(list, 'Kanorin'), tc = uniqCount(list, 'Manorin');

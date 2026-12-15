@@ -72,13 +72,11 @@
   const errOf = e => String((e && e.message) || e);
 
   // ───── libraria (karrega bainhira presiza de'it) ─────
-  const U = (...p) => ['https:', ''].concat(p).join('/');
-  const CJ = (...p) => U('cdnjs.cloudflare.com', 'ajax', 'libs', ...p);
-  const LIBS = {
-    JSZip: [CJ('jszip', '3.10.1', 'jszip.min.js')],
-    PDFLib: [CJ('pdf-lib', '1.17.1', 'pdf-lib.min.js')],
-    pdfjsLib: [CJ('pdf.js', '3.11.174', 'pdf.min.js')],
-    docx: [U('cdn.jsdelivr.net', 'npm', 'docx-preview@0.4.1', 'dist', 'docx-preview.min.js'), U('unpkg.com', 'docx-preview@0.4.1', 'dist', 'docx-preview.min.js')]
+  const LIBS = {      // docs/vendor/ (husi .github/vendor/libs.json)
+    JSZip: ['vendor/jszip@3.10.1/jszip.min.js'],
+    PDFLib: ['vendor/pdf-lib@1.17.1/pdf-lib.min.js'],
+    pdfjsLib: ['vendor/pdf.js@3.11.174/pdf.min.js'],
+    docx: ['vendor/docx-preview@0.4.1/docx-preview.min.js']
   };
   const libP = {};
   function addScript(src) {
@@ -92,7 +90,7 @@
       let err = null;
       for (const u of LIBS[g]) { try { await addScript(u); if (window[g]) break; } catch (e) { err = e; } }
       if (!window[g]) { libP[g] = null; throw err || new Error('Libraria ' + g + ' la karrega'); }
-      if (g === 'pdfjsLib') window.pdfjsLib.GlobalWorkerOptions.workerSrc = CJ('pdf.js', '3.11.174', 'pdf.worker.min.js');
+      if (g === 'pdfjsLib') window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.js@3.11.174/pdf.worker.min.js';
       return window[g];
     })();
   }
