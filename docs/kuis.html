@@ -81,7 +81,7 @@ button,input,select,textarea{font-family:inherit}
   <div class="ttl"><b id="tTitle"></b><span>LMSM · SESIM</span></div>
   <select class="hb" id="lang" aria-label="Lian / Language / Língua"><option value="tet">Tetun</option><option value="en">English</option><option value="pt">Português</option></select>
 </div></header>
-<main id="app" aria-live="polite"></main>
+<main id="app"></main>
 <canvas id="conf" aria-hidden="true"></canvas>
 
 <script>
@@ -110,6 +110,7 @@ button,input,select,textarea{font-family:inherit}
     subj: ['Matéria', 'Subject', 'Disciplina'],
     mat: ['🔢 Matemátika', '🔢 Maths', '🔢 Matemática'], sie: ['🔬 Siénsia', '🔬 Science', '🔬 Ciência'], mix: ['🎲 Mistura', '🎲 Mixed', '🎲 Misto'],
     lvl: ['Nivel', 'Level', 'Nível'],
+    tm: ['Tempu', 'Time', 'Tempo'], tOn: ['⏱ Segundu 20', '⏱ 20 seconds', '⏱ 20 segundos'], tOff: ['🐢 La iha tempu', '🐢 No time limit', '🐢 Sem limite de tempo'],
     bas: ['Ensinu Báziku', 'Basic education', 'Ensino Básico'], basS: ['Siklu 2–3', 'Cycles 2–3', '2.º–3.º ciclo'],
     sek: ['Ensinu Sekundáriu', 'Secondary', 'Ensino Secundário'], sekS: ['Klase 10–12', 'Grades 10–12', '10.º–12.º ano'],
     start: ['▶️ Hahú', '▶️ Start', '▶️ Começar'],
@@ -282,9 +283,9 @@ button,input,select,textarea{font-family:inherit}
 
   // ───── Estadu jogu ─────
   const N = 10, SEC = 20;
-  const G = { subj: 'mix', lv: 'b', qs: [], i: 0, score: 0, right: 0, streak: 0, bestStreak: 0, wrong: [], t0: 0, timer: null, left: SEC, locked: false };
-  try { const p = JSON.parse(localStorage.getItem('lmsm_kuisCfg') || 'null'); if (p) { G.subj = p.subj || G.subj; G.lv = p.lv || G.lv; } } catch (e) { }
-  const bestKey = () => 'lmsm_kuisBest_' + G.subj + '_' + G.lv;
+  const G = { subj: 'mix', lv: 'b', tm: true, qs: [], i: 0, score: 0, right: 0, streak: 0, bestStreak: 0, wrong: [], t0: 0, timer: null, left: SEC, locked: false };
+  try { const p = JSON.parse(localStorage.getItem('lmsm_kuisCfg') || 'null'); if (p) { G.subj = p.subj || G.subj; G.lv = p.lv || G.lv; G.tm = p.tm !== false; } } catch (e) { }
+  const bestKey = () => 'lmsm_kuisBest_' + G.subj + '_' + G.lv + (G.tm ? '' : '_nt');   // la iha tempu = rekordu ketak
   const getBest = () => { try { return +localStorage.getItem(bestKey()) || 0; } catch (e) { return 0; } };
 
   function build() {
@@ -310,6 +311,8 @@ button,input,select,textarea{font-family:inherit}
         <button type="button" data-v="mat">${esc(T('mat'))}</button><button type="button" data-v="sie">${esc(T('sie'))}</button><button type="button" data-v="mix">${esc(T('mix'))}</button></div></div>
       <div class="grp"><b>${esc(T('lvl'))}</b><div class="seg two" id="sLv">
         <button type="button" data-v="b">${esc(T('bas'))}<small>${esc(T('basS'))}</small></button><button type="button" data-v="s">${esc(T('sek'))}<small>${esc(T('sekS'))}</small></button></div></div>
+      <div class="grp"><b>${esc(T('tm'))}</b><div class="seg two" id="sTm">
+        <button type="button" data-v="1">${esc(T('tOn'))}</button><button type="button" data-v="0">${esc(T('tOff'))}</button></div></div>
       <div class="best">${esc(T('best'))} <b>${best ? best + ' ' + esc(T('pts')) : esc(T('none'))}</b></div>
       <button class="btn" id="go" type="button">${esc(T('start'))}</button>
       <a class="btn ghost" href="istoria.html">${esc(T('hist'))}</a>
@@ -317,10 +320,12 @@ button,input,select,textarea{font-family:inherit}
     const mark = () => {
       $('#sSubj').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.v === G.subj); b.setAttribute('aria-pressed', b.dataset.v === G.subj); });
       $('#sLv').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.v === G.lv); b.setAttribute('aria-pressed', b.dataset.v === G.lv); });
+      $('#sTm').querySelectorAll('button').forEach(b => { const on = (b.dataset.v === '1') === G.tm; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     };
-    const saveCfg = () => { try { localStorage.setItem('lmsm_kuisCfg', JSON.stringify({ subj: G.subj, lv: G.lv })); } catch (e) { } };
+    const saveCfg = () => { try { localStorage.setItem('lmsm_kuisCfg', JSON.stringify({ subj: G.subj, lv: G.lv, tm: G.tm })); } catch (e) { } };
     $('#sSubj').querySelectorAll('button').forEach(b => b.onclick = () => { G.subj = b.dataset.v; saveCfg(); menu(); });
     $('#sLv').querySelectorAll('button').forEach(b => b.onclick = () => { G.lv = b.dataset.v; saveCfg(); menu(); });
+    $('#sTm').querySelectorAll('button').forEach(b => b.onclick = () => { G.tm = b.dataset.v === '1'; saveCfg(); menu(); });
     mark();
     $('#go').onclick = start;
   }
@@ -339,15 +344,15 @@ button,input,select,textarea{font-family:inherit}
       <div class="top"><span>${esc(T('q'))} ${G.i + 1}/${N}</span><span class="sp"></span>
         ${G.streak >= 2 ? `<span class="pill fire">🔥 ${G.streak}</span>` : ''}<span class="pill">⭐ ${G.score}</span>
         <button class="snd" id="snd" type="button" aria-label="${esc(T('snd'))}" title="${esc(T('snd'))}">${SND ? '🔊' : '🔇'}</button></div>
-      <div class="tbar" id="tb"><span id="tl" style="width:100%"></span></div>
-      <p class="qtx"><span class="tag">${q.kind === 'mat' ? esc(T('mat')) : esc(T('sie'))}</span><br>${esc(L(q.q))}</p>
-      <div class="opts">${q.o.map((o, k) => `<button class="opt" type="button" data-o="${esc(o)}"><i>${'ABCD'[k]}</i><span>${esc(o)}</span></button>`).join('')}</div>
-      <div id="fb"></div></section>`;
+      ${G.tm ? '<div class="tbar" id="tb"><span id="tl" style="width:100%"></span></div>' : ''}
+      <p class="qtx" id="qtx"><span class="tag">${q.kind === 'mat' ? esc(T('mat')) : esc(T('sie'))}</span><br>${esc(L(q.q))}</p>
+      <div class="opts" role="group" aria-labelledby="qtx">${q.o.map((o, k) => `<button class="opt" type="button" data-o="${esc(o)}"><i>${'ABCD'[k]}</i><span>${esc(o)}</span></button>`).join('')}</div>
+      <div id="fb" role="status" aria-live="polite"></div><div id="fbAct"></div></section>`;
     $('#snd').onclick = () => { SND = !SND; try { localStorage.setItem('lmsm_kuisSnd', SND ? '1' : '0'); } catch (e) { } $('#snd').textContent = SND ? '🔊' : '🔇'; };
     document.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(b.dataset.o, b));
     const t0 = Date.now();
     stopTimer();
-    G.timer = setInterval(() => {
+    if (G.tm) G.timer = setInterval(() => {
       G.left = Math.max(0, SEC - (Date.now() - t0) / 1000);
       const tl = $('#tl'); if (!tl) return stopTimer();
       tl.style.width = (G.left / SEC * 100) + '%'; $('#tb').classList.toggle('low', G.left < 5);
@@ -362,7 +367,7 @@ button,input,select,textarea{font-family:inherit}
     document.querySelectorAll('.opt').forEach(b => { b.disabled = true; if (b.dataset.o === q.ok) b.classList.add('ok'); });
     if (ok) {
       G.right++; G.streak++; G.bestStreak = Math.max(G.bestStreak, G.streak);
-      const pts = 10 + Math.round(G.left / 2) + (G.streak >= 3 ? 5 : 0); G.score += pts; sOk();
+      const pts = 10 + (G.tm ? Math.round(G.left / 2) : 0) + (G.streak >= 3 ? 5 : 0); G.score += pts; sOk();
       $('#fb').innerHTML = `<div class="fb ok"><b>${esc(T('ok'))}</b> +${pts} ${esc(T('pts'))}<br>${esc(L(q.x))}</div>`;
     } else {
       G.streak = 0; sNo(); if (btn) btn.classList.add('no');
@@ -373,7 +378,7 @@ button,input,select,textarea{font-family:inherit}
     const last = G.i === N - 1;
     const nb = document.createElement('button'); nb.className = 'btn' + (last ? ' gold' : ''); nb.type = 'button'; nb.textContent = last ? T('fin') : T('next');
     nb.onclick = () => { if (last) result(); else { G.i++; ask(); } };
-    $('#fb').appendChild(nb); nb.focus({ preventScroll: true });
+    $('#fbAct').appendChild(nb); nb.focus({ preventScroll: true });
     nb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
