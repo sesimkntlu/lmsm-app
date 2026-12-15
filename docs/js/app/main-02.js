@@ -269,14 +269,14 @@ function renderLogin(msg){
       ${L.length?`<div class="logos"><img src="${L[0]}" alt=""><img src="${L[1]}" alt=""></div>`:''}
       <h1>${t('appTitle')}</h1>
       <div class="muted">${esc(window.__eventName||'')}<br><b>${esc(window.__eventPlace||'')}</b></div>
-      <div class="pill">${['tet','pt','en'].map(l=>`<button data-l="${l}" class="${LANG===l?'on':''}">${{tet:'Tetun',pt:'Português',en:'English'}[l]}</button>`).join('')}</div>
+      <div class="pill">${['tet','pt','en'].map(l=>`<button type="button" data-l="${l}" lang="${l}" aria-pressed="${LANG===l}" class="${LANG===l?'on':''}">${{tet:'Tetun',pt:'Português',en:'English'}[l]}</button>`).join('')}</div>
     </div>
     ${msg?`<p class="hint" style="font-size:15px;text-align:center">${esc(msg)}</p>`:''}
     <p class="muted">${t('loginHelp')}</p>
     <div class="q"><label for="lEmail">${t('email')}</label><input id="lEmail" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="ezemplu@gmail.com" value="${esc(S.lastEmail||'')}"></div>
     <div class="q"><label for="lCode">${t('code')}</label><input id="lCode" type="password" autocomplete="current-password" autocapitalize="off" maxlength="20" placeholder="••••••" style="letter-spacing:4px"></div>
     <div id="lErr" class="hint"></div>
-    <button class="btn full" id="lGo" style="margin-top:10px">🔑 ${t('enter')}</button>
+    <button class="btn full" id="lGo" style="margin-top:10px"><span aria-hidden="true">🔑</span> ${t('enter')}</button>
     <div id="lGoogle" hidden style="margin-top:12px;justify-content:center"></div>
     <p class="muted" style="margin-top:14px;text-align:center">${t('forgot')}</p></div>`;
   $$('[data-l]').forEach(b=>b.onclick=()=>{$('#langSel').value=b.dataset.l;$('#langSel').onchange({target:{value:b.dataset.l}});});
@@ -330,7 +330,7 @@ function startIdleTimer(){
   const mins=(S.boot&&S.boot.idleMinutes)||15;
   const reset=()=>{
     if(S.loggedOut) return;
-    clearTimeout(idleT);clearTimeout(warnT);clearInterval(countT);$('#idleWarn').classList.add('hide');
+    clearTimeout(idleT);clearTimeout(warnT);clearInterval(countT);$('#idleWarn').classList.add('hide');$('#idleSr').textContent='';
     warnT=setTimeout(showIdleWarning,Math.max(0,(mins*60-60))*1000);
     idleT=setTimeout(()=>logout(true),mins*60*1000);
   };
@@ -340,6 +340,7 @@ function startIdleTimer(){
 function showIdleWarning(){
   saveDraftNow();
   let s=60;$('#idleSec').textContent=s;$('#idleWarn').classList.remove('hide');
+  $('#idleSr').textContent=$('#idleTxt').textContent+' '+s+' s.';   // lee dala ida ba screen reader (la lee kada segundu)
   countT=setInterval(()=>{s--;$('#idleSec').textContent=Math.max(s,0);},1000);
 }
 $('#idleStay').onclick=e=>{e.preventDefault();window.__resetIdle&&window.__resetIdle();};
@@ -349,7 +350,7 @@ function logout(auto){
   try{sessionStorage.removeItem('lmsmDadus');sessionStorage.removeItem('lmsmDadusSnap');}catch(e){}
   S.token='';S.loggedOut=true;S.projectId='';S.level='';S.group='';curP=null;
   clearTimeout(idleT);clearTimeout(warnT);clearInterval(countT);clearTimeout(draftT);clearInterval(autoT);
-  $('#idleWarn').classList.add('hide');$('#modal').innerHTML='';
+  $('#idleWarn').classList.add('hide');$('#idleSr').textContent='';$('#modal').innerHTML='';
   renderLogin(auto?t('sessionEnd'):t('loggedOut'));scrollTo(0,0);
 }
 $('#btnLogout').onclick=()=>confirmBox(t('logoutQ'),`<p class="muted">${t('logoutBody')}</p>`,'⏻ '+t('logout'),()=>logout(false));

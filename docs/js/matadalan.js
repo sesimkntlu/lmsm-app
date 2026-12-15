@@ -248,15 +248,16 @@
   setInterval(() => {
     // ekran login (aplikasaun no Sentru Dadus): kartaun iha Esplora
     const box = document.querySelector('#lmLinks .lpCards');
-    if (box && !box.querySelector('[data-md]')) { const a = document.createElement('a'); a.href = '#'; a.setAttribute('data-md', '1'); a.style.gridColumn = '1 / -1';
-      a.innerHTML = '<i>📘</i><span><b>Matadalan (tutorial vídeo)</b><small>Oinsá uza aplikasaun no website · oinsá instala</small></span>'; a.onclick = e => { e.preventDefault(); open(); }; box.prepend(a); }
+    if (box && !box.querySelector('[data-md]')) { const a = document.createElement('a'); a.href = '#'; a.setAttribute('data-md', '1'); a.setAttribute('role', 'button');
+      a.onkeydown = e => { if (e.key === ' ') { e.preventDefault(); a.click(); } }; a.style.gridColumn = '1 / -1';
+      a.innerHTML = '<i aria-hidden="true">📘</i><span><b>Matadalan (tutorial vídeo)</b><small>Oinsá uza aplikasaun no website · oinsá instala</small></span>'; a.onclick = e => { e.preventDefault(); open(); }; box.prepend(a); }
     // aplikasaun hafoin login: butaun iha header
     const hd = document.querySelector('header .hd2 .row'), out = document.getElementById('btnLogout');
     if (hd && out && !document.getElementById('btnMd')) { const b = document.createElement('button'); b.id = 'btnMd'; b.className = 'hbtn'; b.title = 'Matadalan (tutorial)'; b.setAttribute('aria-label', 'Matadalan'); b.textContent = '📘';
       b.onclick = () => { let r = ''; try { r = (typeof S !== 'undefined' && S.boot && S.boot.role) || ''; } catch (e) { } open(r === 'JURI' ? 'ju' : r ? 'ad' : 'pu'); }; out.before(b); }
     // Sentru Dadus hafoin login: link iha leten
     const ap = document.querySelector('.who a[href="index.html"]');
-    if (ap && !document.getElementById('dMd')) { const b = document.createElement('a'); b.id = 'dMd'; b.href = '#'; b.textContent = '📘 Matadalan'; b.style.cssText = 'color:inherit;margin-right:10px';
+    if (ap && !document.getElementById('dMd')) { const b = document.createElement('a'); b.id = 'dMd'; b.href = '#'; b.setAttribute('role', 'button'); b.onkeydown = e => { if (e.key === ' ') { e.preventDefault(); b.click(); } }; b.textContent = '📘 Matadalan'; b.style.cssText = 'color:inherit;margin-right:10px';
       b.onclick = e => { e.preventDefault(); open('sd'); }; ap.before(b); }
   }, 800);
 })();

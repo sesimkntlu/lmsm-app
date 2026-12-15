@@ -96,6 +96,8 @@
   table.tb td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
   .row2{display:flex;gap:10px;margin-top:14px} .row2 .btn{flex:1}
   .warnbar{background:var(--warn);color:#6b4e00;text-align:center;padding:8px;font-size:14px}
+  .warnbar .linkBtn{background:none;border:0;padding:4px 6px;font:inherit;font-weight:700;color:inherit;text-decoration:underline;cursor:pointer}
+  .srOnly{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
   .center{text-align:center;padding:40px 16px}
   .spin{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:s 1s linear infinite;margin:0 auto 10px}
   @keyframes s{to{transform:rotate(360deg)}}
@@ -144,7 +146,7 @@ button,input,select,textarea{font-family:inherit}
     <button class="hbtn hide" id="btnLogout">⏻ <span id="lblLogout">Sai</span></button>
   </div></div>
   <div class="progress hide" id="prog"><div></div></div>
-  <div class="warnbar hide" id="idleWarn"><span id="idleTxt"></span> <b id="idleSec">60</b> s. <a href="#" id="idleStay"></a></div>
+  <div class="warnbar hide" id="idleWarn"><span id="idleTxt"></span> <b id="idleSec">60</b> s. <button type="button" class="linkBtn" id="idleStay"></button></div><div id="idleSr" class="srOnly" role="alert"></div>
 </header>
 <main id="app"><div class="center"><div class="spin"></div>…</div></main>
 <div class="bar hide" id="bar"><div class="row">

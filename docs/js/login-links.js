@@ -63,14 +63,14 @@
     '.lpDone{display:inline-block;margin-top:8px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;text-shadow:none}',
     // seksaun públiku
     '#lmLinks{margin-top:16px;padding-top:14px;border-top:1px solid var(--line,#d9e1de);text-align:left}',
-    '#lmLinks h4{margin:14px 0 8px;font:800 13px system-ui,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#56645f}',
-    '#lmLinks h4:first-child{margin-top:0}',
-    '#lpTop{margin:0 0 14px}#lpTop h4{margin:0 0 8px;font:800 13px system-ui,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#56645f}',
-    '#v-login #lpTop{position:relative;z-index:1;flex:1 1 100%;max-width:1050px;margin:0 auto 18px}#v-login #lpTop h4{color:#e8f3ef}',
+    '#lmLinks h2{margin:14px 0 8px;font:800 13px system-ui,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#56645f}',
+    '#lmLinks h2:first-child{margin-top:0}',
+    '#lpTop{margin:0 0 14px}#lpTop h2{margin:0 0 8px;font:800 13px system-ui,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#56645f}',
+    '#v-login #lpTop{position:relative;z-index:1;flex:1 1 100%;max-width:1050px;margin:0 auto 18px}#v-login #lpTop h2{color:#e8f3ef}',
     '.lpStats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}',
     '.lpStats div{background:linear-gradient(160deg,#0b5d55,#2b3612);color:#fff;border-radius:12px;padding:10px 6px;text-align:center;box-shadow:0 3px 0 #07443e}',
     '.lpStats b{display:block;font:800 22px Georgia,serif;color:#f3dc8c}',
-    '.lpStats small{display:block;font-size:11.5px;line-height:1.2;opacity:.92}',
+    '.lpStats small{display:block;font-size:12px;line-height:1.2}',
     '.lpCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}',
     '.lpCards a{display:flex;gap:10px;align-items:center;text-decoration:none;border:1.5px solid #cfe0db;background:#fff;color:#0b5d55;border-radius:14px;padding:11px 12px;box-shadow:0 3px 0 #cfe0db;transition:transform .15s,box-shadow .15s,border-color .15s}',
     '.lpCards a:hover{transform:translateY(-2px);border-color:#0b5d55;box-shadow:0 6px 14px rgba(11,93,85,.15)}',
@@ -82,10 +82,10 @@
     '.lpFact p{margin:0;flex:1;font-size:14.5px;line-height:1.4;color:#3b3a2a;transition:opacity .3s}',
     '.lpFact button{border:1px solid #d9b65c;background:#fff;color:#7a5b00;border-radius:10px;padding:6px 10px;font:700 13px system-ui;cursor:pointer;white-space:nowrap}',
     '.lpTema{margin-top:10px;text-align:center;font:italic 600 15px Georgia,serif;color:#0b5d55}',
-    '.lpTema small{display:block;font:700 11px system-ui;letter-spacing:.8px;text-transform:uppercase;color:#8a6a1f;font-style:normal;margin-bottom:2px}',
+    '.lpTema small{display:block;font:700 12px system-ui;letter-spacing:.8px;text-transform:uppercase;color:#8a6a1f;font-style:normal;margin-bottom:2px}',
     // formuláriu
     '.lpEye{position:relative;display:block;width:100%}.lpEye input{width:100%;box-sizing:border-box;padding-right:52px!important}',
-    '.lpEye button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;font-size:20px;cursor:pointer;padding:6px 8px;min-height:auto!important}',
+    '.lpEye button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;font-size:20px;cursor:pointer;padding:6px 8px;min-width:44px;min-height:44px!important}',
     '.lpCaps{color:#8a5a00;font-size:13px;margin-top:4px;display:none}.lpCaps.on{display:block}',
     // interasaun jerál
     '.card{transition:box-shadow .2s}.btn{transition:transform .08s,filter .15s}.btn:active{transform:translateY(1px)}.btn:hover{filter:brightness(1.05)}',
@@ -120,20 +120,20 @@
     box.setAttribute('data-l', k);
     const cards = isDadus ? ['app', 'ist', 'kuis', 'rez'] : ['hr', 'not', 'ist', 'kuis', 'rez', 'dad'];
     box.innerHTML =
-      '<h4>' + T.exp[i] + ' · <span style="text-transform:none;letter-spacing:0;font-weight:600">' + T.pub[i] + '</span></h4><div class="lpCards">' +
-      cards.map(c => { const d = T.c[c]; return '<a href="' + d[3] + '"' + (c === 'rez' ? ' data-prf="1"' : '') + '><i>' + d[0] + '</i><span><b>' + d[1][i] + '</b><small>' + d[2][i] + '</small></span></a>'; }).join('') + '</div>' +
-      '<h4>' + T.fact[i] + '</h4><div class="lpFact"><p data-fact></p><button type="button" data-fn>' + T.next[i] + '</button></div>' +
+      '<h2>' + T.exp[i] + ' · <span style="text-transform:none;letter-spacing:0;font-weight:600">' + T.pub[i] + '</span></h2><div class="lpCards">' +
+      cards.map(c => { const d = T.c[c]; return '<a href="' + d[3] + '"' + (c === 'rez' ? ' data-prf="1"' : '') + '><i aria-hidden="true">' + d[0] + '</i><span><b>' + d[1][i] + '</b><small>' + d[2][i] + '</small></span></a>'; }).join('') + '</div>' +
+      '<h2>' + T.fact[i] + '</h2><div class="lpFact"><p data-fact></p><button type="button" data-fn>' + T.next[i] + '</button></div>' +
       '<div class="lpTema"><small>' + T.tema[i] + ' · UNESCO</small>“Common ground through science diplomacy”</div>';
     const rz = box.querySelector('[data-prf]');
     if (rz) rz.onclick = e => { e.preventDefault(); if (window.LMSM_PR) window.LMSM_PR.openFinal(undefined, ['tet', 'en', 'pt'][li()]); };
-    box.querySelector('[data-fn]').onclick = () => fact(box, 1);
+    box.querySelector('[data-fn]').onclick = () => { factHold = true; fact(box, 1); };   // ema klik ⟳ → la muda rasik tan
     fact(box, 0);
   }
   // LMSM 2026 iha númeru – iha leten ekran login
   function top(el) {
     const i = li(), k = String(i); if (el.getAttribute('data-l') === k) return;
     el.setAttribute('data-l', k); delete el.dataset.ran;
-    el.innerHTML = '<h4>' + T.num[i] + '</h4><div class="lpStats">' + STATS.map((s, n) => '<div><b data-to="' + s[0] + '" data-suf="' + s[1] + '">0</b><small>' + T.s[n][i] + '</small></div>').join('') + '</div>';
+    el.innerHTML = '<h2>' + T.num[i] + '</h2><div class="lpStats">' + STATS.map((s, n) => '<div><b data-to="' + s[0] + '" data-suf="' + s[1] + '">0</b><small>' + T.s[n][i] + '</small></div>').join('') + '</div>';
     setTimeout(() => countUp(el), 250);
   }
   function fact(box, step) {
@@ -141,15 +141,18 @@
     fi = (fi + step + F.length) % F.length; p.style.opacity = 0;
     setTimeout(() => { p.textContent = F[fi][li()]; p.style.opacity = 1; }, step ? 180 : 0);
   }
-  setInterval(() => { const b = document.getElementById('lmLinks'); if (b && !document.hidden) fact(b, 1); }, 12000);
+  // muda rasik kada 12 s – maibé la muda bainhira ema lee (rato ka fokus iha laran), hafoin ema klik ⟳, ka ho "reduce motion"
+  let factHold = false; const rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+  setInterval(() => { const b = document.getElementById('lmLinks'); const f = b && b.querySelector('.lpFact');
+    if (b && f && !document.hidden && !factHold && !(rm && rm.matches) && !f.matches(':hover,:focus-within')) fact(b, 1); }, 12000);
 
   // ── formuláriu ──
   function form() {
     const code = document.getElementById('lCode'), email = document.getElementById('lEmail'); if (!code || code.dataset.lp) return;
     code.dataset.lp = '1'; const i = li();
     const w = document.createElement('div'); w.className = 'lpEye'; code.parentNode.insertBefore(w, code); w.appendChild(code);
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = '👁'; b.title = T.show[i]; b.setAttribute('aria-label', T.show[i]);
-    b.onclick = () => { const sh = code.type === 'password'; code.type = sh ? 'text' : 'password'; b.textContent = sh ? '🙈' : '👁'; const l = sh ? T.hide[li()] : T.show[li()]; b.title = l; b.setAttribute('aria-label', l); code.focus(); };
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = '👁'; b.title = T.show[i]; b.setAttribute('aria-label', T.show[i]); b.setAttribute('aria-pressed', 'false');
+    b.onclick = () => { const sh = code.type === 'password'; code.type = sh ? 'text' : 'password'; b.textContent = sh ? '🙈' : '👁'; const l = sh ? T.hide[li()] : T.show[li()]; b.title = l; b.setAttribute('aria-label', l); b.setAttribute('aria-pressed', String(sh)); code.focus(); };
     w.appendChild(b);
     const c = document.createElement('div'); c.className = 'lpCaps'; c.textContent = T.caps[i]; w.after(c);
     const caps = e => { try { c.classList.toggle('on', !!(e.getModifierState && e.getModifierState('CapsLock'))); } catch (x) { } };
