@@ -50,6 +50,9 @@
   .rev dl { display: grid; grid-template-columns: 170px 1fr; gap: 4px 12px; margin: 0; } .rev dt { color: var(--mu); } .rev dd { margin: 0; font-weight: 600; }
   footer { text-align: center; color: var(--mu); font-size: 13px; padding: 10px 10px 30px; } footer img { height: 34px; margin: 0 8px; vertical-align: middle; }
   @media (max-width: 640px) { .dok { grid-template-columns: 1fr 44px; } .dok label:first-child { grid-column: 1 / -1; } .g { grid-template-columns: 1fr; } .hd h1 { font-size: 19px; } .lg img { height: 34px; } .lmsm { height: 48px; } .rev dl { grid-template-columns: 1fr; } }
+  .estLnk { margin: 0 0 12px; text-align: center; } .estLnk a { font-weight: 700; }
+  .dk { list-style: none; padding: 0; margin: 12px 0; } .dk li { padding: 8px 12px; border-radius: 10px; margin-bottom: 6px; font-weight: 700; }
+  .dk .y { background: #dff3e8; color: #1f7a3d; } .dk .n { background: #fdeeee; color: #b3261e; }
 </style>
 </head>
 <body>
@@ -57,6 +60,14 @@
   <div class="t"><h1>Formuláriu Rejistrasaun <span id="hTinan">LMSM</span></h1><p>Selebrasaun Loron Mundiál Siénsia no Matemátika · <span id="hTema"></span></p></div>
   <img class="lmsm" src="img/lmsm.png" alt="LMSM"></div></header>
 <main>
+  <p class="estLnk"><a href="#estadu" id="estAbre">📋 Rejista ona? Haree lista dokumentu no haruka dokumentu ne'ebé falta</a></p>
+  <div class="card" id="est" hidden><h2>📋 Lista dokumentu eskola nian</h2>
+    <p class="sub">Hakerek kódigu rejistu no email manorin ne'ebé Ita hakerek iha formuláriu.</p>
+    <div class="g"><label class="req">Kódigu rejistu<input id="estK" maxlength="12" placeholder="REJ27-XXXXXX" autocomplete="off" autocapitalize="characters"></label>
+      <label class="req">Email manorin<input id="estE" type="email" maxlength="100" autocomplete="email"></label></div>
+    <p class="err" id="estErr" role="alert" aria-live="assertive"></p>
+    <div class="nav"><a href="#" id="estFila">← Fila ba formuláriu</a><button type="button" class="pri" id="estB">Haree lista</button></div>
+    <div id="estRes" aria-live="polite"></div></div>
   <div class="card" id="load"><p>Karrega formuláriu…</p></div>
   <div class="card" id="taka" hidden><h2>Rejistu taka</h2><p class="sub">Formuláriu rejistrasaun LMSM seidauk loke ka taka ona. Favór kontaktu Komisaun Organizadora (KNTLU – Divizaun Siénsia).</p>
     <p class="sub">Atu haree informasaun LMSM, loke <a href="haree.html">pájina públiku LMSM Haree</a>.</p></div>
@@ -89,7 +100,7 @@
     <div class="nav"><button type="button" id="bPrev">← Fila</button><button type="button" class="pri" id="bNext">Tuir mai →</button></div>
   </form>
   <div class="card ok" id="ok" hidden><h2>✔ Rejistu susesu!</h2><p>Ita-nia kódigu rejistu:</p><div class="code" id="kode"></div>
-    <p class="sub">Rai kódigu ne'e. Komisaun sei kontaktu manorin liuhusi email / telefone.</p>
+    <p class="sub">Rai kódigu ne'e. Komisaun sei kontaktu manorin liuhusi email / telefone. Atu haree lista dokumentu ka haruka dokumentu tan, uza <a href="#estadu">📋 Lista dokumentu</a> ho kódigu ne'e no email manorin.</p>
     <div id="upRes" aria-live="polite"></div>
     <button type="button" class="pri" onclick="location.reload()">Rejistu tópiku seluk</button></div>
 </main>
@@ -191,16 +202,67 @@
     const b = $('#bNext'); b.disabled = true; b.textContent = 'Haruka…';
     try { await send(); } catch (e) { $('#err').textContent = e.message || String(e); b.disabled = false; b.textContent = '✔ Haruka rejistu'; }
   };
+  // 📋 Lista dokumentu: kódigu + email manorin → ✔ / ✖ no upload dokumentu ne'ebé falta
+  let est = null;
+  const OTHER = ['#f', '#taka', '#ok', '#load'];
+  function estShow() {
+    const on = location.hash === '#estadu';
+    $('#est').hidden = !on; $('.estLnk').hidden = on;
+    OTHER.forEach(s => { const e = $(s); if (!e) return;
+      if (on) { if (!e.hidden) e.dataset.was = '1'; e.hidden = true; } else if (e.dataset.was) { e.hidden = false; delete e.dataset.was; } });
+    if (on) setTimeout(() => $('#estK').focus(), 50);
+  }
+  addEventListener('hashchange', estShow);
+  $('#estFila').onclick = e => { e.preventDefault(); history.replaceState(null, '', location.pathname); estShow(); };
+  async function estLee() {
+    const k = $('#estK').value.trim().toUpperCase(), em = $('#estE').value.trim();
+    if (!/^REJ\d{2}-[0-9A-F]{6}$/.test(k)) { $('#estK').focus(); $('#estErr').textContent = 'Kódigu rejistu hanesan REJ27-1A2B3C.'; return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { $('#estE').focus(); $('#estErr').textContent = 'Email la válidu.'; return; }
+    $('#estErr').textContent = ''; est = await call('rejistuEstadu', k, em); estDraw();
+  }
+  function estDraw() {
+    const r = est, box = $('#estRes');
+    box.innerHTML = '<h3>' + esc(r.eskola) + '</h3><p class="sub">' + esc(r.titulu) + ' · LMSM ' + esc(r.tinan) + ' · Status: <b>' + esc(r.status) + '</b></p>' +
+      '<ul class="dk">' + r.presiza.map(t => r.kat.indexOf(t) > -1 ? '<li class="y">✔ ' + esc(t) + '</li>' : '<li class="n">✖ ' + esc(t) + ' – seidauk tama</li>').join('') + '</ul>' +
+      (r.kat.length ? '<p class="sub">Dokumentu hotu ne\'ebé tama ona: ' + r.kat.length + '.</p>' : '') +
+      (!r.falta.length ? '<p class="upok"><b>✔ Dokumentu obrigatóriu hotu tama ona. Obrigadu!</b></p>' : '') +
+      (r.up ? '<h3>Haruka dokumentu</h3><div id="estDoks"></div><button type="button" class="pri" id="estUp">⬆ Upload</button><div id="estUpRes" aria-live="polite"></div>'
+        : (r.falta.length ? '<p class="note">Formuláriu rejistu taka ona. Haruka dokumentu ne\'ebé falta ba Komisaun Organizadora ho kódigu ' + esc(r.kode) + '.</p>' : ''));
+    if (!r.up) return;
+    const rows = r.falta.concat(r.falta.length < r.dokMax ? ['Seluk'] : []).slice(0, r.dokMax);
+    $('#estDoks').innerHTML = rows.map(t => `<div class="dok"><label>Tipu dokumentu<select class="dTipu">${r.dokTipu.map(x => '<option' + (x === t ? ' selected' : '') + '>' + esc(x) + '</option>').join('')}</select></label>
+      <label>File<input type="file" class="dFile" accept="${ACC}"></label><small></small></div>`).join('');
+    $$('#estDoks .dFile').forEach(inp => inp.onchange = e => { const f = e.target.files[0]; inp.closest('.dok').querySelector('small').textContent = f ? f.name + ' · ' + (f.size / 1048576).toFixed(1) + ' MB' : ''; });
+    $('#estUp').onclick = async () => {
+      const ds = $$('#estDoks .dok').map(d => ({ tipu: d.querySelector('.dTipu').value, f: d.querySelector('.dFile').files[0] })).filter(x => x.f);
+      const out = $('#estUpRes'); if (!ds.length) { out.innerHTML = '<p class="err">Hili file ida uluk.</p>'; return; }
+      for (const x of ds) {
+        if (x.f.size > r.dokMB * 1048576) { out.innerHTML = '<p class="err">' + esc(x.f.name) + ': boot liu (máximu ' + r.dokMB + ' MB).</p>'; return; }
+        if (r.dokMime.indexOf(mimeOf(x.f)) < 0) { out.innerHTML = '<p class="err">' + esc(x.f.name) + ': tipu file la simu (PDF, Word, PowerPoint, JPG, PNG).</p>'; return; }
+      }
+      $('#estUp').disabled = true; let ok = 0; const er = [];
+      for (const x of ds) {
+        out.innerHTML = '<p>⏳ ' + esc(x.tipu + ': ' + x.f.name) + '</p>';
+        try { await call('rejistuDokumentu', r.kode, r.up, await dokObj(x)); ok++; } catch (e) { er.push(x.f.name + ' – ' + (e.message || e)); }
+      }
+      try { est = await call('rejistuEstadu', r.kode, $('#estE').value.trim()); estDraw(); } catch (e) { }
+      $('#estUpRes').innerHTML = (ok ? '<p class="upok"><b>✔ Dokumentu ' + ok + ' tama ona.</b></p>' : '') + (er.length ? '<p class="err">La tama: ' + er.map(esc).join('; ') + '</p>' : '');
+    };
+  }
+  $('#estB').onclick = async () => { const b = $('#estB'); b.disabled = true; try { await estLee(); } catch (e) { $('#estErr').textContent = e.message || String(e); } b.disabled = false; };
+  $('#estE').onkeydown = e => { if (e.key === 'Enter') $('#estB').click(); };
+  estShow();
   call('rejistuInfo').then(i => {
     info = i; $('#load').hidden = true; $('#hTinan').textContent = 'LMSM ' + i.tinan; $('#hTema').textContent = i.tema ? 'Tema: ' + i.tema : 'KNTLU';
     document.title = 'Formuláriu Rejistrasaun LMSM ' + i.tinan;
-    if (!i.loke) { $('#taka').hidden = false; return; }
+    delete $('#load').dataset.was;
+    if (!i.loke) { $('#taka').hidden = false; estShow(); return; }
     opt(F.elements.munisipiu, i.munisipiu); opt(F.elements.nivel, i.nivel); opt(F.elements.dixiplina, i.dixiplina);
     $('#lEsk').innerHTML = (i.eskola || []).map(x => '<option value="' + x.replace(/"/g, '&quot;') + '">').join('');
     $$('.dMB').forEach(x => { x.textContent = lim().mb; }); $$('.dMax').forEach(x => { x.textContent = lim().max; });
     dokRow();
     if (i.taka) $('.steps').insertAdjacentHTML('beforebegin', '<p class="note">Rejistu taka iha <b>' + i.taka + '</b>.</p>');
-    F.hidden = false; show(0);
+    F.hidden = false; show(0); estShow();
   }).catch(e => { $('#load').innerHTML = '<p class="err">' + (e.message || e) + '</p>'; });
 })();
 </script>

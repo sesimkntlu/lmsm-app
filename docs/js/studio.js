@@ -38,6 +38,10 @@ body.stu #app .tabs,body.stu .tgBar,body.stu #lmsmDadusLink{display:none!importa
 .stuTiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .stuTiles button{border:1.5px solid #cfe0db;background:#f7fbfa;border-radius:12px;padding:12px 10px;font:600 14px system-ui;color:#0b5d55;cursor:pointer;text-align:left;min-height:54px}
 .stuTiles button:hover{background:#e3f1ee;border-color:#0b5d55}
+.ohin h2{margin:0 0 10px;font-size:18px}.ohList{display:grid;gap:8px}
+.ohIt{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;min-height:56px;border:1.5px solid #cfe0db;background:#f7fbfa;border-radius:12px;padding:10px 14px;font:600 15px system-ui;color:#17201e;cursor:pointer;text-align:left}
+.ohIt:hover,.ohIt:focus-visible{background:#e3f1ee;border-color:#0b5d55}.ohIt b{font-size:26px;min-width:2ch;text-align:right;color:#0b5d55}.ohIt span{flex:1}.ohIt em{font-style:normal;color:#0b5d55;white-space:nowrap}
+.ohIt.zero{opacity:.7}.ohIt.zero b{color:#56645f}.ohOk{margin:0;color:#1f7a3d;font-weight:700}
 #stuDadus[hidden]{display:none!important}
 #stuDadus{position:fixed;z-index:55;background:#eef3f1;display:flex;flex-direction:column;inset:0}
 #stuDadus .sdBar{display:flex;gap:10px;align-items:center;background:linear-gradient(135deg,#0b5d55,#07443e);color:#fff;padding:8px 12px;font:600 14px system-ui}
@@ -163,8 +167,34 @@ body.stu #app .tabs,body.stu .tgBar,body.stu #lmsmDadusLink{display:none!importa
       <p class="muted" style="margin:6px 0 0">${E(L('Ferramenta hotu iha fatin ida. Hili ida atu hahú.', 'All your tools in one place. Pick one to start.', 'Todas as ferramentas num só lugar. Escolha uma para começar.'))}</p></div>
       <div class="stuGrid">${CATS.map(c => { const it = items(c); if (!it.length) return '';
         return `<section class="card stuCat"><h2>${c.i} ${E(c.l())}</h2><div class="stuTiles">${it.map(x => `<button type="button" data-go="${E(x.id)}">${E(x.lbl)}</button>`).join('')}</div></section>`; }).join('')}</div>`;
+    if (isAdm() && !window.LMSM_RO) ohin();
     app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
     scrollTo(0, 0); paint();
+  }
+
+  // ───── 🏠 Ohin: buat ne'ebé hein Admin (servidór ohinResumu – zz_Ohin.js) ─────
+  async function ohin() {
+    const hero = app.querySelector('.stuHero'); if (!hero || !window.LMSM_API) return;
+    const box = document.createElement('section'); box.className = 'card ohin'; box.setAttribute('aria-live', 'polite');
+    box.innerHTML = `<h2>📌 ${E(L('Ohin', 'Today', 'Hoje'))}</h2><p class="muted" style="margin:0">${E(L('Karrega…', 'Loading…', 'A carregar…'))}</p>`;
+    hero.after(box);
+    let r; try { r = await window.LMSM_API.call('ohinResumu', [S.token]); } catch (e) { box.remove(); return; }
+    if (!box.isConnected) return;
+    const it = [
+      [r.rejFoun, 'd:rej', L('Rejistu foun LMSM ', 'New registrations LMSM ', 'Novas inscrições LMSM ') + (r.tinan || ''), L('Haree', 'Open', 'Ver')],
+      [r.rejFalta, 'd:rej', L('Eskola ho dokumentu falta', 'Schools missing documents', 'Escolas com documentos em falta'), L('Haree', 'Open', 'Ver'), 'falta'],
+      [r.pedidu, 'p:ped', L('Pedidu download husi kolega', 'Download requests from colleagues', 'Pedidos de download de colegas'), L('Responde', 'Answer', 'Responder')],
+      [r.notRaskunhu, 'p:not', L('Notísia sei raskunhu', 'News still in draft', 'Notícias em rascunho'), L('Haree', 'Open', 'Ver')]
+    ].filter(x => x[0] != null && items(catOfId(x[1]) || {}).some(y => y.id === x[1]));
+    if (!it.length) { box.remove(); return; }
+    const tot = it.reduce((a, x) => a + x[0], 0);
+    box.innerHTML = `<h2>📌 ${E(L('Ohin', 'Today', 'Hoje'))}</h2>` + (tot ? '' : `<p class="ohOk">✔ ${E(L('Buat ida la hein Ita ohin.', 'Nothing is waiting for you today.', 'Nada à sua espera hoje.'))}</p>`) +
+      `<div class="ohList">${it.filter(x => x[0]).map(x => `<button type="button" class="ohIt" data-go="${E(x[1])}"${x[4] ? ' data-f="' + E(x[4]) + '"' : ''}><b>${x[0]}</b><span>${E(x[2])}</span><em>${E(x[3])} →</em></button>`).join('')}</div>`;
+    box.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
+      // "Dokumentu falta" → Sentru Dadus ▸ Rejistu loke ho filtru "✖ Falta dokumentu" (rejistu-admin.js lee)
+      try { if (b.dataset.f) sessionStorage.setItem('lmsmRjFiltru', b.dataset.f); } catch (e) { }
+      go(b.dataset.go);
+    });
   }
 
   // ───── menu (sorin / okos) ─────
