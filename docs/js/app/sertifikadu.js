@@ -72,7 +72,7 @@
     let sig = null; try { const a = await tpl('asina'); if (a && a.b64) sig = await doc.embedPng(b64u8(a.b64)); } catch (e) { sig = null; }   // asinatura Luis Nívio
     const SW = 130 * W / 842.25, SH = SW * 525 / 900, SX = W * 0.5006 - SW / 2, SY = H - (465.3 + 7) / 595.5 * H;
     doc.setTitle(title); doc.setAuthor('Komisaun Organizadór LMSM 2026');
-    try { doc.catalog.getOrCreateViewerPreferences().setPrintScaling(PDFLib.PrintScaling.None); } catch (e) { }   // imprime tamañu loos A4 (la redús)
+    try { doc.catalog.getOrCreateViewerPreferences().setPrintScaling(PDFLib.PrintScaling.None); } catch (e) { self.lmsmErr && lmsmErr(e, 'sertifikadu:75'); }   // imprime tamañu loos A4 (la redús)
     const y = (IMG_H - (t.lineY - 55)) / IMG_H * H, col = PDFLib.rgb(0x0D / 255, 0x49 / 255, 0x1D / 255);
     people.forEach(p => { const pg = doc.addPage([W, H]); if (bg) pg.drawPage(bg, { x: 0, y: 0, width: W, height: H }); else pg.drawImage(img, { x: 0, y: 0, width: W, height: H });
       if (sig) pg.drawImage(sig, { x: SX, y: SY, width: SW, height: SH });

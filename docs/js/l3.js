@@ -4,7 +4,7 @@
   'use strict';
   function li() {
     var l = 'tet';
-    try { l = (typeof LANG !== 'undefined' && LANG) || localStorage.getItem('lmsm_lang') || 'tet'; } catch (e) { }
+    try { l = (typeof LANG !== 'undefined' && LANG) || localStorage.getItem('lmsm_lang') || 'tet'; } catch (e) { self.lmsmErr && lmsmErr(e, 'l3:7'); }
     return l === 'en' ? 1 : l === 'pt' ? 2 : 0;
   }
   function paint() {

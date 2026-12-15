@@ -7,5 +7,5 @@
     var s = document.createElement('style');
     s.textContent = 'html.ses #v-login{display:none!important}';
     document.head.appendChild(s);
-  } catch (e) { }
+  } catch (e) { self.lmsmErr && lmsmErr(e, 'ses-gate:10'); }
 })();

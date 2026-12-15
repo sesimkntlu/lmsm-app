@@ -11,7 +11,7 @@
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const adm = () => S.token && S.boot && S.boot.role === 'ADMIN';
   const K = { d: null, h: null, at: 0, q: '', cat: '', ag: null, ark: null, ocCat: '' };
-  try { K.cat = sessionStorage.getItem('lmsmKaCat') || ''; } catch (e) { }
+  try { K.cat = sessionStorage.getItem('lmsmKaCat') || ''; } catch (e) { self.lmsmErr && lmsmErr(e, 'karta:14'); }
   const PDFLIB = 'vendor/pdf-lib@1.17.1/pdf-lib.min.js', JSZIP = 'vendor/jszip@3.10.1/jszip.min.js';
   if (window.lmsmTrDict) Object.assign(window.lmsmTrDict, {
     "✉️ Karta": ["✉️ Letters", "✉️ Cartas"], "Karrega karta…": ["Loading letters…", "A carregar cartas…"],
@@ -182,7 +182,7 @@
       ${body}`;
     if (typeof bindAdminTabs === 'function') bindAdminTabs(); addTabBtn();
     const qi = document.getElementById('kaQ'); qi.oninput = e => { K.q = e.target.value; const p = e.target.selectionStart; draw(); const n = document.getElementById('kaQ'); n.focus(); n.setSelectionRange(p, p); };
-    app.querySelectorAll('[data-kc]').forEach(b => b.onclick = () => { K.cat = b.dataset.kc; try { sessionStorage.setItem('lmsmKaCat', K.cat); } catch (e) { } draw(); if (K.cat === 'ark' && !K.ark) loadArk(); });
+    app.querySelectorAll('[data-kc]').forEach(b => b.onclick = () => { K.cat = b.dataset.kc; try { sessionStorage.setItem('lmsmKaCat', K.cat); } catch (e) { self.lmsmErr && lmsmErr(e, 'karta:185'); } draw(); if (K.cat === 'ark' && !K.ark) loadArk(); });
     app.querySelectorAll('[data-occ]').forEach(b => b.onclick = () => { K.ocCat = b.dataset.occ; draw(); });
     document.getElementById('kaRef').onclick = () => render(true);
     const la = document.getElementById('kaArkLoad'); if (la) la.onclick = () => loadArk();

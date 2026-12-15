@@ -68,7 +68,7 @@
   function selInfo() { const n = G.sel.size; $('#gSelBar').hidden = !n; $('#gSelBarN').textContent = '✔ ' + n + ' foto hili'; $('#gSel').textContent = n ? '✔ ' + n + ' foto hili ba Jera Automátiku' : ''; $('#jSelN').textContent = n ? n + ' foto hili husi Galeria' : 'Seidauk hili foto (sistema foti foto husi album tinan ne\'e automátiku)'; }
   async function lightbox(it) {
     $('#lbImg').src = it.thumb || ''; $('#lbCap').textContent = it.name; $('#dlgLb').showModal();
-    try { const r = await api('galFoto', it.id, 1600); if (r && r.src && $('#dlgLb').open) $('#lbImg').src = r.src; } catch (e) { }
+    try { const r = await api('galFoto', it.id, 1600); if (r && r.src && $('#dlgLb').open) $('#lbImg').src = r.src; } catch (e) { self.lmsmErr && lmsmErr(e, 'dadus-media:71'); }
   }
   function albumDlg() {
     const y = $('#gTinan').value || String(new Date().getFullYear());
@@ -139,12 +139,12 @@
       for (const a of G.albums.filter(a => yearOf(a.name) === String(t) && a.n)) {
         if (L.length >= n) break;
         try { const r = await api('galFotos', a.id, 0); const step = Math.max(1, Math.floor(r.items.length / n));
-          r.items.filter((_, i) => i % step === 0).forEach(it => { if (L.length < n) L.push(Object.assign({ album: a.name }, it)); }); } catch (e) { }
+          r.items.filter((_, i) => i % step === 0).forEach(it => { if (L.length < n) L.push(Object.assign({ album: a.name }, it)); }); } catch (e) { self.lmsmErr && lmsmErr(e, 'dadus-media:142'); }
       }
     }
     L = L.slice(0, n);
     const out = [];
-    for (const it of L) { let src = it.thumb; try { const r = await api('galFoto', it.id, size || 1280); if (r && r.src) src = r.src; } catch (e) { } if (src) out.push({ src, name: it.name, album: it.album || '' }); }
+    for (const it of L) { let src = it.thumb; try { const r = await api('galFoto', it.id, size || 1280); if (r && r.src) src = r.src; } catch (e) { self.lmsmErr && lmsmErr(e, 'dadus-media:147'); } if (src) out.push({ src, name: it.name, album: it.album || '' }); }
     return out;
   }
   function jStatus(m) { $('#jStatus').textContent = m || ''; }
@@ -165,7 +165,7 @@
     const d = await dashFor(t), ist = istFor(d), dt = d.detallu, L = await logos(), P = await projetuFor(t);
     jStatus('Foti foto husi Galeria…'); const F = await fotoFor(t, 6, 1280);
     jStatus('Kria slide…');
-    const AN = window.LMSM_A, TW = v => AN.tr(v, jL()); let AP = []; try { AP = (await api('dadusLista', 'Partisipante', { tinan: t })).rows || []; } catch (e) { }
+    const AN = window.LMSM_A, TW = v => AN.tr(v, jL()); let AP = []; try { AP = (await api('dadusLista', 'Partisipante', { tinan: t })).rows || []; } catch (e) { self.lmsmErr && lmsmErr(e, 'dadus-media:168'); }
     const RA = AN.analyze({ P, A: AP, E: d.istoria, t: String(t), lang: jL() });
     const tw = o => { const n = {}; Object.keys(o || {}).forEach(k => { const w = TW(k); n[w] = (n[w] || 0) + o[k]; }); return n; };
     const note = (s, txt, y) => { if (txt) s.addText(txt, { x: 0.5, y: y || 6.45, w: 12.3, h: 0.55, fontSize: 12, italic: true, color: '2B3A36', fill: { color: 'F3FAF8' }, margin: 6 }); };
@@ -295,7 +295,7 @@
       if (/^image\//.test(f.type)) { const u = URL.createObjectURL(f), i = await loadImg(u); if (i) items.push({ k: 'img', el: i, src: u, name: f.name }); }
       else if (/^video\//.test(f.type)) { const v = document.createElement('video'); v.src = URL.createObjectURL(f); v.muted = true; v.playsInline = true; v.preload = 'auto';
         await new Promise(r => { v.onloadeddata = r; v.onerror = r; });
-        if (v.videoWidth) { let th = ''; try { const c = document.createElement('canvas'); c.width = 240; c.height = Math.round(240 * v.videoHeight / v.videoWidth); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); th = c.toDataURL('image/jpeg', 0.7); } catch (e) { }
+        if (v.videoWidth) { let th = ''; try { const c = document.createElement('canvas'); c.width = 240; c.height = Math.round(240 * v.videoHeight / v.videoWidth); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); th = c.toDataURL('image/jpeg', 0.7); } catch (e) { self.lmsmErr && lmsmErr(e, 'dadus-media:298'); }
           items.push({ k: 'vid', el: v, dur: Math.min(15, v.duration || 5), src: th, name: f.name }); } }
     }
     const out = [], hs = []; let dup = 0;
@@ -424,7 +424,7 @@
       function frame(now) {
         const el = (now - t0) / 1000; while (si < scenes.length && el - base >= scenes[si].d) { if (scenes[si].k === 'vid') scenes[si].el.pause(); base += scenes[si].d; si++; }
         if (si >= scenes.length) return resolve();
-        const sc = scenes[si]; if (sc.k === 'vid' && sc.el.paused) { sc.el.currentTime = 0; sc.el.play().catch(() => { }); }
+        const sc = scenes[si]; if (sc.k === 'vid' && sc.el.paused) { sc.el.currentTime = 0; sc.el.play().catch(e => { self.lmsmErr && lmsmErr(e, 'dadus-media:427'); }); }
         draw(sc, Math.min(1, (el - base) / sc.d)); jStatus('Kria vídeo… ' + Math.round(100 * el / total) + '% (keta taka tab ne\'e)');
         requestAnimationFrame(frame);
       }

@@ -11,8 +11,8 @@
   if (window.__lmsmOcHaree) return; window.__lmsmOcHaree = true;
 
   function isOC() {
-    try { if (typeof S !== 'undefined' && S && S.boot) return !!S.token && S.boot.role === 'OC'; } catch (e) { }
-    try { const D = window.LMSM_D; if (D && D.S && D.S.token) return D.S.role === 'OC'; } catch (e) { }
+    try { if (typeof S !== 'undefined' && S && S.boot) return !!S.token && S.boot.role === 'OC'; } catch (e) { self.lmsmErr && lmsmErr(e, 'oc-haree-deit:14'); }
+    try { const D = window.LMSM_D; if (D && D.S && D.S.token) return D.S.role === 'OC'; } catch (e) { self.lmsmErr && lmsmErr(e, 'oc-haree-deit:15'); }
     return false;
   }
   window.lmsmIsOC = isOC;
@@ -24,8 +24,8 @@
   let lastMsg = 0;
   function say() {
     if (Date.now() - lastMsg < 1500) return; lastMsg = Date.now();
-    try { if (typeof toast === 'function') { toast(MSG()); return; } } catch (e) { }
-    try { if (window.LMSM_D && window.LMSM_D.toast) { window.LMSM_D.toast(MSG()); return; } } catch (e) { }
+    try { if (typeof toast === 'function') { toast(MSG()); return; } } catch (e) { self.lmsmErr && lmsmErr(e, 'oc-haree-deit:27'); }
+    try { if (window.LMSM_D && window.LMSM_D.toast) { window.LMSM_D.toast(MSG()); return; } } catch (e) { self.lmsmErr && lmsmErr(e, 'oc-haree-deit:28'); }
     let n = document.getElementById('ocDlMsg');
     if (!n) {
       n = document.createElement('div'); n.id = 'ocDlMsg'; n.setAttribute('role', 'status');
@@ -35,7 +35,7 @@
     n.textContent = MSG(); n.style.display = 'block'; clearTimeout(n._t); n._t = setTimeout(() => { n.style.display = 'none'; }, 3500);
   }
   function log(kind) {
-    try { if (typeof call === 'function' && typeof S !== 'undefined') call('logKaptura', S.token, kind, S.view || '').catch(() => { }); } catch (e) { }
+    try { if (typeof call === 'function' && typeof S !== 'undefined') call('logKaptura', S.token, kind, S.view || '').catch(e => { self.lmsmErr && lmsmErr(e, 'oc-haree-deit:38'); }); } catch (e) { self.lmsmErr && lmsmErr(e, 'oc-haree-deit:40'); }
   }
   function block(kind) { say(); log(kind || 'Download'); return false; }
 
@@ -53,7 +53,7 @@
   // 2. dispatchEvent(new MouseEvent('click')) (FileSaver, jsPDF…)
   const prevDispatch = EventTarget.prototype.dispatchEvent;
   EventTarget.prototype.dispatchEvent = function (ev) {
-    try { if (ev && ev.type === 'click' && this instanceof HTMLAnchorElement && isOC() && isDl(this) && !toPreview(this)) return block('Download'); } catch (e) { }
+    try { if (ev && ev.type === 'click' && this instanceof HTMLAnchorElement && isOC() && isDl(this) && !toPreview(this)) return block('Download'); } catch (e) { self.lmsmErr && lmsmErr(e, 'oc-haree-deit:57'); }
     return prevDispatch.apply(this, arguments);
   };
   // 3. klik husi ema iha link download
@@ -81,7 +81,7 @@
       const prevShare = navigator.share.bind(navigator);
       navigator.share = function (d) { if (isOC() && d && d.files && d.files.length) { block('Fahe file'); return Promise.reject(new Error('OC')); } return prevShare(d); };
     }
-  } catch (e) { }
+  } catch (e) { self.lmsmErr && lmsmErr(e, 'oc-haree-deit:86'); }
 
   // 7. subar butaun download / imprime ba OC
   const st = document.createElement('style');
@@ -101,7 +101,7 @@
     });
     (root || document).querySelectorAll('video').forEach(v => {
       if (v.dataset.ocV) return; v.dataset.ocV = '1';
-      try { v.setAttribute('controlslist', 'nodownload noplaybackrate'); v.disablePictureInPicture = true; } catch (e) { }
+      try { v.setAttribute('controlslist', 'nodownload noplaybackrate'); v.disablePictureInPicture = true; } catch (e) { self.lmsmErr && lmsmErr(e, 'oc-haree-deit:108'); }
     });
   }
   let pend = false;

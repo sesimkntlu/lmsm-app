@@ -47,8 +47,8 @@
   };
   const LV = { SK3: ['Ensinu Báziku Siklu 3', 'Basic cycle 3', 'Básico 3.º ciclo'], SEK: ['Ensinu Sekundáriu', 'Secondary', 'Secundário'], UNI: ['Universitáriu', 'University', 'Universitário'] };
   const T = { tok: '', d: null, view: 'list', cur: null, f: { lv: '', disc: '', q: '', st: '' }, draft: null, dirty: false };
-  try { T.tok = sessionStorage.getItem('t10tok') || ''; } catch (e) { }
-  const t10call = (fn, ...a) => call(fn, T.tok, ...a).catch(e => { if (String((e && e.message) || e).indexOf('T10_SESAUN') > -1) { T.tok = ''; try { sessionStorage.removeItem('t10tok'); } catch (x) { } loginView(L3(TX.sess)); throw new Error('…'); } throw e; });
+  try { T.tok = sessionStorage.getItem('t10tok') || ''; } catch (e) { self.lmsmErr && lmsmErr(e, 'top10:50'); }
+  const t10call = (fn, ...a) => call(fn, T.tok, ...a).catch(e => { if (String((e && e.message) || e).indexOf('T10_SESAUN') > -1) { T.tok = ''; try { sessionStorage.removeItem('t10tok'); } catch (x) { self.lmsmErr && lmsmErr(x, 'top10:51'); } loginView(L3(TX.sess)); throw new Error('…'); } throw e; });
 
   // ───────── janela selesionadór ─────────
   function wrap() {
@@ -67,9 +67,9 @@
       if (!r || !r.ok) return;
       const p = T.d && T.d.topics.find(x => x.id === pl.id); if (p) p.draft = { at: r.at, k: pl.k, coi: pl.coi, comment: pl.comment, sdg: pl.sdg.join(', ') };
       const m = document.getElementById('t10Msg'); if (m && !/…/.test(m.textContent)) { m.style.color = ''; m.textContent = L3(TX.draftOk) + ' ' + r.at; }
-    }).catch(() => { });
+    }).catch(e => { self.lmsmErr && lmsmErr(e, 'top10:70'); });
   }
-  window.addEventListener('pagehide', () => { try { sendDraft(); } catch (e) { } });
+  window.addEventListener('pagehide', () => { try { sendDraft(); } catch (e) { self.lmsmErr && lmsmErr(e, 'top10:73'); } });
   function closeWrap() {
     sendDraft();
     if (T.dirty && !confirm(L3(TX.unsaved))) return;
@@ -83,7 +83,7 @@
   function bindTop() {
     const w = document.getElementById('t10Wrap'); if (!w) return;
     const x = w.querySelector('#t10X'); if (x) x.onclick = closeWrap;
-    const o = w.querySelector('#t10Out'); if (o) o.onclick = async () => { if (T.dirty && !confirm(L3(TX.unsaved))) return; T.dirty = false; try { await call('t10Logout', T.tok); } catch (e) { } T.tok = ''; T.d = null; try { sessionStorage.removeItem('t10tok'); } catch (e) { } loginView(''); };
+    const o = w.querySelector('#t10Out'); if (o) o.onclick = async () => { if (T.dirty && !confirm(L3(TX.unsaved))) return; T.dirty = false; try { await call('t10Logout', T.tok); } catch (e) { self.lmsmErr && lmsmErr(e, 'top10:86'); } T.tok = ''; T.d = null; try { sessionStorage.removeItem('t10tok'); } catch (e) { self.lmsmErr && lmsmErr(e, 'top10:87'); } loginView(''); };
     const l = w.querySelector('#t10Lang'); if (l) l.onchange = () => { const ls = document.getElementById('langSel'); if (ls) { ls.value = l.value; ls.dispatchEvent(new Event('change')); } else if (typeof LANG !== 'undefined') LANG = l.value; redraw(); };
   }
   function redraw() { if (!document.getElementById('t10Wrap')) return; if (!T.tok) return loginView(''); if (T.view === 'form' && T.cur) return formView(T.cur, true); listView(); }
@@ -103,7 +103,7 @@
       const em = w.querySelector('#t10E').value.trim(), cd = w.querySelector('#t10C').value.trim(), b = w.querySelector('#t10Go'), er = w.querySelector('#t10Err');
       if (!em || !cd) { er.textContent = L3(TX.need).replace(/:$/, '') + '.'; return; }
       T.lastEmail = em; b.disabled = true; b.textContent = L3(TX.wait); er.textContent = '';
-      try { const r = await call('t10Login', em, cd); T.tok = r.token; try { sessionStorage.setItem('t10tok', T.tok); } catch (e) { } loadData(); }
+      try { const r = await call('t10Login', em, cd); T.tok = r.token; try { sessionStorage.setItem('t10tok', T.tok); } catch (e) { self.lmsmErr && lmsmErr(e, 'top10:107'); } loadData(); }
       catch (e) { const m = String((e && e.message) || e), bd = m.match(/T10_BAD:(\d+)/);
         er.textContent = m.indexOf('T10_NOT_SEL') > -1 ? L3(TX.notSel) : m.indexOf('T10_LOCKED') > -1 ? L3(TX.locked) : bd ? L3(TX.bad) + ' ' + bd[1] : m;
         b.disabled = false; b.textContent = L3(TX.enter); }
@@ -232,10 +232,10 @@
       document.body.classList.add('lmsmRO');
       if (!document.getElementById('lmsmROBar')) { const b = document.createElement('div'); b.id = 'lmsmROBar';
         b.innerHTML = '👁 <b>Modu HAREE DE’IT</b> – Ita bele haree dadus hotu, maibé la bele hadi’a, aumenta ka hamoos buat ida.'; document.body.appendChild(b); }
-    }).catch(() => { });
+    }).catch(e => { self.lmsmErr && lmsmErr(e, 'top10:235'); });
   }, 1500);
   // setTimeout: hein to'o script hotu karrega (VW, openView… define iha okos)
-  setTimeout(() => { try { if (window.google && google.script && google.script.url) google.script.url.getLocation(loc => { if (loc && loc.parameter && loc.parameter.t10view) { openView(String(loc.parameter.t10view)); return; } if (T10_LOGIN_LOKE && loc && loc.parameter && ('top10' in loc.parameter)) setTimeout(open, 400); }); } catch (e) { } }, 0);
+  setTimeout(() => { try { if (window.google && google.script && google.script.url) google.script.url.getLocation(loc => { if (loc && loc.parameter && loc.parameter.t10view) { openView(String(loc.parameter.t10view)); return; } if (T10_LOGIN_LOKE && loc && loc.parameter && ('top10' in loc.parameter)) setTimeout(open, 400); }); } catch (e) { self.lmsmErr && lmsmErr(e, 'top10:240'); } }, 0);
 
   // ───────── tab "🏆 Top 10" (Admin + Komisaun) ─────────
   const A = { d: null, at: 0, q: '', lv: '' };
@@ -373,12 +373,12 @@
     buildSlides(); V.i = 0; drawShow();
     w.onclick = ev => { if (ev.target.closest('.ctl')) return; go(1); };
     document.addEventListener('keydown', keyShow);
-    try { if (w.requestFullscreen) w.requestFullscreen().catch(() => { }); } catch (e) { }
+    try { if (w.requestFullscreen) w.requestFullscreen().catch(e => { self.lmsmErr && lmsmErr(e, 'top10:376'); }); } catch (e) { self.lmsmErr && lmsmErr(e, 'top10:380'); }
   }
   function closeShow() {
     const w = document.getElementById('t10Show'); if (w) w.remove();
     document.body.style.overflow = ''; document.removeEventListener('keydown', keyShow);
-    try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { }
+    try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { self.lmsmErr && lmsmErr(e, 'top10:385'); }
   }
   function keyShow(e) {
     const k = e.key;
@@ -389,7 +389,7 @@
     else if (k === 's' || k === 'S') { V.sc = !V.sc; drawShow(); }
     else if (k === 'Home') { V.i = 0; drawShow(); } else if (k === 'End') { V.i = V.slides.length - 1; drawShow(); }
   }
-  function fs() { const w = document.getElementById('t10Show'); try { document.fullscreenElement ? document.exitFullscreen() : w.requestFullscreen(); } catch (e) { } }
+  function fs() { const w = document.getElementById('t10Show'); try { document.fullscreenElement ? document.exitFullscreen() : w.requestFullscreen(); } catch (e) { self.lmsmErr && lmsmErr(e, 'top10:393'); } }
   function go(n) { const j = Math.max(0, Math.min(V.slides.length - 1, V.i + n)); if (j !== V.i) { V.i = j; drawShow(); } }
   function buildSlides() {
     const d = V.d, s = [{ t: 'title' }, { t: 'info' }];
@@ -447,7 +447,7 @@
         <button data-v="sc">${V.sc ? '🙈 Subar valór' : '👁 Hatudu valór'}</button><button aria-label="Hahú fali" data-v="re">↻</button><button aria-label="Ekrán tomak" data-v="fs">⛶</button><button aria-label="Taka" data-v="x">✕</button></div>`;
     w.querySelectorAll('.ctl [data-v]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const v = b.dataset.v;
       if (v === 'prev') go(-1); else if (v === 'next') go(1); else if (v === 'fs') fs(); else if (v === 'x') closeShow();
-      else if (v === 'sc') { V.sc = !V.sc; drawShow(); } else if (v === 're') { const i = V.i; api('t10Show').then(r => { V.d = r; buildSlides(); V.i = Math.min(i, V.slides.length - 1); drawShow(); }).catch(() => { }); } });
+      else if (v === 'sc') { V.sc = !V.sc; drawShow(); } else if (v === 're') { const i = V.i; api('t10Show').then(r => { V.d = r; buildSlides(); V.i = Math.min(i, V.slides.length - 1); drawShow(); }).catch(e => { self.lmsmErr && lmsmErr(e, 'top10:450'); }); } });
     requestAnimationFrame(() => setTimeout(() => {
       w.querySelectorAll('[data-w]').forEach(i => i.style.width = i.dataset.w + '%');
       w.querySelectorAll('[data-c]').forEach(el => { const to = +el.dataset.c, dec = el.dataset.dec ? 1 : 0, t0 = performance.now();
@@ -530,7 +530,7 @@
   async function pptLib() {
     if (window.PptxGenJS) return window.PptxGenJS;
     const urls = ['vendor/pptxgenjs@3.12.0/pptxgen.bundle.js'];
-    for (const u of urls) { try { await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); if (window.PptxGenJS) return window.PptxGenJS; } catch (e) { } }
+    for (const u of urls) { try { await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); if (window.PptxGenJS) return window.PptxGenJS; } catch (e) { self.lmsmErr && lmsmErr(e, 'top10:537'); } }
     throw new Error('Biblioteka PowerPoint la karrega (internet?).');
   }
   async function makePptx(btn) {
@@ -546,7 +546,7 @@
       const navBtn = (s, txt, slide, x) => s.addText(txt, { shape: pp.ShapeType.roundRect, rectRadius: 0.1, x: x, y: 7.0, w: 1.75, h: 0.4, fill: { color: GO }, color: '2B3612', bold: true, fontFace: F, fontSize: 11, align: 'center', hyperlink: { slide: slide, tooltip: txt } });
       const logos = (s, y, h) => { h = Math.min(h, 1.05); const K = ['moe', 'kntlu', 'santos', 'bu'], pad = 0.08, ws = K.map(k => h * PLOGO[k].w / PLOGO[k].h), gap = 0.3, tot = ws.reduce((a, b) => a + b + 2 * pad, 0) + gap * (K.length - 1); let x = (13.33 - tot) / 2;
         K.forEach((k, i) => { try { s.addShape(pp.ShapeType.roundRect, { x: x, y: y - pad, w: ws[i] + 2 * pad, h: h + 2 * pad, rectRadius: 0.08, fill: { color: 'FFFFFF' }, line: { color: 'FFFFFF' } });
-          s.addImage({ data: PD[k].replace(/^data:/, ''), x: x + pad, y: y, w: ws[i], h: h }); } catch (e) { } x += ws[i] + 2 * pad + gap; }); };
+          s.addImage({ data: PD[k].replace(/^data:/, ''), x: x + pad, y: y, w: ws[i], h: h }); } catch (e) { self.lmsmErr && lmsmErr(e, 'top10:552'); } x += ws[i] + 2 * pad + gap; }); };
       // 1. Títulu
       let s = pp.addSlide(); bg(s); logos(s, 0.7, 1.35);
       s.addText('KOMISAUN NASIONÁL TIMOR-LESTE BA UNESCO', { x: 0.5, y: 2.3, w: 12.33, h: 0.45, align: 'center', fontFace: F, fontSize: 16, color: 'FFFFFF', charSpacing: 4 });
@@ -634,7 +634,7 @@
       const name = 'Anunsiu Top 10 LMSM ' + sh.tinan + '.pptx', b64 = await pp.write({ outputType: 'base64' });
       const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u8], { type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1500);
-      let drv = null; try { drv = await api('t10SavePptx', b64, name); } catch (e) { }
+      let drv = null; try { drv = await api('t10SavePptx', b64, name); } catch (e) { self.lmsmErr && lmsmErr(e, 'top10:638'); }
       if (m) m.innerHTML = '✅ PowerPoint download ona (' + E(name) + ')' + (drv ? ` · rai mós iha <a href="${E(drv.folder)}" target="_blank" rel="noopener">📁 Google Drive</a>` : '') + (sh.closed ? '' : ' · ⚠️ rezultadu seidauk finál');
     } catch (e) { if (m) { m.style.color = '#b23b3b'; m.textContent = '⚠️ PowerPoint: ' + ((e && e.message) || e); } }
     btn.disabled = false; btn.textContent = old;
@@ -732,7 +732,7 @@
     try { PS.d = await call('t10PosterData', S.token); }
     catch (e) {
       const m = String((e && e.message) || e);
-      if (m.indexOf('SESAUN_REMATA') > -1) { try { logout(true); } catch (x) { } return closePst(); }
+      if (m.indexOf('SESAUN_REMATA') > -1) { try { logout(true); } catch (x) { self.lmsmErr && lmsmErr(x, 'top10:736'); } return closePst(); }
       if (/t10PosterData/.test(m) || /is not a function|not found|la hetan/i.test(m)) {   // versaun servidór tuan → uza dadus anúnsiu (t10Show)
         try { const sh = await api('t10Show');
           PS.d = { tinan: sh.tinan, tema: sh.tema, closed: sh.closed, total: sh.total, nsel: sh.nsel, asof: sh.asof, crit: sh.crit, sdgs: sh.sdgs,
@@ -755,7 +755,7 @@
     else if (PS.i >= 0 && (e.key === 'ArrowLeft' || e.key === 'PageUp')) { e.preventDefault(); goPst(PS.i - 1); }
     else if (e.key === 'f' || e.key === 'F') fsPst(); else if ((e.key === 'p' || e.key === 'P') && PS.i >= 0) togglePlay();
   }
-  function fsPst() { const w = document.getElementById('t10Pst'); try { document.fullscreenElement ? document.exitFullscreen() : w.requestFullscreen(); } catch (e) { } }
+  function fsPst() { const w = document.getElementById('t10Pst'); try { document.fullscreenElement ? document.exitFullscreen() : w.requestFullscreen(); } catch (e) { self.lmsmErr && lmsmErr(e, 'top10:761'); } }
   const ordPst = () => PS.d.top.slice().sort((a, b) => b.rank - a.rank);   // 10 → 1
   function studentsOf(t) {
     const ph = Array.isArray(PS.ph[t.id]) ? PS.ph[t.id] : [], names = t.students || [];
@@ -872,7 +872,7 @@
   }
   async function libPst(name, urls) {
     if (window[name]) return window[name];
-    for (const u of urls) { try { await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); if (window[name]) return window[name]; } catch (e) { } }
+    for (const u of urls) { try { await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); if (window[name]) return window[name]; } catch (e) { self.lmsmErr && lmsmErr(e, 'top10:878'); } }
     throw new Error('biblioteka la karrega (internet?)');
   }
   const h2c = () => libPst('html2canvas', ['vendor/html2canvas@1.4.1/html2canvas.min.js']);
@@ -982,7 +982,7 @@
     fit(); VW.fit = fit;
     w.querySelectorAll('img').forEach(im => { im.draggable = false; });
     w.querySelector('#vwL').onclick = () => goView(VW.i - 1); w.querySelector('#vwR').onclick = () => goView(VW.i + 1);
-    w.querySelector('#vwP').onclick = () => viewPlay(); w.querySelector('#vwF').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : w.requestFullscreen(); } catch (e) { } };
+    w.querySelector('#vwP').onclick = () => viewPlay(); w.querySelector('#vwF').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : w.requestFullscreen(); } catch (e) { self.lmsmErr && lmsmErr(e, 'top10:987'); } };
     w.querySelectorAll('[data-vj]').forEach(b => b.onclick = () => goView(+b.dataset.vj));
     const c = p.querySelector('[data-cnt]'); if (c && !keepAnim) { const target = +c.dataset.cnt; let st0 = null; setTimeout(() => { const step = ts => { if (!c.isConnected) return; st0 = st0 || ts; const k = Math.min(1, (ts - st0) / 1500); c.textContent = f1(target * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }, 1900); }
     else if (c) c.textContent = f1(+c.dataset.cnt);
@@ -996,10 +996,10 @@
       if (!w()) return; const k = (e.key || '').toLowerCase();
       if (k === 'arrowright' || k === ' ') { e.preventDefault(); goView(VW.i + 1); return; } if (k === 'arrowleft') { e.preventDefault(); goView(VW.i - 1); return; }
       if (k === 'printscreen' || ((e.ctrlKey || e.metaKey) && /^[spcu]$/.test(k)) || ((e.ctrlKey || e.metaKey) && e.shiftKey) || k === 'f12') {
-        e.preventDefault(); w().classList.add('vwHide'); try { navigator.clipboard.writeText('').catch(() => { }); } catch (x) { } setTimeout(() => { const v = w(); if (v) v.classList.remove('vwHide'); }, 1500);
+        e.preventDefault(); w().classList.add('vwHide'); try { navigator.clipboard.writeText('').catch(e => { self.lmsmErr && lmsmErr(e, 'top10:999'); }); } catch (x) { self.lmsmErr && lmsmErr(x, 'top10:1002'); } setTimeout(() => { const v = w(); if (v) v.classList.remove('vwHide'); }, 1500);
       }
     }, true);
-    document.addEventListener('keyup', e => { if (w() && (e.key || '').toLowerCase() === 'printscreen') { try { navigator.clipboard.writeText('').catch(() => { }); } catch (x) { } } }, true);
+    document.addEventListener('keyup', e => { if (w() && (e.key || '').toLowerCase() === 'printscreen') { try { navigator.clipboard.writeText('').catch(e => { self.lmsmErr && lmsmErr(e, 'top10:1002'); }); } catch (x) { self.lmsmErr && lmsmErr(x, 'top10:1005'); } } }, true);
     const hide = on => { const v = w(); if (v) v.classList.toggle('vwHide', on); };
     document.addEventListener('visibilitychange', () => hide(document.hidden));
     window.addEventListener('blur', () => hide(true)); window.addEventListener('focus', () => hide(false));
@@ -1021,7 +1021,7 @@
       <p style="margin-top:16px"><b>Selesionadór:</b> ${d.selectors.filter(s => s.active).map(s => E(s.name)).join('; ')}</p>
       <div class="sig"><div>Lospalos, ____ / ____ / ${E(tin)}<br><br><br><br>______________________________<br>Koordenadór Komisaun Organizadora</div>
       <div><br><br><br><br>______________________________<br>Sekretáriu Ezekutivu</div></div></body></html>`);
-    w.document.close(); setTimeout(() => { try { w.print(); } catch (e) { } }, 600);
+    w.document.close(); setTimeout(() => { try { w.print(); } catch (e) { self.lmsmErr && lmsmErr(e, 'top10:1028'); } }, 600);
   }
 
   const ls = document.getElementById('langSel');

@@ -6,7 +6,7 @@
 (function () {
   if (window.lmsmHareeAdm) return;
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const tok = () => { try { if (typeof S !== 'undefined' && S && S.token) return S.token; } catch (e) { } return ''; };
+  const tok = () => { try { if (typeof S !== 'undefined' && S && S.token) return S.token; } catch (e) { self.lmsmErr && lmsmErr(e, 'haree-admin:9'); } return ''; };
   const call = (fn, ...a) => window.LMSM_API.call(fn, [tok()].concat(a));
 
   async function render(el) {

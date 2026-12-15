@@ -29,7 +29,7 @@
     (images || []).slice(0, 24).forEach(im => {
       try { g.drawImage(im, 0, 0, 48, 48); const d = g.getImageData(0, 0, 48, 48).data;
         for (let i = 0; i < d.length; i += 16) { const r = d[i] / 255, gg = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, gg, b), mn = Math.min(r, gg, b);
-          L += (mx + mn) / 2; S += mx ? (mx - mn) / mx : 0; warm += r - b; green += gg - (r + b) / 2; n++; } } catch (e) { }
+          L += (mx + mn) / 2; S += mx ? (mx - mn) / mx : 0; warm += r - b; green += gg - (r + b) / 2; n++; } } catch (e) { self.lmsmErr && lmsmErr(e, 'soundtrack:32'); }
     });
     if (!n) return { L: 0.55, S: 0.45, warm: 0.05, green: 0, n: 0 };
     return { L: L / n, S: S / n, warm: warm / n, green: green / n, n: (images || []).length };

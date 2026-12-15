@@ -12,8 +12,8 @@
 
   const api = (...a) => window.LMSM_API.call('hrPubliku', a);
   function dados() {
-    try { const j = JSON.parse(sessionStorage.getItem('lmsmNt') || 'null'); if (j && Date.now() - j.t < 300000) return Promise.resolve(j.d); } catch (e) { }
-    return api('notisia').then(d => { try { sessionStorage.setItem('lmsmNt', JSON.stringify({ t: Date.now(), d: d })); } catch (e) { } return d; });
+    try { const j = JSON.parse(sessionStorage.getItem('lmsmNt') || 'null'); if (j && Date.now() - j.t < 300000) return Promise.resolve(j.d); } catch (e) { self.lmsmErr && lmsmErr(e, 'notisia:15'); }
+    return api('notisia').then(d => { try { sessionStorage.setItem('lmsmNt', JSON.stringify({ t: Date.now(), d: d })); } catch (e) { self.lmsmErr && lmsmErr(e, 'notisia:16'); } return d; });
   }
   /** '2027-03-01' → '1 Marsu 2027'; rangu → '1 – 3 Marsu 2027'. */
   function loron(a, b) {
@@ -154,7 +154,7 @@
   }
   function tools() {
     const hd = document.querySelector('.hd'), z0 = Number(localStorage.getItem('lmsmHrZ')) || 1;
-    const setZ = z => { z = Math.min(1.4, Math.max(0.9, Math.round(z * 10) / 10)); document.documentElement.style.setProperty('--z', z); try { localStorage.setItem('lmsmHrZ', z); } catch (e) { } return z; };
+    const setZ = z => { z = Math.min(1.4, Math.max(0.9, Math.round(z * 10) / 10)); document.documentElement.style.setProperty('--z', z); try { localStorage.setItem('lmsmHrZ', z); } catch (e) { self.lmsmErr && lmsmErr(e, 'notisia:157'); } return z; };
     let z = setZ(z0);
     const t = document.createElement('div'); t.className = 'tl';
     t.innerHTML = '<button type="button" class="tb" aria-label="Letra ki\'ik liu">A−</button><button type="button" class="tb" aria-label="Letra boot liu">A+</button>';

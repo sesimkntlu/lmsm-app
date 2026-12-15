@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <!-- Seguransa: browser karrega script de'it husi website ne'e (docs/vendor) no Google. Atu aumenta fatin foun, troka iha pájina hotu. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://script.google.com https://script.googleusercontent.com https://accounts.google.com/gsi/; frame-src 'self' blob: data: https://www.youtube.com https://drive.google.com https://accounts.google.com/gsi/; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script src="js/err-log.js?v=20261215log"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kuis Siénsia no Matemátika – LMSM</title>
 <meta name="description" content="Kuis LMSM: Siénsia no Matemátika ba Ensinu Báziku no Sekundáriu, iha Tetun, English no Português.">
@@ -12,8 +13,8 @@
 <meta name="google" content="notranslate">
 <meta name="theme-color" content="#0b5d55">
 <link rel="manifest" href="manifest.webmanifest">
-<script src="js/aparensia.js?v=20261214a" defer></script>
-<script src="js/pwa.js?v=20261214f" defer></script>
+<script src="js/aparensia.js?v=20261215log" defer></script>
+<script src="js/pwa.js?v=20261215log" defer></script>
 <style>
   :root{--fb:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--fh:'Crimson Pro',Georgia,'Times New Roman',serif;--gold-t:#7A5F0E;--bg:#f5f8f7;--card:#fff;--ink:#17201e;--muted:#4b5a56;--line:#d9e1de;--brand:#0b5d55;--brand-d:#07443e;--brand-2:#e3f1ee;--gold:#c99a2e;--gold-2:#fdf3dc;--good:#1f7a3d;--good-2:#e3f4e8;--bad:#b3261e;--bad-2:#fdeeee}
   *{box-sizing:border-box}
@@ -92,7 +93,7 @@ button,input,select,textarea{font-family:inherit}
   const $ = s => document.querySelector(s);
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let LANG = 'tet';
-  try { LANG = localStorage.getItem('lmsm_lang') || 'tet'; } catch (e) { }
+  try { LANG = localStorage.getItem('lmsm_lang') || 'tet'; } catch (e) { self.lmsmErr && lmsmErr(e, 'kuis:95'); }
   const LI = () => LANG === 'en' ? 1 : LANG === 'pt' ? 2 : 0;
   const L = a => Array.isArray(a) ? (a[LI()] || a[0]) : a;
   const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -263,12 +264,12 @@ button,input,select,textarea{font-family:inherit}
   function sciQ(it) { const o = it.o.map(L); return { kind: 'sie', q: it.q, o, ok: o[0], x: it.x }; }
 
   // ───── Son (WebAudio, la presiza fail) ─────
-  let SND = true; try { SND = localStorage.getItem('lmsm_kuisSnd') !== '0'; } catch (e) { }
+  let SND = true; try { SND = localStorage.getItem('lmsm_kuisSnd') !== '0'; } catch (e) { self.lmsmErr && lmsmErr(e, 'kuis:266'); }
   let ac = null;
   function beep(f, d, type, when) {
     if (!SND) return;
     try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + (when || 0);
-      o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.15, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d); } catch (e) { }
+      o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.15, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d); } catch (e) { self.lmsmErr && lmsmErr(e, 'kuis:271'); }
   }
   const sOk = () => { beep(660, .12); beep(880, .18, 'sine', .1); }, sNo = () => beep(180, .3, 'square'), sWin = () => [523, 659, 784, 1047].forEach((f, i) => beep(f, .2, 'triangle', i * .12));
 
@@ -286,7 +287,7 @@ button,input,select,textarea{font-family:inherit}
   // ───── Estadu jogu ─────
   const N = 10, SEC = 20;
   const G = { subj: 'mix', lv: 'b', tm: true, qs: [], i: 0, score: 0, right: 0, streak: 0, bestStreak: 0, wrong: [], t0: 0, timer: null, left: SEC, locked: false };
-  try { const p = JSON.parse(localStorage.getItem('lmsm_kuisCfg') || 'null'); if (p) { G.subj = p.subj || G.subj; G.lv = p.lv || G.lv; G.tm = p.tm !== false; } } catch (e) { }
+  try { const p = JSON.parse(localStorage.getItem('lmsm_kuisCfg') || 'null'); if (p) { G.subj = p.subj || G.subj; G.lv = p.lv || G.lv; G.tm = p.tm !== false; } } catch (e) { self.lmsmErr && lmsmErr(e, 'kuis:289'); }
   const bestKey = () => 'lmsm_kuisBest_' + G.subj + '_' + G.lv + (G.tm ? '' : '_nt');   // la iha tempu = rekordu ketak
   const getBest = () => { try { return +localStorage.getItem(bestKey()) || 0; } catch (e) { return 0; } };
 
@@ -324,7 +325,7 @@ button,input,select,textarea{font-family:inherit}
       $('#sLv').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.v === G.lv); b.setAttribute('aria-pressed', b.dataset.v === G.lv); });
       $('#sTm').querySelectorAll('button').forEach(b => { const on = (b.dataset.v === '1') === G.tm; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     };
-    const saveCfg = () => { try { localStorage.setItem('lmsm_kuisCfg', JSON.stringify({ subj: G.subj, lv: G.lv, tm: G.tm })); } catch (e) { } };
+    const saveCfg = () => { try { localStorage.setItem('lmsm_kuisCfg', JSON.stringify({ subj: G.subj, lv: G.lv, tm: G.tm })); } catch (e) { self.lmsmErr && lmsmErr(e, 'kuis:327'); } };
     $('#sSubj').querySelectorAll('button').forEach(b => b.onclick = () => { G.subj = b.dataset.v; saveCfg(); menu(); });
     $('#sLv').querySelectorAll('button').forEach(b => b.onclick = () => { G.lv = b.dataset.v; saveCfg(); menu(); });
     $('#sTm').querySelectorAll('button').forEach(b => b.onclick = () => { G.tm = b.dataset.v === '1'; saveCfg(); menu(); });
@@ -350,7 +351,7 @@ button,input,select,textarea{font-family:inherit}
       <p class="qtx" id="qtx"><span class="tag">${q.kind === 'mat' ? esc(T('mat')) : esc(T('sie'))}</span><br>${esc(L(q.q))}</p>
       <div class="opts" role="group" aria-labelledby="qtx">${q.o.map((o, k) => `<button class="opt" type="button" data-o="${esc(o)}"><i>${'ABCD'[k]}</i><span>${esc(o)}</span></button>`).join('')}</div>
       <div id="fb" role="status" aria-live="polite"></div><div id="fbAct"></div></section>`;
-    $('#snd').onclick = () => { SND = !SND; try { localStorage.setItem('lmsm_kuisSnd', SND ? '1' : '0'); } catch (e) { } $('#snd').textContent = SND ? '🔊' : '🔇'; };
+    $('#snd').onclick = () => { SND = !SND; try { localStorage.setItem('lmsm_kuisSnd', SND ? '1' : '0'); } catch (e) { self.lmsmErr && lmsmErr(e, 'kuis:353'); } $('#snd').textContent = SND ? '🔊' : '🔇'; };
     document.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(b.dataset.o, b));
     const t0 = Date.now();
     stopTimer();
@@ -373,7 +374,7 @@ button,input,select,textarea{font-family:inherit}
       $('#fb').innerHTML = `<div class="fb ok"><b>${esc(T('ok'))}</b> +${pts} ${esc(T('pts'))}<br>${esc(L(q.x))}</div>`;
     } else {
       G.streak = 0; sNo(); if (btn) btn.classList.add('no');
-      $('#qc').classList.add('shake'); try { navigator.vibrate && navigator.vibrate(120); } catch (e) { }
+      $('#qc').classList.add('shake'); try { navigator.vibrate && navigator.vibrate(120); } catch (e) { self.lmsmErr && lmsmErr(e, 'kuis:376'); }
       G.wrong.push({ q: L(q.q), a: q.ok, x: L(q.x) });
       $('#fb').innerHTML = `<div class="fb no"><b>${esc(val == null ? T('late') : T('no'))}</b> ${esc(T('ans'))} <b>${esc(q.ok)}</b><br>${esc(L(q.x))}</div>`;
     }
@@ -389,7 +390,7 @@ button,input,select,textarea{font-family:inherit}
     const secs = Math.round((Date.now() - G.t0) / 1000), ratio = G.right / N;
     const stars = ratio >= .9 ? 3 : ratio >= .7 ? 2 : ratio >= .4 ? 1 : 0;
     const prev = getBest(), isBest = G.score > prev;
-    if (isBest) try { localStorage.setItem(bestKey(), String(G.score)); } catch (e) { }
+    if (isBest) try { localStorage.setItem(bestKey(), String(G.score)); } catch (e) { self.lmsmErr && lmsmErr(e, 'kuis:392'); }
     $('#app').innerHTML = `<section class="card res">
       <h1>${esc(T('done'))}</h1>
       <div class="stars" aria-label="${stars}/3">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
@@ -416,7 +417,7 @@ button,input,select,textarea{font-family:inherit}
 
   function texts() { document.title = T('title') + ' – LMSM'; $('#tTitle').textContent = T('title'); }
   $('#lang').value = LANG;
-  $('#lang').onchange = e => { LANG = e.target.value; try { localStorage.setItem('lmsm_lang', LANG); } catch (x) { } texts(); if (G.scr !== 'q') menu(); };
+  $('#lang').onchange = e => { LANG = e.target.value; try { localStorage.setItem('lmsm_lang', LANG); } catch (x) { self.lmsmErr && lmsmErr(x, 'kuis:419'); } texts(); if (G.scr !== 'q') menu(); };
   texts(); menu();
 })();
 </script>

@@ -65,7 +65,7 @@
     pvNoPrint: ['Tipu file ne\'e la bele imprime direta – download uluk.', 'This file type cannot be printed directly – download it first.', 'Este tipo de ficheiro não pode ser impresso diretamente – transfira primeiro.'],
     pvMore: ['Hatudu liña # de\'it.', 'Showing # rows only.', 'Mostra só # linhas.']
   };
-  try { if (typeof D !== 'undefined') Object.keys(L3).forEach(k => { if (!D[k]) D[k] = L3[k]; }); } catch (e) { }
+  try { if (typeof D !== 'undefined') Object.keys(L3).forEach(k => { if (!D[k]) D[k] = L3[k]; }); } catch (e) { self.lmsmErr && lmsmErr(e, 'main-21:68'); }
   const T = k => { try { return t(k); } catch (e) { return (L3[k] || [k])[0]; } };
   const H = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const say = m => { const x = document.createElement('div'); x.className = 'toast'; x.textContent = m; (W || document.body).appendChild(x); setTimeout(() => x.remove(), 3800); };
@@ -136,7 +136,7 @@
   // "Dokumentu prontu" (exportDocs, poster + fixa avaliasaun, …) loke kedas iha janela haree
   try {
     if (typeof showFiles === 'function') showFiles = function (files) {
-      try { if (typeof $ === 'function' && $('#modal')) $('#modal').innerHTML = ''; } catch (e) { }
+      try { if (typeof $ === 'function' && $('#modal')) $('#modal').innerHTML = ''; } catch (e) { self.lmsmErr && lmsmErr(e, 'main-21:139'); }
       (files || []).forEach(r => add({ name: r.name, mime: r.mime, u8: b64u8(r.b64) }));
     };
   } catch (e) { console.warn('LMSM Preview: showFiles', e); }
@@ -677,7 +677,7 @@
     }
     function focusEnd(el) {
       if (!el) return; el.focus();
-      try { const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } catch (e) { }
+      try { const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } catch (e) { self.lmsmErr && lmsmErr(e, 'main-21:680'); }
     }
     function down(i, e) {
       if (st.pg[i].del) return;
@@ -744,8 +744,8 @@
       draw: async (i, cv, s, st) => {
         const v = vp(i, st, s); cv.width = Math.ceil(v.width); cv.height = Math.ceil(v.height);
         const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height);
-        if (cv._task) { try { cv._task.cancel(); } catch (e) { } }
-        cv._task = pgs[i].render({ canvasContext: c, viewport: v }); rendP[i] = cv._task.promise.catch(() => { });
+        if (cv._task) { try { cv._task.cancel(); } catch (e) { self.lmsmErr && lmsmErr(e, 'main-21:747'); } }
+        cv._task = pgs[i].render({ canvasContext: c, viewport: v }); rendP[i] = cv._task.promise.catch(e => { self.lmsmErr && lmsmErr(e, 'main-21:748'); });
         try { await cv._task.promise; } catch (e) { if (!/cancel/i.test(errOf(e))) throw e; }
       },
       items: async (i, st) => {
@@ -756,7 +756,7 @@
           if (!it.str || !it.str.trim()) return null;
           const tr = it.transform, fs = Math.hypot(tr[2], tr[3]) || it.height || 10;
           const r = v.convertToViewportRectangle([tr[4], tr[5] - fs * 0.27, tr[4] + it.width, tr[5] + fs * BASE]);
-          let nm = ''; try { const fo = pgs[i].commonObjs.get(it.fontName); nm = (fo && (fo.name || '')) || ''; } catch (e) { }
+          let nm = ''; try { const fo = pgs[i].commonObjs.get(it.fontName); nm = (fo && (fo.name || '')) || ''; } catch (e) { self.lmsmErr && lmsmErr(e, 'main-21:760'); }
           const fam = nm || ((tc.styles[it.fontName] || {}).fontFamily || '');
           return { k, x: Math.min(r[0], r[2]), y: Math.min(r[1], r[3]), w: Math.abs(r[2] - r[0]), h: Math.abs(r[3] - r[1]), str: it.str, size: fs,
             serif: /times|tinos|roman|serif|georgia|cambria|caladea|garamond|book|palatino|century|minion|merriweather|lora|playfair|baskerville|bodoni|crimson/i.test(fam) && !/sans|arial|arimo|helvet|calibri|carlito|verdana|tahoma|roboto|lato|montserrat|tw ?cen|segoe|trebuchet|gill/i.test(fam), bold: /bold|black|heavy|semibold/i.test(nm) };
@@ -842,7 +842,7 @@
       const tgt = {}; Array.from(rels.getElementsByTagName('Relationship')).forEach(r => tgt[r.getAttribute('Id')] = r.getAttribute('Target'));
       order = Array.from(pres.getElementsByTagNameNS('*', 'sldId')).map(s => tgt[s.getAttributeNS(NS.r, 'id')]).filter(Boolean)
         .map(x => x.replace(/^\/?(ppt\/)?/, 'ppt/'));
-    } catch (e) { }
+    } catch (e) { self.lmsmErr && lmsmErr(e, 'main-21:846'); }
     if (!order.length) order = Object.keys(zip.files).filter(n => /^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a, b) => parseInt(a.match(/\d+/)) - parseInt(b.match(/\d+/)));
     const slides = [];
     for (const path of order) { const z = zip.file(path); if (!z) continue; const s = await z.async('string'); slides.push({ path, src: s, doc: parseX(s), dirty: false }); }

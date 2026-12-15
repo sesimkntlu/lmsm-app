@@ -194,7 +194,7 @@ const DISC_TR={'Matemátika':['Mathematics','Matemática'],'Jeolojia':['Geology'
 const LEVEL_TR={'Ensinu Sekundáriu':['Secondary education','Ensino Secundário'],'Ensinu Báziku Siklu 3':['Basic education, cycle 3','Ensino Básico, 3.º ciclo'],'Universitáriu':['University','Ensino Universitário']};
 
 let LANG='tet';
-try{LANG=localStorage.getItem('lmsm_lang')||'tet';}catch(e){}
+try{LANG=localStorage.getItem('lmsm_lang')||'tet';}catch (e) { self.lmsmErr && lmsmErr(e, 'main-02:197'); }
 const LI=()=>LANG==='en'?1:LANG==='pt'?2:0;
 const t=k=>(D[k]||[k])[LI()]||D[k][0];
 const tr2=(map,v)=>LANG==='tet'||!map[v]?v:map[v][LANG==='en'?0:1];
@@ -239,7 +239,7 @@ function hideBar(){$('#bar').classList.add('hide');$('#prog').classList.add('hid
 $('#langSel').value=LANG;
 $('#langSel').onchange=e=>{
   if(S.view==='form') saveDraftNow();
-  LANG=e.target.value;try{localStorage.setItem('lmsm_lang',LANG);}catch(x){}
+  LANG=e.target.value;try{localStorage.setItem('lmsm_lang',LANG);}catch (x) { self.lmsmErr && lmsmErr(x, 'main-02:242'); }
   document.documentElement.lang=LANG==='tet'?'tet':LANG;applyStatic();rerender();
 };
 function applyStatic(){
@@ -298,7 +298,7 @@ function renderLogin(msg){
 }
 function loginOk(r){
   // Login ida de'it: Admin / KO bele loke Sentru Dadus la ho tama fali (tab ne'e de'it)
-  try{if(r.boot.role==='ADMIN'||r.boot.role==='OC')sessionStorage.setItem('lmsmDadus',JSON.stringify({t:r.token,r:r.boot.role,e:r.boot.email||''}));}catch(e){}
+  try{if(r.boot.role==='ADMIN'||r.boot.role==='OC')sessionStorage.setItem('lmsmDadus',JSON.stringify({t:r.token,r:r.boot.role,e:r.boot.email||''}));}catch (e) { self.lmsmErr && lmsmErr(e, 'main-02:301'); }
   S.token=r.token;S.boot=r.boot;S.loggedOut=false;S.group='';S.level='';S.projectId='';S.resumeChecked=false;
   window.__logos=r.boot.logos;$('header').classList.remove('hide');setLogos();showWho();
   $('#btnLogout').classList.remove('hide');$('#btnRefresh').classList.remove('hide');
@@ -321,7 +321,7 @@ $('#btnRefresh').onclick=async()=>{
     if(S.boot.role==='JURI'){S.projects=await api('getProjects');if(S.view!=='form')rerender();}
     else{await reloadData();}
     toast(t('refreshed'));
-  }catch(e){}
+  }catch (e) { self.lmsmErr && lmsmErr(e, 'main-02:324'); }
   b.classList.remove('spin-on');
 };
 
@@ -346,8 +346,8 @@ function showIdleWarning(){
 $('#idleStay').onclick=e=>{e.preventDefault();window.__resetIdle&&window.__resetIdle();};
 function logout(auto){
   saveDraftNow();
-  if(S.token&&!auto) call('logoutSession',S.token).catch(()=>{});
-  try{sessionStorage.removeItem('lmsmDadus');sessionStorage.removeItem('lmsmDadusSnap');}catch(e){}
+  if(S.token&&!auto) call('logoutSession',S.token).catch(e => { self.lmsmErr && lmsmErr(e, 'main-02:349'); });
+  try{sessionStorage.removeItem('lmsmDadus');sessionStorage.removeItem('lmsmDadusSnap');}catch (e) { self.lmsmErr && lmsmErr(e, 'main-02:351'); }
   S.token='';S.loggedOut=true;S.projectId='';S.level='';S.group='';curP=null;
   clearTimeout(idleT);clearTimeout(warnT);clearInterval(countT);clearTimeout(draftT);clearInterval(autoT);
   $('#idleWarn').classList.add('hide');($('#idleSr')||{}).textContent='';$('#modal').innerHTML='';
@@ -375,7 +375,7 @@ async function loadProjects(){
   try{S.projects=await api('getProjects');}catch(e){return S.loggedOut?null:fail(e);}
   if(!S.group&&!S.resumeChecked){
     S.resumeChecked=true;
-    let r=null;try{r=await api('getResume');}catch(e){}
+    let r=null;try{r=await api('getResume');}catch (e) { self.lmsmErr && lmsmErr(e, 'main-02:379'); }
     const p=r&&S.projects.find(x=>x.id===r.projectId&&!x.evaluated);
     if(p){S.group=p.level==='UNI'?'UNI':'ESK';S.level=p.level;S.projectId=p.id;S.resuming=true;}
   }
@@ -449,11 +449,11 @@ async function openTopic(){
   const docCard=`<div class="doc"><b>${t('readFirst')}</b><div class="muted">${esc(p.title)} — ${esc(p.school)}</div><div class="links">${docButtons(p,false)}</div></div>`;
   if(p.evaluated){
     $('#formArea').innerHTML=docCard+'<div class="center"><div class="spin"></div></div>';
-    let ev=null;try{ev=await api('getMyEvaluation',p.id,p.level);}catch(e){}
+    let ev=null;try{ev=await api('getMyEvaluation',p.id,p.level);}catch (e) { self.lmsmErr && lmsmErr(e, 'main-02:453'); }
     return renderSubmitted(p,ev,docCard);
   }
   if(outboxMine().some(x=>x.d.projectId===p.id)){$('#formArea').innerHTML=docCard+`<div class="card" style="margin-top:14px;background:#fff4d6;border-color:#e6c36a"><b>${t('offWaiting')}</b></div>`;return;}
-  let draft=null;try{draft=await api('getDraft',p.id);}catch(e){}
+  let draft=null;try{draft=await api('getDraft',p.id);}catch (e) { self.lmsmErr && lmsmErr(e, 'main-02:457'); }
   if(!draft) draft=lsGet(localDraftK(p.id));
   if(draft){
     renderForm(p,draft,docCard);
@@ -524,7 +524,7 @@ function renderForm(p,prev,docCard){
 // ───── Offline (10-12-2026): rascunho iha telefone + fila avaliasaun ne'ebé hein internet ─────
 const OUTBOX_K='lmsm_outbox';
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};
-const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v));}catch (e) { self.lmsmErr && lmsmErr(e, 'main-02:528'); }};
 const myEmail=()=>(S.boot&&S.boot.email)||'';
 const localDraftK=id=>'lmsm_draft_'+myEmail()+'_'+id;
 const netErr=e=>!navigator.onLine||/La konsege liga|Servidór naruk|Failed to fetch|NetworkError|Load failed/i.test(msgOf(e));
@@ -552,7 +552,7 @@ async function flushOutbox(){
     }
   }
   lsSet(OUTBOX_K,keep.length?keep:null);flushOutbox.busy=false;
-  if(sent){toast(t('offSent')+' '+sent);try{S.projects=await api('getProjects');}catch(e){}if(S.view==='home'||S.view==='start')rerender();}
+  if(sent){toast(t('offSent')+' '+sent);try{S.projects=await api('getProjects');}catch (e) { self.lmsmErr && lmsmErr(e, 'main-02:555'); }if(S.view==='home'||S.view==='start')rerender();}
   outboxPill();
 }
 window.addEventListener('online',()=>setTimeout(flushOutbox,1500));
@@ -561,7 +561,7 @@ function saveDraftNow(){
   clearTimeout(draftT);
   if(!curP||!S.token||!$('#fFinal')) return;
   lsSet(localDraftK(curP.id),collect(curP));   // kópia iha telefone (internet fraku)
-  call('saveDraft',S.token,curP.id,collect(curP),{group:S.group,level:curP.level}).catch(()=>{});
+  call('saveDraft',S.token,curP.id,collect(curP),{group:S.group,level:curP.level}).catch(e => { self.lmsmErr && lmsmErr(e, 'main-02:564'); });
 }
 function requiredFields(){
   return [...$$('#formArea select:not([disabled])'),...$$('#formArea textarea').filter(x=>x.dataset.req!=='0'),$('#fComment'),$('#fName'),$('#fProf'),$('#fDate')].filter((x,i,a)=>x&&a.indexOf(x)===i);
@@ -622,7 +622,7 @@ function startAutoRefresh(){
   clearInterval(autoT);
   return; // atualiza automátiku hamate ona
   autoT=setInterval(async()=>{if(S.loggedOut||(S.view!=='oc'&&S.view!=='poster')||$('#modal').innerHTML||document.querySelector('details[open]'))return;
-    try{OC.rows=await api('getOverview');S.view==='poster'?renderPosters(true):renderOC(true);}catch(e){}},120000);
+    try{OC.rows=await api('getOverview');S.view==='poster'?renderPosters(true):renderOC(true);}catch (e) { self.lmsmErr && lmsmErr(e, 'main-02:629'); }},120000);
 }
 
 const lc=s=>String(s||'').toLowerCase().trim();
@@ -797,7 +797,7 @@ function posterFonts(){
     if(!document.getElementById('posterFontCss')){const l=document.createElement('link');l.id='posterFontCss';l.rel='stylesheet';
       l.href=['https:','','fonts.googleapis.com','css2?family='].join('/')+'Fraunces:ital,wght@0,600;0,700;1,700&family=Montserrat:wght@500;600;700&display=swap';document.head.appendChild(l);}
     posterFontReady=Promise.race([Promise.all(['italic 700 60px Fraunces','700 60px Fraunces','500 20px Montserrat','600 20px Montserrat','700 20px Montserrat'].map(f=>document.fonts.load(f))),
-      new Promise(r=>setTimeout(r,3000))]).catch(()=>{});
+      new Promise(r=>setTimeout(r,3000))]).catch(e => { self.lmsmErr && lmsmErr(e, 'main-02:800'); });
   }catch(e){posterFontReady=Promise.resolve();}
   return posterFontReady;
 }
@@ -1157,8 +1157,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('pagehide',saveDraftNow);
 applyStatic();
 
-call('getPublicInfo').then(r=>{window.__logos=r.logos;window.__eventName=r.eventName;window.__eventPlace=r.eventPlace;setLogos();if(S.view==='login')renderLogin(S.loginMsg);}).catch(()=>{});
+call('getPublicInfo').then(r=>{window.__logos=r.logos;window.__eventName=r.eventName;window.__eventPlace=r.eventPlace;setLogos();if(S.view==='login')renderLogin(S.loginMsg);}).catch(e => { self.lmsmErr && lmsmErr(e, 'main-02:1160'); });
 renderLogin();
 // Sesaun husi Sentru Dadus (tab hanesan) → tama kedas
-try{const p=JSON.parse(sessionStorage.getItem('lmsmDadus')||'null');if(p&&p.t)call('sesaunBoot',p.t).then(boot=>{if(S.view==='login'&&!S.token)loginOk({token:p.t,boot:boot});}).catch(()=>{try{sessionStorage.removeItem('lmsmDadus');}catch(e){}});}catch(e){}
+try{const p=JSON.parse(sessionStorage.getItem('lmsmDadus')||'null');if(p&&p.t)call('sesaunBoot',p.t).then(boot=>{if(S.view==='login'&&!S.token)loginOk({token:p.t,boot:boot});}).catch(()=>{try{sessionStorage.removeItem('lmsmDadus');}catch (e) { self.lmsmErr && lmsmErr(e, 'main-02:1165'); }});}catch (e) { self.lmsmErr && lmsmErr(e, 'main-02:1165'); }
 window.__appStarted=true;

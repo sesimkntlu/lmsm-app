@@ -4,8 +4,8 @@
   'use strict';
   var K = 'lmsm_aparensia', root = document.documentElement;
   var st = { dark: false, z: 0 };
-  try { var s = JSON.parse(localStorage.getItem(K) || 'null'); if (s) { st.dark = !!s.dark; st.z = Math.max(0, Math.min(2, +s.z || 0)); } } catch (e) { }
-  function save() { try { localStorage.setItem(K, JSON.stringify(st)); } catch (e) { } }
+  try { var s = JSON.parse(localStorage.getItem(K) || 'null'); if (s) { st.dark = !!s.dark; st.z = Math.max(0, Math.min(2, +s.z || 0)); } } catch (e) { self.lmsmErr && lmsmErr(e, 'aparensia:7'); }
+  function save() { try { localStorage.setItem(K, JSON.stringify(st)); } catch (e) { self.lmsmErr && lmsmErr(e, 'aparensia:8'); } }
   function apply() {
     root.classList.toggle('lmDark', st.dark);
     root.classList.remove('lmZ1', 'lmZ2'); if (st.z) root.classList.add('lmZ' + st.z);

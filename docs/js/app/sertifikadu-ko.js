@@ -31,7 +31,7 @@
   async function sigB64() { if (K.sig === null) { try { const a = await api('getSertTemplate', 'asina'); K.sig = a && a.b64 ? a.b64 : ''; } catch (e) { K.sig = ''; } } return K.sig; }
   async function prevAssets() {
     if (!K.prev) { msg('⏳ Karrega imajen sertifikadu…'); K.prev = await api('getSertKOAssets', 'cert'); }
-    if (!K.fontOk && K.prev.font && typeof FontFace !== 'undefined') { try { const f = new FontFace('CinzelSKO', b64u8(K.prev.font)); await f.load(); document.fonts.add(f); K.fontOk = true; } catch (e) { } }
+    if (!K.fontOk && K.prev.font && typeof FontFace !== 'undefined') { try { const f = new FontFace('CinzelSKO', b64u8(K.prev.font)); await f.load(); document.fonts.add(f); K.fontOk = true; } catch (e) { self.lmsmErr && lmsmErr(e, 'sertifikadu-ko:34'); } }
     await sigB64();
     if (!K.img.sig && K.sig) K.img.sig = await loadImg('data:image/png;base64,' + K.sig);
     for (let i = 0; i < (K.prev.pages || []).length; i++) if (!K.img['c' + i] && K.prev.pages[i]) K.img['c' + i] = await loadImg('data:image/jpeg;base64,' + K.prev.pages[i]);
@@ -42,7 +42,7 @@
   }
   async function pdfAssets() {
     if (typeof PDFLib === 'undefined') await ld(PDFLIB);
-    if (typeof fontkit === 'undefined') { try { await ld(FONTKIT); } catch (e) { } }
+    if (typeof fontkit === 'undefined') { try { await ld(FONTKIT); } catch (e) { self.lmsmErr && lmsmErr(e, 'sertifikadu-ko:45'); } }
   }
 
   // ── teksu ID (wrap 1–2 liña) – measure(s, size) ──
@@ -92,7 +92,7 @@
     let font; try { if (typeof fontkit === 'undefined') throw 0; doc.registerFontkit(fontkit); font = await doc.embedFont(b64u8(K.tpl.font), { subset: true }); } catch (e) { font = await doc.embedFont(PDFLib.StandardFonts.TimesRomanBold); }
     const [bg] = await doc.embedPdf(b64u8(K.tpl.b64), [ty.page]), W = bg.width, H = bg.height, sg = await sigB64(), sig = sg ? await doc.embedPng(b64u8(sg)) : null;
     doc.setTitle(title); doc.setAuthor('Komisaun Organizadór LMSM 2026');
-    try { doc.catalog.getOrCreateViewerPreferences().setPrintScaling(PDFLib.PrintScaling.None); } catch (e) { }
+    try { doc.catalog.getOrCreateViewerPreferences().setPrintScaling(PDFLib.PrintScaling.None); } catch (e) { self.lmsmErr && lmsmErr(e, 'sertifikadu-ko:95'); }
     names.forEach(n => {
       const pg = doc.addPage([W, H]); pg.drawPage(bg, { x: 0, y: 0, width: W, height: H });
       if (sig && !SIG_IN_TPL) pg.drawImage(sig, { x: SIG_CX - SIG_W / 2, y: H - SIG_BOTTOM, width: SIG_W, height: SIG_H });

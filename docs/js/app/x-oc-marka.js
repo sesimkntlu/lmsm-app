@@ -11,7 +11,7 @@
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="460" height="220"><text x="230" y="120" text-anchor="middle" transform="rotate(-24 230 110)" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#0b3d38">${txt}</text></svg>`;
     return 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
   }
-  function log(kind) { try { if (isOC()) call('logKaptura', S.token, kind, S.view || '').catch(() => { }); } catch (e) { } }
+  function log(kind) { try { if (isOC()) call('logKaptura', S.token, kind, S.view || '').catch(e => { self.lmsmErr && lmsmErr(e, 'x-oc-marka:14'); }); } catch (e) { self.lmsmErr && lmsmErr(e, 'x-oc-marka:15'); } }
   function shield(on, ms, txt) {
     if (!sh) return;
     sh.textContent = txt || '🔒 Konteúdu subar. Komisaun bele haree de\'it – la bele kaptura, imprime ka download.';
@@ -50,7 +50,7 @@
   document.addEventListener('keyup', e => {
     if (!isOC() || String(e.key).toLowerCase() !== 'printscreen') return;
     shield(true, 2500); log('PrintScreen');
-    try { navigator.clipboard && navigator.clipboard.writeText('LMSM – konteúdu konfidensiál'); } catch (x) { }
+    try { navigator.clipboard && navigator.clipboard.writeText('LMSM – konteúdu konfidensiál'); } catch (x) { self.lmsmErr && lmsmErr(x, 'x-oc-marka:55'); }
   }, true);
   ['contextmenu', 'copy', 'cut', 'dragstart', 'selectstart'].forEach(ev => document.addEventListener(ev, e => {
     if (!isOC()) return;

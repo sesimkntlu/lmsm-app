@@ -127,3 +127,10 @@ Every library the app uses (Chart.js, Leaflet, SheetJS, jsPDF, pdf-lib, pdf.js, 
 **To update or add a library:** on a new branch, edit `libs.json` and push. The workflow fills `docs/vendor/` by itself; then change the path in the code (`docs/js/lib.js` for most libraries) and open a pull request.
 
 Every page has a **Content-Security-Policy** `<meta>` tag (the same one on all pages). The browser then runs scripts only from this site and Google sign-in, and talks only to the Apps Script server. If you add a new outside service (a new video site, for example), add it to the tag on **every** page, or the browser will block it.
+
+## 11. Error log
+
+`docs/js/err-log.js` loads first on every page. Places in the code that used to swallow errors silently (`catch {}`) now call `lmsmErr(e, 'file:line')`, and uncaught errors are recorded too. Users see nothing; the last 100 errors (7 days) stay on that phone or computer.
+
+**To see them:** add `#erru` to the address, for example `https://sesimkntlu.github.io/lmsm-app/#erru` or `…/dadus.html#erru`. A box lists each error with time, page and place in the code; **📋 Kopia** copies the list so you can send it, **🗑 Hamoos** clears it.
+In new code, write `catch (e) { self.lmsmErr && lmsmErr(e, 'file:line'); }` instead of an empty `catch {}`.

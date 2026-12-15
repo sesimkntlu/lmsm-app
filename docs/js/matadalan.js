@@ -192,7 +192,7 @@
   function go(i) { P.i = Math.max(0, Math.min(SL.length - 1, i)); P.t = 0; render(); }
   function btn() { const b = el() && el().querySelector('#mdPl'); if (b) b.textContent = P.play ? '⏸' : '▶'; }
   async function musicOn(on) { if (on) { await track(); if (!music) return; P.ac = P.ac || new AudioContext(); if (!P.src) P.src = playMusic(P.ac, P.ac.destination); }
-    else if (P.src) { try { P.src.stop(); } catch (e) { } P.src = null; } }
+    else if (P.src) { try { P.src.stop(); } catch (e) { self.lmsmErr && lmsmErr(e, 'matadalan:195'); } P.src = null; } }
   function close() { const w = el(); if (w) w.remove(); cancelAnimationFrame(P.raf); musicOn(false); if (P.ac) { P.ac.close(); P.ac = null; } document.removeEventListener('keydown', key); }
   function key(e) { if (P.rec) return; if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') go(P.i + 1); else if (e.key === 'ArrowLeft') go(P.i - 1); else if (e.key === ' ') { e.preventDefault(); P.play = !P.play; btn(); } }
 
@@ -211,7 +211,7 @@
       await new Promise(res => { (function f() { const t = (performance.now() - t0) / 1000; if (stop || t >= d) return res(); draw(g, SL[i], t, i, SL.length, (base + t) / tot); show.drawImage(cv, 0, 0);
         msg.textContent = '⏺ Grava vídeo… ' + Math.round(100 * (base + t) / tot) + '% (keta taka janela ne\'e)'; requestAnimationFrame(f); })(); });
       base += d; if (stop) break; }
-    rec.stop(); await done; try { src && src.stop(); } catch (e) { } ac.close(); w.querySelector('#mdStop').hidden = true; P.rec = false;
+    rec.stop(); await done; try { src && src.stop(); } catch (e) { self.lmsmErr && lmsmErr(e, 'matadalan:214'); } ac.close(); w.querySelector('#mdStop').hidden = true; P.rec = false;
     if (stop) { msg.textContent = 'Grava kansela ona.'; return; }
     const b = new Blob(ch, { type: mime.split(';')[0] }), a = document.createElement('a'), ext = /mp4/.test(mime) ? 'mp4' : 'webm';
     a.href = URL.createObjectURL(b); a.download = 'Matadalan_LMSM' + (all ? '' : '_' + SL[list[0]].c) + '.' + ext; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 4000);
@@ -254,7 +254,7 @@
     // aplikasaun hafoin login: butaun iha header
     const hd = document.querySelector('header .hd2 .row'), out = document.getElementById('btnLogout');
     if (hd && out && !document.getElementById('btnMd')) { const b = document.createElement('button'); b.id = 'btnMd'; b.className = 'hbtn'; b.title = 'Matadalan (tutorial)'; b.setAttribute('aria-label', 'Matadalan'); b.textContent = '📘';
-      b.onclick = () => { let r = ''; try { r = (typeof S !== 'undefined' && S.boot && S.boot.role) || ''; } catch (e) { } open(r === 'JURI' ? 'ju' : r ? 'ad' : 'pu'); }; out.before(b); }
+      b.onclick = () => { let r = ''; try { r = (typeof S !== 'undefined' && S.boot && S.boot.role) || ''; } catch (e) { self.lmsmErr && lmsmErr(e, 'matadalan:257'); } open(r === 'JURI' ? 'ju' : r ? 'ad' : 'pu'); }; out.before(b); }
     // Sentru Dadus hafoin login: link iha leten
     const ap = document.querySelector('.who a[href="index.html"]');
     if (ap && !document.getElementById('dMd')) { const b = document.createElement('a'); b.id = 'dMd'; b.href = '#'; b.setAttribute('role', 'button'); b.onkeydown = e => { if (e.key === ' ') { e.preventDefault(); b.click(); } }; b.textContent = '📘 Matadalan'; b.style.cssText = 'color:inherit;margin-right:10px';

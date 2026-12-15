@@ -9,7 +9,7 @@
   const adm = () => S.token && S.boot && S.boot.role === 'ADMIN';
   const say = m => { if (typeof toast === 'function') toast(m); };
   const err = e => say('⚠️ ' + ((e && e.message) || e));
-  const LS = { get: k => { try { return localStorage.getItem('lmsm_' + k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem('lmsm_' + k, v); } catch (e) { } } };
+  const LS = { get: k => { try { return localStorage.getItem('lmsm_' + k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem('lmsm_' + k, v); } catch (e) { self.lmsmErr && lmsmErr(e, 'sesim:12'); } } };
   const M = { sub: 'vid', vids: null, albums: null, alb: null, page: 0, fotos: null, sel: [], selMode: false, ra: { tipu: LS.get('raTipu') || 'final', d: null } };
   window.lmsmSel = M.sel;
 
@@ -25,7 +25,7 @@
     root.querySelectorAll('[title],[placeholder],[aria-label]').forEach(el => ['title', 'placeholder', 'aria-label'].forEach(a => { const v = el.getAttribute(a); if (v && /dita/i.test(v)) { const x = v.replace(RX, REP); if (x !== v) el.setAttribute(a, x); } }));
   }
   if (window.lmsmTrDict) Object.assign(window.lmsmTrDict, { 'Hadia': ['Edit', 'Editar'], '✏️ Hadia': ['✏️ Edit', '✏️ Editar'], '🎬 Media': ['🎬 Media', '🎬 Média'], '📝 Auto Relatóriu': ['📝 Auto report', '📝 Relatório automático'] });
-  let hT = 0; new MutationObserver(() => { clearTimeout(hT); hT = setTimeout(() => { try { hadia(); } catch (e) { } }, 60); }).observe(document.body, { childList: true, subtree: true });
+  let hT = 0; new MutationObserver(() => { clearTimeout(hT); hT = setTimeout(() => { try { hadia(); } catch (e) { self.lmsmErr && lmsmErr(e, 'sesim:28'); } }, 60); }).observe(document.body, { childList: true, subtree: true });
 
   // ═════════ Tab ═════════
   function addTabs() {
@@ -48,8 +48,8 @@
   const b64u8 = b => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
   const blobB64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(blob); });
   const dl = (href, name) => { const a = document.createElement('a'); a.href = href; a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 800); };
-  const fs = el => { const f = el.requestFullscreen || el.webkitRequestFullscreen || el.webkitEnterFullscreen; if (f) try { f.call(el); } catch (e) { } };
-  const lbClose = () => { const x = document.getElementById('mdLb'); if (x) x.remove(); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => { }); };
+  const fs = el => { const f = el.requestFullscreen || el.webkitRequestFullscreen || el.webkitEnterFullscreen; if (f) try { f.call(el); } catch (e) { self.lmsmErr && lmsmErr(e, 'sesim:51'); } };
+  const lbClose = () => { const x = document.getElementById('mdLb'); if (x) x.remove(); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(e => { self.lmsmErr && lmsmErr(e, 'sesim:52'); }); };
   document.addEventListener('keydown', e => { const lb = document.getElementById('mdLb'); if (!lb) return; if (e.key === 'Escape') lbClose(); if (e.key === 'ArrowRight' && lb.next) lb.next(); if (e.key === 'ArrowLeft' && lb.prev) lb.prev(); });
 
   // ═════════ 🎬 MEDIA ═════════
@@ -200,7 +200,7 @@
       i = (k + items.length) % items.length; const x = items[i];
       lb.querySelector('#mdLt').textContent = (i + 1) + ' / ' + items.length + ' · ' + x.name;
       img.src = x.thumb || ''; cur = x;
-      try { const r = await api('galFoto', x.id, 1600); if (cur === x && r.src) { img.src = r.src; x.big = r.src; } } catch (e) { }
+      try { const r = await api('galFoto', x.id, 1600); if (cur === x && r.src) { img.src = r.src; x.big = r.src; } } catch (e) { self.lmsmErr && lmsmErr(e, 'sesim:205'); }
     };
     lb.next = () => show(i + 1); lb.prev = () => show(i - 1);
     lb.querySelector('#mdLn').onclick = lb.next; lb.querySelector('#mdLp').onclick = lb.prev;
@@ -246,8 +246,8 @@
       e.target.disabled = true;
       try {
         const imgs = [];
-        for (let i = 0; i < M.sel.length; i++) { st.innerHTML = `Karrega foto ${i + 1} / ${M.sel.length + local.length}…`; try { const r = await api('galFoto', M.sel[i].id, 1400); if (r.src) imgs.push(await loadImg(r.src)); } catch (z) { } }
-        for (let i = 0; i < local.length; i++) { st.innerHTML = `Karrega foto ${M.sel.length + i + 1} / ${M.sel.length + local.length}…`; try { imgs.push(await loadImg('data:image/jpeg;base64,' + await shrink(local[i], 1600, 0.9))); } catch (z) { } }
+        for (let i = 0; i < M.sel.length; i++) { st.innerHTML = `Karrega foto ${i + 1} / ${M.sel.length + local.length}…`; try { const r = await api('galFoto', M.sel[i].id, 1400); if (r.src) imgs.push(await loadImg(r.src)); } catch (z) { self.lmsmErr && lmsmErr(z, 'sesim:250'); } }
+        for (let i = 0; i < local.length; i++) { st.innerHTML = `Karrega foto ${M.sel.length + i + 1} / ${M.sel.length + local.length}…`; try { imgs.push(await loadImg('data:image/jpeg;base64,' + await shrink(local[i], 1600, 0.9))); } catch (z) { self.lmsmErr && lmsmErr(z, 'sesim:251'); } }
         if (!imgs.length) throw new Error('Foto la karrega.');
         const out = await makeVideo(imgs, x, p => { st.innerHTML = `🎬 Kria video… ${p}% <small>(keta taka tab ne’e)</small><div class="mdProg"><i style="width:${p}%"></i></div>`; });
         const url = URL.createObjectURL(out.blob), name = (x.t || 'Video LMSM').replace(/[\\/:*?"<>|]/g, ' ').slice(0, 80) + '.' + out.ext;
@@ -296,7 +296,7 @@
   async function makeVideo(imgs, x, prog) {
     const SZ = { h: [1280, 720], v: [720, 1280], q: [1080, 1080] }[x.f] || [1280, 720], W = SZ[0], H = SZ[1];
     const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-    let logo = null; try { if (typeof posterImages === 'function') { const im = await posterImages(); logo = im.wm || im.banner || null; } } catch (e) { }
+    let logo = null; try { if (typeof posterImages === 'function') { const im = await posterImages(); logo = im.wm || im.banner || null; } } catch (e) { self.lmsmErr && lmsmErr(e, 'sesim:300'); }
     const INTRO = 3.2, OUTRO = 3.6, D = x.d || 4, FADE = 0.9, total = INTRO + imgs.length * D + OUTRO;
     const ac = new (window.AudioContext || window.webkitAudioContext)(), dest = ac.createMediaStreamDestination();
     if (x.m) music(ac, dest, x.m, total + 0.3);
@@ -337,7 +337,7 @@
     };
     frame(0);
     return new Promise(res => {
-      rec.onstop = () => { try { ac.close(); } catch (e) { } stream.getTracks().forEach(t => t.stop()); const type = (mime || 'video/webm').split(';')[0];
+      rec.onstop = () => { try { ac.close(); } catch (e) { self.lmsmErr && lmsmErr(e, 'sesim:340'); } stream.getTracks().forEach(t => t.stop()); const type = (mime || 'video/webm').split(';')[0];
         res({ blob: new Blob(parts, { type: type }), ext: type === 'video/mp4' ? 'mp4' : 'webm', sec: Math.round(total) }); };
       rec.start(500);
       const st = performance.now();
@@ -441,7 +441,7 @@
     B.querySelectorAll('[data-rf]').forEach(el => el.oninput = el.onchange = () => LS.set('ra_' + t + '_' + el.dataset.rf, el.value));
     const ft = document.getElementById('raFt'); if (ft) ft.onclick = () => { M.selMode = true; M.sub = 'gal'; renderMedia('gal'); };
     const fc = document.getElementById('raFc'); if (fc) fc.onclick = () => { M.sel.length = 0; drawRA(); };
-    document.getElementById('raRs').onclick = () => { if (!confirm('Hamoos testu hotu iha formuláriu ne’e?')) return; F.forEach(f => { try { localStorage.removeItem('lmsm_ra_' + t + '_' + f.id); } catch (e) { } }); drawRA(); };
+    document.getElementById('raRs').onclick = () => { if (!confirm('Hamoos testu hotu iha formuláriu ne’e?')) return; F.forEach(f => { try { localStorage.removeItem('lmsm_ra_' + t + '_' + f.id); } catch (e) { self.lmsmErr && lmsmErr(e, 'sesim:445'); } }); drawRA(); };
     B.querySelectorAll('[data-rg]').forEach(b => b.onclick = async () => {
       const o = { tipu: t, fmt: b.dataset.rg, foto: t[0] === 'k' ? [] : M.sel.slice(0, 8).map(x => x.id) }; F.forEach(f => { const el = document.getElementById('ra_' + f.id); o[f.id] = el ? el.value : ''; });
       const m = document.getElementById('raM'), t0 = b.textContent; b.disabled = true; b.textContent = '⏳ Hakerek relatóriu…'; m.textContent = '';

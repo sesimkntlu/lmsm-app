@@ -334,7 +334,7 @@
   }
   function pzPkLoad() {
     if (!window.lmsmPk || Z.pkL) return; Z.pkL = 1;
-    window.lmsmPk.load().then(() => { if (S.view === 'pz' && !document.getElementById('modal').innerHTML) drawPz(); }).catch(() => { }).finally(() => { Z.pkL = 0; });
+    window.lmsmPk.load().then(() => { if (S.view === 'pz' && !document.getElementById('modal').innerHTML) drawPz(); }).catch(e => { self.lmsmErr && lmsmErr(e, 'field-visit:337'); }).finally(() => { Z.pkL = 0; });
   }
   const PZCATS = { part: r => [r[2] === 'Manorin' ? 'manorin' : 'manan'], oc: () => ['oc'], staff: () => ['staff', 'vol'], fv: () => ['manan', 'manorin', 'oc', 'staff', 'vol'] };
   const pzReload = () => { Z.at = 0; renderPz(true); };
@@ -405,7 +405,7 @@
         if (window.lmsmPk && hit && hit.r[1]) {
           b.disabled = true;
           try { await window.lmsmPk.load(); const h = window.lmsmPk.find(PZCATS[l](hit.r), hit.r[1], hit.r[4]); if (h) { window.lmsmPk.open(h.cat, h.x, pzReload); return; } }
-          catch (e) { } finally { b.disabled = false; }
+          catch (e) { self.lmsmErr && lmsmErr(e, 'field-visit:409'); } finally { b.disabled = false; }
         }
         Z.form = { act: 'edit', key: k }; drawPz(); const f = $('pzForm'); if (f) f.scrollIntoView({ block: 'start' }); return;
       }

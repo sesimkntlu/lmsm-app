@@ -55,12 +55,12 @@
   async function loginOk(r) {
     if (!r || !r.boot || ['ADMIN', 'OC'].indexOf(r.boot.role) < 0) { $('#lMsg').textContent = 'Sentru Dadus ba Admin no KO de\'it.'; return; }
     S.token = r.token; S.role = r.boot.role; S.email = r.boot.email;
-    try { sessionStorage.setItem('lmsmDadus', JSON.stringify({ t: S.token, r: S.role, e: S.email })); } catch (e) { }
+    try { sessionStorage.setItem('lmsmDadus', JSON.stringify({ t: S.token, r: S.role, e: S.email })); } catch (e) { self.lmsmErr && lmsmErr(e, 'dadus:58'); }
     await start();
   }
   function logout() {
-    if (S.token) window.LMSM_API.call('logoutSession', [S.token]).catch(() => { });
-    S.token = ''; S.raw = null; try { sessionStorage.removeItem('lmsmDadus'); sessionStorage.removeItem(SNAP); } catch (e) { }
+    if (S.token) window.LMSM_API.call('logoutSession', [S.token]).catch(e => { self.lmsmErr && lmsmErr(e, 'dadus:62'); });
+    S.token = ''; S.raw = null; try { sessionStorage.removeItem('lmsmDadus'); sessionStorage.removeItem(SNAP); } catch (e) { self.lmsmErr && lmsmErr(e, 'dadus:64'); }
     $('#nav').hidden = true; $('#sai').hidden = true; $('#who').textContent = '';
     document.documentElement.classList.remove('ses'); show('login');
   }
@@ -71,7 +71,7 @@
   function snapGet() { try { const s = JSON.parse(sessionStorage.getItem(SNAP) || 'null'); return s && s.e === S.email ? s : null; } catch (e) { return null; } }
   function snapPut(k, v) {
     try { const s = snapGet() || { e: S.email }; s[k] = v; sessionStorage.setItem(SNAP, JSON.stringify(s)); }
-    catch (e) { try { sessionStorage.removeItem(SNAP); } catch (e2) { } }   // boot liu ba browser: la rai
+    catch (e) { try { sessionStorage.removeItem(SNAP); } catch (e2) { self.lmsmErr && lmsmErr(e2, 'dadus:74'); } }   // boot liu ba browser: la rai
   }
   function useSkema(sk) {
     S.skema = sk.skema; S.lixuLoron = sk.lixuLoron;
@@ -94,7 +94,7 @@
     const snap = snapGet();
     if (snap && snap.sk) {          // hatudu kedas ho kópia lokál; skema atualiza iha kotuk
       useSkema(snap.sk); show(firstView());
-      api('dadusSkema').then(sk => { useSkema(sk); snapPut('sk', sk); }).catch(() => { });
+      api('dadusSkema').then(sk => { useSkema(sk); snapPut('sk', sk); }).catch(e => { self.lmsmErr && lmsmErr(e, 'dadus:97'); });
       return;
     }
     const sk = await api('dadusSkema'); useSkema(sk); snapPut('sk', sk);
@@ -471,7 +471,7 @@
       renderDadus();
     } else if (S.rows && S.rowsKey && S.rowsKey.split('|')[0] !== col) S.rowsKey = '';
     S.dash = null; S.raw = null;
-    if (window.LMSM_D && window.LMSM_D.onSaved) try { window.LMSM_D.onSaved(col, rec); } catch (e) { }
+    if (window.LMSM_D && window.LMSM_D.onSaved) try { window.LMSM_D.onSaved(col, rec); } catch (e) { self.lmsmErr && lmsmErr(e, 'dadus:477'); }
   }
   async function delSel() {
     const ids = $$('.kSel:checked').map(c => c.value); if (!ids.length) return toast('Hili liña uluk.', true);
@@ -539,7 +539,7 @@
   async function relModel(t, lang) {
     lang = lang === 'en' ? 'en' : 'tet'; const L = (tet, en) => lang === 'en' ? en : tet, AN = window.LMSM_A, W = v => AN.tr(v, lang);
     const d = await loadDash(t), ist = d.istoria.find(r => String(r.tinan) === String(d.tinan)) || {}, X = window.LMSM_X;
-    let P = [], A = []; try { [P, A] = (await Promise.all([api('dadusLista', 'Projetu', { tinan: d.tinan }), api('dadusLista', 'Partisipante', { tinan: d.tinan })])).map(r => r.rows || []); } catch (e) { }
+    let P = [], A = []; try { [P, A] = (await Promise.all([api('dadusLista', 'Projetu', { tinan: d.tinan }), api('dadusLista', 'Partisipante', { tinan: d.tinan })])).map(r => r.rows || []); } catch (e) { self.lmsmErr && lmsmErr(e, 'dadus:543'); }
     const r = AN.analyze({ P, A, E: d.istoria, t: String(d.tinan), lang }), K = r.kpi;
     const cntW = (rows, fn) => rows.reduce((m, x) => { const k = W(fn(x)); if (k) m[k] = (m[k] || 0) + 1; return m; }, {});
     const rez = cntW(P, p => lang === 'en' ? (p.rezultadu || '–') : rzL(p.rezultadu || '–')), dix = cntW(P, p => dixN(p.dixiplina)), niv = cntW(P, p => p.nivel || '–'), kat = cntW(A, a => a.kategoria || '–'),
@@ -667,7 +667,7 @@
   $('#sai').onclick = logout;
   $$('#nav button').forEach(b => { b.onclick = () => show(b.dataset.v); });
   $('#dTinan').onchange = () => { S.f.tinan = $('#dTinan').value; renderDash(); }; $('#dReload').onclick = e => busy(e.target, () => loadDashView(true));
-  $('#dVazio').onchange = renderDash; $('#dLang').onchange = renderDash; $('#dShow').onclick = e => busy(e.target, () => window.LMSM_AP.open(S.f.tinan || (S.dashAll && S.dashAll.tinan) || '', $('#dLang').value)); $('#dLBusk').oninput = renderList; $('#dLXls').onclick = e => busy(e.target, async () => listXls()); $('#d3d').onclick = () => { S.m3 = !S.m3; try { localStorage.setItem('lmsm3d', S.m3 ? '1' : '0'); } catch (e) { } renderDash(); }; $('#dBusk').oninput = renderDash;
+  $('#dVazio').onchange = renderDash; $('#dLang').onchange = renderDash; $('#dShow').onclick = e => busy(e.target, () => window.LMSM_AP.open(S.f.tinan || (S.dashAll && S.dashAll.tinan) || '', $('#dLang').value)); $('#dLBusk').oninput = renderList; $('#dLXls').onclick = e => busy(e.target, async () => listXls()); $('#d3d').onclick = () => { S.m3 = !S.m3; try { localStorage.setItem('lmsm3d', S.m3 ? '1' : '0'); } catch (e) { self.lmsmErr && lmsmErr(e, 'dadus:671'); } renderDash(); }; $('#dBusk').oninput = renderDash;
   $('#kCol').onchange = () => busy(null, loadDadus); $('#kTinan').onchange = () => busy(null, loadDadus); $('#kBusk').oninput = renderDadus;
   $('#kFoun').onclick = () => openForm(null); $('#fNext').onclick = e => { e.preventDefault(); saveForm(null, true); };
   $('#kVer').onchange = renderDadus; $('#fForm').onsubmit = saveForm; $('#fForm').querySelector('[value=cancel]').onclick = () => $('#dlgForm').close();
@@ -691,5 +691,5 @@
       const lg = document.getElementById('v-login'), mn = lg && lg.parentElement;
       if (lg && mn) { lg.hidden = true; const w = document.createElement('section'); w.id = 'v-wait'; w.innerHTML = '<p style="text-align:center;padding:48px 16px;color:#56645f">⟳ Karrega hela…</p>'; mn.insertBefore(w, mn.firstChild); }
       start().catch(() => logout());
-    } } catch (e) { }
+    } } catch (e) { self.lmsmErr && lmsmErr(e, 'dadus:696'); }
 })();

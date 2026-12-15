@@ -6,7 +6,7 @@
 (function () {
   if (window.lmsmNotisiaAdm) return;
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const tok = () => { try { if (typeof S !== 'undefined' && S && S.token) return S.token; } catch (e) { } return ''; };
+  const tok = () => { try { if (typeof S !== 'undefined' && S && S.token) return S.token; } catch (e) { self.lmsmErr && lmsmErr(e, 'notisia-admin:9'); } return ''; };
   const call = (fn, ...a) => window.LMSM_API.call(fn, [tok()].concat(a));
   const H1 = '<h1>📰 Notísia divizaun siénsia</h1>';
   let D = null, EL = null;
@@ -96,7 +96,7 @@
       : '<p class="muted" style="margin:0;grid-column:1/-1">Seidauk iha foto.</p>';
     box.querySelectorAll('[data-ft]').forEach(d => call('notisiaThumb', d.dataset.ft).then(r => {
       if (!r.src) return; const im = new Image(); im.src = r.src; im.alt = ''; im.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block'; d.insertBefore(im, d.firstChild);
-    }).catch(() => { }));
+    }).catch(e => { self.lmsmErr && lmsmErr(e, 'notisia-admin:99'); }));
     box.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => {
       if (!confirm('Hasai foto ne\'e husi notísia?')) return; b.disabled = true;
       try { const r = await call('notisiaFotoHamoos', x.id, b.dataset.rm); x.foto = r.foto; fotos(x); } catch (e) { alert(e.message); b.disabled = false; }

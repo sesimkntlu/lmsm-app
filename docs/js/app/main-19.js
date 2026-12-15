@@ -56,10 +56,10 @@
       mc.putImageData(md,0,0);
       const out=document.createElement('canvas');out.width=W;out.height=H;const oc=out.getContext('2d');
       oc.drawImage(src,0,0);oc.globalCompositeOperation='destination-in';
-      try{oc.filter='blur(0.8px)';}catch(e){}
+      try{oc.filter='blur(0.8px)';}catch (e) { self.lmsmErr && lmsmErr(e, 'main-19:59'); }
       oc.drawImage(mk,0,0);oc.filter='none';oc.globalCompositeOperation='source-over';
       return {img:out,box:{x:x0,y:y0,w:x1-x0+1,h:y1-y0+1}};
-    })().catch(()=>null);
+    })().catch(e => { self.lmsmErr && lmsmErr(e, 'main-19:62'); return null; });
     if(k) CUT[k]=job;
     return job;
   }
