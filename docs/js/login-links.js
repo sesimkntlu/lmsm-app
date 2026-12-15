@@ -27,6 +27,7 @@
       rez: ['📢', ['Rezultadu 2026', '2026 results', 'Resultados 2026'], ['Anúnsiu ofisiál no lista pasa', 'Official announcement and pass list', 'Anúncio oficial e lista de aprovados'], '#rez'],
       dad: ['📊', ['Sentru Dadus', 'Data Centre', 'Centro de Dados'], ['Admin no KO · dashboard', 'Admin & OC · dashboard', 'Admin e CO · painel'], 'dadus.html'],
       hr: ['👁', ['LMSM Haree', 'LMSM Viewer', 'LMSM Ver'], ['Galeria, tópiku, dashboard, poster', 'Gallery, topics, dashboard, posters', 'Galeria, tópicos, painel, cartazes'], 'haree.html'],
+      not: ['📰', ['Notísia', 'News', 'Notícias'], ['Atividade divizaun siénsia', 'Science division activities', 'Atividades da divisão de ciências'], 'notisia.html'],
       app: ['📱', ['Aplikasaun LMSM', 'LMSM app', 'Aplicação LMSM'], ['Juri, KO no Admin', 'Jury, OC and Admin', 'Júri, CO e Admin'], 'index.html']
     },
     fact: ['💡 Ita hatene ka lae?', '💡 Did you know?', '💡 Sabia que?'], next: ['⟳ Seluk', '⟳ Another', '⟳ Outro'],
@@ -117,7 +118,7 @@
   function paint(box) {
     const i = li(), k = String(i); if (box.getAttribute('data-l') === k) return;
     box.setAttribute('data-l', k);
-    const cards = isDadus ? ['app', 'ist', 'kuis', 'rez'] : ['hr', 'ist', 'kuis', 'rez', 'dad'];
+    const cards = isDadus ? ['app', 'ist', 'kuis', 'rez'] : ['hr', 'not', 'ist', 'kuis', 'rez', 'dad'];
     box.innerHTML =
       '<h4>' + T.exp[i] + ' · <span style="text-transform:none;letter-spacing:0;font-weight:600">' + T.pub[i] + '</span></h4><div class="lpCards">' +
       cards.map(c => { const d = T.c[c]; return '<a href="' + d[3] + '"' + (c === 'rez' ? ' data-prf="1"' : '') + '><i>' + d[0] + '</i><span><b>' + d[1][i] + '</b><small>' + d[2][i] + '</small></span></a>'; }).join('') + '</div>' +
