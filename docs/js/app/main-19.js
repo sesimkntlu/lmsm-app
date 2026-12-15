@@ -24,10 +24,10 @@
   async function cutSegmenter(){
     if(CUTCFG.seg||CUTCFG.fail) return CUTCFG.seg;
     try{
-      const base=['https:','','cdn.jsdelivr.net','npm','@mediapipe','tasks-vision@0.10.14'].join('/');
+      const base=new URL('vendor/tasks-vision@0.10.14',document.baseURI).href;
       const V=await import(base+'/vision_bundle.mjs');
       const fs=await V.FilesetResolver.forVisionTasks(base+'/wasm');
-      CUTCFG.seg=await V.ImageSegmenter.createFromOptions(fs,{baseOptions:{modelAssetPath:CUTCFG.model||['https:','','storage.googleapis.com','mediapipe-models','image_segmenter','selfie_segmenter','float16','latest','selfie_segmenter.tflite'].join('/'),delegate:'CPU'},
+      CUTCFG.seg=await V.ImageSegmenter.createFromOptions(fs,{baseOptions:{modelAssetPath:CUTCFG.model||base+'/selfie_segmenter.tflite',delegate:'CPU'},
         runningMode:'IMAGE',outputCategoryMask:false,outputConfidenceMasks:true});
     }catch(e){console.warn('Hasai background falla:',e);CUTCFG.fail=true;CUTCFG.seg=null;}
     return CUTCFG.seg;
@@ -248,7 +248,7 @@
   async function zipA4(list, b) {
     b.disabled = true;
     try {
-      if (typeof JSZip === 'undefined') await loadScript(['https:', '', 'cdnjs.cloudflare.com', 'ajax', 'libs', 'jszip', '3.10.1', 'jszip.min.js'].join('/'));
+      if (typeof JSZip === 'undefined') await loadScript('vendor/jszip@3.10.1/jszip.min.js');
       const zip = new JSZip(), cv = document.createElement('canvas');
       for (let i = 0; i < list.length; i++) {
         if ($('#psMsg')) $('#psMsg').textContent = t('a4Making') + ' ' + (i + 1) + ' / ' + list.length;

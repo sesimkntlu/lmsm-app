@@ -1035,7 +1035,7 @@ function loadScript(src){return new Promise((res,rej)=>{const s=document.createE
 async function posterZip(list){
   const b=$('#psZip'),msg=$('#psMsg');b.disabled=true;
   try{
-    if(typeof JSZip==='undefined') await loadScript(['https:','','cdnjs.cloudflare.com','ajax','libs','jszip','3.10.1','jszip.min.js'].join('/'));
+    if(typeof JSZip==='undefined') await loadScript('vendor/jszip@3.10.1/jszip.min.js');
     const zip=new JSZip(),cv=document.createElement('canvas'),used={};
     for(let i=0;i<list.length;i++){
       msg.textContent=t('posterMaking')+' '+(i+1)+' / '+list.length;

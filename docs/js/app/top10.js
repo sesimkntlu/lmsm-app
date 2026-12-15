@@ -528,7 +528,7 @@
   // ───────── 📊 POWERPOINT (bele hadia) – infografiku + interativu (klik rank → slide) ─────────
   async function pptLib() {
     if (window.PptxGenJS) return window.PptxGenJS;
-    const urls = ['https://cdnjs.cloudflare.com/ajax/libs/PptxGenJS/3.12.0/pptxgen.bundle.js', 'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js'];
+    const urls = ['vendor/pptxgenjs@3.12.0/pptxgen.bundle.js'];
     for (const u of urls) { try { await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); if (window.PptxGenJS) return window.PptxGenJS; } catch (e) { } }
     throw new Error('Biblioteka PowerPoint la karrega (internet?).');
   }
@@ -866,7 +866,7 @@
     for (const u of urls) { try { await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); if (window[name]) return window[name]; } catch (e) { } }
     throw new Error('biblioteka la karrega (internet?)');
   }
-  const h2c = () => libPst('html2canvas', ['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js']);
+  const h2c = () => libPst('html2canvas', ['vendor/html2canvas@1.4.1/html2canvas.min.js']);
   async function canvasPst(t, land) {      // poster → canvas (laiha animasaun, kualidade aas)
     await h2c(); PS.a4 = !!land;
     const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-20000px;top:0'; box.innerHTML = posterHtml(t, false, land); document.body.appendChild(box);
@@ -883,7 +883,7 @@
   /** PDF (A4 vertikál, ka horizontál ba poster ekran) – poster ida ka hotu. */
   function pdfPst(list, btn, land) {
     return busyPst(btn, async st => {
-      st('Hein…'); await libPst('jspdf', ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js']);
+      st('Hein…'); await libPst('jspdf', ['vendor/jspdf@2.5.1/jspdf.umd.min.js']);
       const doc = new window.jspdf.jsPDF({ orientation: land ? 'landscape' : 'portrait', unit: 'mm', format: 'a4', compress: true });
       const W = land ? 297 : 210, H = land ? 210 : 297;
       for (let i = 0; i < list.length; i++) {
@@ -898,7 +898,7 @@
   /** Imajen PNG hotu iha ZIP ida (poster vertikál). */
   function zipPst(btn) {
     return busyPst(btn, async st => {
-      st('Hein…'); await libPst('JSZip', ['https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js', 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js']);
+      st('Hein…'); await libPst('JSZip', ['vendor/jszip@3.10.1/jszip.min.js']);
       const z = new JSZip(), L = PS.d.top.slice().sort((a, b) => a.rank - b.rank);
       for (let i = 0; i < L.length; i++) { st(`Imajen ${i + 1}/${L.length}…`); const cv = await canvasPst(L[i], PS.outLand); z.file(nmPst(L[i]) + '.png', cv.toDataURL('image/png').split(',')[1], { base64: true }); }
       st('ZIP…'); const blob = await z.generateAsync({ type: 'blob' }); dlPst(URL.createObjectURL(blob), `Poster Top 10 LMSM ${PS.d.tinan}${enPst() ? ' (English)' : ''} (imajen).zip`);

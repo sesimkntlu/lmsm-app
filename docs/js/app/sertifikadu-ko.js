@@ -7,8 +7,8 @@
   if (typeof S === 'undefined' || typeof api !== 'function') return;
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const adm = () => S.token && S.boot && S.boot.role === 'ADMIN';
-  const PDFLIB = ['https:', '', 'cdnjs.cloudflare.com', 'ajax', 'libs', 'pdf-lib', '1.17.1', 'pdf-lib.min.js'].join('/');
-  const FONTKIT = ['https:', '', 'cdn.jsdelivr.net', 'npm', '@pdf-lib', 'fontkit@1.1.1', 'dist', 'fontkit.umd.min.js'].join('/');
+  const PDFLIB = 'vendor/pdf-lib@1.17.1/pdf-lib.min.js';
+  const FONTKIT = 'vendor/fontkit@1.1.1/fontkit.umd.min.js';
   const T = { voluntariu: '🙋 Voluntáriu', kokanorin: '🎓 KO Kanorin (estudante)', komanorin: '👨‍🏫 KO Manorin / Supervisor', staff: '🏛️ Staff TLNCU' };
   const PRE = { voluntariu: 'Voluntariu', kokanorin: 'KO Kanorin', komanorin: 'KO Manorin Supervisor', staff: 'Staff TLNCU' };
   const K = { d: null, t: 'kokanorin', tpl: null, sig: null, prev: null, ids: null, img: {}, fontOk: false };

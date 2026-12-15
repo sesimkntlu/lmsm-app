@@ -286,7 +286,7 @@
       document.getElementById('annNo').onclick = () => { M.innerHTML = ''; };
       document.getElementById('annCopy').onclick = () => { const t = document.getElementById('annDesc'); t.select(); try { navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand('copy'); } msg('✅ Deskrisaun kopia ona.'); };
       document.getElementById('annPdf').onclick = () => busy('annPdf', async () => {
-        if (!window.jspdf) await loadScript(['https:', '', 'cdnjs.cloudflare.com', 'ajax', 'libs', 'jspdf', '2.5.1', 'jspdf.umd.min.js'].join('/'));
+        if (!window.jspdf) await loadScript('vendor/jspdf@2.5.1/jspdf.umd.min.js');
         const doc = new window.jspdf.jsPDF({ unit: 'pt', format: [W * .75, H * .75] });
         urls.forEach((u, i) => { if (i) doc.addPage([W * .75, H * .75]); doc.addImage(u, 'JPEG', 0, 0, W * .75, H * .75, 'p' + i, 'FAST'); });
         const name = 'Anunsiu Rezultadu LMSM ' + TIN + ' - poster no lista - ' + day + '.pdf';
@@ -302,7 +302,7 @@
       document.getElementById('annDocx').onclick = () => docFile('docx');
       document.getElementById('annDocPdf').onclick = () => docFile('pdf');
       document.getElementById('annZip').onclick = () => busy('annZip', async () => {
-        if (typeof JSZip === 'undefined') await loadScript(['https:', '', 'cdnjs.cloudflare.com', 'ajax', 'libs', 'jszip', '3.10.1', 'jszip.min.js'].join('/'));
+        if (typeof JSZip === 'undefined') await loadScript('vendor/jszip@3.10.1/jszip.min.js');
         const z = new JSZip();
         all.forEach((x, i) => z.file(zipName(i, i === 0 ? 'Poster Anunsiu Rezultadu' : i <= lp.length ? 'Lista Tópiku Pasa ' + i : 'Partisipante Kualifikadu ' + (i - lp.length), 'jpg'), urls[i].split(',')[1], { base64: true }));
         dl(await z.generateAsync({ type: 'blob', compression: 'DEFLATE', platform: 'DOS', mimeType: 'application/zip' }), 'LMSM' + TIN + '_Anunsiu_' + all.length + '.zip');

@@ -112,3 +112,18 @@ All pages carry `translate="no"`, so Chrome no longer offers to translate Tetun 
 
 The big scripts of `index.html` live in `docs/js/app/` (for example `top10.js`, `i18n.js`, `karta.js`), each loaded with `<script src="js/app/NAME.js?v=…">` in the same place and order as before. Phones then keep them in cache and download only the small `index.html` (about 44 KB compressed instead of 365 KB).
 **After you edit a file in `docs/js/app/`, change its `?v=` value in `index.html`** (any new text, for example the date), otherwise phones keep the old copy.
+
+## 10. Outside libraries and Content-Security-Policy
+
+Every library the app uses (Chart.js, Leaflet, SheetJS, jsPDF, pdf-lib, pdf.js, PptxGenJS, docx, ECharts, JSZip, MediaPipe and others) is a copy in **`docs/vendor/`**, served from the app's own address. No page loads code from a CDN any more.
+
+| File | What it does |
+|---|---|
+| `.github/vendor/libs.json` | The list: each library and its exact version |
+| `.github/vendor/fetch.mjs` | Downloads them with `npm pack` (npm checks each package's integrity hash) |
+| `.github/workflows/vendor.yml` | **Vendor libraries**: runs the download on GitHub and commits `docs/vendor/` to the same branch |
+| `docs/vendor/MANIFEST.json` | Source, size and `sha384` of every file, so you can see if one changes |
+
+**To update or add a library:** on a new branch, edit `libs.json` and push. The workflow fills `docs/vendor/` by itself; then change the path in the code (`docs/js/lib.js` for most libraries) and open a pull request.
+
+Every page has a **Content-Security-Policy** `<meta>` tag (the same one on all pages). The browser then runs scripts only from this site and Google sign-in, and talks only to the Apps Script server. If you add a new outside service (a new video site, for example), add it to the tag on **every** page, or the browser will block it.
