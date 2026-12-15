@@ -830,14 +830,22 @@
       b.querySelector('.pS').style.position = 'absolute'; b.querySelector('.pS').style.transformOrigin = '0 0'; b.onclick = () => goPst(ordPst().findIndex(t => t.id === b.dataset.pi)); });
     w.querySelector('#psX').onclick = closePst; w.querySelector('#psFs').onclick = fsPst; w.querySelector('#psPrint').onclick = printPst; w.querySelector('#psPdfAll').onclick = e => pdfPst(ordPst().slice().reverse(), e.currentTarget, PS.outLand); w.querySelector('#psOut').onclick = e => { PS.outLand = !PS.outLand; e.currentTarget.textContent = PS.outLand ? '▭ Horizontál' : '▯ Vertikál'; }; w.querySelector('#psZip').onclick = e => zipPst(e.currentTarget);
     w.querySelector('#psPlay').onclick = () => { goPst(0); togglePlay(true); };
+    const gal = w.querySelector('.pGal'), bar = w.querySelector('.pBar'); if (gal && bar) gal.style.top = bar.offsetHeight + 'px';
     w.querySelector('#psRe').onclick = () => openPst();
     w.querySelector('#psLang').onclick = () => { PS.lang = enPst() ? 'tet' : 'en'; galPst(); };
     const shb = w.querySelector('#psShare'); if (shb) shb.onclick = sharePanel;
   }
-  function fitPst() { const w = document.getElementById('t10Pst'), p = w && w.querySelector('.pStage .pS'); if (!p) return; const W = p.offsetWidth, H = p.offsetHeight, k = Math.min((w.clientHeight - 120) / H, (w.clientWidth - 140) / W); p.style.transform = `scale(${k})`; p.parentNode.style.width = W * k + 'px'; p.parentNode.style.height = H * k + 'px'; p.parentNode.style.marginTop = '20px'; }
+  // poster iha espasu entre bar (leten) no númeru (okos) – telefone: bar bele aas liu, la taka poster
+  function fitStage(w, p, side) {
+    const bar = w.querySelector('.pBar'), dots = w.querySelector('.pDots'), st = w.querySelector('.pStage'), narrow = w.clientWidth < 760;
+    const top = bar ? bar.offsetHeight : 0, bot = dots ? dots.offsetHeight + 16 : 0; st.style.top = top + 'px'; st.style.bottom = bot + 'px';
+    const W = p.offsetWidth, H = p.offsetHeight, k = Math.min((st.clientHeight - 16) / H, (w.clientWidth - (narrow ? 16 : side)) / W);
+    p.style.transform = `scale(${k})`; p.parentNode.style.width = W * k + 'px'; p.parentNode.style.height = H * k + 'px'; p.parentNode.style.marginTop = '0';
+  }
+  function fitPst() { const w = document.getElementById('t10Pst'), p = w && w.querySelector('.pStage .pS'); if (!p) return; fitStage(w, p, 140); }
   function goPst(i) {
     const L = ordPst(), w = document.getElementById('t10Pst'); if (!w) return; i = (i + L.length) % L.length; PS.i = i; const t = L[i];
-    w.innerHTML = `<div class="pBar"><h2>Rank ${t.rank} · ${E(t.title)}<small>${E(t.school)} · ← → troka · P auto · F ekrán tomak · Esc fila</small></h2>
+    w.innerHTML = `<div class="pBar"><h2>Rank ${t.rank} · ${E(t.title)}<small>${E(t.school)}<span class="pKey"> · ← → troka · P auto · F ekrán tomak · Esc fila</span></small></h2>
       <button id="psPlay" class="${PS.play ? 'on' : ''}">${PS.play ? '⏸ Para' : '▶ Auto'}</button><button id="psOr" title="Troka orientasaun (ekrán / poster)">${isLand() ? '▯ Poster vertikál' : '▭ Ekrán horizontál'}</button>${langBtn()}<button id="psPng">🖼️ Imajen (PNG)</button><button id="psPdf">📕 PDF</button><button aria-label="Ekrán tomak" id="psFs">⛶</button><button id="psG">▦ Galeria</button><button aria-label="Taka" id="psX">✕</button></div>
       <button aria-label="Molok" class="pNav l" id="psL">‹</button><button aria-label="Tuir mai" class="pNav r" id="psR">›</button>
       <div class="pStage"><div style="position:relative">${posterHtml(t, true, isLand())}</div></div>
@@ -963,13 +971,13 @@
   function goView(i, keepAnim) {
     const L = ordPst(), w = document.getElementById('t10View'); if (!w || !L.length) return; i = (i + L.length) % L.length; VW.i = i; const t = L[i];
     const land = window.innerWidth > window.innerHeight * 1.1, now = new Date(), stamp = 'PREVIEW · LMSM ' + E(PS.d.tinan) + ' · ' + now.toLocaleDateString('pt') + ' ' + now.toTimeString().slice(0, 5);
-    w.innerHTML = `<div class="pBar"><h2>🏆 Top 10 LMSM ${E(PS.d.tinan)} · Rank ${t.rank}<small>Preview – haree de'it · ← → troka</small></h2>
+    w.innerHTML = `<div class="pBar"><h2>🏆 Top 10 LMSM ${E(PS.d.tinan)} · Rank ${t.rank}<small>Preview – haree de'it<span class="pKey"> · ← → troka</span></small></h2>
         <button id="vwP" class="${VW.play ? 'on' : ''}">${VW.play ? '⏸ Para' : '▶ Auto'}</button><button aria-label="Ekrán tomak" id="vwF">⛶</button></div>
       <button aria-label="Molok" class="pNav l" id="vwL">‹</button><button aria-label="Tuir mai" class="pNav r" id="vwR">›</button>
       <div class="pStage"><div style="position:relative">${posterHtml(t, !keepAnim, land)}<div class="vwWm">${Array.from({ length: 24 }, () => `<span>${stamp}</span>`).join('')}</div></div></div>
       <div class="pDots">${L.map((x, j) => `<i class="${j === i ? 'on' : ''}" data-vj="${j}">${x.rank}</i>`).join('')}</div>`;
     const p = w.querySelector('.pStage .pS'); p.style.position = 'absolute'; p.style.left = '0'; p.style.top = '0'; p.style.transformOrigin = '0 0';
-    const fit = () => { const W = p.offsetWidth, H = p.offsetHeight, k = Math.min((w.clientHeight - 120) / H, (w.clientWidth - 40) / W); p.style.transform = `scale(${k})`; p.parentNode.style.width = W * k + 'px'; p.parentNode.style.height = H * k + 'px'; p.parentNode.style.marginTop = '20px'; };
+    const fit = () => fitStage(w, p, 40);
     fit(); VW.fit = fit;
     w.querySelectorAll('img').forEach(im => { im.draggable = false; });
     w.querySelector('#vwL').onclick = () => goView(VW.i - 1); w.querySelector('#vwR').onclick = () => goView(VW.i + 1);

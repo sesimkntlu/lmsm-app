@@ -1403,6 +1403,10 @@ body.lmWide .pt td,body.lmWide .pt th{white-space:normal}
 #t10Pst .pThumb{position:relative;cursor:pointer;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:transform .25s;aspect-ratio:1080/1527;background:#073b36}
 #t10Pst .pThumb:hover{transform:translateY(-6px) scale(1.02)}#t10Pst .pThumb .pS{transform-origin:0 0;position:absolute;left:0;top:0;pointer-events:none}
 #t10Pst .pStage{position:absolute;inset:0;display:grid;place-items:center}
+@media (max-width:760px){#t10Pst .pBar,#t10View .pBar{flex-wrap:wrap;gap:6px;padding:8px 10px;background:rgba(4,31,28,.94)}
+#t10Pst .pBar h2,#t10View .pBar h2{flex:1 1 100%;font-size:15px;line-height:1.25}#t10Pst .pBar button,#t10View .pBar button{padding:6px 9px;font-size:12.5px}
+#t10Pst .pNav,#t10View .pNav{width:40px;height:40px;font-size:20px}#t10Pst .pNav.l{left:4px}#t10Pst .pNav.r{right:4px}}
+@media (hover:none),(max-width:760px){#t10Pst .pKey,#t10View .pKey{display:none}}
 #t10Pst .pNav{position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:54px;height:54px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#fff;font-size:26px;cursor:pointer}
 #t10Pst .pNav.l{left:14px}#t10Pst .pNav.r{right:14px}#t10Pst .pDots{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:7px;z-index:4}
 #t10Pst .pDots i{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;font:700 12px system-ui;font-style:normal;cursor:pointer}#t10Pst .pDots i.on{background:#C9A227;color:#2B3612}
@@ -1596,7 +1600,7 @@ body.lmWide .pt td,body.lmWide .pt th{white-space:normal}
 #t10PstPrint .pS.pF{box-shadow:none}
 </style>
 
-<script src="js/app/top10.js?v=20261215vendor" id="lmsmTop10"></script>
+<script src="js/app/top10.js?v=20261215mob" id="lmsmTop10"></script>
 
 <style id="lmsmRevEmailCss">
 .tabs [data-rev]{white-space:nowrap}

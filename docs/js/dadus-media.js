@@ -65,7 +65,7 @@
       const im = fg.querySelector('img'); if (im) im.onclick = () => lightbox(it);
     });
   }
-  function selInfo() { const n = G.sel.size; $('#gSel').textContent = n ? '✔ ' + n + ' foto hili ba Jera Automátiku' : ''; $('#jSelN').textContent = n ? n + ' foto hili husi Galeria' : 'Seidauk hili foto (sistema foti foto husi album tinan ne\'e automátiku)'; }
+  function selInfo() { const n = G.sel.size; $('#gSelBar').hidden = !n; $('#gSelBarN').textContent = '✔ ' + n + ' foto hili'; $('#gSel').textContent = n ? '✔ ' + n + ' foto hili ba Jera Automátiku' : ''; $('#jSelN').textContent = n ? n + ' foto hili husi Galeria' : 'Seidauk hili foto (sistema foti foto husi album tinan ne\'e automátiku)'; }
   async function lightbox(it) {
     $('#lbImg').src = it.thumb || ''; $('#lbCap').textContent = it.name; $('#dlgLb').showModal();
     try { const r = await api('galFoto', it.id, 1600); if (r && r.src && $('#dlgLb').open) $('#lbImg').src = r.src; } catch (e) { }
@@ -520,7 +520,10 @@
   $('#gTinan').onchange = galAlbums; $('#gRef').onclick = e => busy(e.target, () => (G.tab === 'vid' ? vidLoad(true) : galLoad(true)));
   $('#gNovu').onclick = albumDlg; $('#aForm').onsubmit = albumCria; $('#aCancel').onclick = () => $('#dlgAlb').close();
   $('#gUp').onclick = () => $('#gFile').click(); $('#gFile').onchange = e => { const f = e.target.files; busy($('#gUp'), () => upload(f)).then(() => { e.target.value = ''; }); };
-  $('#gSelClr').onclick = () => { G.sel.clear(); $$('#gGrid .ph').forEach(f => { f.classList.remove('on'); f.querySelector('input').checked = false; }); selInfo(); };
+  $('#gSelClr').onclick = $('#gSbClr').onclick = () => { G.sel.clear(); $$('#gGrid .ph').forEach(f => { f.classList.remove('on'); f.querySelector('input').checked = false; }); selInfo(); };
+  // bar iha okos: foto hili → vídeo ka PowerPoint (Jera Automátiku)
+  $('#gSbVid').onclick = () => { D.show('jera'); vidOpen(); };
+  $('#gSbPpt').onclick = e => { D.show('jera'); $('#v-jera [data-j="pptx"]').scrollIntoView({ behavior: 'smooth', block: 'center' }); busy($('#v-jera [data-j="pptx"]'), jPptx).finally(() => jStatus('')); };
   $$('#gTabs button').forEach(b => b.onclick = () => galTab(b.dataset.t));
   $('#lbClose').onclick = () => $('#dlgLb').close(); $('#vfClose').onclick = () => { $('#vfFrame').src = 'about:blank'; $('#dlgVid').close(); };
   $('#gYt').onclick = () => { const u = prompt('Link YouTube:'); if (!u) return; const tt = prompt('Títulu vídeo:', 'LMSM ' + ($('#gTinan').value || new Date().getFullYear())); busy(null, async () => { G.vids = await api('vidLinkAdd', tt, u); vidLoad(); }); };
