@@ -118,6 +118,9 @@ tr.hasver td:first-child { box-shadow: inset 3px 0 0 #c99a2e; }
 .ph.on { border-color: #c99a2e; }
 .ph img { width: 100%; height: 130px; object-fit: cover; display: block; cursor: zoom-in; }
 .ph .pk { position: absolute; left: 6px; bottom: 6px; background: rgba(255,255,255,.9); border-radius: 6px; padding: 1px 6px; font-size: 14px; display: flex; gap: 4px; align-items: center; }
+.selbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 50; display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; width: max-content; max-width: calc(100vw - 20px); background: #0b5d55; color: #fff; padding: 10px 12px; border-radius: 14px; box-shadow: 0 8px 26px rgba(0,0,0,.35); }
+.selbar b { white-space: nowrap; } .selbar button { white-space: nowrap; padding: 8px 12px; } .selbar button.pri { background: #C9A227; color: #2B3612; border-color: #f3dd93; font-weight: 700; }
+#v-gal:has(#gSelBar:not([hidden])) { padding-bottom: 90px; }
 .ph .del { position: absolute; right: 6px; top: 6px; padding: 2px 7px; font-size: 14px; background: rgba(179,38,30,.9); color: #fff; border: 0; }
 .pager { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0; } .pager .on { background: #0b5d55; color: #fff; }
 .vids { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
