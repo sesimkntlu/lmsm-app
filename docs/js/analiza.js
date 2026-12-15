@@ -83,7 +83,7 @@
       F.push(notes.sex);
       if (fem + mal && K.fetoPc < 45) R.push(T('Halo kampaña espesífiku ba kanorin feto (ex. mentora feto, kategoria espesiál).', 'Run targeted outreach for female students (e.g. women mentors, a special category).'));
     }
-    if (inkompletu) notes.aviz = T(`⚠ Rekord partisipante ${N(inkompletu)} husi ${N(A.length)} (${pc(inkompletu, A.length)}%) seidauk kompletu ka konfirma. Númeru iha gráfiku ne'e bele muda bainhira rekord sira kompletu.`,
+    if (inkompletu) notes.aviz = T(`⚠ Rekord partisipante ${N(inkompletu)} husi ${N(A.length)} (${pc(inkompletu, A.length)}%) seidauk kompletu ka konfirma. Númeru iha gráfiku ne'e bele muda bainhira rekorde sira kompletu.`,
       `⚠ ${N(inkompletu)} of ${N(A.length)} participant records (${pc(inkompletu, A.length)}%) are not yet complete or confirmed. The figures in this chart may change once they are completed.`);
     // ── Munisípiu ──
     const mn = top(cnt(P, p => munN(p.munisipiu)));
@@ -112,7 +112,7 @@
       notes.ist = T(`Iha dadus ba tinan ${list(H.map(r => String(r.tinan)), lang)}.`, `Data are available for ${list(H.map(r => String(r.tinan)), lang)}.`);
       const has = new Set(H.map(r => Number(r.tinan))), gap = [];
       for (let y = Number(H[0].tinan) + 1; y < Number(H[H.length - 1].tinan); y++) if (!has.has(y)) gap.push(String(y));
-      if (gap.length) notes.ist += T(` ⚠ Laiha dadus ba ${list(gap, lang)}: favor konfirma se edisaun la akontese ka dadus seidauk tama.`, ` ⚠ No data for ${list(gap, lang)}: please confirm whether there was no edition or the data are missing.`);
+      if (gap.length) notes.ist += T(` ⚠ Laiha dadus ba ${list(gap, lang)}: favór konfirma se edisaun la akontese ka dadus seidauk tama.`, ` ⚠ No data for ${list(gap, lang)}: please confirm whether there was no edition or the data are missing.`);
       const rt = H.filter(r => r.projetu && r.partisipante).map(r => [String(r.tinan), r.partisipante / r.projetu]), med = rt.map(x => x[1]).sort((a, b) => a - b)[Math.floor(rt.length / 2)];
       const odd = rt.filter(x => med && x[1] > Math.max(10, med * 4));
       if (odd.length) notes.ist += T(` ⚠ Verifika dadus: ${odd.map(x => `${x[0]} iha partisipante ${x[1].toFixed(0)} kada projetu`).join('; ')} (tinan seluk ~${med.toFixed(1)}). Karik dadus sala ka métodu kontajen diferente (ex. inklui vizitante).`,

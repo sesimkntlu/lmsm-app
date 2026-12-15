@@ -132,7 +132,7 @@
     const cand = Array.from(app.querySelectorAll('button')).filter(b => b.offsetParent && !b.disabled && b.onclick &&
       (/(^|\s)↻|^🔄|karrega fali|atualiza dadus|atualiza lista|^atualiza$/i.test(b.textContent.trim()) || /Ref$|Reload$/.test(b.id || '')) && !/sinkron|sync|drive|rai /i.test(b.textContent));
     if (cand.length && ['oc', 'poster', 'people', 'tools', 'home', 'start', 'done'].indexOf(S.view) < 0) {
-      try { await cand[0].onclick(fakeEv(cand[0])); fresh('🔄 Dadus foun – ekran atualiza ona'); } catch (e) { }
+      try { await cand[0].onclick(fakeEv(cand[0])); fresh('🔄 Dadus foun – ekrán atualiza ona'); } catch (e) { }
       return;
     }
     if (['oc', 'poster', 'people', 'tools', 'home', 'start', 'done'].indexOf(S.view) > -1) {

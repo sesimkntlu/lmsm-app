@@ -166,7 +166,7 @@ html.lmsmVw .vwRO{background:#f3f6f5!important;color:#3c5852!important;border-st
     const L = k.lakon || [], warn = k.st === 'err' || L.length;
     d.style.cssText = warn ? 'border:2px solid #c9a227;background:#fffaf0' : '';
     let h = '<h3 style="margin-top:0">🩺 Kontrola lista juri</h3>';
-    if (k.st === 'load') h += '<p class="muted" style="margin:0">⏳ Kompara lista juri agora ho backup (bele too segundu 20–40)…</p>';
+    if (k.st === 'load') h += '<p class="muted" style="margin:0">⏳ Kompara lista juri agora ho backup (bele to’o segundu 20–40)…</p>';
     else if (k.st === 'err') h += `<p style="margin:0 0 8px">⚠️ La konsege kontrola: ${E(k.msg)}</p><button type="button" class="btn" data-vw-ok="1" id="kJuriKoko">🔁 Koko fali</button>`;
     else {
       h += `<p style="margin:0 0 8px">Juri agora: <b>${k.agora}</b> · backup kontrola: ${k.lee}/${k.backups}${k.foun ? ' (foun liu: ' + E(k.foun) + ')' : ''}</p>`;
@@ -187,7 +187,7 @@ html.lmsmVw .vwRO{background:#f3f6f5!important;color:#3c5852!important;border-st
   function drawKol(el) {
     const L = A.l || [];
     el.innerHTML = `<div class="card top"><h1>👥 Kolega (haree de'it)</h1>
-      <p class="muted" style="margin:0">Kolega haree dadus hotu, maibé la bele download, imprime ka kopia. Sira husu, Ita haruka. Ekran hatudu sira-nia email nu'udar marka-bee.</p></div>
+      <p class="muted" style="margin:0">Kolega haree dadus hotu, maibé la bele download, imprime ka kopia. Sira husu, Ita haruka. Ekrán hatudu sira-nia email nu'udar marka-bee.</p></div>
       <div class="card"><h3 style="margin-top:0">＋ Aumenta kolega</h3>
         <div class="q"><label for="kEm">Email</label><input id="kEm" type="email" autocomplete="off" placeholder="naran@exemplu.com"></div>
         <div class="q"><label for="kNm">Naran kompletu</label><input id="kNm" type="text" maxlength="80"></div>

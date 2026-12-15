@@ -17,7 +17,7 @@
         body: JSON.stringify({ fn: fn, args: args || [] })
       });
     } catch (e) {
-      throw new Error(e && e.name === 'AbortError' ? 'Servidór naruk liu. Koko fali.' : 'La konsege liga ba servidór. Haree internet.');
+      throw new Error(e && e.name === 'AbortError' ? 'Servidór naruk liu. Koko fali.' : 'La konsege liga ba servidór. Haree internét.');
     } finally { clearTimeout(t); }
     if (!r.ok) throw new Error('Servidór la responde (' + r.status + ').');
     let j;

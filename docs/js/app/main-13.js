@@ -14,7 +14,7 @@
     "📑 Relatóriu": ["📑 Report", "📑 Relatório"], "📑 Relatóriu Finál LMSM #": ["📑 LMSM # Final Report", "📑 Relatório Final LMSM #"],
     "Relatóriu formál rezultadu avaliasaun tópiku iha formatu infográfiku. Dokumentu hotu iha watermark LMSM.": ["Formal report of the topic evaluation results in infographic format. All documents carry the LMSM watermark.", "Relatório formal dos resultados da avaliação dos tópicos em formato infográfico. Todos os documentos têm a marca de água LMSM."],
     "⬇ Download dokumentu relatóriu": ["⬇ Download report documents", "⬇ Transferir documentos do relatório"],
-    "PowerPoint (bele hadia)": ["PowerPoint (editable)", "PowerPoint (editável)"], "Word (bele hadia)": ["Word (editable)", "Word (editável)"],
+    "PowerPoint (bele hadi’a)": ["PowerPoint (editable)", "PowerPoint (editável)"], "Word (bele hadi’a)": ["Word (editable)", "Word (editável)"],
     "PDF relatóriu": ["PDF report", "Relatório PDF"], "PDF aprezentasaun": ["PDF presentation", "Apresentação PDF"], "Excel dashboard": ["Excel dashboard", "Dashboard Excel"],
     "⬇ Download": ["⬇ Download", "⬇ Transferir"], "📁 Loke folder Google Drive": ["📁 Open Google Drive folder", "📁 Abrir pasta do Google Drive"],
     "File seidauk iha folder.": ["File not in the folder yet.", "Ficheiro ainda não está na pasta."],
@@ -66,7 +66,7 @@
     const parte = p => p === 'UNI' ? L('Universidade', 'University', 'Universidade') : p === 'ESK' ? L('Eskola', 'School', 'Escola') : '';
     const tot = J.reduce((s, j) => [s[0] + j.n, s[1] + j.pasa, s[2] + j.lapasa], [0, 0, 0]);
     const names = J.map(j => j.name), nm = names.length > 1 ? names.slice(0, -1).join(', ') + L(' no ', ' and ', ' e ') + names[names.length - 1] : names[0];
-    const thanks = L(`Komisaun Organizadora (KO) LMSM ${E(d.tin || '')} hato’o agradesimentu barak ba júri sira – ${E(nm)} – ba sira-nia tempu, dedikasaun no profisionalizmu iha avaliasaun ${tot[0]}. Sira-nia avaliasaun tuir kritériu ho justifikasaun klaru mak baze ba rezultadu ne’ebé justu no transparente, no feedback ne’ebé sira fó sei ajuda kanorin, manorin no eskola sira atu hadi’a kualidade tópiku prátika iha LMSM tinan oin.`,
+    const thanks = L(`Komisaun Organizadora (KO) LMSM ${E(d.tin || '')} hato’o agradesimentu barak ba juri sira – ${E(nm)} – ba sira-nia tempu, dedikasaun no profisionalizmu iha avaliasaun ${tot[0]}. Sira-nia avaliasaun tuir kritériu ho justifikasaun klaru mak baze ba rezultadu ne’ebé justu no transparente, no feedback ne’ebé sira fó sei ajuda kanorin, manorin no eskola sira atu hadi’a kualidade tópiku prátika iha LMSM tinan oin.`,
       `The LMSM Organizing Committee (OC) sincerely thanks the jurors – ${E(nm)} – for their time, dedication and professionalism in carrying out ${tot[0]} evaluations. Their criteria-based assessments with clear justifications are the basis of fair and transparent results, and their feedback will help students, teachers and schools improve the quality of practical topics at future LMSM editions.`,
       `A Comissão Organizadora (CO) do LMSM agradece sinceramente aos júris – ${E(nm)} – pelo seu tempo, dedicação e profissionalismo na realização de ${tot[0]} avaliações. As suas avaliações, baseadas em critérios e com justificações claras, são a base de resultados justos e transparentes, e o seu feedback ajudará estudantes, professores e escolas a melhorar a qualidade dos tópicos práticos nas próximas edições do LMSM.`);
     const rows = J.map(j => `<tr><td><b>${E(j.name)}</b></td><td>${E(jtr(j.prof))}</td><td>${E(jtr(j.disc))}</td><td>${E(parte(j.parte))}</td>
@@ -74,7 +74,7 @@
     return `<div class="card rfJuri" translate="no" style="margin:14px 0 0;position:relative"><h3>⚖️ ${L('Júri LMSM – perfil no servisu', 'LMSM jury – profile and work', 'Júri do LMSM – perfil e trabalho')}</h3>
       <p class="muted" style="margin:0 0 8px">${L(`Júri na’in ${J.length} halo avaliasaun ${tot[0]}.`, `${J.length} jurors carried out ${tot[0]} evaluations.`, `${J.length} júris realizaram ${tot[0]} avaliações.`)}
         ${L('Eskola = Ensinu Báziku Siklu 3 no Ensinu Sekundáriu · Universidade = Ensinu Superiór.', 'School = Basic Education Cycle 3 and Secondary Education · University = Higher Education.', 'Escola = Ensino Básico 3.º Ciclo e Ensino Secundário · Universidade = Ensino Superior.')}</p>
-      <div style="overflow-x:auto"><table class="rfJt"><thead><tr><th>${L('Júri', 'Juror', 'Júri')}</th><th>${L('Profisaun', 'Profession', 'Profissão')}</th><th>${L('Dixiplina', 'Discipline', 'Disciplina')}</th>
+      <div style="overflow-x:auto"><table class="rfJt"><thead><tr><th>${L('Juri', 'Juror', 'Júri')}</th><th>${L('Profisaun', 'Profession', 'Profissão')}</th><th>${L('Dixiplina', 'Discipline', 'Disciplina')}</th>
         <th>${L('Parte', 'Part', 'Parte')}</th><th class="c">${L('Avaliasaun', 'Evaluations', 'Avaliações')}</th><th class="c">${L('Pasa', 'Passed', 'Aprovados')}</th>
         <th class="c">${L('La pasa', 'Not passed', 'Não aprovados')}</th><th class="c">${L('Taxa pasa', 'Pass rate', 'Taxa de aprovação')}</th></tr></thead>
         <tbody>${rows}<tr class="tot"><td colspan="4"><b>${L('Totál', 'Total', 'Total')}</b></td><td class="c">${tot[0]}</td><td class="c">${tot[1]}</td><td class="c">${tot[2]}</td>

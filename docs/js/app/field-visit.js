@@ -81,7 +81,7 @@
         (ks.length ? `<tr class="sub"><td colspan="8">Kanorin (estudante)</td></tr>` + ks.map(tr).join('') : '');
     }
     return `<div class="card fvGrp"><div class="fvGh"><i style="background:${COL[i % 3]}"></i><h3>Grupu ${E(g.name)}</h3><span class="cnt">${R.length} ema</span>
-        <span class="fvNoPrint" style="display:flex;gap:6px"><button class="btn sm" data-fx="docx" data-fg="${E(g.name)}">📝 Haree / Hadia (Word)</button><button class="btn sm ghost" data-fx="pdf" data-fg="${E(g.name)}">📕 PDF</button><button class="btn sm ghost" data-dhg="${E(g.name)}" title="Hili sítiu / ema / dokumentu">📦 Hili &amp; download</button></span></div>
+        <span class="fvNoPrint" style="display:flex;gap:6px"><button class="btn sm" data-fx="docx" data-fg="${E(g.name)}">📝 Haree / Hadi’a (Word)</button><button class="btn sm ghost" data-fx="pdf" data-fg="${E(g.name)}">📕 PDF</button><button class="btn sm ghost" data-dhg="${E(g.name)}" title="Hili sítiu / ema / dokumentu">📦 Hili &amp; download</button></span></div>
       <div class="fvSubs">${sc.join('')}</div>
       <div class="fvScroll"><table class="fvTbl"><tr><th class="c">No</th><th>Naran Kompletu</th><th>Papél</th><th>Nivel</th><th>Eskola / Instituisaun / Komisaun</th><th class="c">Seksu</th><th class="c">Idade</th><th>Klase</th></tr>
       ${body || '<tr><td colspan="8" class="c fvMuted">La iha ema ne’ebé hanesan ho filtru.</td></tr>'}</table></div></div>`;
@@ -102,7 +102,7 @@
       <td>${r.cat === 'Kanorin' ? `<input type="text" data-e="${i}" data-k="klase" value="${E(r.klase || '')}" placeholder="Klase 9" style="width:90px">` : '–'}</td>
       <td><select data-e="${i}" data-k="fix">${opt('', 'Automátiku', r.fix)}${F.d.groups.map(g => opt(g.name, g.name, r.fix)).join('')}</select></td>
       <td class="c"><button class="btn ghost sm" data-del="${i}" title="Hamoos">✖</button></td></tr>`).join('');
-    return `<details class="card fvNoPrint" id="fvEdBox" ${F.edOpen ? 'open' : ''}><summary style="cursor:pointer;font-weight:700;font-size:17px">✏️ Aumenta / hadia: partisipante foun, KO, Staff TLNCU no Voluntáriu
+    return `<details class="card fvNoPrint" id="fvEdBox" ${F.edOpen ? 'open' : ''}><summary style="cursor:pointer;font-weight:700;font-size:17px">✏️ Aumenta / hadi’a: partisipante foun, KO, Staff TLNCU no Voluntáriu
         <span class="fvMuted" style="font-weight:500"> · Kanorin foun ${cnt('Kanorin')} · Manorin foun ${cnt('Manorin')} · KO ${cnt('OC')} · Staff ${cnt('Staff TLNCU')} · Voluntáriu ${cnt('Voluntáriu')}</span></summary>
       <p class="fvMuted" style="margin:8px 0">• <b>Partisipante foun</b> (kanorin / manorin ne’ebé seidauk iha rejistu): hakerek naran, eskola, nivel, seksu, idade no klase – sira tama iha grupu, sítiu no lista prezensa.
         • <b>KO</b>: koluna Eskola/Komisaun = Logistika, Protokolu, Seguransa ka Supervisor. • <b>Staff TLNCU</b>: hakerek <b>Koordenadór</b> atu sai Responsavel Prinsipál grupu.
@@ -134,7 +134,7 @@
         <div class="fvRules"><span>✔ Kanorin + manorin tópiku PASA</span><span>✔ Eskola fahe ba grupu oioin</span><span>✔ Idade no seksu ekilibradu</span><span>✔ Ili Kere-Kere: ESGP + Universidade</span><span>✔ Sítiu: ${E(G.map(g => g.name + ' ' + (g.sites || 3)).join(' · '))} · Staff TLNCU responsavel prinsipál</span><span>✔ Naran ida mosu dala ida de’it</span></div>
         <div class="fvTools fvNoPrint"><button class="btn sm ghost" id="fvRe">🔄 Karrega fali</button>
           ${adm() ? '<button class="btn sm" id="fvSheet">📗 Atualiza tab Google Sheet</button>' + (d.sheetUrl ? `<a class="btn sm ghost" target="_blank" rel="noopener" href="${E(d.sheetUrl)}">↗ Google Sheet</a>` : '') : ''}
-          <button class="btn sm" data-fx="docx" data-fg="">📝 Haree / Hadia (Word) – grupu hotu</button><button class="btn sm" data-fx="pdf" data-fg="">📕 PDF – grupu hotu</button>
+          <button class="btn sm" data-fx="docx" data-fg="">📝 Haree / Hadi’a (Word) – grupu hotu</button><button class="btn sm" data-fx="pdf" data-fg="">📕 PDF – grupu hotu</button>
           <button class="btn sm ghost" id="fvCsv">⬇ CSV</button><button class="btn sm ghost" id="fvPrint">🖨 Imprime</button><span class="asof">Dadus to'o ${E(d.asof)}</span></div>
         <div class="fvMsg" id="fvMsg"></div></div>
       ${warn}<div class="fvGrid">${cards}</div>
@@ -274,7 +274,7 @@
         for (let k = 1; k <= (g.sites || 3); k++) { const P = part(k); if (!P.length) continue;
           h += `<tr class="sub"><td colspan="6" style="background:${COL[d.fv.indexOf(g) % 3]}!important;color:#fff">👥 Sítiu ${E(g.name)} ${k} · ${P.length} ema</td></tr>` + P.map(tr).join(''); }
         return `<div class="card"><div class="fvGh"><i style="background:${COL[d.fv.indexOf(g) % 3]}"></i><h3>Grupu ${E(g.name)}</h3><span class="cnt">${g.rows.length} ema</span>
-          <span class="fvNoPrint" style="display:flex;gap:6px"><button class="btn sm" data-px="docx" data-pg="${E(g.name)}">📝 Haree / Hadia (Word)</button><button class="btn sm ghost" data-px="pdf" data-pg="${E(g.name)}">📕 PDF</button></span></div>
+          <span class="fvNoPrint" style="display:flex;gap:6px"><button class="btn sm" data-px="docx" data-pg="${E(g.name)}">📝 Haree / Hadi’a (Word)</button><button class="btn sm ghost" data-px="pdf" data-pg="${E(g.name)}">📕 PDF</button></span></div>
           <div class="fvScroll"><table class="fvTbl"><tr><th class="c">No</th><th>Naran Kompletu</th><th>Papél</th><th>Eskola / Komisaun</th><th class="c">Partida<br><small>asinatura</small></th><th class="c">Fila<br><small>asinatura</small></th></tr>${h}</table></div></div>`;
       }).join('');
     }
@@ -283,7 +283,7 @@
         <div class="sub">${L === 'fv' ? E('Field Visit · ' + d.fvDay + ' · ema asina Partida / Fila tuir grupu no sítiu') : E(d.names[L] + ' · ' + (L === 'part' ? (d.daysPart || d.days) : d.days).map(x => x.l).join(' · '))}</div>
         <div class="fvTools fvNoPrint">${tabsL}</div>
         <div class="fvTools fvNoPrint"><button class="btn sm ghost" id="pzRe">🔄 Karrega fali</button>
-          <button class="btn sm" data-px="docx" data-pg="">📝 Haree / Hadia (Word)${L === 'fv' ? ' – grupu hotu' : ''}</button><button class="btn sm" data-px="pdf" data-pg="">📕 PDF${L === 'fv' ? ' – grupu hotu' : ''}</button>
+          <button class="btn sm" data-px="docx" data-pg="">📝 Haree / Hadi’a (Word)${L === 'fv' ? ' – grupu hotu' : ''}</button><button class="btn sm" data-px="pdf" data-pg="">📕 PDF${L === 'fv' ? ' – grupu hotu' : ''}</button>
           <span class="asof">Dadus to'o ${E(d.asof)}</span></div><div class="fvMsg" id="pzMsg"></div></div>
       <div class="card fvNoPrint"><div class="fvSubs">${cnts}</div><div class="fvBar">${L === 'fv' ? `<select id="pzG">${opt('', 'Grupu hotu', Z.g)}${d.groups.map(g => opt(g, g, Z.g)).join('')}</select>` : ''}
         <input id="pzQ" placeholder="Buka naran ka eskola…" value="${E(Z.q)}" style="flex:1;min-width:180px"></div>
@@ -351,7 +351,7 @@
     const katL = { part: 'Kategoria', oc: 'Komisaun', staff: 'Funsaun / Kategoria', fv: 'Papél' }[L];
     const fld = (lbl, html) => `<div><label>${lbl}</label>${html}</div>`;
     return `<div class="card" id="pzForm" style="border:2px solid #e8a200">
-      <h3 style="margin:0 0 8px">${act === 'add' ? '➕ Aumenta ema iha lista' : '✏️ Hadia: ' + E(v.naran || '(naran mamuk)')}</h3>
+      <h3 style="margin:0 0 8px">${act === 'add' ? '➕ Aumenta ema iha lista' : '✏️ Hadi’a: ' + E(v.naran || '(naran mamuk)')}</h3>
       <div class="fvBar" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">
         ${fld('Naran Kompletu', `<input id="pfN" value="${E(v.naran)}">`)}
         ${fld('Seksu', `<select id="pfS">${opt([['', '–'], ['Feto', 'Feto'], ['Mane', 'Mane']], v.seksu)}</select>`)}
@@ -381,14 +381,14 @@
     });
     if (!pk) pzPkLoad();
     if (!d.canEdit) return;
-    app.querySelectorAll('table.fvTbl').forEach(t => { const hr = t.querySelector('tr'); if (hr && hr.querySelector('th') && !hr.querySelector('.pzAct')) hr.insertAdjacentHTML('afterbegin', '<th class="c pzAct lmNoPrint">Hadia</th>');
+    app.querySelectorAll('table.fvTbl').forEach(t => { const hr = t.querySelector('tr'); if (hr && hr.querySelector('th') && !hr.querySelector('.pzAct')) hr.insertAdjacentHTML('afterbegin', '<th class="c pzAct lmNoPrint">Hadi’a</th>');
       t.querySelectorAll('tr.sub td').forEach(td => { td.colSpan = td.colSpan + 1; }); });
     app.querySelectorAll('tr[data-rk]').forEach(tr => { const f = fl[tr.dataset.rl + '|' + tr.dataset.rk];
-      tr.insertAdjacentHTML('afterbegin', `<td class="c pzAct lmNoPrint" style="white-space:nowrap"><button class="btn sm ghost" data-pe="edit" title="Hadia">✏️</button> <button class="btn sm ghost" data-pe="del" title="Hasai husi lista ne'e">🗑</button>${f === 'edit' ? ' <button class="btn sm ghost" data-pe="restore" title="Fila ba dadus orijinál">↩</button>' : ''}</td>`); });
+      tr.insertAdjacentHTML('afterbegin', `<td class="c pzAct lmNoPrint" style="white-space:nowrap"><button class="btn sm ghost" data-pe="edit" title="Hadi’a">✏️</button> <button class="btn sm ghost" data-pe="del" title="Hasai husi lista ne'e">🗑</button>${f === 'edit' ? ' <button class="btn sm ghost" data-pe="restore" title="Fila ba dadus orijinál">↩</button>' : ''}</td>`); });
     const hid = (d.hidden || {})[L] || [], first = app.querySelector('.fvHero');
     const ADD = { part: [['manan', '➕ Aumenta kanorin'], ['manorin', '➕ Aumenta manorin']], oc: [['oc', '➕ Aumenta membru KO']], staff: [['staff', '➕ Aumenta staff'], ['vol', '➕ Aumenta voluntáriu']], fv: [['_fv', '➕ Aumenta ema iha grupu']] }[L];
     const box = document.createElement('div');
-    box.innerHTML = (Z.form ? pzForm(L, Z.form.act, Z.form.key) : '') + `<div class="card lmNoPrint" id="pzEdBar" style="border-left:6px solid #e8a200"><b>✏️ Hadia lista:</b> klik ✏️ iha liña atu hadia ema ida (naran foun atualiza mós sertifikadu, ID, karta, Field Visit no lista seluk), 🗑 atu hasai husi lista ne'e, ↩ atu fila ba orijinál. Ema foun hatudu ho kór <span class="lmLeg lmNew">verde</span>, ema ne'ebé hadia ona <span class="lmLeg lmEd">kinur</span> – kór la sai iha Word / PDF / imprime.
+    box.innerHTML = (Z.form ? pzForm(L, Z.form.act, Z.form.key) : '') + `<div class="card lmNoPrint" id="pzEdBar" style="border-left:6px solid #e8a200"><b>✏️ Hadi’a lista:</b> klik ✏️ iha liña atu hadi’a ema ida (naran foun atualiza mós sertifikadu, ID, karta, Field Visit no lista seluk), 🗑 atu hasai husi lista ne'e, ↩ atu fila ba orijinál. Ema foun hatudu ho kór <span class="lmLeg lmNew">verde</span>, ema ne'ebé hadi’a ona <span class="lmLeg lmEd">kinur</span> – kór la sai iha Word / PDF / imprime.
         <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">${ADD.map(a => `<button class="btn sm" data-pa="${a[0]}">${a[1]}</button>`).join('')}</div>
         ${hid.length ? `<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">🗑 Ema ne'ebé hasai husi lista ne'e (${hid.length})</summary>
           <table class="fvTbl">${hid.map(r => `<tr><td>${E(r[1] || '(mamuk)')}</td><td>${E(L === 'fv' ? r[8] || '' : r[6] || '')}</td><td class="c"><button class="btn sm ghost" data-pr="${E(r[0])}">↩ Fila fali</button></td></tr>`).join('')}</table></details>` : ''}</div>`;

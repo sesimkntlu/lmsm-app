@@ -319,7 +319,7 @@
       const K = [
         ['🗓️', 'Edisaun ho dadus', fmt(d.edisaun), 'Tinan LMSM ne\'ebé iha dadus projetu ka partisipante' + yr + '.'],
         ['🔬', 'Projetu (tinan hotu)', fmt(d.projetu), 'Projetu hotu ne\'ebé rejistu.'],
-        ['⚖️', 'Projetu avalia husi júri (tinan hotu)', fmt(d.avalia) + ' / ' + fmt(d.projetu), 'Projetu ne\'ebé júri avalia (PASA, TOP 10 ka La pasa) kompara ho projetu rejistu hotu.'],
+        ['⚖️', 'Projetu avalia husi juri (tinan hotu)', fmt(d.avalia) + ' / ' + fmt(d.projetu), 'Projetu ne\'ebé juri avalia (PASA, TOP 10 ka La pasa) kompara ho projetu rejistu hotu.'],
         ['🏅', 'Projetu pasa (PASA + TOP 10) (tinan hotu)', fmt(d.pasa), 'Projetu pasa hotu: PASA (Manán Na\'in) no TOP 10.'],
         ['🏫', 'Eskola no universidade (tinan hotu)', fmt(d.eskola), 'Instituisaun ne\'ebé haruka projetu. Kada instituisaun konta dala ida.'],
         ['📍', 'Munisípiu (tinan hotu)', fmt(d.munisipiu), 'Munisípiu ne\'ebé projetu mai husi.'],
@@ -345,7 +345,7 @@
         '<div class="gg">' +
         (yr ? '' : '<div class="card gw"><h3>🗓️ Tópiku tuir tinan</h3>' + ybars(all) + legenda() + '</div>') +
         '<div class="card"><h3>⚖️ Avaliasaun júri' + (yr ? ' ' + E(yr) : '') + '</h3>' +
-        (evl ? '<p class="big"><b>' + Math.round(ps / evl * 100) + '%</b> husi tópiku ne\'ebé júri avalia mak pasa (' + fmt(ps) + ' / ' + fmt(evl) + ').</p>' : '') +
+        (evl ? '<p class="big"><b>' + Math.round(ps / evl * 100) + '%</b> husi tópiku ne\'ebé juri avalia mak pasa (' + fmt(ps) + ' / ' + fmt(evl) + ').</p>' : '') +
         '<div class="stk" aria-hidden="true">' + av.map(a => '<i class="s-' + AV[a.k] + '" style="flex:' + a.n + '"></i>').join('') + '</div>' +
         hbars(av, 'aval', k => 'c-' + AV[k]) + '</div>' +
         '<div class="card"><h3>🎓 Nivel eskola' + (yr ? ' ' + E(yr) : '') + '</h3>' + hbars(konta(R, 'nivel'), 'nivel') + '</div>' +

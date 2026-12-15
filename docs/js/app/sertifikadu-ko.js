@@ -210,8 +210,8 @@
           ${hasCert ? `<button class="btn sm" id="skoVcAll" ${L.length ? '' : 'disabled'}>👁 Haree sertifikadu hotu (${L.length})</button>` : '<span class="skoWarn" style="margin:0">Sertifikadu Staff TLNCU: design seidauk iha – haruka bainhira remata.</span>'}
           ${idk ? `<button class="btn sm" id="skoViAll" ${L.length ? '' : 'disabled'}>👁 Haree Kartaun ID hotu (${L.length})</button>` : '<span class="skoWarn" style="margin:0">Kartaun ID Voluntáriu: seidauk iha dezeñu – sei haruka bainhira remata.</span>'}
           <button class="btn sm ghost" id="skoRe">↻ Karrega fali</button></div>
-        <div class="skoMuted" style="margin-bottom:8px">Hadia naran iha kaixa no klik 💾 Rai – naran foun mós uza iha grupu Field Visit no lista prezensa. ${idk ? 'ID kartaun: ' + (idk === 'ko' ? '“KOMISAUN ORGANIZADÓR”' : idk === 'vol' ? '“VOLUNTÁRIU”' : '“STAFF KNTLU”') + ', naran + ' + (t === 'staff' ? 'funsaun' : 'komisaun') + ' iha kaixa NARAN.' : ''}</div>
-        <table class="skoTbl"><tr><th>No</th><th>Naran Kompletu (bele hadia)</th><th>${t === 'staff' ? 'Funsaun' : 'Komisaun / Kategoria'}</th><th>Haree</th></tr>
+        <div class="skoMuted" style="margin-bottom:8px">Hadi’a naran iha kaixa no klik 💾 Rai – naran foun mós uza iha grupu Field Visit no lista prezensa. ${idk ? 'ID kartaun: ' + (idk === 'ko' ? '“KOMISAUN ORGANIZADÓR”' : idk === 'vol' ? '“VOLUNTÁRIU”' : '“STAFF KNTLU”') + ', naran + ' + (t === 'staff' ? 'funsaun' : 'komisaun') + ' iha kaixa NARAN.' : ''}</div>
+        <table class="skoTbl"><tr><th>No</th><th>Naran Kompletu (bele hadi’a)</th><th>${t === 'staff' ? 'Funsaun' : 'Komisaun / Kategoria'}</th><th>Haree</th></tr>
           ${rows || `<tr><td colspan="4" class="skoMuted" style="text-align:center">Seidauk iha naran – aumenta iha okos.</td></tr>`}</table>
         <div class="skoBar"><b>＋ Aumenta ${E(T[t])}:</b><input id="skoNew" placeholder="Naran kompletu">
           ${t === 'kokanorin' ? `<select id="skoUnit">${['Logistika', 'Protokolu', 'Seguransa'].map(u => opt(u, 'Komisaun ' + u)).join('')}</select>` : ''}

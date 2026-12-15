@@ -205,7 +205,7 @@
       ['Kanorin' + lab, kan.length, Tt('Partisipante ho kategoria Kanorin.', 'Participants in the Students category.')],
       ['Eskola no universidade' + lab, new Set(P.map(p => nk(p.eskola)).filter(String)).size, Tt("Instituisaun (eskola ka universidade) ne'ebé haruka projetu. Kada instituisaun konta dala ida, maski haruka projetu barak.", 'Institutions (schools or universities) that submitted projects. Each institution is counted once, even if it submitted several projects.')],
       ['Munisípiu' + lab, new Set(P.map(p => p.munisipiu).filter(Boolean)).size, Tt("Munisípiu ne'ebé projetu mai husi.", 'Municipalities the projects came from.')],
-      ['Suksesu internasionál' + lab, suk, Tt("Rekord iha lista Suksesu internasionál (Dadus ▸ Suksesu): partisipasaun LMSM nian iha kompetisaun ka konferénsia internasionál, ho prémiu ka la ho prémiu.", 'Records in the International achievements list (Data ▸ Suksesu): LMSM participation in an international competition or conference, with or without an award.')]);
+      ['Suksesu internasionál' + lab, suk, Tt("Rekorde iha lista Suksesu internasionál (Dadus ▸ Suksesu): partisipasaun LMSM nian iha kompetisaun ka konferénsia internasionál, ho prémiu ka la ho prémiu.", 'Records in the International achievements list (Data ▸ Suksesu): LMSM participation in an international competition or conference, with or without an award.')]);
     const nv = d.verifika ? (d.verifika.Projetu || 0) + (d.verifika.Partisipante || 0) : 0;
     const ICO = [['Edisaun', '🗓️'], ['avalia', '⚖️'], ['PASA', '🏅'], ['Projetu', '🔬'], ['Kanorin', '🎓'], ['Partisipante', '👥'], ['Eskola', '🏫'], ['Munisípiu', '📍'], ['Suksesu', '🌏'], ['Tópiku', '⚖️']];
     const ico = l => (ICO.find(x => l.indexOf(x[0]) > -1) || ['', '📊'])[1];
@@ -591,7 +591,7 @@
     const t = $('#rTinan').value; await window.LMSM_X.logos();
     S.relM = await relModel(t, $('#rLang').value); $('#rDoc').innerHTML = window.LMSM_X.html(S.relM);
   }
-  async function relWord() { if (!S.relM || String(S.relM.title).indexOf($('#rTinan').value) < 0 || S.relM.lang !== $('#rLang').value) await geraRel(); await window.LMSM_X.docx(S.relM, (S.relM.lang === 'en' ? 'Report_LMSM_' : 'Relatoriu_LMSM_') + $('#rTinan').value); toast('Word (.docx) download ona – loke iha Microsoft Word atu hadia.'); }
+  async function relWord() { if (!S.relM || String(S.relM.title).indexOf($('#rTinan').value) < 0 || S.relM.lang !== $('#rLang').value) await geraRel(); await window.LMSM_X.docx(S.relM, (S.relM.lang === 'en' ? 'Report_LMSM_' : 'Relatoriu_LMSM_') + $('#rTinan').value); toast('Word (.docx) download ona – loke iha Microsoft Word atu hadi’a.'); }
   async function relPdf() { if (!S.relM || String(S.relM.title).indexOf($('#rTinan').value) < 0 || S.relM.lang !== $('#rLang').value) await geraRel(); await window.LMSM_X.pdf(S.relM, (S.relM.lang === 'en' ? 'Report_LMSM_' : 'Relatoriu_LMSM_') + $('#rTinan').value); toast('PDF download ona.'); }
   async function relDrive() {
     if (!S.relM || !$('#rDoc').innerHTML.trim()) await geraRel();

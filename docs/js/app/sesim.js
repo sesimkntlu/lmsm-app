@@ -53,11 +53,11 @@
   document.addEventListener('keydown', e => { const lb = document.getElementById('mdLb'); if (!lb) return; if (e.key === 'Escape') lbClose(); if (e.key === 'ArrowRight' && lb.next) lb.next(); if (e.key === 'ArrowLeft' && lb.prev) lb.prev(); });
 
   // ═════════ 🎬 MEDIA ═════════
-  const SUBS = [['vid', '🎞 Video LMSM'], ['gal', '🖼 Galeria LMSM'], ['mk', '🎬 Kria video husi foto'], ['fmt', '📐 Formatu LMSM']];
+  const SUBS = [['vid', '🎞 Video LMSM'], ['gal', '🖼 Galeria LMSM'], ['mk', '🎬 Kria vídeo husi foto'], ['fmt', '📐 Formatu LMSM']];
   function renderMedia(sub) {
     if (sub) M.sub = sub;
     const app = shell('media', `<div class="card top"><h1>🎬 Media LMSM</h1>
-      <p class="muted" style="margin:0">Video, foto atividade LMSM tinan-tinan, kria video husi foto ho muzika orijinál, no guia Formatu LMSM.</p>
+      <p class="muted" style="margin:0">Vídeo, foto atividade LMSM tinan-tinan, kria vídeo husi foto ho múzika orijinál, no guia Formatu LMSM.</p>
       <div class="mdSub">${SUBS.map(s => `<button class="btn sm ${M.sub === s[0] ? '' : 'ghost'}" data-ms="${s[0]}">${s[1]}</button>`).join('')}</div></div>
       <div id="mdBody"></div>`);
     app.querySelectorAll('[data-ms]').forEach(b => b.onclick = () => renderMedia(b.dataset.ms));
@@ -77,12 +77,12 @@
         <button class="btn sm ghost" id="mdYt">▶ Aumenta link YouTube</button>
         <a class="btn sm ghost" href="${E(M.vids.folder)}" target="_blank" rel="noopener">📁 Folder “Video LMSM” (Drive)</a>
         <button class="btn sm ghost" id="mdVr">↻ Atualiza</button></div>
-        <div id="mdUp" class="muted" style="margin-top:6px;font-size:13px">Video boot mós bele (haruka pedasuk-pedasuk). Ka hatama rasik file MP4 ba folder “Video LMSM” iha Drive ▸ LMSM 2026.</div></div>` : ''}
+        <div id="mdUp" class="muted" style="margin-top:6px;font-size:13px">Vídeo boot mós bele (haruka pedasuk-pedasuk). Ka hatama rasik file MP4 ba folder “Video LMSM” iha Drive ▸ LMSM 2026.</div></div>` : ''}
       ${V.length ? `<div class="mdGrid">${V.map((v, i) => `<div class="mdCard" data-vi="${i}"><div class="im">${v.kind === 'yt' ? `<img src="${E(v.thumb)}" alt="">` : `<img src="https://drive.google.com/thumbnail?id=${E(v.id)}&sz=w640" alt="" onerror="this.remove()">`}<div class="pl">▶</div></div>
           <div class="tx"><b>${E(v.name)}</b><span>${v.kind === 'yt' ? 'YouTube' : E(v.mb) + ' MB'}</span></div>${A ? `<button class="del" data-vd="${E(v.id)}" title="Hasai">🗑</button>` : ''}</div>`).join('')}</div>`
-        : '<div class="card center muted">Seidauk iha video. Admin bele upload video (ezemplu “LMSM 2014–2025 video v6”) ka hatama ba folder “Video LMSM”.</div>'}`;
+        : '<div class="card center muted">Seidauk iha vídeo. Admin bele upload vídeo (ezemplu “LMSM 2014–2025 video v6”) ka hatama ba folder “Video LMSM”.</div>'}`;
     B.querySelectorAll('[data-vi]').forEach(c => c.onclick = e => { if (e.target.closest('[data-vd]')) return; play(V[Number(c.dataset.vi)]); });
-    B.querySelectorAll('[data-vd]').forEach(b => b.onclick = async () => { if (!confirm('Hasai video ne’e? (ba lixu Drive)')) return; try { M.vids = await api('vidHamoos', b.dataset.vd); vidView(); } catch (e) { err(e); } });
+    B.querySelectorAll('[data-vd]').forEach(b => b.onclick = async () => { if (!confirm('Hasai vídeo ne’e? (ba lixu Drive)')) return; try { M.vids = await api('vidHamoos', b.dataset.vd); vidView(); } catch (e) { err(e); } });
     if (!A) return;
     document.getElementById('mdVr').onclick = () => vidView(true);
     document.getElementById('mdYt').onclick = async () => {
@@ -192,7 +192,7 @@
     lbClose();
     const lb = document.createElement('div'); lb.className = 'mdLb'; lb.id = 'mdLb';
     const can = adm() && M.alb && M.alb.up;
-    lb.innerHTML = `<div class="tp"><b id="mdLt"></b><button aria-label="Ekran tomak" id="mdFs">⛶</button><button aria-label="Download" id="mdDl">⬇</button>${can ? '<button aria-label="Hamoos" id="mdDe">🗑</button>' : ''}<button aria-label="Taka" id="mdX">✕</button></div>
+    lb.innerHTML = `<div class="tp"><b id="mdLt"></b><button aria-label="Ekrán tomak" id="mdFs">⛶</button><button aria-label="Download" id="mdDl">⬇</button>${can ? '<button aria-label="Hamoos" id="mdDe">🗑</button>' : ''}<button aria-label="Taka" id="mdX">✕</button></div>
       <div class="st"><img id="mdLi" alt=""><button aria-label="Molok" class="nv l" id="mdLp">‹</button><button aria-label="Tuir mai" class="nv r" id="mdLn">›</button></div>`;
     document.body.appendChild(lb);
     const img = lb.querySelector('#mdLi'); let cur = null;
@@ -220,19 +220,19 @@
   function mkView() {
     const B = body(); if (!B) return;
     const o = JSON.parse(LS.get('mkOpt') || '{}');
-    B.innerHTML = `<div class="card"><h3 style="margin:0 0 6px">🎬 Kria video husi foto</h3>
-      <p class="muted" style="margin:0 0 10px;font-size:13.5px">Aplikasaun halo video slideshow ho efeitu zoom no transisaun, títulu LMSM no <b>muzika orijinál</b> ne’ebé kompoin automátiku iha Ita-nia aparellu (la uza múzika husi ema seluk – livre husi plájiu). Rezultadu: MP4 / WebM.</p>
+    B.innerHTML = `<div class="card"><h3 style="margin:0 0 6px">🎬 Kria vídeo husi foto</h3>
+      <p class="muted" style="margin:0 0 10px;font-size:13.5px">Aplikasaun halo vídeo slideshow ho efeitu zoom no tranzisaun, títulu LMSM no <b>múzika orijinál</b> ne’ebé kompoin automátiku iha Ita-nia aparellu (la uza múzika husi ema seluk – livre husi plájiu). Rezultadu: MP4 / WebM.</p>
       <div class="raF">
         <div class="w"><label>📷 Foto</label><div class="raNum"><div><b>${M.sel.length}</b>hili husi 🖼 Galeria</div><div><b id="mkLn">0</b>husi Ita-nia aparellu</div></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn sm ghost" id="mkGal">🖼 Hili husi Galeria</button><label class="btn sm ghost" style="cursor:pointer">📁 Hili husi aparellu<input type="file" id="mkLoc" accept="image/*" multiple hidden></label></div></div>
         <div><label>Títulu</label><input type="text" id="mkT" value="${E(o.t || 'LMSM 2026 · Lospalos, Lautém')}"></div>
         <div><label>Sub-títulu</label><input type="text" id="mkS" value="${E(o.s || 'Komemorasaun Loron Mundiál Siénsia no Matemátika')}"></div>
         <div><label>Segundu kada foto</label><select id="mkD">${[2, 3, 4, 5, 6].map(x => `<option ${Number(o.d || 4) === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
-        <div><label>Formatu</label><select id="mkF">${[['h', '16:9 – YouTube / ekran (1280×720)'], ['v', '9:16 – Facebook Reels / TikTok (720×1280)'], ['q', '1:1 – Instagram (1080×1080)']].map(x => `<option value="${x[0]}" ${(o.f || 'h') === x[0] ? 'selected' : ''}>${x[1]}</option>`).join('')}</select></div>
-        <div><label>Muzika orijinál</label><select id="mkM">${Object.keys(MOODS).map(k => `<option value="${k}" ${(o.m || 'alegre') === k ? 'selected' : ''}>${MOODS[k].l}</option>`).concat([`<option value="" ${o.m === '' ? 'selected' : ''}>🔇 Laiha muzika</option>`]).join('')}</select></div>
+        <div><label>Formatu</label><select id="mkF">${[['h', '16:9 – YouTube / ekrán (1280×720)'], ['v', '9:16 – Facebook Reels / TikTok (720×1280)'], ['q', '1:1 – Instagram (1080×1080)']].map(x => `<option value="${x[0]}" ${(o.f || 'h') === x[0] ? 'selected' : ''}>${x[1]}</option>`).join('')}</select></div>
+        <div><label>Múzika orijinál</label><select id="mkM">${Object.keys(MOODS).map(k => `<option value="${k}" ${(o.m || 'alegre') === k ? 'selected' : ''}>${MOODS[k].l}</option>`).concat([`<option value="" ${o.m === '' ? 'selected' : ''}>🔇 Laiha múzika</option>`]).join('')}</select></div>
         <div><label>Testu remata</label><input type="text" id="mkE" value="${E(o.e || 'SESIM — Kaer rasik, Koko rasik, Buka rasik mak foin Hatene loos!')}"></div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="mkGo">🎬 Kria video</button><button class="btn ghost" id="mkHear">🔊 Rona muzika (5 s)</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="mkGo">🎬 Kria video</button><button class="btn ghost" id="mkHear">🔊 Rona múzika (5 s)</button></div>
       <div id="mkSt" class="muted" style="margin-top:8px"></div></div><div id="mkOut"></div>`;
     let local = [];
     document.getElementById('mkGal').onclick = () => { M.selMode = true; renderMedia('gal'); };
@@ -242,7 +242,7 @@
     document.getElementById('mkGo').onclick = async e => {
       const x = opt(), st = document.getElementById('mkSt');
       if (!M.sel.length && !local.length) { st.textContent = 'Hili foto uluk (Galeria ka aparellu).'; return; }
-      if (typeof MediaRecorder === 'undefined') { st.textContent = '⚠️ Browser ne’e la suporta kria video. Uza Chrome ka Edge.'; return; }
+      if (typeof MediaRecorder === 'undefined') { st.textContent = '⚠️ Browser ne’e la suporta kria vídeo. Uza Chrome ka Edge.'; return; }
       e.target.disabled = true;
       try {
         const imgs = [];
@@ -389,7 +389,7 @@
   }
   async function renderRA() {
     const app = shell('relauto', `<div class="card top"><h1>📝 Relatóriu Automátiku</h1>
-      <p class="muted" style="margin:0">Hili tipu relatóriu, hatama informasaun badak (liña ida kada pontu) – aplikasaun hakerek relatóriu formál ho kop KNTLU, watermark LMSM, tabela husi dadus reál, foto no asinatura. Rezultadu bele haree no hadia uluk molok download (Word / PDF).</p></div>
+      <p class="muted" style="margin:0">Hili tipu relatóriu, hatama informasaun badak (liña ida kada pontu) – aplikasaun hakerek relatóriu formál ho kop KNTLU, watermark LMSM, tabela husi dadus reál, foto no asinatura. Rezultadu bele haree no hadi’a uluk molok download (Word / PDF).</p></div>
       <div id="raB">${spin('Karrega dadus…')}</div>`);
     try { M.ra.d = await api('relAutoDadus'); } catch (e) { document.getElementById('raB').innerHTML = '<div class="card hint">⚠️ ' + E(e.message || e) + '<br><small>Presiza zz_RelatoriuAuto.gs.</small></div>'; return; }
     if (S.view !== 'relauto') return;
@@ -410,9 +410,9 @@
           ${M.sel.slice(0, 8).map(x => `<img alt="" src="${x.thumb}" style="width:64px;height:64px;object-fit:cover;border-radius:8px">`).join('')}
           <span class="muted">${M.sel.length ? M.sel.length + ' foto hili' : 'Seidauk hili foto'}</span><button class="btn sm ghost" id="raFt">🖼 Hili foto husi Galeria</button>${M.sel.length ? '<button aria-label="Taka" class="btn sm ghost" id="raFc">✕</button>' : ''}</div></div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn" data-rg="docx">👁 Haree / Hadia (Word)</button><button class="btn ghost" data-rg="pdf">📕 PDF</button><button class="btn ghost" id="raRs">↺ Hamoos formuláriu</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn" data-rg="docx">👁 Haree / Hadi’a (Word)</button><button class="btn ghost" data-rg="pdf">📕 PDF</button><button class="btn ghost" id="raRs">↺ Hamoos formuláriu</button>
         <span id="raM" class="muted"></span></div>
-      <p class="muted" style="font-size:12.5px;margin:8px 0 0">Kópia rai iha Drive ▸ LMSM 2026 ▸ “Relatóriu Automátiku LMSM 2026”. Testu hakerek tuir dadus no informasaun ne’ebé Ita hatama – lee no hadia iha Word molok asina.</p></div>`;
+      <p class="muted" style="font-size:12.5px;margin:8px 0 0">Kópia rai iha Drive ▸ LMSM 2026 ▸ “Relatóriu Automátiku LMSM 2026”. Testu hakerek tuir dadus no informasaun ne’ebé Ita hatama – lee no hadi’a iha Word molok asina.</p></div>`;
     B.querySelectorAll('[data-rt]').forEach(b => b.onclick = () => { R.tipu = b.dataset.rt; LS.set('raTipu', R.tipu); drawRA(); });
     B.querySelectorAll('[data-rf]').forEach(el => el.oninput = el.onchange = () => LS.set('ra_' + t + '_' + el.dataset.rf, el.value));
     document.getElementById('raFt').onclick = () => { M.selMode = true; M.sub = 'gal'; renderMedia('gal'); };

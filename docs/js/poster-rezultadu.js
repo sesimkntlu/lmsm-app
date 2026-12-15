@@ -319,7 +319,7 @@
   const DEF = {   // dadus padraun ne'ebé Sentru Dadus la rai (bele hadia iha formuláriu)
     2026: { ed: '15', nota: 'Selesaun Nasionál ofisiál ba ICIA (International Creativity and Innovation Award)', kampo: 'Parke Nasionál Nino Konis Santana', kampoN: '217',
       tl: ['23 Nov 2026 | Anúnsiu rezultadu | Tópiku pasa no lista manán-na\'in publika', '2 Dez 2026 | Viajen ba Fuiloro | Bis husi Dili, Manatuto no Baucau; to\'o iha Lospalos',
-        '3 Dez 2026 | Estudu kampu | Parke Nasionál Nino Konis Santana: Lene Cece, Ili Kere-Kere no Lene Hara', '4 Dez 2026 | Eventu prinsipál | Aprezentasaun no esposisaun projetu, prémiu manán-na\'in no Top 10',
+        '3 Dez 2026 | Estudu kampu | Parke Nasionál Nino Konis Santana: Lene Cece, Ili Kere-Kere no Lene Hara', '4 Dez 2026 | Eventu prinsipál | Aprezentasaun no espozisaun projetu, prémiu manán-na\'in no Top 10',
         '5 Dez 2026 | Fila ba munisípiu | Partisipante fila ho esperiénsia foun'].join('\n'),
       tlEN: ['23 Nov 2026 | Results announcement | The passed topics and the list of winners were published', '2 Dec 2026 | Journey to Fuiloro | Buses from Dili, Manatuto and Baucau; arrival in Lospalos',
         '3 Dec 2026 | Field study | Nino Konis Santana National Park: Lene Cece, Ili Kere-Kere and Lene Hara', '4 Dec 2026 | Main event | Project presentations and exhibition; awards for the winners and the Top 10',
