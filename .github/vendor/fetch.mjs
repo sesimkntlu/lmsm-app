@@ -40,6 +40,14 @@ for (const { url, to } of LIST.url) {
   const dst = join(OUT, to); mkdirSync(dirname(dst), { recursive: true });
   sh('curl', ['-fsSL', '--retry', '3', '-o', dst, url]); sources[to] = url;
 }
+for (const { pkg, content, to } of LIST.tailwind || []) {        // CSS built from one page's classes (no CDN script at run time)
+  const dir = join(TMP, 'tw'); mkdirSync(dir, { recursive: true });
+  sh('npm', ['init', '-y'], dir); sh('npm', ['install', '--silent', '--no-audit', '--no-fund', pkg], dir);
+  writeFileSync(join(dir, 'in.css'), '@tailwind base;\n@tailwind components;\n@tailwind utilities;\n');
+  const dst = join(OUT, to); mkdirSync(dirname(dst), { recursive: true });
+  sh(join(dir, 'node_modules', '.bin', 'tailwindcss'), ['-i', join(dir, 'in.css'), '-o', join(process.cwd(), dst), '--content', join(process.cwd(), content), '--minify'], dir);
+  sources[to] = `built with ${pkg} from ${content}`;
+}
 const patched = {};
 for (const { file, find, replace, why } of LIST.patch || []) {     // small, reviewed edits; each must match exactly once
   const p = join(OUT, file), src = readFileSync(p, 'utf8'), n = src.split(find).length - 1;

@@ -16,6 +16,7 @@
     {"pkg": "@pdf-lib/fontkit@1.1.1", "files": {"dist/fontkit.umd.min.js": "fontkit@1.1.1/fontkit.umd.min.js"}},
     {"pkg": "pdfjs-dist@3.11.174", "files": {"build/pdf.min.js": "pdf.js@3.11.174/pdf.min.js", "build/pdf.worker.min.js": "pdf.js@3.11.174/pdf.worker.min.js"}},
     {"pkg": "docx-preview@0.4.1", "files": {"dist/docx-preview.min.js": "docx-preview@0.4.1/docx-preview.min.js"}},
+    {"pkg": "lucide@0.460.0", "files": {"dist/umd/lucide.min.js": "lucide@0.460.0/lucide.min.js"}},
     {"pkg": "@mediapipe/tasks-vision@0.10.14", "files": {"vision_bundle.mjs": "tasks-vision@0.10.14/vision_bundle.mjs", "wasm/": "tasks-vision@0.10.14/wasm/"}}
   ],
   "tarball": [
@@ -23,6 +24,9 @@
   ],
   "url": [
     {"url": "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite", "to": "tasks-vision@0.10.14/selfie_segmenter.tflite"}
+  ],
+  "tailwind": [
+    { "pkg": "tailwindcss@3.4.17", "content": ".github/vendor/formatu-lmsm.html", "to": "formatu/tailwind.min.css", "why": "Formatu LMSM (FormatuLMSM.html from the server) used the Tailwind CDN script, which the Content-Security-Policy blocks. This is the same CSS, built once for that page only." }
   ],
   "patch": [
     {"file": "echarts-gl@2.0.9/echarts-gl.min.js", "why": "echarts-gl reads its size formulas, such as expr(width * 1.0 / 16), with new Function, which the Content-Security-Policy blocks. This reads the same simple formulas without eval.", "find": "var r=new Function(\"width\",\"height\",\"dpr\",\"return \"+t[1]);return r(1,1),r", "replace": "var r=function(x){var q=x.trim(),a=/^\\[(.*)\\]$/.exec(q),f=function(u){var m=/^\\s*(width|height|dpr)\\s*(?:\\*\\s*([\\d.]+)\\s*)?(?:\\/\\s*([\\d.]+)\\s*)?$/.exec(u);if(!m)throw 0;var k=m[1],p=+(m[2]||1),d=+(m[3]||1);return function(w,h,o){return(k===\"width\"?w:k===\"height\"?h:o)*p/d}};if(a){var g=a[1].split(\",\").map(f);return function(w,h,o){return g.map(function(z){return z(w,h,o)})}}return f(q)}(t[1]);return r(1,1),r"}

@@ -134,3 +134,5 @@ Every page has a **Content-Security-Policy** `<meta>` tag (the same one on all p
 
 **To see them:** add `#erru` to the address, for example `https://sesimkntlu.github.io/lmsm-app/#erru` or `…/dadus.html#erru`. A box lists each error with time, page and place in the code; **📋 Kopia** copies the list so you can send it, **🗑 Hamoos** clears it.
 In new code, write `catch (e) { self.lmsmErr && lmsmErr(e, 'file:line'); }` instead of an empty `catch {}`.
+
+**Formatu LMSM guide:** `FormatuLMSM.html` (on the server) asks for Tailwind and Lucide from CDNs, which the policy blocks. The website swaps them for `docs/vendor/formatu/tailwind.min.css` (built only from that page's classes) and `docs/vendor/lucide@0.460.0/` (`js/formatu-local.js`). **If you change the design of FormatuLMSM.html** (new Tailwind classes), copy the new file over `.github/vendor/formatu-lmsm.html` on a branch and push: the Vendor libraries workflow rebuilds the CSS.

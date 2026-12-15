@@ -358,7 +358,7 @@
     B.innerHTML = `<div class="card" id="fmtC"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><b style="flex:1">📐 Guia Formatu Mellor Prátika & Atividade Prátika (EBC · ES · Universitáriu)</b>
       <button class="btn sm ghost" id="fmtFs">⛶ Full screen</button><button class="btn sm ghost" id="fmtPr">🖨 Imprime / PDF</button></div>
       <iframe class="mdFrm" id="fmtF" title="Formatu LMSM"></iframe></div>`;
-    const f = document.getElementById('fmtF'); f.srcdoc = r.html;
+    const f = document.getElementById('fmtF'); f.srcdoc = window.lmsmFormatu ? await window.lmsmFormatu(r.html) : r.html;
     document.getElementById('fmtFs').onclick = () => fs(f);
     document.getElementById('fmtPr').onclick = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { err(e); } };
   }

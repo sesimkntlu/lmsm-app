@@ -398,7 +398,8 @@
         '</style>' +
         '<script>["contextmenu","copy","cut","dragstart","selectstart"].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},true)});' +
         'document.addEventListener("keydown",function(e){var k=(e.key||"").toLowerCase();if((e.ctrlKey||e.metaKey)&&"spcxua".indexOf(k)>-1)e.preventDefault()},true);window.print=function(){};<\/script>';
-      const h = String(r.html || '');
+      const h = window.lmsmFormatu ? await window.lmsmFormatu(r.html) : String(r.html || '');
+      if (S.view !== 'fmt') return;
       $('#fmtF').srcdoc = /<\/head>/i.test(h) ? h.replace(/<\/head>/i, guard + '</head>') : guard + h;
     } catch (e) { fail(M, e); }
   }

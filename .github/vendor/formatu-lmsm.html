@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="tet">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estrutura Atividade Prátika & Mellor Prátika - LMSM, KNTLU-SESIM</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            .print-break { page-break-before: always; }
+            body { background: white !important; color: black !important; }
+            .shadow-xl, .shadow-lg, .shadow-md, .shadow-sm { box-shadow: none !important; }
+            .info-card { break-inside: avoid; page-break-inside: avoid; border: 1px solid #e2e8f0 !important; }
+        }
+        /* Custom scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen pb-16 antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- Top Navigation / Header -->
+    <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-950 text-white py-8 px-4 shadow-xl no-print relative overflow-hidden">
+        <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute right-1/3 -top-10 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-6 relative z-10">
+            <div>
+                <div class="flex items-center gap-2 text-indigo-300 font-semibold text-xs tracking-wider uppercase mb-1">
+                    <span class="bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 px-2 py-0.5 rounded-full flex items-center gap-1">
+                        <i data-lucide="award" class="w-3.5 h-3.5"></i> LMSM & KNTLU-SESIM
+                    </span>
+                    <span class="text-slate-400">• Guia Estruturál Kompletu</span>
+                </div>
+                <h1 class="text-2xl md:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
+                    Guia no Formatu Mellor Prátika & Atividade Prátika
+                </h1>
+                <p class="text-slate-300 text-sm md:text-base mt-1 max-w-2xl">
+                    Infografia no Estrutura Hakerek ba Ensinu Báziku (EBC), Sekundáriu (ES) no Nivel Universitáriu (Komemorasaun Loron Mundiál Siénsia no Matemátika "LMSM")
+                </p>
+            </div>
+            
+            <div class="flex flex-wrap items-center gap-3">
+                <button onclick="openFormatGuideModal()" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition shadow-lg shadow-indigo-600/30 border border-indigo-400/30">
+                    <i data-lucide="file-text" class="w-4 h-4"></i> Norma Téknika Artigu
+                </button>
+                <button onclick="window.print()" class="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition backdrop-blur-md border border-white/15">
+                    <i data-lucide="printer" class="w-4 h-4"></i> Imprime / PDF
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 mt-8">
+
+        <!-- Controls / Filter Tabs -->
+        <div class="no-print bg-white p-3 md:p-4 rounded-2xl shadow-sm border border-slate-200/80 mb-8 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-2" id="filter-buttons">
+                <button onclick="filterView('all')" id="btn-all" class="filter-btn px-4 py-2 rounded-xl text-xs md:text-sm font-bold transition bg-indigo-600 text-white shadow-sm flex items-center gap-1.5">
+                    <i data-lucide="grid" class="w-4 h-4"></i> Estrutura hotu
+                </button>
+                <button onclick="filterView('mat-ebc')" id="btn-mat-ebc" class="filter-btn px-3.5 py-2 rounded-xl text-xs md:text-sm font-medium transition bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5">
+                    📐 Mat (EBC)
+                </button>
+                <button onclick="filterView('mat-es')" id="btn-mat-es" class="filter-btn px-3.5 py-2 rounded-xl text-xs md:text-sm font-medium transition bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5">
+                    📐 Mat (ES)
+                </button>
+                <button onclick="filterView('sie-ebc')" id="btn-sie-ebc" class="filter-btn px-3.5 py-2 rounded-xl text-xs md:text-sm font-medium transition bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5">
+                    🔬 Siénsia (EBC)
+                </button>
+                <button onclick="filterView('sie-es')" id="btn-sie-es" class="filter-btn px-3.5 py-2 rounded-xl text-xs md:text-sm font-medium transition bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5">
+                    🔬 Siénsia (ES)
+                </button>
+                <button onclick="filterView('univ')" id="btn-univ" class="filter-btn px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold transition bg-amber-500 text-white hover:bg-amber-600 shadow-sm flex items-center gap-1.5">
+                    🎓 Universitáriu
+                </button>
+            </div>
+            
+            <!-- Quick Legend -->
+            <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 font-medium pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">
+                <span class="flex items-center gap-1">
+                    <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> EBC = Báziku
+                </span>
+                <span class="flex items-center gap-1">
+                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span> ES = Sekundáriu
+                </span>
+                <span class="flex items-center gap-1">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Universitáriu
+                </span>
+            </div>
+        </div>
+
+        <!-- Infographics Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-8" id="cards-container">
+
+            <!-- 1. MATEMÁTIKA - ENSINU BÁZIKU -->
+            <div id="card-mat-ebc" class="info-card bg-white rounded-2xl shadow-lg border border-blue-100 overflow-hidden flex flex-col transition hover:shadow-xl">
+                <div class="bg-gradient-to-r from-blue-600 to-cyan-600 text-white p-6 relative">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="bg-white/20 text-white text-[11px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wide backdrop-blur-md">
+                                Ensinu Báziku (EBC)
+                            </span>
+                            <h2 class="text-2xl font-bold mt-2 flex items-center gap-2">
+                                📐 Matemátika
+                            </h2>
+                        </div>
+                        <div class="bg-white/10 p-3 rounded-2xl backdrop-blur-md text-right">
+                            <span class="text-2xl font-black">8</span>
+                            <span class="block text-[10px] uppercase tracking-wider text-blue-100">Etapa Hakerek</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6 flex-grow bg-gradient-to-b from-blue-50/30 to-transparent">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">Fluxu Estrutura Relatóriu</p>
+                    <div class="space-y-3 relative before:absolute before:inset-0 before:left-4 before:w-0.5 before:bg-blue-200">
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0">1</div>
+                            <div class="bg-white p-3 rounded-xl border border-blue-100 shadow-sm flex-grow">
+                                <span class="font-semibold text-slate-800 text-sm">Títulu atividade prátika</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0">2</div>
+                            <div class="bg-white p-3 rounded-xl border border-blue-100 shadow-sm flex-grow">
+                                <span class="font-semibold text-slate-800 text-sm">Objetivu</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0">3</div>
+                            <div class="bg-white p-3 rounded-xl border border-blue-100 shadow-sm flex-grow">
+                                <span class="font-semibold text-slate-800 text-sm">Sasán ne'ebé presiza</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0">4</div>
+                            <div class="bg-white p-3 rounded-xl border border-blue-100 shadow-sm flex-grow">
+                                <span class="font-semibold text-slate-800 text-sm">Oinsá halo?</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0">5</div>
+                            <div class="bg-white p-3 rounded-xl border border-blue-100 shadow-sm flex-grow">
+                                <span class="font-semibold text-slate-800 text-sm">Konkluzaun</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0">6</div>
+                            <div class="bg-white p-3 rounded-xl border border-blue-100 shadow-sm flex-grow">
+                                <span class="font-semibold text-slate-800 text-sm">Teoria Bázika</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0">7</div>
+                            <div class="bg-white p-3 rounded-xl border border-blue-100 shadow-sm flex-grow">
+                                <span class="font-semibold text-slate-800 text-sm">Ligasaun ba Moris</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0">8</div>
+                            <div class="bg-white p-3 rounded-xl border border-blue-100 shadow-sm flex-grow">
+                                <span class="font-semibold text-slate-800 text-sm">Referénsia</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-blue-50/50 border-t border-blue-100 text-xs text-blue-800 flex items-center gap-2">
+                    <i data-lucide="info" class="w-4 h-4 flex-shrink-0"></i>
+                    <span>Estrutura simples adaptadu ba nivel estudante EBC.</span>
+                </div>
+            </div>
+
+
+            <!-- 2. MATEMÁTIKA - ENSINU SEKUNDÁRIU -->
+            <div id="card-mat-es" class="info-card bg-white rounded-2xl shadow-lg border border-indigo-100 overflow-hidden flex flex-col transition hover:shadow-xl">
+                <div class="bg-gradient-to-r from-indigo-700 to-blue-800 text-white p-6 relative">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="bg-white/20 text-white text-[11px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wide backdrop-blur-md">
+                                Ensinu Sekundáriu (ES)
+                            </span>
+                            <h2 class="text-2xl font-bold mt-2 flex items-center gap-2">
+                                📐 Matemátika
+                            </h2>
+                        </div>
+                        <div class="bg-white/10 p-3 rounded-2xl backdrop-blur-md text-right">
+                            <span class="text-2xl font-black">10</span>
+                            <span class="block text-[10px] uppercase tracking-wider text-indigo-100">Etapa Hakerek</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6 flex-grow bg-gradient-to-b from-indigo-50/30 to-transparent">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">Fluxu Estrutura Relatóriu</p>
+                    <div class="space-y-3 relative before:absolute before:inset-0 before:left-4 before:w-0.5 before:bg-indigo-200">
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0">1</div>
+                            <div class="bg-white p-3 rounded-xl border border-indigo-100 shadow-sm flex-grow">
+                                <span class="font-semibold text-slate-800 text-sm">Títulu atividade prátika</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0">2</div>
+                            <div class="bg-white p-3 rounded-xl border border-indigo-100 shadow-sm flex-grow">
+                                <span class="font-semibold text-slate-800 text-sm">Objetivu</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 ring-4 ring-amber-100 flex-shrink-0">3</div>
+                            <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 shadow-sm flex-grow flex justify-between items-center">
+                                <span class="font-bold text-amber-900 text-sm">Pergunta Xave</span>
+                                <span class="text-[9px] font-bold uppercase bg-amber-200 text-amber-800 px-1.5 py-0.5 rounded">Adisionál ES</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0">4</div>
+                            <div class="bg-white p-3 rounded-xl border border-indigo-100 shadow-sm flex-grow">
+                                <span class="font-semibold text-slate-800 text-sm">Sasán ne'ebé presiza</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0">5</div>
+                            <div class="bg-white p-3 rounded-xl border border-indigo-100 shadow-sm flex-grow">
+                                <span class="font-semibold text-slate-800 text-sm">Oinsá halo?</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0">6</div>
+                            <div class="bg-white p-3 rounded-xl border border-indigo-100 shadow-sm flex-grow">
+                                <span class="font-semibold text-slate-800 text-sm">Konkluzaun</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0">7</div>
+                            <div class="bg-white p-3 rounded-xl border border-indigo-100 shadow-sm flex-grow">
+                                <span class="font-semibold text-slate-800 text-sm">Teoria Bázika</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0">8</div>
+                            <div class="bg-white p-3 rounded-xl border border-indigo-100 shadow-sm flex-grow">
+                                <span class="font-semibold text-slate-800 text-sm">Ligasaun ba Moris</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0">9</div>
+                            <div class="bg-white p-3 rounded-xl border border-indigo-100 shadow-sm flex-grow">
+                                <span class="font-semibold text-slate-800 text-sm">Referénsia</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 ring-4 ring-amber-100 flex-shrink-0">10</div>
+                            <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 shadow-sm flex-grow flex justify-between items-center">
+                                <span class="font-bold text-amber-900 text-sm">Video simulasaun</span>
+                                <span class="text-[9px] font-bold uppercase bg-amber-200 text-amber-800 px-1.5 py-0.5 rounded">Adisionál ES</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-indigo-50/50 border-t border-indigo-100 text-xs text-indigo-800 flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4 flex-shrink-0 text-amber-600"></i>
+                    <span>Inklui Pergunta Xave no Vídeo Simulasaun ba aprofundamentu.</span>
+                </div>
+            </div>
+
+
+            <!-- 3. SIÉNSIA - ENSINU BÁZIKU -->
+            <div id="card-sie-ebc" class="info-card bg-white rounded-2xl shadow-lg border border-emerald-100 overflow-hidden flex flex-col transition hover:shadow-xl">
+                <div class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-6 relative">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="bg-white/20 text-white text-[11px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wide backdrop-blur-md">
+                                Ensinu Báziku (EBC)
+                            </span>
+                            <h2 class="text-2xl font-bold mt-2 flex items-center gap-2">
+                                🔬 Siénsia
+                            </h2>
+                        </div>
+                        <div class="bg-white/10 p-3 rounded-2xl backdrop-blur-md text-right">
+                            <span class="text-2xl font-black">7</span>
+                            <span class="block text-[10px] uppercase tracking-wider text-emerald-100">Etapa Hakerek</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6 flex-grow bg-gradient-to-b from-emerald-50/30 to-transparent">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">Fluxu Estrutura Relatóriu</p>
+                    <div class="space-y-3 relative before:absolute before:inset-0 before:left-4 before:w-0.5 before:bg-emerald-200">
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0">1</div>
+                            <div class="bg-white p-3 rounded-xl border border-emerald-100 shadow-sm flex-grow">
+                                <span class="font-semibold text-slate-800 text-sm">Títulu atividade prátika</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0">2</div>
+                            <div class="bg-white p-3 rounded-xl border border-emerald-100 shadow-sm flex-grow">
+                                <span class="font-semibold text-slate-800 text-sm">Objetivu</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0">3</div>
+                            <div class="bg-white p-3 rounded-xl border border-emerald-100 shadow-sm flex-grow">
+                                <span class="font-semibold text-slate-800 text-sm">Sasán ne'ebé presiza</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0">4</div>
+                            <div class="bg-white p-3 rounded-xl border border-emerald-100 shadow-sm flex-grow">
+                                <span class="font-semibold text-slate-800 text-sm">Oinsá halo?</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 ring-4 ring-teal-100 flex-shrink-0">5</div>
+                            <div class="bg-teal-50 p-3 rounded-xl border border-teal-200 shadow-sm flex-grow flex justify-between items-center">
+                                <span class="font-bold text-teal-900 text-sm">Rezultadu Observasaun</span>
+                                <span class="text-[9px] font-bold uppercase bg-teal-200 text-teal-800 px-1.5 py-0.5 rounded">Prátika Siénsia</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0">6</div>
+                            <div class="bg-white p-3 rounded-xl border border-emerald-100 shadow-sm flex-grow">
+                                <span class="font-semibold text-slate-800 text-sm">Teoria Bázika</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0">7</div>
+                            <div class="bg-white p-3 rounded-xl border border-emerald-100 shadow-sm flex-grow">
+                                <span class="font-semibold text-slate-800 text-sm">Ligasaun ba Moris</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-emerald-50/50 border-t border-emerald-100 text-xs text-emerald-800 flex items-center gap-2">
+                    <i data-lucide="flask-conical" class="w-4 h-4 flex-shrink-0 text-emerald-600"></i>
+                    <span>Foka liu ba observasaun diretu no rezultadu esperimentu.</span>
+                </div>
+            </div>
+
+
+            <!-- 4. SIÉNSIA - ENSINU SEKUNDÁRIU -->
+            <div id="card-sie-es" class="info-card bg-white rounded-2xl shadow-lg border border-teal-100 overflow-hidden flex flex-col transition hover:shadow-xl">
+                <div class="bg-gradient-to-r from-teal-700 to-emerald-900 text-white p-6 relative">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="bg-white/20 text-white text-[11px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wide backdrop-blur-md">
+                                Ensinu Sekundáriu (ES)
+                            </span>
+                            <h2 class="text-2xl font-bold mt-2 flex items-center gap-2">
+                                🔬 Siénsia
+                            </h2>
+                        </div>
+                        <div class="bg-white/10 p-3 rounded-2xl backdrop-blur-md text-right">
+                            <span class="text-2xl font-black">10</span>
+                            <span class="block text-[10px] uppercase tracking-wider text-teal-100">Etapa Hakerek</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6 flex-grow bg-gradient-to-b from-teal-50/30 to-transparent">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">Fluxu Estrutura Relatóriu</p>
+                    <div class="space-y-3 relative before:absolute before:inset-0 before:left-4 before:w-0.5 before:bg-teal-200">
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0">1</div>
+                            <div class="bg-white p-3 rounded-xl border border-teal-100 shadow-sm flex-grow">
+                                <span class="font-semibold text-slate-800 text-sm">Títulu atividade prátika</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 ring-4 ring-amber-100 flex-shrink-0">2</div>
+                            <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 shadow-sm flex-grow flex justify-between items-center">
+                                <span class="font-bold text-amber-900 text-sm">Pergunta Xave</span>
+                                <span class="text-[9px] font-bold uppercase bg-amber-200 text-amber-800 px-1.5 py-0.5 rounded">Adisionál ES</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 ring-4 ring-amber-100 flex-shrink-0">3</div>
+                            <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 shadow-sm flex-grow flex justify-between items-center">
+                                <span class="font-bold text-amber-900 text-sm">Predisaun</span>
+                                <span class="text-[9px] font-bold uppercase bg-amber-200 text-amber-800 px-1.5 py-0.5 rounded">Esklusivu Siénsia ES</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0">4</div>
+                            <div class="bg-white p-3 rounded-xl border border-teal-100 shadow-sm flex-grow">
+                                <span class="font-semibold text-slate-800 text-sm">Sasán ne'ebé presiza</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0">5</div>
+                            <div class="bg-white p-3 rounded-xl border border-teal-100 shadow-sm flex-grow">
+                                <span class="font-semibold text-slate-800 text-sm">Oinsá halo?</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 ring-4 ring-teal-100 flex-shrink-0">6</div>
+                            <div class="bg-teal-50 p-3 rounded-xl border border-teal-200 shadow-sm flex-grow flex justify-between items-center">
+                                <span class="font-bold text-teal-900 text-sm">Rezultadu Observasaun</span>
+                                <span class="text-[9px] font-bold uppercase bg-teal-200 text-teal-800 px-1.5 py-0.5 rounded">Prátika Siénsia</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0">7</div>
+                            <div class="bg-white p-3 rounded-xl border border-teal-100 shadow-sm flex-grow">
+                                <span class="font-semibold text-slate-800 text-sm">Teoria Bázika</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0">8</div>
+                            <div class="bg-white p-3 rounded-xl border border-teal-100 shadow-sm flex-grow">
+                                <span class="font-semibold text-slate-800 text-sm">Ligasaun ba Moris</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0">9</div>
+                            <div class="bg-white p-3 rounded-xl border border-teal-100 shadow-sm flex-grow">
+                                <span class="font-semibold text-slate-800 text-sm">Referénsia</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-center gap-4">
+                            <div class="w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 ring-4 ring-amber-100 flex-shrink-0">10</div>
+                            <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 shadow-sm flex-grow flex justify-between items-center">
+                                <span class="font-bold text-amber-900 text-sm">Video simulasaun</span>
+                                <span class="text-[9px] font-bold uppercase bg-amber-200 text-amber-800 px-1.5 py-0.5 rounded">Adisionál ES</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-teal-50/50 border-t border-teal-100 text-xs text-teal-800 flex items-center gap-2">
+                    <i data-lucide="microscope" class="w-4 h-4 flex-shrink-0 text-teal-600"></i>
+                    <span>Inklui hipótesi (Predisaun) no análise prátika siénsia.</span>
+                </div>
+            </div>
+
+
+            <!-- 5. UNIVERSITÁRIU - MELLOR PRÁTIKA LMSM (NEW) -->
+            <div id="card-univ" class="info-card bg-white rounded-2xl shadow-xl border-2 border-amber-300 overflow-hidden flex flex-col md:col-span-2 lg:col-span-2 xl:col-span-1 transition hover:shadow-2xl">
+                <!-- Card Header -->
+                <div class="bg-gradient-to-r from-amber-600 via-orange-600 to-red-700 text-white p-6 relative">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="flex items-center gap-1.5 mb-1">
+                                <span class="bg-white/20 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wide backdrop-blur-md">
+                                    Nivel Universitáriu
+                                </span>
+                                <span class="bg-amber-900/40 text-amber-200 text-[10px] font-semibold px-2 py-0.5 rounded-full border border-amber-300/30">
+                                    KNTLU-SESIM
+                                </span>
+                            </div>
+                            <h2 class="text-2xl font-black mt-1 flex items-center gap-2 text-amber-50">
+                                🎓 Mellor Prátika LMSM
+                            </h2>
+                            <p class="text-xs text-amber-100/90 mt-1">Formatu Artigu Sientífiku (10 Pájina)</p>
+                        </div>
+                        <div class="bg-white/10 p-3 rounded-2xl backdrop-blur-md text-right flex-shrink-0">
+                            <span class="text-2xl font-black">8</span>
+                            <span class="block text-[10px] uppercase tracking-wider text-amber-100">Kapítulu Sira</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Steps List -->
+                <div class="p-6 flex-grow bg-gradient-to-b from-amber-50/40 via-orange-50/20 to-transparent">
+                    <div class="flex items-center justify-between mb-4">
+                        <p class="text-xs font-bold text-amber-900 uppercase tracking-wider">Estrutura Artigu Académiku</p>
+                        <span class="text-[10px] text-amber-700 font-semibold bg-amber-100 border border-amber-200 px-2 py-0.5 rounded-full">Klika atu hare detalla</span>
+                    </div>
+
+                    <div class="space-y-3 relative before:absolute before:inset-0 before:left-4 before:w-0.5 before:bg-amber-200">
+                        
+                        <!-- 1. Pájina Aprovasaun & Índise -->
+                        <div onclick="showUnivDetail('aprovasaun')" class="relative flex items-center gap-4 group cursor-pointer">
+                            <div class="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0 group-hover:scale-110 transition">1</div>
+                            <div class="bg-white p-3 rounded-xl border border-amber-200 shadow-sm flex-grow group-hover:border-amber-400 group-hover:shadow transition flex justify-between items-center">
+                                <div>
+                                    <span class="font-bold text-slate-800 text-sm block">Pájina Aprovasaun & Índise</span>
+                                    <span class="text-[11px] text-slate-500">Títulu, Naran, Instituisaun, Tabela Figura</span>
+                                </div>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-amber-500 group-hover:translate-x-1 transition"></i>
+                            </div>
+                        </div>
+
+                        <!-- 2. Abstratu -->
+                        <div onclick="showUnivDetail('abstratu')" class="relative flex items-center gap-4 group cursor-pointer">
+                            <div class="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0 group-hover:scale-110 transition">2</div>
+                            <div class="bg-amber-50/80 p-3 rounded-xl border border-amber-300 shadow-sm flex-grow group-hover:border-amber-400 transition flex justify-between items-center">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-bold text-amber-950 text-sm">Abstratu (Rezumu)</span>
+                                        <span class="text-[9px] bg-amber-200 text-amber-900 font-extrabold px-1.5 py-0.2 rounded">Liafuan 150-200</span>
+                                    </div>
+                                    <span class="text-[11px] text-slate-600">Lian Tetun/PT, Métodu efetivu, 5 Palavra-xave</span>
+                                </div>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-amber-600 group-hover:translate-x-1 transition"></i>
+                            </div>
+                        </div>
+
+                        <!-- 3. Introdusaun -->
+                        <div onclick="showUnivDetail('introdusaun')" class="relative flex items-center gap-4 group cursor-pointer">
+                            <div class="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0 group-hover:scale-110 transition">3</div>
+                            <div class="bg-white p-3 rounded-xl border border-amber-200 shadow-sm flex-grow group-hover:border-amber-400 transition flex justify-between items-center">
+                                <div>
+                                    <span class="font-bold text-slate-800 text-sm block">Introdusaun</span>
+                                    <span class="text-[11px] text-slate-500">A. Antesedente, B. Eskopu Problema, C. Objetivu & Benefísiu</span>
+                                </div>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-amber-500 group-hover:translate-x-1 transition"></i>
+                            </div>
+                        </div>
+
+                        <!-- 4. Revizaun Literatura -->
+                        <div onclick="showUnivDetail('literatura')" class="relative flex items-center gap-4 group cursor-pointer">
+                            <div class="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0 group-hover:scale-110 transition">4</div>
+                            <div class="bg-white p-3 rounded-xl border border-amber-200 shadow-sm flex-grow group-hover:border-amber-400 transition flex justify-between items-center">
+                                <div>
+                                    <span class="font-bold text-slate-800 text-sm block">Revizaun Literatura</span>
+                                    <span class="text-[11px] text-slate-500">Teoria, Ekuasaun Mat, Figura & Tabela</span>
+                                </div>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-amber-500 group-hover:translate-x-1 transition"></i>
+                            </div>
+                        </div>
+
+                        <!-- 5. Rezultadu no Diskusaun -->
+                        <div onclick="showUnivDetail('rezultadu')" class="relative flex items-center gap-4 group cursor-pointer">
+                            <div class="w-8 h-8 rounded-full bg-red-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 ring-4 ring-red-100 flex-shrink-0 group-hover:scale-110 transition">5</div>
+                            <div class="bg-red-50 p-3 rounded-xl border border-red-200 shadow-sm flex-grow group-hover:border-red-400 transition flex justify-between items-center">
+                                <div>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="font-extrabold text-red-950 text-sm">Rezultadu no Diskusaun</span>
+                                        <span class="text-[9px] bg-red-200 text-red-900 font-bold px-1.5 py-0.2 rounded">NÚKLEU</span>
+                                    </div>
+                                    <span class="text-[11px] text-red-800">Métodu, Lakuna, Estratéjia, Avaliasaun, Dadus Reál</span>
+                                </div>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-red-600 group-hover:translate-x-1 transition"></i>
+                            </div>
+                        </div>
+
+                        <!-- 6. Konkluzaun no Rekomendasaun -->
+                        <div onclick="showUnivDetail('konkluzaun')" class="relative flex items-center gap-4 group cursor-pointer">
+                            <div class="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0 group-hover:scale-110 transition">6</div>
+                            <div class="bg-white p-3 rounded-xl border border-amber-200 shadow-sm flex-grow group-hover:border-amber-400 transition flex justify-between items-center">
+                                <div>
+                                    <span class="font-bold text-slate-800 text-sm block">Konkluzaun no Rekomendasaun</span>
+                                    <span class="text-[11px] text-slate-500">Pontu Importante, Rekomendasaun & Planu Asaun</span>
+                                </div>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-amber-500 group-hover:translate-x-1 transition"></i>
+                            </div>
+                        </div>
+
+                        <!-- 7. Referénsia -->
+                        <div onclick="showUnivDetail('referensia')" class="relative flex items-center gap-4 group cursor-pointer">
+                            <div class="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0 group-hover:scale-110 transition">7</div>
+                            <div class="bg-white p-3 rounded-xl border border-amber-200 shadow-sm flex-grow group-hover:border-amber-400 transition flex justify-between items-center">
+                                <div>
+                                    <span class="font-bold text-slate-800 text-sm block">Referénsia</span>
+                                    <span class="text-[11px] text-slate-500">Formatu APA Style (Sitasaun Akadémika)</span>
+                                </div>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-amber-500 group-hover:translate-x-1 transition"></i>
+                            </div>
+                        </div>
+
+                        <!-- 8. Aneksu Sira -->
+                        <div onclick="showUnivDetail('aneksu')" class="relative flex items-center gap-4 group cursor-pointer">
+                            <div class="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center font-bold text-sm shadow-md z-10 flex-shrink-0 group-hover:scale-110 transition">8</div>
+                            <div class="bg-white p-3 rounded-xl border border-amber-200 shadow-sm flex-grow group-hover:border-amber-400 transition flex justify-between items-center">
+                                <div>
+                                    <span class="font-bold text-slate-800 text-sm block">Aneksu Sira</span>
+                                    <span class="text-[11px] text-slate-500">Instrumentu, Dadus atinjimentu, Foto implementasaun</span>
+                                </div>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-amber-500 group-hover:translate-x-1 transition"></i>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="p-4 bg-amber-100/60 border-t border-amber-200 text-xs text-amber-900 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="graduation-cap" class="w-4 h-4 text-amber-700 flex-shrink-0"></i>
+                        <span class="font-medium">Formatu Padraun Hakerek Atividade Prátika ba Komemorasaun Loron Mundiál Siénsia no Matemátika.</span>
+                    </div>
+                    <button onclick="openFormatGuideModal()" class="text-[11px] underline font-bold text-amber-800 hover:text-amber-950 flex-shrink-0">
+                        Regras Téknika →
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Comparative Summary Table -->
+        <div class="mt-12 bg-white rounded-2xl p-6 shadow-xl border border-slate-200">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6">
+                <div>
+                    <span class="text-xs font-bold text-indigo-600 tracking-wider uppercase">Matrize Komparativa Kompleta</span>
+                    <h3 class="text-xl md:text-2xl font-extrabold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="table-properties" class="w-6 h-6 text-indigo-600"></i> Komparasaun Estrutura Relatóriu & Artigu
+                    </h3>
+                </div>
+                <div class="text-xs text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200 self-start md:self-auto">
+                    ✓ = Obligatóriu &nbsp;|&nbsp; - = La presiza / Opsionál
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-800 text-white uppercase text-xs">
+                            <th class="p-3.5 rounded-tl-xl border border-slate-700 min-w-[200px]">Seksaun / Estrutura</th>
+                            <th class="p-3.5 text-center border border-slate-700 bg-blue-900/80">Mat (EBC)</th>
+                            <th class="p-3.5 text-center border border-slate-700 bg-indigo-900/80">Mat (ES)</th>
+                            <th class="p-3.5 text-center border border-slate-700 bg-emerald-900/80">Siénsia (EBC)</th>
+                            <th class="p-3.5 text-center border border-slate-700 bg-teal-900/80">Siénsia (ES)</th>
+                            <th class="p-3.5 text-center border border-slate-700 bg-amber-900/90 rounded-tr-xl">🎓 Universitáriu (LMSM)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 text-slate-700">
+                        <tr>
+                            <td class="p-3 font-semibold text-slate-900 bg-slate-50">Pájina Aprovasaun / Títulu</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓</td>
+                            <td class="p-3 text-center text-amber-700 font-black bg-amber-50/50">✓ (Ofisiál)</td>
+                        </tr>
+                        <tr class="bg-amber-50/30">
+                            <td class="p-3 font-semibold text-amber-950">Abstratu (Liafuan 150-200)</td>
+                            <td class="p-3 text-center text-slate-300">-</td>
+                            <td class="p-3 text-center text-slate-300">-</td>
+                            <td class="p-3 text-center text-slate-300">-</td>
+                            <td class="p-3 text-center text-slate-300">-</td>
+                            <td class="p-3 text-center text-amber-700 font-black bg-amber-100/50">✓ (5 Palavra-xave)</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold text-slate-900 bg-slate-50">Objetivu / Meta</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓</td>
+                            <td class="p-3 text-center text-amber-700 font-black bg-amber-50/50">✓ (Iha Introdusaun C)</td>
+                        </tr>
+                        <tr class="bg-indigo-50/30">
+                            <td class="p-3 font-semibold text-indigo-950">Pergunta Xave</td>
+                            <td class="p-3 text-center text-slate-300">-</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓</td>
+                            <td class="p-3 text-center text-slate-300">-</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓</td>
+                            <td class="p-3 text-center text-amber-700 font-black bg-amber-50/50">✓ (Eskopu Problema)</td>
+                        </tr>
+                        <tr class="bg-teal-50/30">
+                            <td class="p-3 font-semibold text-teal-950">Predisaun / Ipóteza</td>
+                            <td class="p-3 text-center text-slate-300">-</td>
+                            <td class="p-3 text-center text-slate-300">-</td>
+                            <td class="p-3 text-center text-slate-300">-</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓</td>
+                            <td class="p-3 text-center text-amber-700 font-black bg-amber-50/50">✓ (Revizaun Teoria)</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold text-slate-900 bg-slate-50">Sasán Presiza / Materiál</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓</td>
+                            <td class="p-3 text-center text-amber-700 font-black bg-amber-50/50">✓ (Iha Metodolojia)</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold text-slate-900 bg-slate-50">Oinsá Halo / Métodu</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓</td>
+                            <td class="p-3 text-center text-amber-700 font-black bg-amber-50/50">✓ (Etapa Detallada)</td>
+                        </tr>
+                        <tr class="bg-red-50/40">
+                            <td class="p-3 font-bold text-red-950">Análize Lakuna & Estratéjia</td>
+                            <td class="p-3 text-center text-slate-300">-</td>
+                            <td class="p-3 text-center text-slate-300">-</td>
+                            <td class="p-3 text-center text-slate-300">-</td>
+                            <td class="p-3 text-center text-slate-300">-</td>
+                            <td class="p-3 text-center font-extrabold text-red-700 bg-red-100/60">✓ (Núkleu Diskusaun)</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold text-slate-900 bg-slate-50">Rezultadu / Observasaun Reál</td>
+                            <td class="p-3 text-center text-slate-300">-</td>
+                            <td class="p-3 text-center text-slate-300">-</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓</td>
+                            <td class="p-3 text-center text-amber-700 font-black bg-amber-50/50">✓ (Dadus Faktuais)</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold text-slate-900 bg-slate-50">Ekuasaun Matemátika / Cambria Math</td>
+                            <td class="p-3 text-center text-slate-300">-</td>
+                            <td class="p-3 text-center text-slate-300">-</td>
+                            <td class="p-3 text-center text-slate-300">-</td>
+                            <td class="p-3 text-center text-slate-300">-</td>
+                            <td class="p-3 text-center text-amber-700 font-black bg-amber-50/50">✓ (Cambria Math 12pt)</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold text-slate-900 bg-slate-50">Konkluzaun & Rekomendasaun</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓</td>
+                            <td class="p-3 text-center text-slate-300">-</td>
+                            <td class="p-3 text-center text-slate-300">-</td>
+                            <td class="p-3 text-center text-amber-700 font-black bg-amber-50/50">✓ (Kapítulu 5)</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold text-slate-900 bg-slate-50">Teoria Bázika & Ligasaun ba Moris</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓</td>
+                            <td class="p-3 text-center text-amber-700 font-black bg-amber-50/50">✓ (Revizaun Literatura)</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold text-slate-900 bg-slate-50">Referénsia (APA Style)</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓</td>
+                            <td class="p-3 text-center text-slate-300">-</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓</td>
+                            <td class="p-3 text-center text-amber-700 font-black bg-amber-50/50">✓ (APA Style mandatory)</td>
+                        </tr>
+                        <tr class="bg-amber-50/30">
+                            <td class="p-3 font-semibold text-amber-950">Aneksu (Instrumentu, Foto, Media)</td>
+                            <td class="p-3 text-center text-slate-300">-</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓ (Video)</td>
+                            <td class="p-3 text-center text-slate-300">-</td>
+                            <td class="p-3 text-center text-emerald-600 font-black">✓ (Video)</td>
+                            <td class="p-3 text-center text-amber-700 font-black bg-amber-100/50">✓ (Foto, Dadus, Media)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal: Guidelines & Norms for Universitáriu Format -->
+    <div id="modal-format-guide" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto border border-slate-200">
+            <div class="bg-gradient-to-r from-amber-600 to-orange-600 text-white p-6 sticky top-0 z-10 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="file-check" class="w-6 h-6"></i>
+                    <div>
+                        <h3 class="text-xl font-bold">Norma Téknika Artigu Universitáriu</h3>
+                        <p class="text-xs text-amber-100">LMSM & KNTLU</p>
+                    </div>
+                </div>
+                <button onclick="closeFormatGuideModal()" class="text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10 transition">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-6 text-sm text-slate-700">
+                <!-- General Specs Grid -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 text-center">
+                        <span class="text-xs font-semibold text-amber-800 uppercase block">Papél</span>
+                        <span class="font-extrabold text-amber-950 text-base">A4 (210×297 mm)</span>
+                    </div>
+                    <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 text-center">
+                        <span class="text-xs font-semibold text-amber-800 uppercase block">Fonte & Tamañu</span>
+                        <span class="font-extrabold text-amber-950 text-base">Times New Roman 12</span>
+                    </div>
+                    <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 text-center">
+                        <span class="text-xs font-semibold text-amber-800 uppercase block">Margem</span>
+                        <span class="font-extrabold text-amber-950 text-base">25.4 mm (Normal)</span>
+                    </div>
+                    <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 text-center">
+                        <span class="text-xs font-semibold text-amber-800 uppercase block">Pájina</span>
+                        <span class="font-extrabold text-amber-950 text-base">Máx. 10 Pájina</span>
+                    </div>
+                </div>
+
+                <!-- Technical Rules -->
+                <div class="space-y-4">
+                    <div class="border border-slate-200 rounded-xl p-4 bg-slate-50">
+                        <h4 class="font-bold text-slate-900 flex items-center gap-2 text-base mb-2">
+                            <i data-lucide="align-left" class="w-4 h-4 text-amber-600"></i> Abstratu no Palavra-xave
+                        </h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Rezumu testu tenke iha <strong>Liafuan 150 - 200</strong>, hakerek iha lian ofisiál <strong>Tetun ka Portugés, bele mós Inglés</strong>, uza espasu simples, testu justifikadu. Tenke esplika klaru kona-ba métodu ne'ebé efetivu ka mellor bazeia ba rezultadu implementasaun. Inklui exatamentu <strong>5 Liafuan-xave</strong> ne'ebé hafahe ho vírgula.
+                        </p>
+                    </div>
+
+                    <div class="border border-slate-200 rounded-xl p-4 bg-slate-50">
+                        <h4 class="font-bold text-slate-900 flex items-center gap-2 text-base mb-2">
+                            <i data-lucide="binary" class="w-4 h-4 text-amber-600"></i> Ekuasaun Matemátika
+                        </h4>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-2">
+                            Ekuasaun tenke dijitál uza fonte <strong>Cambria Math 12pt</strong>, espasu 1.5. Organiza tuituir malu bazeia ba orden no tau númeru ne'ebé hahú ho (1) iha parte liman-loos:
+                        </p>
+                        <div class="bg-white p-3 rounded-lg border border-slate-300 font-mono text-center text-xs text-slate-800 flex justify-between items-center">
+                            <span>(x + y)² = x² + 2xy + y²</span>
+                            <span class="font-bold text-slate-500">(1)</span>
+                        </div>
+                    </div>
+
+                    <div class="border border-slate-200 rounded-xl p-4 bg-slate-50">
+                        <h4 class="font-bold text-slate-900 flex items-center gap-2 text-base mb-2">
+                            <i data-lucide="image" class="w-4 h-4 text-amber-600"></i> Figura no Tabela
+                        </h4>
+                        <ul class="text-xs text-slate-600 list-disc list-inside space-y-1">
+                            <li>Figura no tabela hotu tenke tau iha sentru (centered) no organiza tuir orden númeru.</li>
+                            <li>Tenke inkorpora diretu iha testu laran, <strong>la'ós nu'udar aneksu</strong>.</li>
+                            <li>Tabela tenke badak, laiha pontu fexamentu, no uza nota rodapé esplikativu.</li>
+                        </ul>
+                    </div>
+
+                    <div class="border border-slate-200 rounded-xl p-4 bg-slate-50">
+                        <h4 class="font-bold text-slate-900 flex items-center gap-2 text-base mb-2">
+                            <i data-lucide="camera" class="w-4 h-4 text-amber-600"></i> Komponente Aneksu Sira
+                        </h4>
+                        <ol class="text-xs text-slate-600 list-decimal list-inside space-y-1">
+                            <li>Instrumentu aprendizajen ne'ebé utiliza.</li>
+                            <li>Dadus demonstra rezultadu atinjimentu husi implementasaun mellor prátika.</li>
+                            <li>Foto/dokumentasaun sira durante implementasaun métodu ka abordajem.</li>
+                            <li>Foto/dokumentasaun husi media ka aparellu sira ne'ebé uza iha prátika.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 bg-slate-100 border-t border-slate-200 text-right">
+                <button onclick="closeFormatGuideModal()" class="bg-slate-800 hover:bg-slate-900 text-white px-5 py-2 rounded-xl text-xs font-bold transition">
+                    Kompreende & Taka
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Detail Section Specific -->
+    <div id="modal-section-detail" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full border border-slate-200 overflow-hidden">
+            <div id="sec-detail-header" class="bg-amber-600 text-white p-5 flex justify-between items-center">
+                <h3 id="sec-detail-title" class="text-lg font-bold">Detalle Kapítulu</h3>
+                <button onclick="closeSectionDetailModal()" class="text-white/80 hover:text-white p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="sec-detail-body" class="p-6 text-sm text-slate-700 leading-relaxed space-y-3">
+                <!-- Content injected dynamically -->
+            </div>
+            <div class="p-4 bg-slate-50 border-t border-slate-200 text-right">
+                <button onclick="closeSectionDetailModal()" class="bg-amber-600 text-white px-4 py-2 rounded-xl text-xs font-bold transition hover:bg-amber-700">
+                    Taka
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-16 text-center text-xs text-slate-400 no-print border-t border-slate-200 pt-8 max-w-7xl mx-auto">
+        <p class="font-medium text-slate-500">Dezenvolvidu ba Prátika LMSM no Formatu Mellor Prátika EBC, ES & Universitáriu</p>
+        <p class="text-slate-400 mt-1">Komemorasaun Loron Mundiál Siénsia no Matemátika</p>
+    </footer>
+
+    <!-- Interactive Script -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // View Filtering Function
+        function filterView(view) {
+            const cards = {
+                'mat-ebc': document.getElementById('card-mat-ebc'),
+                'mat-es': document.getElementById('card-mat-es'),
+                'sie-ebc': document.getElementById('card-sie-ebc'),
+                'sie-es': document.getElementById('card-sie-es'),
+                'univ': document.getElementById('card-univ')
+            };
+
+            const container = document.getElementById('cards-container');
+            const buttons = document.querySelectorAll('.filter-btn');
+
+            // Reset button styles
+            buttons.forEach(btn => {
+                btn.className = "filter-btn px-3.5 py-2 rounded-xl text-xs md:text-sm font-medium transition bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5";
+            });
+
+            // Highlight active button
+            const activeBtn = document.getElementById('btn-' + view);
+            if(activeBtn) {
+                if(view === 'univ') {
+                    activeBtn.className = "filter-btn px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold transition bg-amber-500 text-white shadow-md flex items-center gap-1.5 ring-2 ring-amber-300";
+                } else {
+                    activeBtn.className = "filter-btn px-4 py-2 rounded-xl text-xs md:text-sm font-bold transition bg-indigo-600 text-white shadow-sm flex items-center gap-1.5";
+                }
+            }
+
+            if (view === 'all') {
+                container.className = "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-8";
+                Object.values(cards).forEach(card => card.style.display = 'flex');
+            } else if (view === 'univ') {
+                container.className = "grid grid-cols-1 max-w-3xl mx-auto gap-8";
+                Object.keys(cards).forEach(key => {
+                    cards[key].style.display = key === view ? 'flex' : 'none';
+                });
+            } else {
+                container.className = "grid grid-cols-1 max-w-2xl mx-auto gap-8";
+                Object.keys(cards).forEach(key => {
+                    cards[key].style.display = key === view ? 'flex' : 'none';
+                });
+            }
+        }
+
+        // Modals Logic
+        function openFormatGuideModal() {
+            document.getElementById('modal-format-guide').classList.remove('hidden');
+        }
+
+        function closeFormatGuideModal() {
+            document.getElementById('modal-format-guide').classList.add('hidden');
+        }
+
+        // Detailed Section Data for Universitáriu
+        const univSectionDetails = {
+            'aprovasaun': {
+                title: '1. Pájina ba Aprovasaun & Índise',
+                body: `<p class="font-semibold text-slate-800">Komponente Pájina Inicial:</p>
+                <ul class="list-disc list-inside space-y-1 text-xs text-slate-600">
+                    <li><strong>Pájina Aprovasaun:</strong> Títulu peskiza, Naran, Instituisaun, Símbolu UNESCO & National Commission.</li>
+                    <li><strong>Índise:</strong> Estrutura kapítulu ho pájina exata.</li>
+                    <li><strong>Tabela ba Figura:</strong> Lista figura no tabela sira.</li>
+                </ul>`
+            },
+            'abstratu': {
+                title: '2. Abstratu (Resumu Executivo)',
+                body: `<p class="font-semibold text-slate-800">Regras Hakerek Abstratu:</p>
+                <ul class="list-disc list-inside space-y-1 text-xs text-slate-600">
+                    <li>Hakerek iha lian <strong>Tetun ka Portuguesa</strong>.</li>
+                    <li>Kompustu husi <strong>150 ho 200 palavras</strong> max.</li>
+                    <li>Esplika klaru métodu efetivu no rezultadu implementasaun.</li>
+                    <li><strong>Palavra-xave:</strong> Exatamentu 5 palavras-xave hafahe ho vírgula.</li>
+                </ul>`
+            },
+            'introdusaun': {
+                title: '3. Introdusaun (Kapítulu 1)',
+                body: `<p class="font-semibold text-slate-800">Sub-seksaun Introdusaun:</p>
+                <div class="space-y-2 text-xs text-slate-600 mt-1">
+                    <p><strong>A. Antesedente:</strong> Razaun tanbasá mellor prátika presiza implementa no oinsá eleva kualidade aprendizajen signifikativu.</p>
+                    <p><strong>B. Eskopu ba Problema:</strong> Identifika métodu/abordajem inovativu, kreativu, efisiente no sustentavel.</p>
+                    <p><strong>C. Objetivu no Benefísiu:</strong> Deskreve melhoria kualidade no vantajen educacional.</p>
+                </div>`
+            },
+            'literatura': {
+                title: '4. Revizaun ba Literatura',
+                body: `<p class="font-semibold text-slate-800">Teoria no Ekuasaun:</p>
+                <ul class="list-disc list-inside space-y-1 text-xs text-slate-600">
+                    <li>Elabora literatura, referénsia no teoria bázika sira.</li>
+                    <li><strong>Ekuasaun Matemátika:</strong> Dijitál iha Cambria Math 12pt, espasu 1.5, organiza tuir orden númeru (1) iha parte liman-loos.</li>
+                    <li><strong>Figura no Tabela:</strong> Iha sentru, inkorpora iha testu laran.</li>
+                </ul>`
+            },
+            'rezultadu': {
+                title: '5. Rezultadu no Diskusaun (Parte Núkleu)',
+                body: `<p class="font-semibold text-red-900">Núkleu husi Mellor Prátika:</p>
+                <ol class="list-decimal list-inside space-y-1.5 text-xs text-slate-700 mt-1">
+                    <li>Detalle husi métodu ka etapa sira atu rezolve problema, inklui obstákulu sira.</li>
+                    <li>Observa <strong>lakuna</strong> entre aprendizajen anterior no aprendizajen ideál bazeia ba teoria.</li>
+                    <li>Estratéjia detalle ne'ebé implementa atu prevene lakuna.</li>
+                    <li>Avaliasaun ba realizasaun no rezultadu.</li>
+                    <li>Kualidade husi implementasaun no observasaun.</li>
+                </ol>
+                <p class="text-[11px] text-red-700 italic mt-2">Iha kapítulu ne'e, informasaun hotu tenke suporta husi dadus reál no factual. Autentisidade no idea brilante mak prinsípiu báziku.</p>`
+            },
+            'konkluzaun': {
+                title: '6. Konkluzaun no Rekomendasaun',
+                body: `<p class="font-semibold text-slate-800">Pontu Xave no Futuru:</p>
+                <ul class="list-disc list-inside space-y-1 text-xs text-slate-600">
+                    <li>Deskrisaun husi pontu importante sira husi rezultadu implementasaun.</li>
+                    <li>Fornese rekomendasaun sira ba dezenvolvimentu iha futuru.</li>
+                    <li>Deskreve <strong>planu asaun</strong> ne'ebé sei realiza depois implementasaun.</li>
+                </ul>`
+            },
+            'referensia': {
+                title: '7. Referénsia (APA Style)',
+                body: `<p class="font-semibold text-slate-800">Padrão APA Format:</p>
+                <div class="bg-slate-100 p-2.5 rounded border border-slate-300 font-mono text-[11px] text-slate-700 space-y-1">
+                    <p>Light, M.A., & Light, I. H. (2007). The geographic expansion of Mexican immigration... Law Enforcement Journal, 8(1), 73-82.</p>
+                    <p>VandenBos, G. R. (Ed.). (2008). APA dictionary of psychology. Washington, DC: APA.</p>
+                </div>`
+            },
+            'aneksu': {
+                title: '8. Aneksu Sira',
+                body: `<p class="font-semibold text-slate-800">Evidénsia no Aparellu Sira:</p>
+                <ul class="list-disc list-inside space-y-1 text-xs text-slate-600">
+                    <li>1. Ezemplu instrumentu aprendizajen.</li>
+                    <li>2. Dadus demonstra atijimentu.</li>
+                    <li>3. Foto sira durante implementasaun.</li>
+                    <li>4. Foto media ka aparellu sira ne'ebé uza iha mellor prátika.</li>
+                </ul>`
+            }
+        };
+
+        function showUnivDetail(secKey) {
+            const sec = univSectionDetails[secKey];
+            if(!sec) return;
+            document.getElementById('sec-detail-title').innerText = sec.title;
+            document.getElementById('sec-detail-body').innerHTML = sec.body;
+            document.getElementById('modal-section-detail').classList.remove('hidden');
+        }
+
+        function closeSectionDetailModal() {
+            document.getElementById('modal-section-detail').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
