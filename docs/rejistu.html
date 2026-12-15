@@ -16,9 +16,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script src="js/pwa.js?v=20261214f" defer></script>
 <style>
-  :root { --br: #0b5d55; --go: #c99a2e; --ink: #17201e; --mu: #56645f; --bd: #d6e0dd; }
+  :root { --fb:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; --fh:'Crimson Pro',Georgia,serif; --br: #0b5d55; --go: #c99a2e; --ink: #17201e; --mu: #56645f; --bd: #d6e0dd; }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.5 system-ui, "Segoe UI", sans-serif; color: var(--ink); background: #eef3f1; }
+  body { margin: 0; font: 15px/1.5 var(--fb); color: var(--ink); background: #f5f8f7; }
+  h1,h2,h3 { font-family: var(--fh); }
+  button,input,select,textarea { font-family: inherit; }
   header { background: linear-gradient(135deg, #07443e, #0b5d55 55%, #2f8f6b); color: #fff; padding: 18px 16px 70px; position: relative; }
   .hd { max-width: 900px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
   .lg { display: flex; gap: 8px; background: #fff; border-radius: 12px; padding: 6px 10px; } .lg img { height: 46px; }
@@ -47,6 +49,7 @@
   footer { text-align: center; color: var(--mu); font-size: 13px; padding: 10px 10px 30px; } footer img { height: 34px; margin: 0 8px; vertical-align: middle; }
   @media (max-width: 640px) { .g { grid-template-columns: 1fr; } .hd h1 { font-size: 19px; } .lg img { height: 34px; } .lmsm { height: 48px; } .rev dl { grid-template-columns: 1fr; } }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Crimson+Pro:wght@600;700&display=swap">
 </head>
 <body>
 <header><div class="hd"><div class="lg"><img src="img/moe.png" alt="Ministériu Edukasaun"><img src="img/tlncu.png" alt="KNTLU"></div>
