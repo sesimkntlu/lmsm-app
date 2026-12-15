@@ -30,6 +30,11 @@
   "sha384": "sha384-2p6U+1mmqF10USehFeRiyG2ESG9FwIqN+jxULn5w9jjQIihSn9Pt13dVCn/Hawjn",
   "from": "npm @pdf-lib/fontkit@1.1.1 (sha512-KjMd7grNapIWS/Dm0gvfHEilSyAmeLvrEGVcqLGi0VYebuqqzTbgF29efCx7tvx+IEbG3zQciRSWl3GkUSvjZg==)"
  },
+ "formatu/tailwind.min.css": {
+  "bytes": 30480,
+  "sha384": "sha384-mQjBKirnF+d/85KFW4IFf8o7nwlE82vjnMDoWRsvq01JZopSGz8HdMk2ZxO823US",
+  "from": "built with tailwindcss@3.4.17 from .github/vendor/formatu-lmsm.html"
+ },
  "html2canvas@1.4.1/html2canvas.min.js": {
   "bytes": 198689,
   "sha384": "sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H",
