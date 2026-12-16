@@ -3,6 +3,7 @@
  *  • Komputadór (≥ 1000px): menu iha sorin karuk.   • Telefone: bar iha okos + lista ferramenta.
  *  • 🏠 Studio: pájina inisiu ho ferramenta hotu tuir kategoria.
  * Butaun tab orijinál la muda: menu ne'e klik de'it butaun ne'ebé iha ona (papél / direitu hanesan uluk).
+ *  • ◀ ▶ (no butaun Back / Forward browser nian): fila ba ferramenta uluk / tuir mai. Atualiza pájina → fila ba ekran ikus.
  * Júri la haree buat ida foun. */
 (function () {
   if (typeof S === 'undefined') return;
@@ -43,6 +44,9 @@ body.stu #app .tabs,body.stu .tgBar,body.stu #lmsmDadusLink{display:none!importa
 #stuDadus{position:fixed;z-index:55;background:#eef3f1;display:flex;flex-direction:column;inset:0}
 #stuDadus .sdBar{display:flex;gap:10px;align-items:center;background:linear-gradient(135deg,#0b5d55,#07443e);color:#fff;padding:8px 12px;font:600 14px system-ui}
 #stuDadus .sdBar span{flex:1;opacity:.85}#stuDadus .sdBar button{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:8px;padding:5px 10px;cursor:pointer}
+#stuHist{display:inline-flex;gap:6px}
+.stuHb{font:700 15px system-ui;min-width:40px;min-height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.16);color:#fff;cursor:pointer;padding:4px 10px}
+.stuHb:disabled{opacity:.35;cursor:default}
 #stuDadus iframe{flex:1;border:0;width:100%;background:#fff}
 #stuSheet{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.35);display:flex;align-items:flex-end}
 #stuSheet .ssBox{background:#fff;width:100%;max-height:75vh;overflow:auto;border-radius:16px 16px 0 0;padding:10px 12px 18px;box-sizing:border-box}
@@ -81,9 +85,12 @@ body.stu #app .tabs,body.stu .tgBar,body.stu #lmsmDadusLink{display:none!importa
  #stuNav{overflow-x:hidden}
  #stuNav .snCat.on .snH,#stuNav .snHome.on{color:#0b5d55;background:#e3f1ee}
  body.stu #stuDadus{bottom:62px}
+ #stuHist{position:fixed;right:10px;bottom:72px;z-index:50}
+ #stuHist .stuHb{background:#0b5d55;border-color:#07443e;min-width:44px;min-height:44px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+ #stuHist .stuHb:disabled{opacity:1;background:#9db8b3;border-color:#9db8b3}
  body.stu #lmFreshBar{bottom:76px!important}
 }
-@media print{#stuNav,#stuSheet{display:none!important}body.stu{padding:0!important}}`;
+@media print{#stuNav,#stuSheet,#stuHist{display:none!important}body.stu{padding:0!important}}`;
   const st = document.createElement('style'); st.id = 'lmsmStudioCss'; st.textContent = css; document.head.appendChild(st);
 
   const ST = { tools: {}, open: '', cur: '', home: false, dv: '', landed: false };   // tools: seletór → naran (husi butaun loos)
@@ -108,26 +115,68 @@ body.stu #app .tabs,body.stu .tgBar,body.stu #lmsmDadusLink{display:none!importa
     : c.sel.filter(s => ST.tools[s]).map(s => ({ id: s, lbl: ST.tools[s] }));
   const catOfId = id => CATS.find(c => id.indexOf('d:') === 0 ? c.dadus : id.indexOf('p:') === 0 ? !!(c.pages && c.pages.some(pg => 'p:' + pg[0] === id)) : (c.sel || []).indexOf(id) > -1);
 
+  // ───── molok / tuir mai (istória browser) ─────
+  // Ekran ida-idak rai iha history.state ({id, i, u}); URL la muda. u = konta: istória ema seluk nian la uza.
+  const MAXK = 'lmsmStuMax';
+  const me = () => String((S.boot && (S.boot.email || (S.boot.juror && S.boot.juror.name))) || '');
+  const hst = () => { const h = history.state && history.state.stu; return h && h.u === me() ? h : null; };
+  const hMax = () => { try { return Number(sessionStorage.getItem(MAXK)) || 0; } catch (e) { return 0; } };
+  function note(id) {
+    try {
+      const h = hst(); if (h && h.id === id) return;
+      const i = h ? h.i + 1 : 0;
+      history[h ? 'pushState' : 'replaceState']({ stu: { id: id, i: i, u: me() } }, '');
+      sessionStorage.setItem(MAXK, String(i));
+    } catch (e) { self.lmsmErr && lmsmErr(e, 'studio:note'); }
+  }
+  // Loke ekran husi istória (la rejista fali). Ferramenta ne'ebé la iha ona (papél muda) → Studio.
+  function restore(h) {
+    const c = h && h.id !== 'home' ? catOfId(h.id) : null;
+    if (!c || (!c.sel && !items(c).some(x => x.id === h.id))) return home(true);
+    return go(h.id, true);
+  }
+  window.addEventListener('popstate', () => {
+    if (!on()) return;
+    ['#t10Pv #pvX', '#t10Db #dbX', '#modal #mNo'].forEach(q => { const b = document.querySelector(q); if (b) b.click(); });
+    restore(hst());
+  });
+  const histBtns = () => `<button type="button" class="stuHb" data-hb="-1" title="${E(L('Fila', 'Back', 'Voltar'))}" aria-label="${E(L('Fila', 'Back', 'Voltar'))}">◀</button><button type="button" class="stuHb" data-hb="1" title="${E(L('Tuir mai', 'Next', 'Seguinte'))}" aria-label="${E(L('Tuir mai', 'Next', 'Seguinte'))}">▶</button>`;
+  function paintHist(yes) {
+    let b = document.getElementById('stuHist');
+    if (!yes) { if (b) b.remove(); return; }
+    const who = document.getElementById('who');
+    if (!b && who) { b = document.createElement('span'); b.id = 'stuHist'; who.before(b); }
+    const h = hst(), i = h ? h.i : 0, m = hMax();
+    [b, document.getElementById('sdHist')].forEach(x => {
+      if (!x) return;
+      const html = histBtns(); if (x.dataset.h !== html) { x.dataset.h = html; x.innerHTML = html; x.querySelectorAll('[data-hb]').forEach(y => y.onclick = () => history.go(Number(y.dataset.hb))); }
+      x.querySelector('[data-hb="-1"]').disabled = i < 1; x.querySelector('[data-hb="1"]').disabled = i >= m;
+    });
+  }
+
   // ───── loke ferramenta ─────
+  let goN = 0;   // klik lalais: de'it ekran ikus mak loke
   function wait(sel, ms) {
     return new Promise(res => { const t0 = Date.now(); (function k() { const b = app.querySelector('.tabs ' + sel); if (b || Date.now() - t0 > ms) return res(b); setTimeout(k, 80); })(); });
   }
-  async function go(id) {
+  async function go(id, hist) {
     closeSheet();
-    if (id.indexOf('d:') === 0) return dadus(id.slice(2));
+    if (id.indexOf('d:') === 0) return dadus(id.slice(2), hist);
+    const n = ++goN; ST.und = id; if (hist !== true) note(id);
     if (id.indexOf('p:') === 0) { closeDadus(); ST.home = false; if (window.lmsmKolega && (id === 'p:kol' || id === 'p:ped')) window.lmsmKolega.render(app, id.slice(2)); else if (window.lmsmAI && id === 'p:ai') window.lmsmAI.render(app); else if (window.lmsmHareeAdm && id === 'p:hr') window.lmsmHareeAdm.render(app); else if (window.lmsmNotisiaAdm && id === 'p:not') window.lmsmNotisiaAdm.render(app); return paint(); }
     closeDadus(); ST.home = false;
     let b = app.querySelector('.tabs ' + id);
     // Butaun tab seidauk iha (ex. husi 🏠 Studio): hatudu bar tab de'it atu módulu sira tau sira-nia butaun, depois klik.
     // Uluk showTab('res') desenha lista Rezultadu tomak uluk (render dala rua kada klik).
-    if (!b && typeof roleTabs === 'function') { app.innerHTML = roleTabs('res'); if (typeof bindAdminTabs === 'function') bindAdminTabs(); b = await wait(id, 3000); }
-    if (!b && typeof showTab === 'function') { showTab('res'); b = await wait(id, 3000); }
+    if (!b && typeof roleTabs === 'function') { app.innerHTML = roleTabs('res'); if (typeof bindAdminTabs === 'function') bindAdminTabs(); b = await wait(id, 3000); if (n !== goN) return; }
+    if (!b && typeof showTab === 'function') { showTab('res'); b = await wait(id, 3000); if (n !== goN) return; }
     if (b) { b.click(); scrollTo(0, 0); }
     paint();
   }
 
   // ───── Sentru Dadus iha laran aplikasaun ─────
-  function dadus(v) {
+  function dadus(v, hist) {
+    goN++; if (hist !== true) note('d:' + v);
     ST.dv = v; ST.home = false;
     let w = document.getElementById('stuDadus');
     if (w && w.dataset.tok !== String(S.token || '')) { w.remove(); w = null; }   // login foun: loke fali ho sesaun foun
@@ -135,14 +184,14 @@ body.stu #app .tabs,body.stu .tgBar,body.stu #lmsmDadusLink{display:none!importa
       // Sesaun hanesan (tab ida-ne'e): Sentru Dadus tama kedas
       try { sessionStorage.setItem('lmsmDadus', JSON.stringify({ t: S.token, r: S.boot.role, e: S.boot.email || '' })); } catch (e) { self.lmsmErr && lmsmErr(e, 'studio:136'); }
       w = document.createElement('div'); w.id = 'stuDadus'; w.dataset.tok = String(S.token || '');
-      w.innerHTML = `<div class="sdBar"><b>🗂️ Sentru Dadus</b><span id="sdV"></span><button type="button" id="sdX" title="Taka">✕</button></div><iframe title="Sentru Dadus" src="dadus.html?emb=1#${encodeURIComponent(v)}"></iframe>`;
+      w.innerHTML = `<div class="sdBar"><i id="sdHist" style="display:inline-flex;gap:6px"></i><b>🗂️ Sentru Dadus</b><span id="sdV"></span><button type="button" id="sdX" title="Taka">✕</button></div><iframe title="Sentru Dadus" src="dadus.html?emb=1#${encodeURIComponent(v)}"></iframe>`;
       document.body.appendChild(w);
-      w.querySelector('#sdX').onclick = () => { closeDadus(); paint(); };
+      w.querySelector('#sdX').onclick = () => { if (!ST.und || ST.und === 'home') return home(); closeDadus(); note(ST.und); paint(); };   // fila ba ekran iha kotuk
     } else {
       // Sentru Dadus nakloke ona (subar de'it): troka ekran laran, la karrega fali pájina tomak
       w.hidden = false;
       try { const cw = w.querySelector('iframe').contentWindow;
-        if (decodeURIComponent(cw.location.hash.slice(1)) === v && cw.LMSM_D && cw.LMSM_D.show) cw.LMSM_D.show(v); else cw.location.hash = v; } catch (e) { self.lmsmErr && lmsmErr(e, 'studio:145'); }
+        if (decodeURIComponent(cw.location.hash.slice(1)) === v && cw.LMSM_D && cw.LMSM_D.show) cw.LMSM_D.show(v); else cw.location.replace(cw.location.href.split('#')[0] + '#' + encodeURIComponent(v)); } catch (e) { self.lmsmErr && lmsmErr(e, 'studio:145'); }
     }
     const d = DADUS.find(x => x[0] === v); w.querySelector('#sdV').textContent = d ? d[1] + ' ' + d[2] : '';
     document.body.classList.add('sdOpen');
@@ -152,7 +201,8 @@ body.stu #app .tabs,body.stu .tgBar,body.stu #lmsmDadusLink{display:none!importa
   function closeDadus(full) { ST.dv = ''; const w = document.getElementById('stuDadus'); if (w) { if (full) w.remove(); else w.hidden = true; } document.body.classList.remove('sdOpen'); }
 
   // ───── 🏠 Studio (pájina inisiu) ─────
-  function home() {
+  function home(hist) {
+    goN++; ST.und = 'home'; if (hist !== true) note('home');
     closeDadus(); closeSheet(); ST.home = true;
     if (typeof hideBar === 'function') try { hideBar(); } catch (e) { self.lmsmErr && lmsmErr(e, 'studio:157'); }
     S.view = 'studio';
@@ -193,7 +243,7 @@ body.stu #app .tabs,body.stu .tgBar,body.stu #lmsmDadusLink{display:none!importa
   const activeId = () => ST.dv ? 'd:' + ST.dv : ST.home ? 'home' : S.view === 'kolega' ? 'p:kol' : S.view === 'kolPed' ? 'p:ped' : S.view === 'ai' ? 'p:ai' : ST.cur;
   function paint() {
     const yes = on();
-    document.body.classList.toggle('stu', yes);
+    document.body.classList.toggle('stu', yes); paintHist(yes);
     let nav = document.getElementById('stuNav');
     if (!yes) { if (nav) nav.remove(); closeDadus(true); closeSheet(); return; }
     if (!nav) { nav = document.createElement('aside'); nav.id = 'stuNav'; nav.setAttribute('aria-label', 'Studio'); document.body.appendChild(nav); }
@@ -233,13 +283,14 @@ body.stu #app .tabs,body.stu .tgBar,body.stu #lmsmDadusLink{display:none!importa
     rq = requestAnimationFrame(() => {
       rq = 0;
       try {
-        if (!S.token) { ST.landed = false; ST.home = false; ST.tools = {}; }
+        if (S.loggedOut && history.state && history.state.stu) history.replaceState(null, '');   // sai ona: login tuir mai hahú iha Studio
+        if (!S.token) { ST.landed = false; ST.home = false; ST.tools = {}; ST.und = ''; }
         if (S.view !== 'studio') ST.home = false;
         learn();
         // Primeiru ekran depois tama: Studio
         if (on() && !ST.landed && app.querySelector('.tabs [data-at]')) {
           ST.landed = true;   // tab adisionál sira tama iha kotuk: hein uitoan molok hatudu Studio
-          setTimeout(() => { learn(); if (on() && S.view === 'oc') home(); else paint(); }, 900); return;
+          setTimeout(() => { learn(); if (on() && S.view === 'oc') { const h = hst(); if (h) restore(h); else home(); } else paint(); }, 900); return;
         }
         paint();
       } catch (e) { console.warn('LMSM studio', e); }
