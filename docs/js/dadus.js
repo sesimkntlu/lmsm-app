@@ -690,6 +690,16 @@
       // Sesaun iha ona: la hatudu kaixa login bainhira hein servidór (logout() hatudu fali se falla)
       const lg = document.getElementById('v-login'), mn = lg && lg.parentElement;
       if (lg && mn) { lg.hidden = true; const w = document.createElement('section'); w.id = 'v-wait'; w.innerHTML = '<p style="text-align:center;padding:48px 16px;color:#56645f">⟳ Karrega hela…</p>'; mn.insertBefore(w, mn.firstChild); }
-      start().catch(() => logout());
+      // Internét fraku / servidór okupadu: LA hasai sesaun (sesaun ne'e mós aplikasaun prinsipál nian) – hatudu "Koko fali".
+      // api() rasik hasai sesaun bainhira servidór dehan SESAUN_REMATA.
+      const retry = () => start().catch(e => {
+        if (!S.token) return;
+        const w = document.getElementById('v-wait'); if (!w) return logout();
+        w.hidden = false;
+        w.innerHTML = '<p style="text-align:center;padding:40px 16px 10px;color:#8a1c1c">⚠️ ' + esc((e && e.message) || e) + '</p>' +
+          '<p style="text-align:center"><button type="button" class="pri" id="vRetry">🔄 Koko fali</button></p>';
+        w.querySelector('#vRetry').onclick = () => { w.innerHTML = '<p style="text-align:center;padding:48px 16px;color:#56645f">⟳ Karrega hela…</p>'; retry(); };
+      });
+      retry();
     } } catch (e) { self.lmsmErr && lmsmErr(e, 'dadus:696'); }
 })();
