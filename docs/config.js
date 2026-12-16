@@ -3,5 +3,5 @@
 window.LMSM_CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbylnkIgQOUP3Oc38_h7Ux6e2PvgUX0dLWVBLjWFYN9z27Wxls6lwpm4twXDB4FmlIsukQ/exec',
   // Tama ho Google ba Admin / KO: tau OAuth Client ID (Google Cloud ▸ Credentials). Mamuk = butaun Google la mosu.
-  GOOGLE_CLIENT_ID: ''
+  GOOGLE_CLIENT_ID: '554600982109-vqf8h21hmuqh75pk2m1thit7vf9as5d6.apps.googleusercontent.com'
 };
