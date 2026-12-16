@@ -488,7 +488,7 @@
       cy += th + 50;
     }
     // slogan + rodapé
-    const s1 = '"SESIM - Kaer rasik, Koko rasik, Buka rasik ', s2 = 'mak foin hatene loos!"'; c.font = 'italic ' + MO(800, 28); const w1 = c.measureText(s1).width, w2 = c.measureText(s2).width;
+    const s1 = '"SESIM - Kaer rasik. Koko rasik, Buka rasik ', s2 = 'mak foin hatene!"'; c.font = 'italic ' + MO(800, 28); const w1 = c.measureText(s1).width, w2 = c.measureText(s2).width;
     txt(c, s1, (W - w1 - w2) / 2, cy, 'italic ' + MO(800, 28), NV.navy); txt(c, s2, (W - w1 - w2) / 2 + w1, cy, 'italic ' + MO(800, 28), '#d8343f');
     cy = Math.max(cy + 40, 1452);
     c.fillStyle = NV.navy; c.fillRect(0, cy, W, 4);
@@ -619,7 +619,7 @@
       lines(c, P(d.win + ' kanorin manán-na\'in husi munisípiu ' + d.munWin, d.win + ' winning students from ' + d.munWin + ' municipalities'), x3 + 22, iy + 90, w3 - 40, MO(600, 13), '#3b2a00', 15, 1); }
 
     // ── slogan SESIM ──
-    const s1 = 'SESIM - Kaer rasik, Koko rasik, Buka rasik ', s2 = 'mak foin hatene LOOS!'; let zz = 28; c.font = 'italic ' + MO(800, zz);
+    const s1 = 'SESIM - Kaer rasik. Koko rasik, Buka rasik ', s2 = 'mak foin HATENE!'; let zz = 28; c.font = 'italic ' + MO(800, zz);
     while (zz > 16 && c.measureText(s1 + s2).width > W - 100) { zz--; c.font = 'italic ' + MO(800, zz); }
     const w1 = c.measureText(s1).width, w2 = c.measureText(s2).width, sgy = 1362; txt(c, s1, (W - w1 - w2) / 2, sgy, 'italic ' + MO(800, zz), NV.navy); txt(c, s2, (W - w1 - w2) / 2 + w1, sgy, 'italic ' + MO(800, zz), '#d8343f');
 
