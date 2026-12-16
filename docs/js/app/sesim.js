@@ -230,7 +230,7 @@
         <div><label>Segundu kada foto</label><select id="mkD">${[2, 3, 4, 5, 6].map(x => `<option ${Number(o.d || 4) === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
         <div><label>Formatu</label><select id="mkF">${[['h', '16:9 – YouTube / ekrán (1280×720)'], ['v', '9:16 – Facebook Reels / TikTok (720×1280)'], ['q', '1:1 – Instagram (1080×1080)']].map(x => `<option value="${x[0]}" ${(o.f || 'h') === x[0] ? 'selected' : ''}>${x[1]}</option>`).join('')}</select></div>
         <div><label>Múzika orijinál</label><select id="mkM">${Object.keys(MOODS).map(k => `<option value="${k}" ${(o.m || 'alegre') === k ? 'selected' : ''}>${MOODS[k].l}</option>`).concat([`<option value="" ${o.m === '' ? 'selected' : ''}>🔇 Laiha múzika</option>`]).join('')}</select></div>
-        <div><label>Testu remata</label><input type="text" id="mkE" value="${E(o.e || 'SESIM — Kaer rasik. Koko rasik, Buka rasik mak foin hatene!')}"></div>
+        <div><label>Testu remata</label><input type="text" id="mkE" value="${E(o.e || 'SESIM — Kaer rasik, Koko rasik, Buka rasik, mak foin hatene LOOS!')}"></div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="mkGo">🎬 Kria video</button><button class="btn ghost" id="mkHear">🔊 Rona múzika (5 s)</button></div>
       <div id="mkSt" class="muted" style="margin-top:8px"></div></div><div id="mkOut"></div>`;

@@ -68,7 +68,7 @@
     { c: 'sd', img: '40-dadus-jera2', t: 'Aprezentasaun no vídeo', p: ['▶ Aprezenta (ekrán tomak) ka ⬇ PowerPoint.', '🎬 Vídeo: hili foto, orden foto (storyboard), soundtrack automátiku, ⬇ download.', 'Lista Tópiku (booklet) no Dadus Excel mós iha ne\'e.'], hl: [[.34, .41, .31, .5], [.66, .41, .31, .5]] },
     { c: 'sd', img: '41-dadus-lixu', t: '🗑️ Lixu', p: ['Dadus ne\'ebé hamoos tama iha ne\'e loron 14.', 'Hili, depois ↩ Restaura; ka ✖ Hamoos permanente.'], hl: [[.02, .37, .95, .16]] },
     { c: 'sd', img: '42-dadus-seguransa', t: '🔒 Seguransa Drive', p: ['🔎 Buka file ne\'ebé "ema hotu ho link" bele loke.', 'Hili, depois 🔒 Taka hili (privadu).', 'Sai: klik "Sai" iha leten-loos. "↩ Aplikasaun" fila ba aplikasaun.'], hl: [[.35, .37, .52, .08], [.9, .085, .08, .075]] },
-    { c: 'sd', d: 'end', t: 'Obrigadu barak!', p: ['Presiza ajuda? Kontaktu Divizaun Siénsia (SESIM) – KNTLU.', 'siensia@natcomunesco.gov.tl · +670 7706 2222', 'SESIM – Kaer rasik. Koko rasik, Buka rasik mak foin hatene!'] }
+    { c: 'sd', d: 'end', t: 'Obrigadu barak!', p: ['Presiza ajuda? Kontaktu Divizaun Siénsia (SESIM) – KNTLU.', 'siensia@natcomunesco.gov.tl · +670 7706 2222', 'SESIM – Kaer rasik, Koko rasik, Buka rasik, mak foin hatene LOOS!'] }
   ];
   const CATS = [['📊 Avaliasaun', 'Rezultadu, Top 10, Poster'], ['👥 Partisipante & Atividade', 'Partisipante, Field Visit, Prezensa'], ['📄 Dokumentu', 'Karta, Sertifikadu & ID, Sertifikadu KO, Revizaun email'],
     ['📑 Relatóriu', 'Relatóriu finál, Relatóriu automátiku'], ['🎬 Media', 'Foto no vídeo LMSM'], ['⚙️ Admin & Sistema', 'Utilizadór, Asesu, Ferramenta (Admin de\'it)']];
