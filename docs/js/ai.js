@@ -81,7 +81,7 @@
     try { if (typeof S !== 'undefined' && S) S.view = 'ai'; } catch (e) { self.lmsmErr && lmsmErr(e, 'ai:81'); }
     paint();
     try { A.st = await call('aiStatus'); } catch (e) { A.st = { xave: true, modelu: '', uza: '?', limite: '?' }; }
-    if (A.el === el) paint();
+    if (A.el === el && (typeof S === 'undefined' || !S || S.view === 'ai')) paint();
   }
   window.lmsmAI = { render };
 })();

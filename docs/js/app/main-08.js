@@ -70,7 +70,7 @@
     else {
       app.innerHTML = (typeof roleTabs === 'function' ? roleTabs('part') : '') + '<div class="card center"><div class="spin"></div>Karrega lista partisipante… (dala uluk de’it bele naruk uitoan)</div>';
       if (typeof bindAdminTabs === 'function') bindAdminTabs(); addTabBtn();
-      try { await (P.pending || load(true)); } catch (e) { app.innerHTML += '<div class="card hint">' + E(e.message || e) + '</div>'; return; }
+      try { await (P.pending || load(true)); } catch (e) { if (S.view === 'part') app.insertAdjacentHTML('beforeend', '<div class="card hint">' + E(e.message || e) + '</div>'); return; }
       if (S.view !== 'part') return;
       draw(quiet);
     }

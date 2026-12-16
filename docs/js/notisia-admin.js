@@ -11,10 +11,12 @@
   const H1 = '<h1>📰 Notísia divizaun siénsia</h1>';
   let D = null, EL = null;
 
+  const iha = () => typeof S === 'undefined' || S.view === 'not';   // sei iha ekran ne'e? (servidór neineik: la hakerek iha ekran seluk)
   async function render(el) {
+    if (typeof S !== 'undefined') S.view = 'not';
     EL = el; el.innerHTML = '<div class="card top">' + H1 + '<p class="muted">Karrega…</p></div>';
-    try { D = await call('notisiaLista'); } catch (e) { el.innerHTML = '<div class="card">' + H1 + '<p class="hint">⚠️ ' + E(e.message) + '</p></div>'; return; }
-    lista();
+    try { D = await call('notisiaLista'); } catch (e) { if (iha()) el.innerHTML = '<div class="card">' + H1 + '<p class="hint">⚠️ ' + E(e.message) + '</p></div>'; return; }
+    if (iha()) lista();
   }
   const tag = x => x.estadu === 'PÚBLIKU' ? '<span style="background:#dcefd9;color:#1f7a3d;border-radius:99px;padding:2px 10px;font-weight:700;font-size:13px">🌐 Públiku</span>'
     : '<span style="background:#eef1f0;color:#56645f;border-radius:99px;padding:2px 10px;font-weight:700;font-size:13px">📝 Raskunhu</span>';

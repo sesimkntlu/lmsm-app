@@ -240,7 +240,7 @@ body.stu #app .tabs,body.stu .tgBar,body.stu #lmsmDadusLink{display:none!importa
     s.querySelectorAll('[data-cat2]').forEach(b => b.onclick = () => sheet(CATS.find(z => z.k === b.dataset.cat2)));
     document.body.appendChild(s);
   }
-  const activeId = () => ST.dv ? 'd:' + ST.dv : ST.home ? 'home' : S.view === 'kolega' ? 'p:kol' : S.view === 'kolPed' ? 'p:ped' : S.view === 'ai' ? 'p:ai' : ST.cur;
+  const activeId = () => ST.dv ? 'd:' + ST.dv : ST.home ? 'home' : S.view === 'kolega' ? 'p:kol' : S.view === 'kolPed' ? 'p:ped' : S.view === 'ai' ? 'p:ai' : S.view === 'hr' ? 'p:hr' : S.view === 'not' ? 'p:not' : ST.cur;
   function paint() {
     const yes = on();
     document.body.classList.toggle('stu', yes); paintHist(yes);

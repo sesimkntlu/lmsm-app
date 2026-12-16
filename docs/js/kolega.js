@@ -146,10 +146,12 @@ html.lmsmVw .vwRO{background:#f3f6f5!important;color:#3c5852!important;border-st
   const A = { l: null, p: null, k: null };
   async function render(el, pg) {
     addCss(); if (typeof S !== 'undefined') S.view = pg === 'ped' ? 'kolPed' : 'kolega';
+    const iha = () => typeof S === 'undefined' || S.view === (pg === 'ped' ? 'kolPed' : 'kolega');   // servidór neineik: la hakerek iha ekran seluk
     if (typeof hideBar === 'function') try { hideBar(); } catch (e) { self.lmsmErr && lmsmErr(e, 'kolega:149'); }
     el.innerHTML = '<div class="card"><p class="muted">Karrega…</p></div>'; scrollTo(0, 0);
     try { if (pg === 'ped') A.p = await call('kolegaPedLista'); else A.l = await call('kolegaLista'); }
-    catch (e) { el.innerHTML = '<div class="card hint">⚠️ ' + E((e && e.message) || e) + '</div>'; return; }
+    catch (e) { if (iha()) el.innerHTML = '<div class="card hint">⚠️ ' + E((e && e.message) || e) + '</div>'; return; }
+    if (!iha()) return;
     pg === 'ped' ? drawPed(el) : drawKol(el);
     if (pg !== 'ped') konflitu(el);
   }
@@ -157,7 +159,7 @@ html.lmsmVw .vwRO{background:#f3f6f5!important;color:#3c5852!important;border-st
   async function konflitu(el) {
     A.k = { st: 'load' }; banner(el);
     try { A.k = await call('juriKompara'); } catch (e) { A.k = { st: 'err', msg: String((e && e.message) || e) }; }
-    if (el.isConnected) banner(el);
+    if (el.isConnected && (typeof S === 'undefined' || S.view === 'kolega')) banner(el);
   }
   function banner(el) {
     const k = A.k; if (!k) return;

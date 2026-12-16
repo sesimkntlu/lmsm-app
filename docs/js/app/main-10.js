@@ -92,7 +92,7 @@
     const app = document.getElementById('app');
     app.innerHTML = roleTabs('akses') + '<div class="card center"><div class="spin"></div>Karrega asesu…</div>';
     if (typeof bindAdminTabs === 'function') bindAdminTabs(); addTabBtn();
-    try { A.d = await api('getAkses'); } catch (e) { app.innerHTML += '<div class="card hint">' + E(e.message || e) + '</div>'; return; }
+    try { A.d = await api('getAkses'); } catch (e) { if (S.view === 'akses') app.insertAdjacentHTML('beforeend', '<div class="card hint">' + E(e.message || e) + '</div>'); return; }
     if (S.view !== 'akses') return;
     draw();
     clearInterval(A.timer);

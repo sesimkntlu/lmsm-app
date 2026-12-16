@@ -9,10 +9,12 @@
   const tok = () => { try { if (typeof S !== 'undefined' && S && S.token) return S.token; } catch (e) { self.lmsmErr && lmsmErr(e, 'haree-admin:9'); } return ''; };
   const call = (fn, ...a) => window.LMSM_API.call(fn, [tok()].concat(a));
 
+  const iha = () => typeof S === 'undefined' || S.view === 'hr';   // sei iha ekran ne'e? (servidór neineik: la hakerek iha ekran seluk)
   async function render(el) {
+    if (typeof S !== 'undefined') S.view = 'hr';
     el.innerHTML = '<div class="card top"><h1>👁 Pájina públiku LMSM Haree</h1><p class="muted">Karrega…</p></div>';
-    let d; try { d = await call('hareeUtilLista'); } catch (e) { el.innerHTML = '<div class="card"><p class="hint">⚠️ ' + E(e.message) + '</p></div>'; return; }
-    paint(el, d);
+    let d; try { d = await call('hareeUtilLista'); } catch (e) { if (iha()) el.innerHTML = '<div class="card"><p class="hint">⚠️ ' + E(e.message) + '</p></div>'; return; }
+    if (iha()) paint(el, d);
   }
   function paint(el, d) {
     el.innerHTML = `<div class="card top"><h1>👁 Pájina públiku LMSM Haree</h1>
