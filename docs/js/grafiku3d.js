@@ -3,6 +3,8 @@
   'use strict';
   const ok = () => typeof window.echarts !== 'undefined' && !!window['echarts-gl'];
   const fmt = n => (Number(n) || 0).toLocaleString('pt-PT');
+  // tooltip ECharts = HTML: naran husi dadus tenke liu husi E()
+  const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const inst = el => echarts.getInstanceByDom(el) || echarts.init(el, null, { renderer: 'canvas' });
   const light = { main: { intensity: 1.25, shadow: true, shadowQuality: 'high', alpha: 40, beta: 35 }, ambient: { intensity: 0.35 } };
   const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
@@ -22,7 +24,7 @@
     }));
     const mx = Math.max(1, ...data.map(d => d.value[2])), nz = nice(mx), multi = series.length > 1, n = labels.length;
     c.setOption({
-      tooltip: { formatter: p => '<b>' + p.data.cat + '</b><br>' + (series.length > 1 ? series[p.value[1]].name + ': ' : '') + fmt(p.value[2]) },
+      tooltip: { formatter: p => '<b>' + E(p.data.cat) + '</b><br>' + (series.length > 1 ? E(series[p.value[1]].name) + ': ' : '') + fmt(p.value[2]) },
       legend: series.length > 1 ? { data: series.map(s => s.name), bottom: 0, textStyle: { color: '#3b4a46' } } : undefined,
       xAxis3D: { type: 'category', data: labels.map(String), name: '', axisTick: { show: false }, axisLabel: { interval: 0, margin: 10, color: '#2b3a36', fontSize: n > 8 ? 10 : 11, lineHeight: 13, formatter: v => wrap(v, n > 8 ? 8 : 11) } },
       yAxis3D: { type: 'category', data: series.map(s => s.name), name: '', axisLabel: { show: false }, axisTick: { show: false } },
@@ -46,7 +48,7 @@
   function hbars(el, labels, values, colors, o) {
     o = o || {}; const c = inst(el), sel = o.sel || '';
     c.setOption({
-      tooltip: { trigger: 'item', formatter: p => '<b>' + p.name + '</b><br>' + fmt(p.value) },
+      tooltip: { trigger: 'item', formatter: p => '<b>' + E(p.name) + '</b><br>' + fmt(p.value) },
       grid: { left: 8, right: 48, top: 8, bottom: 8, containLabel: true },
       xAxis: { type: 'value', splitLine: { lineStyle: { color: '#eef2f0' } }, axisLabel: { color: '#7a8a86', fontSize: 10 } },
       yAxis: { type: 'category', inverse: true, data: labels.map(String), axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: '#2b3a36', fontSize: 12, width: 110, overflow: 'truncate' } },
@@ -84,7 +86,7 @@
         itemStyle: { color: dim ? shade(colors[i % colors.length], 0.6) : colors[i % colors.length], opacity: dim ? 0.6 : 1 },
         parametricEquation: eq(s, e, o.sel === x[0], k, h * 1.6), pieVal: x[1] }; });
     c.setOption({
-      tooltip: { formatter: p => { const v = (entries.find(x => x[0] === p.seriesName) || [0, 0])[1]; return '<b>' + p.seriesName + '</b><br>' + fmt(v) + ' (' + (100 * v / tot).toFixed(1) + '%)'; } },
+      tooltip: { formatter: p => { const v = (entries.find(x => x[0] === p.seriesName) || [0, 0])[1]; return '<b>' + E(p.seriesName) + '</b><br>' + fmt(v) + ' (' + (100 * v / tot).toFixed(1) + '%)'; } },
       legend: { bottom: 0, icon: 'circle', itemGap: 12, textStyle: { color: '#1d2b28', fontSize: 12, rich: { b: { fontWeight: 700 } } },
         data: entries.map(x => x[0]), selectedMode: false },
       xAxis3D: { min: -1.3, max: 1.3 }, yAxis3D: { min: -1.3, max: 1.3 }, zAxis3D: { min: -1, max: 3 },
