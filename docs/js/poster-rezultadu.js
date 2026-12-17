@@ -332,17 +332,18 @@
       nivPass: { B: 16, S: 19, U: 10 },
       niveis: [{ l: 'Ensinu Báziku', e: 26, p: 16 }, { l: 'Ensinu Sekundáriu', e: 28, p: 19 }, { l: 'Universitáriu', e: 32, p: 10 }],
       dixs: [{ l: 'Biolojia', n: 16 }, { l: 'Fízika', n: 12 }, { l: 'Jeolojia', n: 1 }, { l: 'Kímika', n: 6 }, { l: 'Matemátika', n: 10 }],
+      // Naran kanorin LA'ÓS iha ne'e (fixeiru ne'e públiku): mai husi servidór (posterTimRej) depois login
       t10: [
-        ['Agromusgu Ekosolar', 'ESGP Hu Iso Lara Iso Nú. 1 de Liquiça', 88.0, ['Mu\'Afa Bin Ibrahim', 'Claúdia Pinto Quintão', 'Natercia Adericia Dos Santos Gonçalves']],
-        ['Sabaun Husi Ahu-Mama No Soda Kue', 'ESGP Hu Iso Lara Iso Nú. 1 de Liquiça', 85.0, ['Florência Verónica Santos', 'Antonio Sampaio De Jesus', 'Lolita Alves De Jesus']],
-        ['Inovasaun Filtrasaun no Bomba Bee Uza Sasán Resikladu', 'ESSA Teulale Baucau', 84.6, ['Angel Grace Costa de La Rosa', 'Jeninho Geovanio Maria Álves Xavier']],
-        ['Kombustivel Husi Sereja Fuan', 'ESGP Hu Iso Lara Iso Nú. 1 de Liquiça', 84.3, ['Maria Felia Dos Santos', 'Rigo Alves Da Silva', 'Januarita Clara Manuela Nope Freitas']],
-        ['Modelu Simples 3D Ekosistema Ai-Horis', 'ESC Dominicano São Tomas Aquinas Hera, Dili', 82.9, ['Ilonia Da Silva', 'Endino Eduardo Ruas Guterres', 'Sefriandi Alexandre Luis']],
-        ['Sistema Rai Udan Been Iha Rai Okos', 'ESSA Teulale Baucau', 81.0, ['Geovánia Bruno Sarmento', 'Yinei Doena Maria Da Costa Belo']],
-        ['Planu Kartézianu Iha Rak Manutolun', 'CEBC ST. Antonio Teulale Baucau', 81.0, ['Leonardo Ricardo Da Costa', 'Messi Do Rosario Pereira Xavier', 'Joãojinho Jose De Sousa Freitas Guterres']],
-        ['Antiséptiku Husi Ai-Matan Dukur (Samanea Saman) Nia Fuan', 'ESGP Hu Iso Lara Iso Nú. 1 de Liquiça', 79.0, ['Julito Maria Gonçalves', 'Jacinta Bene', 'Gelcia Tilo']],
-        ['Produsaun Papel Arte Husi Papel Lixu', 'EBC 3 01 Ba\'i - Metak Viqueque', 78.9, ['Rainha S. S. Mendonça', 'Fernanda Tavares Guterres', 'Vibra Raema Da Silva']],
-        ['Produs Adubu Orgánika Husi Ai-Fuan Ne\'ebé Dodok (POC)', 'CEBC ST. Antonio Teulale Baucau', 78.6, ['Nabila C. W. Nicolau', 'Serena De Fatima Freitas', 'Ridho Bernadino Ximenes']]
+        ['Agromusgu Ekosolar', 'ESGP Hu Iso Lara Iso Nú. 1 de Liquiça', 88.0, []],
+        ['Sabaun Husi Ahu-Mama No Soda Kue', 'ESGP Hu Iso Lara Iso Nú. 1 de Liquiça', 85.0, []],
+        ['Inovasaun Filtrasaun no Bomba Bee Uza Sasán Resikladu', 'ESSA Teulale Baucau', 84.6, []],
+        ['Kombustivel Husi Sereja Fuan', 'ESGP Hu Iso Lara Iso Nú. 1 de Liquiça', 84.3, []],
+        ['Modelu Simples 3D Ekosistema Ai-Horis', 'ESC Dominicano São Tomas Aquinas Hera, Dili', 82.9, []],
+        ['Sistema Rai Udan Been Iha Rai Okos', 'ESSA Teulale Baucau', 81.0, []],
+        ['Planu Kartézianu Iha Rak Manutolun', 'CEBC ST. Antonio Teulale Baucau', 81.0, []],
+        ['Antiséptiku Husi Ai-Matan Dukur (Samanea Saman) Nia Fuan', 'ESGP Hu Iso Lara Iso Nú. 1 de Liquiça', 79.0, []],
+        ['Produsaun Papel Arte Husi Papel Lixu', 'EBC 3 01 Ba\'i - Metak Viqueque', 78.9, []],
+        ['Produs Adubu Orgánika Husi Ai-Fuan Ne\'ebé Dodok (POC)', 'CEBC ST. Antonio Teulale Baucau', 78.6, []]
       ]
     }
   };
@@ -360,7 +361,7 @@
     const O = OF[d.year]; if (!O || st.src === 'db') return d;
     const x = Object.assign({}, d, O.num, { nivPass: O.nivPass, niveis: O.niveis, dixs: O.dixs });
     x.t10 = O.t10.map(o => { const p = ofMatch(o, d), dt = p ? d.t10.find(z => String(z.pid) === String(p.id)) : null;
-      return { pid: p ? p.id : 'of:' + nk(o[0]), tit: o[0], esk: o[1], pontu: o[2], naran: regNames(o).slice(), tids: dt ? dt.tids : [], dbNaran: dt ? dt.naran : null, dbPid: p ? p.id : null }; });
+      return { pid: p ? p.id : 'of:' + nk(o[0]), tit: o[0], esk: o[1], pontu: o[2], naran: (regNames(o).length ? regNames(o) : dt ? dt.naran : []).slice(), tids: dt ? dt.tids : [], dbNaran: dt ? dt.naran : null, dbPid: p ? p.id : null }; });
     return x;
   }
   const ICIA_LOGO = 'img/icia.png';
@@ -855,7 +856,8 @@
     const LBL = { reg: 'Tópiku rejistu', kanReg: 'Kanorin rejistu', femReg: 'Kanorin feto rejistu', munAll: 'Munisípiu (rejistu)', ev: 'Tópiku avalia ona', pa: 'Tópiku pasa', la: 'Tópiku la pasa', esk: 'Eskola / instituisaun', kan: 'Kanorin partisipa (avalia)', man: 'Manorin akompañante', mun: 'Munisípiu (avalia)', dix: 'Dixiplina', win: 'Kanorin manán-na\'in', winFem: 'Manán-na\'in feto', munWin: 'Munisípiu manán-na\'in' };
     const nums = Object.keys(O.num).filter(k => String(d[k]) !== String(O.num[k])).map(k => [LBL[k] || k, d[k], O.num[k]]);
     const teams = O.t10.map((o, i) => { const p = ofMatch(o, d), dt = p ? d.t10.find(z => String(z.pid) === String(p.id)) : null, db = dt ? dt.naran : [];
-      const nm = regNames(o), extra = db.filter(n => !nm.some(m => nk(m) === nk(n))), miss = nm.filter(m => !db.some(n => nk(n) === nk(m)));
+      // lista naran seidauk mai husi servidór → la kompara (se lae, "Hadi'a" bele hasai kanorin loos)
+      const nm = regNames(o), extra = !nm.length ? [] : db.filter(n => !nm.some(m => nk(m) === nk(n))), miss = nm.filter(m => !db.some(n => nk(n) === nk(m)));
       return { i: i + 1, o, p, dt, extra, miss, score: p && String(Number(p.pontu)) !== String(o[2]) ? p.pontu : null, top: p && String(p.rezultadu) !== 'TOP 10' }; })
       .filter(x => !x.p || x.extra.length || x.miss.length || x.score != null || x.top);
     return { nums, teams };
