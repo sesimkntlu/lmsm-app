@@ -124,6 +124,10 @@ const D={
   offSent:['✅ Avaliasaun ne\'ebé hein internét haruka ona:','✅ Evaluations waiting for internet have been sent:','✅ Avaliações em espera foram enviadas:'],
   offPending:['avaliasaun hein internet','evaluation(s) waiting for internet','avaliação(ões) à espera de internet'],
   offWaiting:['⏳ Avaliasaun ba tópiku ne\'e rai iha telefone no hein internét atu haruka.','⏳ The evaluation of this topic is saved on this phone and waiting for internet to be sent.','⏳ A avaliação deste tópico está guardada neste telemóvel e aguarda internet para ser enviada.'],
+  offBad:['avaliasaun la simu – klik atu haree','evaluation(s) not accepted – tap to see why','avaliação(ões) não aceite(s) – toque para ver'],
+  offBadT:['Avaliasaun ne\'ebé servidór la simu','Evaluations the server did not accept','Avaliações que o servidor não aceitou'],
+  offBadH:['Ita-nia resposta sei rai iha telefone ne\'e. Loke tópiku atu hadia no submete fali, ka koko haruka fali.','Your answers are still saved on this phone. Open the topic to correct and submit again, or try sending again.','As suas respostas continuam guardadas neste telemóvel. Abra o tópico para corrigir e submeter de novo, ou tente enviar outra vez.'],
+  offRetry:['Koko fali','Try again','Tentar de novo'],
   justif:['Justifikasaun','Justification','Justificação'],
   pasaWord:['Pasa','Pass','Aprovado'], lapasaWord:['La pasa','Fail','Não aprovado'],
 
@@ -452,7 +456,14 @@ async function openTopic(){
     let ev=null;try{ev=await api('getMyEvaluation',p.id,p.level);}catch (e) { self.lmsmErr && lmsmErr(e, 'main-02:453'); }
     return renderSubmitted(p,ev,docCard);
   }
-  if(outboxMine().some(x=>x.d.projectId===p.id)){$('#formArea').innerHTML=docCard+`<div class="card" style="margin-top:14px;background:#fff4d6;border-color:#e6c36a"><b>${t('offWaiting')}</b></div>`;return;}
+  const out=outboxMine().find(x=>x.d.projectId===p.id);
+  if(out&&out.err){   // servidór la simu: loke fali ho resposta ne'ebé rai, hatudu razaun
+    renderForm(p,out.d,docCard);
+    const m=document.createElement('div');m.className='card';m.setAttribute('role','alert');m.style.cssText='background:#fdecea;border-color:#e0a39c;margin-top:14px';
+    m.innerHTML=`<b>⚠️ ${t('offBadT')}</b><p style="margin:6px 0 0">${esc(out.err)}</p>`;$('#formArea .doc').after(m);
+    return;
+  }
+  if(out){$('#formArea').innerHTML=docCard+`<div class="card" style="margin-top:14px;background:#fff4d6;border-color:#e6c36a"><b>${t('offWaiting')}</b></div>`;return;}
   let draft=null;try{draft=await api('getDraft',p.id);}catch (e) { self.lmsmErr && lmsmErr(e, 'main-02:457'); }
   if(!draft) draft=lsGet(localDraftK(p.id));
   if(draft){
@@ -530,29 +541,49 @@ const localDraftK=id=>'lmsm_draft_'+myEmail()+'_'+id;
 const netErr=e=>!navigator.onLine||/La konsege liga|Servidór naruk|Failed to fetch|NetworkError|Load failed/i.test(msgOf(e));
 const outbox=()=>lsGet(OUTBOX_K)||[];
 const outboxMine=()=>outbox().filter(x=>x.email===myEmail());
+const outboxSet=q=>lsSet(OUTBOX_K,q.length?q:null);
+const sameOut=(a,b)=>a.email===b.email&&a.d.projectId===b.d.projectId&&a.at===b.at;
+// servidór okupadu / problema kurtu: koko fali automátiku, la hatudu hanesan "la simu"
+const tmpErr=e=>/Servidór la responde|Resposta servidór|lock|timed? ?out|too many|quota|try again/i.test(msgOf(e));
 function outboxPill(){
-  let b=document.getElementById('lmOut');const n=S.token?outboxMine().length:0;
+  let b=document.getElementById('lmOut');const M=S.token?outboxMine():[],n=M.length,bad=M.filter(x=>x.err).length;
   if(!n){if(b)b.remove();return;}
   if(!b){b=document.createElement('button');b.id='lmOut';b.type='button';
     b.style.cssText='position:fixed;right:10px;top:96px;z-index:60;background:#b26b00;color:#fff;border:0;border-radius:999px;padding:8px 12px;font:700 13px system-ui;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer';
-    b.onclick=()=>flushOutbox();document.body.appendChild(b);}
-  b.textContent='⏳ '+n+' '+t('offPending');
+    document.body.appendChild(b);}
+  b.style.background=bad?'#a3261b':'#b26b00';
+  b.textContent=bad?'⚠️ '+bad+' '+t('offBad'):'⏳ '+n+' '+t('offPending');
+  b.onclick=bad?showOutboxBad:()=>flushOutbox();
 }
-async function flushOutbox(){
+function showOutboxBad(){
+  const L=outboxMine().filter(x=>x.err);if(!L.length)return outboxPill();
+  const nm=x=>{const p=S.projects.find(y=>y.id===x.d.projectId);return p?p.title:(x.title||x.d.projectId);};
+  confirmBox(t('offBadT'),L.map(x=>`<p style="margin:0 0 10px"><b>${esc(nm(x))}</b><br>${esc(x.err)}</p>`).join('')+`<p class="muted">${t('offBadH')}</p>`,t('offRetry'),()=>flushOutbox(true));
+}
+// force = juri klik "Koko fali": haruka mós avaliasaun ne'ebé servidór la simu uluk
+async function flushOutbox(force){
   if(flushOutbox.busy||!S.token||!navigator.onLine) return outboxPill();
-  const q=outbox();if(!q.some(x=>x.email===myEmail())) return outboxPill();
-  flushOutbox.busy=true;let sent=0;const keep=[];
-  for(let i=0;i<q.length;i++){
-    const it=q[i];
-    if(it.email!==myEmail()){keep.push(it);continue;}
-    try{await api('submitEvaluation',it.d);sent++;lsSet(localDraftK(it.d.projectId),null);}
-    catch(e){
-      if(/submete ona|already submitted/i.test(msgOf(e))){sent++;continue;}   // servidór iha ona → la duplika
-      keep.push(it);if(netErr(e)){keep.push(...q.slice(i+1));break;}
+  const todo=outboxMine().filter(x=>force===true||!x.err);if(!todo.length) return outboxPill();
+  flushOutbox.busy=true;let sent=0,bad=0;
+  // Kada item hasai / marka ketak iha fila ATUÁL: avaliasaun foun ne'ebé tama fila durante haruka la lakon
+  try{
+    for(const it of todo){
+      if(!S.token||it.email!==myEmail()) break;
+      let err=null;
+      try{await api('submitEvaluation',it.d);}catch(e){err=e;}
+      if(!err||/submete ona|already submitted/i.test(msgOf(err))){   // "submete ona" = servidór iha ona → la duplika
+        outboxSet(outbox().filter(x=>!sameOut(x,it)));sent++;
+        if(!err)lsSet('lmsm_draft_'+it.email+'_'+it.d.projectId,null);
+        continue;
+      }
+      if(!S.token||it.email!==myEmail()||netErr(err)) break;
+      if(tmpErr(err)) continue;
+      outboxSet(outbox().map(x=>sameOut(x,it)?Object.assign({},x,{err:msgOf(err)}):x));bad++;
+      const p=S.projects.find(x=>x.id===it.d.projectId);if(p)p.evaluated=false;
     }
-  }
-  lsSet(OUTBOX_K,keep.length?keep:null);flushOutbox.busy=false;
-  if(sent){toast(t('offSent')+' '+sent);try{S.projects=await api('getProjects');}catch (e) { self.lmsmErr && lmsmErr(e, 'main-02:555'); }if(S.view==='home'||S.view==='start')rerender();}
+  }finally{flushOutbox.busy=false;}
+  if(sent){toast(t('offSent')+' '+sent);try{S.projects=await api('getProjects');}catch (e) { self.lmsmErr && lmsmErr(e, 'main-02:flush'); }}
+  if((sent||bad)&&(S.view==='home'||S.view==='start'))rerender();
   outboxPill();
 }
 window.addEventListener('online',()=>setTimeout(flushOutbox,1500));
@@ -561,6 +592,7 @@ function saveDraftNow(){
   clearTimeout(draftT);
   if(!curP||!S.token||!$('#fFinal')) return;
   lsSet(localDraftK(curP.id),collect(curP));   // kópia iha telefone (internet fraku)
+  const q=outbox(),o=q.find(x=>x.err&&x.email===myEmail()&&x.d.projectId===curP.id);if(o){o.d=collect(curP);outboxSet(q);}   // hadia hela avaliasaun ne'ebé la simu
   call('saveDraft',S.token,curP.id,collect(curP),{group:S.group,level:curP.level}).catch(e => { self.lmsmErr && lmsmErr(e, 'main-02:564'); });
 }
 function requiredFields(){
@@ -593,6 +625,7 @@ async function doSubmit(p,d){
   try{
     await api('submitEvaluation',d);
     lsSet(localDraftK(p.id),null);
+    outboxSet(outbox().filter(x=>!(x.email===myEmail()&&x.d.projectId===p.id)));outboxPill();
     p.evaluated=true;curP=null;hideBar();S.view='done';
     $('#app').innerHTML=`<div class="card top center"><div style="font-size:54px" aria-hidden="true">✅</div><h1 tabindex="-1" id="doneH">${t('thanks')}</h1>
       <p>${t('evaluation')} “<b>${esc(p.title)}</b>” (${esc(p.school)}) <b>${t('submittedOk')}</b></p>
@@ -602,7 +635,7 @@ async function doSubmit(p,d){
   }catch(e){
     if(S.loggedOut)return;
     if(netErr(e)){   // internet la iha → rai iha telefone, haruka depois
-      const q=outbox().filter(x=>!(x.email===myEmail()&&x.d.projectId===p.id));q.push({email:myEmail(),d,at:Date.now()});lsSet(OUTBOX_K,q);
+      const q=outbox().filter(x=>!(x.email===myEmail()&&x.d.projectId===p.id));q.push({email:myEmail(),d,at:Date.now(),title:p.title});lsSet(OUTBOX_K,q);
       p.evaluated=true;curP=null;hideBar();S.view='done';
       $('#app').innerHTML=`<div class="card top center"><div style="font-size:54px" aria-hidden="true">📶</div><h1 tabindex="-1" id="doneH">${t('thanks')}</h1>
         <p><b>${esc(p.title)}</b> (${esc(p.school)})</p><p style="background:#fff4d6;border-radius:12px;padding:12px">${t('offQueued')}</p>

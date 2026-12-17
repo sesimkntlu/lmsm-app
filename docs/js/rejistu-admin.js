@@ -5,6 +5,8 @@
   const { S, api, busy, toast, esc } = D;
   const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
   const R = { rows: [], k: null };
+  // Link mai husi formuláriu públiku: https:// de'it mak bele klik; seluk hatudu hanesan testu
+  const linkH = u => /^https:\/\//i.test(u) ? ` <a href="${esc(u)}" target="_blank" rel="noopener">🔗 Link</a>` : ` <small class="muted">⚠️ ${esc(u)}</small>`;
   async function load() {
     const r = await api('rejistuLista', {}); R.rows = r.rows; R.k = r.konfig;
     $('#rjTinan').value = r.konfig.tinan; $('#rjLoke').checked = r.konfig.loke; $('#rjTaka').value = r.konfig.taka || ''; $('#rjTema').value = r.konfig.tema || '';
@@ -22,7 +24,7 @@
       (rows.length ? rows.map(r => `<tr><td>${r.status === 'Aprova' ? '' : `<input type="checkbox" class="rjSel" value="${esc(r.id)}">`}</td><td><b>${esc(r.id)}</b></td><td class="muted">${esc(r.data)}</td><td>${pill(r.status)}</td><td>${esc(r.eskola)}</td><td>${esc(r.munisipiu)}${r.postu ? '<br><small class="muted">' + esc(r.postu) + '</small>' : ''}</td><td>${esc(r.nivel)}</td><td>${esc(r.dixiplina)}</td><td>${esc(r.titulu)}</td>
         <td>${[1, 2, 3].filter(i => r['k' + i + '_naran']).map(i => esc(r['k' + i + '_naran']) + ' <small class="muted">(' + esc(r['k' + i + '_seksu']) + (r['k' + i + '_klase'] ? ', ' + esc(r['k' + i + '_klase']) : '') + ')</small>').join('<br>')}</td>
         <td>${esc(r.m_naran)}${r.m_telefone ? '<br><small class="muted">' + esc(r.m_telefone) + ' · ' + esc(r.m_email) + '</small>' : ''}</td>
-        <td>${r.file_id ? `<a href="https://drive.google.com/file/d/${esc(r.file_id)}/view" target="_blank" rel="noopener">📄 File</a>` : ''}${r.link ? ` <a href="${esc(r.link)}" target="_blank" rel="noopener">🔗 Link</a>` : ''}${r.nota_admin ? '<br><small class="muted">' + esc(r.nota_admin) + '</small>' : ''}</td></tr>`).join('') : '<tr><td colspan="12" class="muted">Seidauk iha rejistu.</td></tr>') + '</tbody></table>';
+        <td>${r.file_id ? `<a href="https://drive.google.com/file/d/${esc(r.file_id)}/view" target="_blank" rel="noopener">📄 File</a>` : ''}${r.link ? linkH(String(r.link).trim()) : ''}${r.nota_admin ? '<br><small class="muted">' + esc(r.nota_admin) + '</small>' : ''}</td></tr>`).join('') : '<tr><td colspan="12" class="muted">Seidauk iha rejistu.</td></tr>') + '</tbody></table>';
     const all = $('#rjAll'); if (all) all.onchange = () => $$('.rjSel').forEach(c => { c.checked = all.checked; });
   }
   const sel = () => $$('.rjSel:checked').map(c => c.value);
