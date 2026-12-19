@@ -732,7 +732,7 @@
     const f = ctx.f, pdfjs = await lib('pdfjsLib');
     if (!f.st || f.st.kind !== 'pdf') f.st = null;
     const base = f.st ? f.st.base : f.u8;
-    const doc = await pdfjs.getDocument({ data: base.slice() }).promise;
+    const doc = await pdfjs.getDocument({ data: base.slice(), isEvalSupported: false }).promise;   // seguransa: CVE-2024-4367 (auditoria 19-12-2026)
     const pgs = []; for (let i = 1; i <= doc.numPages; i++) pgs.push(await doc.getPage(i));
     if (!f.st) { f.st = newState(base, pgs.length); f.st.kind = 'pdf'; }
     const vp = (i, st, s) => pgs[i].getViewport({ scale: s || 1, rotation: (pgs[i].rotate + st.pg[i].rot) % 360 });
